@@ -347,7 +347,17 @@
     grid-template-columns: 1fr;
   }
   .class-option {
-    min-height: 150px;
+    min-height: 82px;
+    align-items: start;
+  }
+  .class-option:not(.selected) .class-description {
+    display: none;
+  }
+  .class-option .class-copy small {
+    margin-bottom: 0;
+  }
+  .class-option.selected .class-description {
+    margin-top: 12px;
   }
   .creation-footer {
     align-items: stretch;

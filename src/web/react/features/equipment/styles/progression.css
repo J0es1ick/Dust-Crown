@@ -358,7 +358,7 @@
 .set-bonus-list li {
   padding: 8px 10px;
   border: 1px solid var(--border-muted, #aaa08e);
-  color: var(--text-soft, #777064);
+  color: var(--muted);
   background: var(--surface-base, #d7cfc0);
   font-size: 11px;
 }

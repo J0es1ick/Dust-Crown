@@ -27,7 +27,7 @@ import {
 import { useEquipmentSessionState } from "../../utils/sessionState";
 
 export function InventoryPage() {
-  const { game, revision, act, openDialog } = useGame();
+  const { game, revision, act, openDialog, navigate } = useGame();
   const { hero, byId, equipped } = useEquipment();
   const [filters, setFilters] = useEquipmentSessionState<InventoryFilters>(
     game,
@@ -63,9 +63,26 @@ export function InventoryPage() {
           активностью.
         </p>
       </PageHeading>
+      <button
+        className="plain-button inventory-jump"
+        type="button"
+        onClick={() => navigate("arsenal", "inventory-equipped")}
+      >
+        Надетое снаряжение и автоподбор ↓
+      </button>
       <div className="arsenal-layout">
-        <section className="paper-panel equipment-panel">
+        <section
+          className="paper-panel equipment-panel"
+          id="inventory-equipped"
+        >
           <h2>Надето</h2>
+          <button
+            className="plain-button inventory-jump"
+            type="button"
+            onClick={() => navigate("arsenal", "inventory-items")}
+          >
+            ↑ Вернуться к предметам
+          </button>
           <GearActions compact id="inventory-gear-actions" />
           <div className="equipment-grid" id="equipment-grid">
             {equipmentSlots.map((slot) => {
@@ -107,7 +124,7 @@ export function InventoryPage() {
             )}
           </div>
         </section>
-        <section className="paper-panel inventory-panel">
+        <section className="paper-panel inventory-panel" id="inventory-items">
           <header className="inventory-heading">
             <div className="inventory-title">
               <p className="eyebrow">СОДЕРЖИМОЕ РЮКЗАКА</p>

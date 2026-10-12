@@ -114,10 +114,14 @@ export function CreationScreen() {
                 classButtons.current[next]?.focus();
               }}
             >
-              <span>{classIcons[definition.id]}</span>
-              <strong>{definition.name}</strong>
-              <small>{definition.epithet}</small>
-              <p>{definition.passive}</p>
+              <span className="class-icon" aria-hidden="true">
+                {classIcons[definition.id]}
+              </span>
+              <span className="class-copy">
+                <strong>{definition.name}</strong>
+                <small>{definition.epithet}</small>
+                <span className="class-description">{definition.passive}</span>
+              </span>
             </button>
           ))}
         </div>

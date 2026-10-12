@@ -52,3 +52,60 @@
     line-height: 1.4;
   }
 }
+
+html {
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--line) var(--paper);
+}
+.skip-link {
+  position: fixed;
+  z-index: 600;
+  top: 8px;
+  left: 8px;
+  padding: 12px 18px;
+  color: var(--ink);
+  background: var(--paper-light);
+  border: 1px solid var(--line);
+  transform: translateY(calc(-100% - 16px));
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+.game-shell {
+  scroll-margin-top: calc(
+    var(--game-header-height, 76px) + var(--main-nav-height, 82px)
+  );
+}
+@media (max-width: 820px) {
+  .game-shell {
+    scroll-margin-top: var(--main-nav-height, 82px);
+  }
+}
+.game-shell:focus {
+  outline: none;
+}
+:where(summary, textarea):focus-visible {
+  outline: 3px solid var(--text-warm, #805b23);
+  outline-offset: 3px;
+}
+:where(input, select, textarea) {
+  max-width: 100%;
+  accent-color: var(--green);
+}
+:where(.react-modal-body, .battle-log, .inventory-panel, .living-world-list) {
+  scrollbar-gutter: stable;
+}
+@media (max-width: 700px) {
+  .game-shell :is(input, select, textarea),
+  .react-modal-paper :is(input, select, textarea) {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .game-shell input[type="checkbox"],
+  .react-modal-paper input[type="checkbox"] {
+    min-height: 0;
+  }
+  .filter-row button {
+    min-height: 40px;
+  }
+}

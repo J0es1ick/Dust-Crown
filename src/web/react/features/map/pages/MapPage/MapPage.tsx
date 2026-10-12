@@ -1,8 +1,8 @@
 import {
   campaignStage,
   campaignMapSectionAvailable,
+  CAMPAIGN_STAGES,
 } from "../../../../../../gameplay/progression/CampaignProgression";
-import { CAMPAIGN_STAGES } from "../../../../../../gameplay/progression/CampaignProgression";
 import { useEffect, useState } from "react";
 import { ARENAS, DUNGEONS } from "../../../../../../catalogs/WorldCatalog";
 import { useAppSelector, useGame } from "../../../../app/state/GameContext";
@@ -120,7 +120,6 @@ export function MapPage() {
           {CAMPAIGN_STAGES[stage].opens.toLocaleLowerCase("ru-RU")}.
         </p>
       )}
-      {stage >= 2 && <MapUtilities />}
       <MapShortcuts navigationRef={shortcuts} activeId={activeSection} />
       <div className="map-layout">
         {stage >= 3 && <HeroSummaryCard />}
@@ -138,6 +137,7 @@ export function MapPage() {
           </details>
         </div>
       </div>
+      {stage >= 2 && <MapUtilities />}
     </div>
   );
 }

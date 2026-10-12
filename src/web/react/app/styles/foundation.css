@@ -186,7 +186,7 @@ h3 {
 .creation-paper > h1 {
   max-width: 750px;
   margin-bottom: 10px;
-  font-size: clamp(40px, 7vw, 76px);
+  font-size: clamp(36px, 6vw, 60px);
   letter-spacing: -0.055em;
   line-height: 0.95;
 }
@@ -265,7 +265,7 @@ h3 {
 .class-option {
   display: grid;
   min-height: 176px;
-  grid-template-columns: 54px 1fr;
+  grid-template-columns: 46px minmax(0, 1fr);
   gap: 10px;
   padding: 18px;
   border: 1px solid var(--border-muted, #b7ad99);
@@ -307,13 +307,14 @@ h3 {
 .class-copy small {
   display: block;
   margin: 4px 0 12px;
-  color: var(--class-accent);
+  color: var(--muted);
   font-family: "Courier New", monospace;
   font-size: 11px;
   font-weight: bold;
   text-transform: uppercase;
 }
-.class-copy p {
+.class-copy .class-description {
+  display: block;
   margin: 0;
   color: var(--text-soft, #5f5a4d);
   font-size: 12px;

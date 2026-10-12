@@ -92,7 +92,10 @@ function NavigationScroll({ page }: { page: WorldPageId }) {
           navigation.anchor.replace(/^#/, ""),
         );
         target?.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else window.scrollTo({ top: 0, behavior: "instant" });
+      } else {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        document.getElementById("main-content")?.focus({ preventScroll: true });
+      }
       store.completeNavigation(navigation.id);
     });
     return () => cancelAnimationFrame(frame);
@@ -125,7 +128,7 @@ export const PageRouter = memo(function PageRouter({
   return (
     <>
       {equipmentPage ?? (
-        <section className="page active" id={`page-${page}`}>
+        <section className="page active" id={`page-${page}`} key={page}>
           {page === "map" ? (
             <MapPage />
           ) : page === "settings" ? (

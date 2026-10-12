@@ -1371,7 +1371,7 @@
   font-family: "Courier New", monospace;
 }
 .elite-title {
-  color: var(--text-warm, #8a6525);
+  color: var(--text-warm, #76551f);
   font-weight: 750;
 }
 .elite-board .leader-table tr.legend {

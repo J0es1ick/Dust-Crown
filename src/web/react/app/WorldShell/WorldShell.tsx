@@ -70,8 +70,20 @@ export function WorldShell() {
 
   return (
     <div className="campaign-layout">
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          const content = document.getElementById("main-content");
+          content?.focus({ preventScroll: true });
+          content?.scrollIntoView({ block: "start", behavior: "instant" });
+        }}
+      >
+        К содержимому
+      </a>
       <Header />
-      <main className="game-shell">
+      <main className="game-shell" id="main-content" tabIndex={-1}>
         <Suspense fallback={<LoadingScreen />}>
           <PageRouter page={page} />
         </Suspense>

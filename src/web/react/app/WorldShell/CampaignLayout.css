@@ -55,7 +55,7 @@
     min-height: 36px;
   }
   .campaign-layout .nav-primary > button {
-    flex: 1 1 90px;
+    flex: 1 1 24%;
     min-width: 0;
   }
   .campaign-layout .game-shell {
@@ -91,4 +91,52 @@
   font-size: 13px;
   color: var(--muted);
   margin: -8px 0 20px;
+}
+
+.campaign-layout .resources {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.campaign-map > .map-utilities {
+  margin-top: 24px;
+}
+@media (max-width: 700px) {
+  .campaign-layout .nav-copy small {
+    display: none;
+  }
+  .campaign-layout .nav-primary button {
+    min-height: 44px;
+    text-align: center;
+  }
+  .campaign-layout .nav-secondary {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .campaign-layout .nav-secondary button {
+    flex: 1 1 30%;
+    min-height: 40px;
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .campaign-layout .hero-summary {
+    grid-column: 1 / -1;
+  }
+  .campaign-layout .resources {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    width: 100%;
+    gap: 4px;
+    grid-template-columns: none;
+  }
+  .campaign-layout .header-actions {
+    grid-row: 4;
+  }
+  .campaign-map .page-heading-copy {
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .campaign-map .route-section {
+    padding: 14px;
+  }
 }

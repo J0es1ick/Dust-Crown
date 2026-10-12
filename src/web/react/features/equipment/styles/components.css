@@ -127,7 +127,7 @@
   box-shadow: inset 4px 0 0 #b7c4ae;
 }
 .equipment-section-tabs > button.active span {
-  color: #e2e7da;
+  color: #fff;
 }
 
 .equipment-page .gear-actions {

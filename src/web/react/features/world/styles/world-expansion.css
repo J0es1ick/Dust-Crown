@@ -972,7 +972,7 @@
 .loot-target-controls label {
   display: grid;
   gap: 6px;
-  color: var(--text-soft, #6c6354);
+  color: var(--muted);
   font:
     11px/1.3 "Courier New",
     monospace;
@@ -1003,7 +1003,7 @@
   margin: 0;
   padding: 10px;
   border-top: 1px dotted var(--border-muted, #aaa08d);
-  color: var(--text-soft, #526a58);
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.45;
 }

@@ -2,9 +2,11 @@ import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { WorldGame } from "../../src/gameplay/core/WorldGame";
 import { exportWorldSave } from "../../src/gameplay/save/WorldSaveStorage";
+import { createItem } from "../../src/factories/ItemFactory";
+import { SeededRandom } from "../../src/gameplay/core/RandomSource";
 import { ARENAS } from "../../src/catalogs/WorldCatalog";
 
-async function accessible(page: Page) {
+async function accessible(page: Page, soft = false) {
   await page.evaluate(async () => {
     await Promise.all(
       document
@@ -23,7 +25,7 @@ async function accessible(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
-  expect(
+  (soft ? expect.soft : expect)(
     results.violations.map(({ id, nodes }) => ({
       id,
       nodes: nodes.map(({ target, failureSummary }) => ({
@@ -70,17 +72,37 @@ async function importProgressedCampaign(
   page: Page,
   stage = 5,
   worldTutorial = false,
+  complete = false,
 ) {
-  const game = WorldGame.create(
-    "Чемпион браузера",
-    "Swordsman",
-    Date.now(),
-  );
+  const game = WorldGame.create("Чемпион браузера", "Swordsman", Date.now());
   game.save.hero.highestArena = stage;
   game.save.hero.level = 35;
   game.save.hero.arenaWins = ARENAS.map((_, index) =>
     index < stage ? ARENAS[index].winsToAdvance : 0,
   );
+  if (complete) {
+    game.save.hero.gold = 40000;
+    game.save.hero.temperingMarks = 20;
+    game.save.hero.relicDust = 30;
+    game.save.unlockedFeatureIds = [
+      "contracts",
+      "forge",
+      "equipment-legacy",
+      "crown-league",
+    ];
+    for (const [index, slot] of (
+      ["weapon", "offhand", "head", "chest", "hands", "feet"] as const
+    ).entries()) {
+      const item = createItem(25, {
+        classId: "Swordsman",
+        slot,
+        rarity: index % 2 ? "legendary" : "mythic",
+        randomSource: new SeededRandom(index + 934),
+      });
+      game.save.hero.inventory.push(item);
+      game.save.hero.equipped[slot] = item.id;
+    }
+  }
   game.save.tutorialCompleted = true;
   game.save.seenContextualTutorialIds = [
     "forge",
@@ -511,6 +533,8 @@ test("mode chooser is lightweight and class selection works with the keyboard", 
   await page.getByRole("button", { name: /Живой мир/ }).click();
   const radios = page.getByRole("radio");
   await expect(radios).toHaveCount(6);
+  await expect(page.locator(".class-copy")).toHaveCount(6);
+  await expect(page.getByText("Предыстория", { exact: true })).toHaveCount(0);
   await radios.first().focus();
   await page.keyboard.press("ArrowRight");
   await expect(radios.nth(1)).toBeFocused();
@@ -746,3 +770,80 @@ test("campaign navigation expands by arena without nemesis content", async ({
     fullPage: true,
   });
 });
+
+for (const theme of ["light", "dark"] as const) {
+  test(`all campaign screens remain usable in ${theme} theme`, async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(150000);
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await createHero(page);
+    await importProgressedCampaign(page, 5, false, true);
+    while (
+      await page
+        .getByRole("button", { name: "Закрыть уведомление", exact: true })
+        .count()
+    ) {
+      await page
+        .getByRole("button", { name: "Закрыть уведомление", exact: true })
+        .first()
+        .click();
+    }
+    await page.goto("./#/settings");
+    await page.getByLabel("Тема", { exact: true }).selectOption(theme);
+    await page
+      .getByRole("link", { name: "К содержимому", exact: true })
+      .focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#\/settings$/);
+    await expect(page.locator("#main-content")).toBeFocused();
+    for (const route of [
+      "map",
+      "hero",
+      "career",
+      "class-change",
+      "arsenal",
+      "skills",
+      "forge",
+      "legacy",
+      "collections",
+      "shop",
+      "leaders",
+      "elite",
+      "chronicle",
+      "fighters",
+      "relics",
+      "contracts",
+      "history",
+      "settings",
+    ]) {
+      await test.step(route, async () => {
+        await page.goto(`./#/${route}`);
+        await expect(page.locator(".game-shell h1")).toBeVisible();
+        await expect(page.locator(".page.active")).toHaveCount(1);
+        await noOverflow(page);
+        await accessible(page, true);
+        await page.screenshot({
+          path: testInfo.outputPath(`${route}-${theme}.png`),
+          fullPage: true,
+        });
+        if (route === "arsenal" && testInfo.project.name === "mobile") {
+          await page
+            .getByRole("button", { name: "Надетое снаряжение и автоподбор ↓" })
+            .click();
+          await expect(
+            page.getByRole("heading", { name: "Надето", exact: true }),
+          ).toBeInViewport();
+          await page
+            .getByRole("button", { name: "↑ Вернуться к предметам" })
+            .click();
+          await expect(
+            page.getByRole("heading", { name: "Предметы", exact: true }),
+          ).toBeInViewport();
+        }
+      });
+    }
+    expect(errors).toEqual([]);
+  });
+}
