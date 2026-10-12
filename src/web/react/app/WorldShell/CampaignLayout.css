@@ -78,28 +78,6 @@
   color: var(--muted);
   padding-block: 10px;
 }
-.campaign-prize {
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
-  color: var(--text-danger);
-}
-.campaign-prize strong,
-.campaign-prize small {
-  display: block;
-}
-.campaign-prize small {
-  color: var(--muted);
-  margin-top: 8px;
-  line-height: 1.5;
-}
-.hero-background {
-  padding: 14px 18px;
-  border-left: 3px solid var(--text-warm);
-  background: var(--paper);
-  color: var(--muted);
-  line-height: 1.5;
-}
-
 .campaign-map .activity-route > .activity-card:only-child {
   grid-column: 1 / -1;
 }

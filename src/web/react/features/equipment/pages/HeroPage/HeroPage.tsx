@@ -1,4 +1,3 @@
-import { HERO_BACKGROUNDS } from "../../../../../../catalogs/ChampionCatalog";
 import { campaignStage } from "../../../../../../gameplay/progression/CampaignProgression";
 import { useMemo, useState } from "react";
 import {
@@ -190,21 +189,6 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
       {section === "equipment" && (
         <>
           <HeroClassSummary onChange={() => setClassChangeOpen(true)} />
-          {hero.background && (
-            <p className="hero-background">
-              <strong>
-                {
-                  HERO_BACKGROUNDS.find((entry) => entry.id === hero.background)
-                    ?.name
-                }
-                .
-              </strong>{" "}
-              {
-                HERO_BACKGROUNDS.find((entry) => entry.id === hero.background)
-                  ?.description
-              }
-            </p>
-          )}
           {classChangeOpen && (
             <ClassChangeDialog onClose={() => setClassChangeOpen(false)} />
           )}

@@ -75,7 +75,6 @@ async function importProgressedCampaign(
     "Чемпион браузера",
     "Swordsman",
     Date.now(),
-    "debtor",
   );
   game.save.hero.highestArena = stage;
   game.save.hero.level = 35;
@@ -733,15 +732,15 @@ test("campaign navigation expands by arena without nemesis content", async ({
     await expect(
       navigation.getByRole("button", { name: "Наследие", exact: true }),
     ).toHaveCount(stage >= 2 ? 1 : 0);
-    await expect(page.locator(".item-card.champion").first()).toBeVisible();
+    await expect(page.locator(".item-card").first()).toBeVisible();
     await noOverflow(page);
     await accessible(page);
   }
   await navigation.getByRole("button", { name: "Герой", exact: true }).click();
-  await expect(page.locator(".hero-background")).toContainText("Должник");
+  await expect(page.locator(".hero-background")).toHaveCount(0);
   await expect(page.getByText(/заклятый|заклятым|заклятого/i)).toHaveCount(0);
   await page.reload();
-  await expect(page.locator(".hero-background")).toContainText("Должник");
+  await expect(page.locator(".hero-background")).toHaveCount(0);
   await page.screenshot({
     path: testInfo.outputPath("campaign-progress.png"),
     fullPage: true,

@@ -2,7 +2,7 @@ import {
   campaignStage,
   campaignMapSectionAvailable,
 } from "../../../../../../gameplay/progression/CampaignProgression";
-import { CAMPAIGN_STAGES } from "../../../../../../catalogs/ChampionCatalog";
+import { CAMPAIGN_STAGES } from "../../../../../../gameplay/progression/CampaignProgression";
 import { useEffect, useState } from "react";
 import { ARENAS, DUNGEONS } from "../../../../../../catalogs/WorldCatalog";
 import { useAppSelector, useGame } from "../../../../app/state/GameContext";

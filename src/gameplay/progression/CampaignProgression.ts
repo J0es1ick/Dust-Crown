@@ -15,3 +15,18 @@ export function campaignMapSectionAvailable(
     return stage >= 1 || Boolean(save.activeExpedition);
   return true;
 }
+
+export const CAMPAIGN_STAGES = [
+  { title: "Нижний город", opens: "Лавка, кузница и первые экспедиции" },
+  {
+    title: "Каменная дорога",
+    opens: "Фракции, контракты и наследие снаряжения",
+  },
+  { title: "Медный берег", opens: "Рейтинги и школы" },
+  { title: "Красный зал", opens: "Мировые реликвии и особые противники" },
+  {
+    title: "Стеклянный город",
+    opens: "Королевское испытание и древнее хранилище",
+  },
+  { title: "Перед Короной", opens: "Борьба за вершину элиты" },
+] as const;

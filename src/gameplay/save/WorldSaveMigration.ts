@@ -1,3 +1,4 @@
+import { removeRetiredCampaignEquipment } from "./RetiredEquipmentMigration";
 import {
   ARENAS,
   CLASS_DEFINITIONS,
@@ -295,6 +296,7 @@ export function normalizeWorldSave(save: GameSave): GameSave {
   } else {
     normalizePendingBattleRuntime(save);
   }
+  removeRetiredCampaignEquipment(save);
   save.tournamentRegistrations ??= {};
   save.events ??= [];
   save.defeatedBosses ??= [];

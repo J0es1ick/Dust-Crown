@@ -1,5 +1,4 @@
 import { campaignStage } from "../../../../gameplay/progression/CampaignProgression";
-import type { HeroBackground } from "../../../../catalogs/ChampionCatalog";
 import { WorldGame } from "../../../../gameplay/core/WorldGame";
 import {
   parseWorldSave,
@@ -311,18 +310,12 @@ export class GameStore {
     name: string,
     classId: HeroClass,
     hairStyle: 0 | 1 | 2,
-    background?: HeroBackground,
   ): void {
     if (this.disposed) return;
     try {
       if (name.trim().length < 2)
         throw new Error("Имя должно состоять минимум из двух символов.");
-      const game = WorldGame.create(
-        name.trim(),
-        classId,
-        Date.now(),
-        background,
-      );
+      const game = WorldGame.create(name.trim(), classId);
       game.save.hero.appearance = { hairStyle, faceStyle: 0 };
       this.attach(game);
       this.clearRankingSnapshots();
