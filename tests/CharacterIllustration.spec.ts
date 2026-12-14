@@ -1,9 +1,25 @@
 import {
+  CLASS_DEFINITIONS,
+  EQUIPMENT_SETS,
+  ITEM_TEMPLATES,
+} from "../src/catalogs/WorldCatalog";
+import {
+  heroFigure,
+  classFigure,
+} from "../src/web/react/features/equipment/artwork/HeroFigure";
+import {
   createEquipmentIcon,
+  itemStyle,
+  profileFor,
+  sprite,
   type DollEquipmentState,
   renderCharacterIllustration,
 } from "../src/web/react/features/equipment/artwork/CharacterIllustration";
-import type { EquipmentSlot, HeroClass, Rarity } from "../src/gameplay/core/WorldTypes";
+import type {
+  EquipmentSlot,
+  HeroClass,
+  Rarity,
+} from "../src/gameplay/core/WorldTypes";
 
 interface FakeElement {
   className: string;
@@ -49,31 +65,118 @@ function render(
   classId: HeroClass = "Knight",
 ): string {
   const container = fakeElement();
-  renderCharacterIllustration(container as unknown as HTMLElement, classId, slots);
+  renderCharacterIllustration(
+    container as unknown as HTMLElement,
+    classId,
+    slots,
+  );
   return container.innerHTML;
 }
 
 function fittedSleevePaths(markup: string): string[] {
   return Array.from(
-    markup.matchAll(/<path class="[^"]*\bfitted-sleeve\b[^"]*" d="([^"]+)"\/>/g),
-    (match) => match[1],
+    markup.matchAll(/<g class="fitted-sleeve">([\s\S]*?)<\/g>/g),
+    (m) => m[1],
   );
 }
 
 describe("2D character illustration contracts", () => {
+  it("shows individual choices on the full figure and the map sprite", () => {
+    for (const draw of [heroFigure, sprite]) {
+      for (const [field, count] of [
+        ["hairStyle", 6],
+        ["beardStyle", 5],
+        ["hairColor", 8],
+        ["eyeColor", 6],
+      ] as const) {
+        const drawings = Array.from({ length: count }, (_, index) =>
+          draw("Knight", {}, { hairStyle: 0, faceStyle: 0, [field]: index }),
+        );
+        expect(new Set(drawings).size).toBe(count);
+      }
+    }
+  });
+
+  it("renders each catalog set on every compatible class at both scales", () => {
+    const palettes = new Set<string>();
+    for (const set of EQUIPMENT_SETS) {
+      const pieces = ITEM_TEMPLATES.filter((piece) => piece.setId === set.id);
+      const slots = Object.fromEntries(
+        pieces.map((piece) => [
+          piece.slot,
+          {
+            ...equipment(piece.slot, set.id, "legendary"),
+            templateId: piece.id,
+            name: piece.name,
+          },
+        ]),
+      );
+      expect(Object.keys(slots).sort()).toEqual([
+        "chest",
+        "feet",
+        "hands",
+        "head",
+        "offhand",
+        "weapon",
+      ]);
+      const profile = profileFor(slots.chest);
+      const style = itemStyle(slots.chest);
+      palettes.add(style);
+      for (const piece of Object.values(slots))
+        expect(profileFor(piece)).toBe(profile);
+      const classes =
+        set.classes === "all"
+          ? (Object.keys(CLASS_DEFINITIONS) as HeroClass[])
+          : set.classes;
+      for (const id of classes) {
+        const art = [
+          heroFigure(id, slots, { hairStyle: 0, faceStyle: 0 }),
+          sprite(id, slots),
+          sprite(id, slots, undefined, true),
+        ];
+        for (const markup of art) {
+          expect(markup).not.toMatch(/undefined|NaN/);
+          expect(markup.split('class="doll-slot"').length).toBe(7);
+          expect(markup).toContain(style);
+        }
+      }
+    }
+    expect(palettes.size).toBe(EQUIPMENT_SETS.length);
+  });
   it("renders faction rewards with distinct palettes and silhouettes", () => {
-    const variants = ["faction-wardens", "faction-company", "faction-ledger"].map((setId) => render({ chest: equipment("chest", setId, "legendary") }));
+    const variants = [
+      "faction-wardens",
+      "faction-company",
+      "faction-ledger",
+    ].map((setId) => render({ chest: equipment("chest", setId, "legendary") }));
     expect(new Set(variants).size).toBe(3);
-    expect(new Set(variants.map((markup) => markup.match(/--item-primary:(#[0-9a-f]{6})/i)?.[1])).size).toBe(3);
+    expect(
+      new Set(
+        variants.map(
+          (markup) => markup.match(/--item-primary:(#[0-9a-f]{6})/i)?.[1],
+        ),
+      ).size,
+    ).toBe(3);
   });
   it("adds restrained legacy engravings without changing the base body", () => {
     const chest = equipment("chest", "wanderer", "legendary");
     const plain = render({ chest });
-    const awakened = render({ chest: { ...chest, relicTier: 3, relicPath: "guard", appearanceVariant: "guard-3-legend-2" } });
+    const awakened = render({
+      chest: {
+        ...chest,
+        relicTier: 3,
+        relicPath: "guard",
+        appearanceVariant: "guard-3-legend-2",
+      },
+    });
     expect(plain).not.toContain('class="relic-engraving"');
     expect(awakened).toContain('class="relic-engraving" data-relic-tier="3"');
     expect(fittedSleevePaths(awakened)).toEqual(fittedSleevePaths(plain));
-    expect(render({ chest: { ...chest, relicTier: 1, relicPath: "might" } })).not.toEqual(render({ chest: { ...chest, relicTier: 1, relicPath: "tempo" } }));
+    expect(
+      render({ chest: { ...chest, relicTier: 1, relicPath: "might" } }),
+    ).not.toEqual(
+      render({ chest: { ...chest, relicTier: 1, relicPath: "tempo" } }),
+    );
   });
 
   it("renders one SVG illustration and never falls back to a canvas or 3D viewer", () => {
@@ -100,15 +203,10 @@ describe("2D character illustration contracts", () => {
 
   it("renders a mythic hood as an open hood joined to a mantle, without helmet ornaments", () => {
     const markup = render({ head: equipment("head", "wanderer", "mythic") });
-    const hoodShell = markup.match(
-      /<path class="item-dark hood-shell" fill-rule="evenodd" d="([^"]+)"\/>/,
-    );
-
-    expect(markup).toContain("hood-mantle");
-    expect(markup).toContain("hood-mantle-panel");
-    expect(hoodShell).not.toBeNull();
-    expect(hoodShell?.[1].match(/\bM/g)).toHaveLength(2);
-    expect(hoodShell?.[1]).toContain("210 190");
+    expect(markup).toContain('class="hood-shell"');
+    expect(markup.match(/class="hood-mantle"/g)).toHaveLength(2);
+    expect(markup.match(/class="hood-mantle-panel"/g)).toHaveLength(2);
+    expect(markup).toContain('class="sprite-eyes"');
     expect(markup).not.toContain("helmet-shell");
     expect(markup).not.toContain("helmet-crest");
     expect(markup).not.toContain("hood-face-shadow");
@@ -129,11 +227,19 @@ describe("2D character illustration contracts", () => {
     );
 
     for (const paths of pathsBySet) expect(paths).toHaveLength(2);
-    for (const paths of pathsBySet.slice(1)) expect(paths).toEqual(pathsBySet[0]);
+    for (const paths of pathsBySet.slice(1))
+      expect(paths).toEqual(pathsBySet[0]);
   });
 
   it("keeps chest collars under equipped helmets", () => {
-    for (const setId of ["wanderer", "argent", "ash-hunter", "comet", "lotus", "pilgrim"]) {
+    for (const setId of [
+      "wanderer",
+      "argent",
+      "ash-hunter",
+      "comet",
+      "lotus",
+      "pilgrim",
+    ]) {
       const bareHead = render({ chest: equipment("chest", setId, "epic") });
       const coveredHead = render({
         chest: equipment("chest", setId, "epic"),
@@ -142,24 +248,53 @@ describe("2D character illustration contracts", () => {
 
       expect(bareHead).toContain('class="armor-collar"');
       expect(coveredHead).toContain('class="armor-collar"');
-      expect(coveredHead.indexOf('data-slot="chest"')).toBeLessThan(coveredHead.indexOf('data-slot="head"'));
+      expect(coveredHead.indexOf('data-slot="chest"')).toBeLessThan(
+        coveredHead.indexOf('data-slot="head"'),
+      );
     }
   });
 
   it("uses classic, raised and ceremonial collar silhouettes across sets", () => {
-    expect(render({ chest: equipment("chest", "wanderer", "epic") })).toContain("collar-high");
-    expect(render({ chest: equipment("chest", "ash-hunter", "epic") })).toContain("collar-panel");
-    expect(render({ chest: equipment("chest", "argent", "epic") })).toContain("collar-ceremonial");
+    expect(render({ chest: equipment("chest", "wanderer", "epic") })).toContain(
+      "collar-high",
+    );
+    expect(
+      render({ chest: equipment("chest", "ash-hunter", "epic") }),
+    ).toContain("collar-panel");
+    expect(render({ chest: equipment("chest", "argent", "epic") })).toContain(
+      "collar-ceremonial",
+    );
   });
 
   it("extends asymmetric shoulder pieces beyond the common sleeve silhouette", () => {
     const markup = render({ chest: equipment("chest", "ash-hunter", "epic") });
 
-    expect(markup).toContain("85 170");
-    expect(markup).toContain("330 169");
+    expect(markup.match(/class="asymmetric-shoulder"/g)).toHaveLength(1);
+    expect(markup).toMatch(/class="asymmetric-shoulder"><path [^>]+M9 /);
   });
 
-  it("renders Gunsmith sidearms as detailed mirrored pistols", () => {
+  it("keeps the large preview in sync with all six slots and removes coat tails when unequipped", () => {
+    const slots = {
+      chest: equipment("chest", "wanderer"),
+      head: equipment("head", "argent"),
+      hands: equipment("hands", "argent"),
+      feet: equipment("feet", "wanderer"),
+      weapon: equipment("weapon", "ronin"),
+      offhand: equipment("offhand", "ronin"),
+    };
+    const appearance = { hairStyle: 1, faceStyle: 0 } as const;
+    const art = heroFigure("Swordsman", slots, appearance);
+    for (const slot of Object.keys(slots))
+      expect(art).toContain('data-slot="' + slot + '"');
+    expect(art).toContain('class="coat-tail"');
+    expect(art).toContain('class="lapel"');
+    expect(
+      heroFigure("Swordsman", { ...slots, chest: undefined }, appearance),
+    ).not.toContain('class="coat-tail"');
+    expect(classFigure("Wizard")).toContain('class="orb"');
+    expect(classFigure("Knight")).toContain('class="shield"');
+  });
+  it("uses mirrored paired accessories and a shared pixel grid", () => {
     const markup = render(
       {
         weapon: equipment("weapon", "brass-storm", "legendary"),
@@ -167,31 +302,49 @@ describe("2D character illustration contracts", () => {
       },
       "Gunsmith",
     );
-    const classLists = Array.from(markup.matchAll(/class="([^"]+)"/g), (match) =>
-      match[1].split(/\s+/),
-    );
-
-    for (const className of [
-      "pistol-barrel",
-      "pistol-muzzle",
-      "pistol-lock",
-      "pistol-hammer",
-      "pistol-trigger-guard",
-      "pistol-stock",
-    ]) {
-      expect(classLists.filter((classes) => classes.includes(className))).toHaveLength(2);
-    }
-    expect(markup).toContain('transform="translate(420 0) scale(-1 1)"');
+    expect(markup.match(/class="sidearm"/g)).toHaveLength(2);
+    expect(markup).toContain('transform="translate(36 0) scale(-1 1)"');
+    expect(markup).toContain('viewBox="0 0 36 36"');
+    expect(markup).toContain('shape-rendering="crispEdges"');
   });
 
   it("gives every equipment set its own palette, including the new shared loot sets", () => {
     const setIds = [
-      "wanderer", "pilgrim", "ash-hunter", "argent", "sun-guard", "moth", "thorn",
-      "comet", "oracle", "stone-bell", "lotus", "brass-storm", "silent-machine",
-      "moon-scar", "ronin", "bastion", "wind", "astral", "crane", "powder", "dusk",
-      "verdigris", "kingfisher", "prism", "saffron", "cobalt", "jade-viper",
-      "blood-regent", "north-ranger", "ink-marshal", "white-squall",
-      "marsh-lanterns", "ivory-choir", "coal-dragoons", "black-tide",
+      "wanderer",
+      "pilgrim",
+      "ash-hunter",
+      "argent",
+      "sun-guard",
+      "moth",
+      "thorn",
+      "comet",
+      "oracle",
+      "stone-bell",
+      "lotus",
+      "brass-storm",
+      "silent-machine",
+      "moon-scar",
+      "ronin",
+      "bastion",
+      "wind",
+      "astral",
+      "crane",
+      "powder",
+      "dusk",
+      "verdigris",
+      "kingfisher",
+      "prism",
+      "saffron",
+      "cobalt",
+      "jade-viper",
+      "blood-regent",
+      "north-ranger",
+      "ink-marshal",
+      "white-squall",
+      "marsh-lanterns",
+      "ivory-choir",
+      "coal-dragoons",
+      "black-tide",
     ];
     const primaryColors = setIds.map((setId) => {
       const markup = render({ chest: equipment("chest", setId, "rare") });
@@ -212,10 +365,13 @@ describe("2D character illustration contracts", () => {
     expect(marsh).toContain("layered-shoulders");
     expect(marsh).toContain("hood-shell");
 
-    const choir = render({
-      chest: equipment("chest", "ivory-choir", "legendary"),
-      head: equipment("head", "ivory-choir", "legendary"),
-    }, "Wizard");
+    const choir = render(
+      {
+        chest: equipment("chest", "ivory-choir", "legendary"),
+        head: equipment("head", "ivory-choir", "legendary"),
+      },
+      "Wizard",
+    );
     expect(choir).toContain("robe-cross");
     expect(choir).toContain("mask-cowl");
     expect(choir).toContain("collar-ceremonial");
@@ -226,25 +382,52 @@ describe("2D character illustration contracts", () => {
     });
     expect(dragoons).toContain("longcoat-back");
     expect(dragoons).toContain("helmet-shell");
-    expect(dragoons).toContain("86 170");
+    expect(dragoons).toContain("pauldron-shoulders");
 
-    const tide = render({
-      chest: equipment("chest", "black-tide", "epic"),
-      head: equipment("head", "black-tide", "epic"),
-    }, "Archer");
+    const tide = render(
+      {
+        chest: equipment("chest", "black-tide", "epic"),
+        head: equipment("head", "black-tide", "epic"),
+      },
+      "Archer",
+    );
     expect(tide).toContain("cape-back");
     expect(tide).toContain("hood-shell");
-    expect(tide).toContain("85 170");
+    expect(tide).toContain("asymmetric-shoulder");
 
-    expect(render({ weapon: equipment("weapon", "marsh-lanterns", "rare") }, "Knight")).toContain("blade-ridge");
-    expect(render({ weapon: equipment("weapon", "marsh-lanterns", "rare") }, "Archer")).toContain("bow-limb");
-    expect(render({ weapon: equipment("weapon", "marsh-lanterns", "rare") }, "Gunsmith")).toContain("pistol-barrel");
+    expect(
+      render(
+        { weapon: equipment("weapon", "marsh-lanterns", "rare") },
+        "Knight",
+      ),
+    ).toContain("blade-ridge");
+    expect(
+      render(
+        { weapon: equipment("weapon", "marsh-lanterns", "rare") },
+        "Archer",
+      ),
+    ).toContain("bow-limb");
+    expect(
+      render(
+        { weapon: equipment("weapon", "marsh-lanterns", "rare") },
+        "Gunsmith",
+      ),
+    ).toContain("sidearm");
   });
 
   it("draws selected coats as one long garment with front tails and a back panel", () => {
     for (const setId of [
-      "wanderer", "ash-hunter", "brass-storm", "silent-machine", "moon-scar",
-      "powder", "cobalt", "blood-regent", "north-ranger", "ink-marshal", "white-squall",
+      "wanderer",
+      "ash-hunter",
+      "brass-storm",
+      "silent-machine",
+      "moon-scar",
+      "powder",
+      "cobalt",
+      "blood-regent",
+      "north-ranger",
+      "ink-marshal",
+      "white-squall",
     ]) {
       const markup = render({ chest: equipment("chest", setId, "epic") });
       expect(markup).toContain("longcoat-back");
@@ -258,18 +441,16 @@ describe("2D character illustration contracts", () => {
     expect(trueCape).not.toContain("longcoat-front-left");
 
     const wanderer = render({ chest: equipment("chest", "wanderer", "epic") });
-    expect(wanderer).toContain("L244 330");
-    expect(wanderer).toContain("L244 300 L236 330 H184 L176 300");
     expect(wanderer).toContain("longcoat-waist");
-    expect(wanderer).toContain("M173 312 H247");
-    expect(wanderer).toContain("M176 328 H207");
-    expect(wanderer).toContain("M244 328 H213");
-    expect(wanderer).toContain("C146 410 152 342 176 328 Z");
-    expect(wanderer).toContain("C274 410 268 342 244 328 Z");
-    expect(wanderer).toContain("L244 330 C268 342 279 405 292 468");
-    expect(wanderer).not.toContain("L244 330 L275 342");
-    expect(wanderer).toContain("Q210 505 167 493");
-    expect(wanderer).not.toContain("L216 359 L210 350 L204 359");
+    expect(wanderer.indexOf("longcoat-back")).toBeLessThan(
+      wanderer.indexOf("sprite-legs"),
+    );
+    expect(wanderer.indexOf("longcoat-front-left")).toBeGreaterThan(
+      wanderer.indexOf("sprite-legs"),
+    );
+    expect(wanderer.indexOf("longcoat-front-right")).toBeLessThan(
+      wanderer.indexOf("sprite-face"),
+    );
   });
 
   it("layers gloves over the chest while keeping leg equipment underneath it", () => {
@@ -288,7 +469,10 @@ describe("2D character illustration contracts", () => {
   });
 
   it("frames the full hood mantle in head equipment icons", () => {
-    const originalDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
+    const originalDocument = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "document",
+    );
     Object.defineProperty(globalThis, "document", {
       configurable: true,
       value: { createElement: () => fakeElement() },
@@ -305,19 +489,23 @@ describe("2D character illustration contracts", () => {
       expect(match).not.toBeNull();
 
       const [x, y, width, height] = match![1].split(/\s+/).map(Number);
-      expect(x).toBeLessThanOrEqual(157);
-      expect(y).toBeLessThanOrEqual(9);
-      expect(x + width).toBeGreaterThanOrEqual(263);
-      expect(y + height).toBeGreaterThanOrEqual(154);
+      expect(x).toBeLessThanOrEqual(9);
+      expect(y).toBeLessThanOrEqual(1);
+      expect(x + width).toBeGreaterThanOrEqual(27);
+      expect(y + height).toBeGreaterThanOrEqual(18);
       expect(icon.innerHTML).toContain("hood-mantle");
     } finally {
-      if (originalDocument) Object.defineProperty(globalThis, "document", originalDocument);
+      if (originalDocument)
+        Object.defineProperty(globalThis, "document", originalDocument);
       else delete (globalThis as { document?: Document }).document;
     }
   });
 
   it("keeps the collar visible in chest equipment icons", () => {
-    const originalDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
+    const originalDocument = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "document",
+    );
     Object.defineProperty(globalThis, "document", {
       configurable: true,
       value: { createElement: () => fakeElement() },
@@ -331,9 +519,10 @@ describe("2D character illustration contracts", () => {
         equipment("chest", "wanderer", "epic"),
       ) as unknown as FakeElement;
       expect(icon.innerHTML).toContain('class="armor-collar"');
-      expect(icon.innerHTML).toContain('viewBox="70 88 280 427"');
+      expect(icon.innerHTML).toContain('viewBox="6 13 24 19"');
     } finally {
-      if (originalDocument) Object.defineProperty(globalThis, "document", originalDocument);
+      if (originalDocument)
+        Object.defineProperty(globalThis, "document", originalDocument);
       else delete (globalThis as { document?: Document }).document;
     }
   });

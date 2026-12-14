@@ -1,16 +1,21 @@
-import { useMemo, type CSSProperties } from "react";
+import { heroFigure } from "../../artwork/HeroFigure";
+import { useMemo } from "react";
 import {
-  createEquipmentIcon,
-  renderCharacterIllustration,
+  equipmentIconMarkup,
+  fighterAppearance,
+  sprite,
+  spriteImage,
   type DollEquipmentState,
 } from "../../artwork/CharacterIllustration";
 import type {
+  EnemyProfile,
+  HeroProfile,
   EquipmentItem,
   EquipmentSlot,
   HeroAppearance,
   HeroClass,
 } from "../../../../../../gameplay/core/WorldTypes";
-import { rarityColors, visualClass } from "../../utils/model";
+import { equipmentIndex, rarityColors, visualClass } from "../../utils/model";
 
 export type EquipmentVisual = Pick<
   EquipmentItem,
@@ -41,15 +46,6 @@ function dollState(
   };
 }
 
-function styles(container: HTMLElement): CSSProperties {
-  return Object.fromEntries(
-    Array.from(container.style).map((key) => [
-      key,
-      container.style.getPropertyValue(key),
-    ]),
-  ) as CSSProperties;
-}
-
 export function EquipmentArt({
   item,
   slot,
@@ -63,16 +59,15 @@ export function EquipmentArt({
 }) {
   const state = item ? dollState(item, classId) : undefined;
   const signature = JSON.stringify(state);
-  const art = useMemo(() => {
-    const icon = createEquipmentIcon(slot, classId, className, state);
-    return { html: { __html: icon.innerHTML }, style: styles(icon) };
-  }, [slot, classId, signature]);
+  const art = useMemo(
+    () => ({ __html: equipmentIconMarkup(slot, classId, state) }),
+    [slot, classId, signature],
+  );
   return (
     <span
       className={className}
       data-slot={slot}
-      style={art.style}
-      dangerouslySetInnerHTML={art.html}
+      dangerouslySetInnerHTML={art}
     />
   );
 }
@@ -82,6 +77,9 @@ export function CharacterArt({
   items,
   appearance,
   className = "paper-doll",
+  portrait = false,
+  miniature = false,
+  compact = false,
   id,
 }: {
   classId: HeroClass;
@@ -89,23 +87,73 @@ export function CharacterArt({
   appearance: HeroAppearance;
   className?: string;
   id?: string;
+  portrait?: boolean;
+  miniature?: boolean;
+  compact?: boolean;
 }) {
   const slots = Object.fromEntries(
     items.map((item) => [item.slot, dollState(item, classId)]),
   );
   const signature = JSON.stringify(slots);
   const art = useMemo(() => {
-    const container = document.createElement("div");
-    renderCharacterIllustration(container, classId, slots, appearance);
-    return { html: { __html: container.innerHTML }, style: styles(container) };
-  }, [classId, signature, appearance.hairStyle, appearance.faceStyle]);
+    const markup =
+      portrait || miniature
+        ? sprite(classId, slots, appearance, portrait)
+        : heroFigure(classId, slots, appearance);
+    return portrait || compact
+      ? { children: <img alt="" draggable={false} src={spriteImage(markup)} /> }
+      : { dangerouslySetInnerHTML: { __html: markup } };
+  }, [
+    compact,
+    classId,
+    signature,
+    appearance.hairStyle,
+    appearance.faceStyle,
+    appearance.hairColor,
+    appearance.beardStyle,
+    appearance.eyeColor,
+    portrait,
+    miniature,
+  ]);
+  const Tag = portrait ? "span" : "div";
   return (
-    <div
+    <Tag
+      aria-hidden={portrait || compact || undefined}
       id={id}
       className={className}
       data-class={classId}
-      style={art.style}
-      dangerouslySetInnerHTML={art.html}
+      data-portrait={portrait ? classId : undefined}
+      {...art}
+    />
+  );
+}
+
+export function FighterArt({
+  fighter,
+  view = "portrait",
+}: {
+  fighter: HeroProfile | EnemyProfile;
+  view?: "portrait" | "arena" | "dossier" | "visitor";
+}) {
+  const appearance =
+    "appearance" in fighter
+      ? fighter.appearance
+      : fighterAppearance(fighter.id);
+  const classes = {
+    portrait: "class-art",
+    arena: "class-art full-body",
+    dossier: "rival-figure",
+    visitor: "place-sprite",
+  };
+  return (
+    <CharacterArt
+      className={classes[view]}
+      classId={fighter.classId}
+      appearance={appearance}
+      items={equipmentIndex(fighter).equipped}
+      portrait={view === "portrait"}
+      miniature={view === "arena"}
+      compact={view === "visitor"}
     />
   );
 }

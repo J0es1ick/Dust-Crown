@@ -53,6 +53,22 @@ describe("React equipment list selectors", () => {
     ).toEqual(["none"]);
   });
 
+  it("searches visible relic names together with the slot filter", () => {
+    const items = [
+      item("first", { slot: "head", relicName: "Свет в горах" }),
+      item("second", { slot: "feet", name: "Свет в горах" }),
+    ];
+    expect(
+      filteredInventory(items, {
+        slot: "head",
+        set: "all",
+        rarity: "all",
+        order: "newest",
+        query: " ГОрАх ",
+      }),
+    ).toEqual([items[0]]);
+  });
+
   it("keeps all entries reachable while bounding rendered rows", () => {
     const items = Array.from({ length: 143 }, (_, index) =>
       item(String(index)),

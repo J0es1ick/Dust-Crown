@@ -4,6 +4,7 @@ import type {
   EquipmentSlot,
   HeroClass,
   HeroProfile,
+  EnemyProfile,
   Rarity,
   Stats,
 } from "../../../../../gameplay/core/WorldTypes";
@@ -84,11 +85,13 @@ export function isProtected(item: Pick<EquipmentItem, "templateId">): boolean {
   return Boolean(itemTemplates.get(item.templateId)?.exclusiveToElite);
 }
 
-export function equipmentIndex(hero: HeroProfile) {
-  const byId = new Map(hero.inventory.map((item) => [item.id, item]));
-  const equippedIds = new Set(Object.values(hero.equipped));
+export function equipmentIndex(fighter: HeroProfile | EnemyProfile) {
+  const inventory =
+    "inventory" in fighter ? fighter.inventory : fighter.equipment;
+  const byId = new Map(inventory.map((item) => [item.id, item]));
+  const equippedIds = new Set(Object.values(fighter.equipped));
   const equipped = equipmentSlots.flatMap((slot) => {
-    const id = hero.equipped[slot];
+    const id = fighter.equipped[slot];
     const item = id ? byId.get(id) : undefined;
     return item ? [item] : [];
   });
@@ -96,6 +99,7 @@ export function equipmentIndex(hero: HeroProfile) {
 }
 
 export interface InventoryFilters {
+  query?: string;
   slot: EquipmentSlot | "all";
   set: string;
   rarity: Rarity | "all";
@@ -106,8 +110,10 @@ export function filteredInventory(
   items: readonly EquipmentItem[],
   filters: InventoryFilters,
 ): EquipmentItem[] {
+  const query = filters.query?.trim().toLocaleLowerCase("ru-RU");
   const result = items.filter(
     (item) =>
+      (!query || itemName(item).toLocaleLowerCase("ru-RU").includes(query)) &&
       (filters.slot === "all" || item.slot === filters.slot) &&
       (filters.rarity === "all" || item.rarity === filters.rarity) &&
       (filters.set === "all" ||
