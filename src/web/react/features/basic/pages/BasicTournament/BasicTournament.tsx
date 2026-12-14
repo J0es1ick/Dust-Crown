@@ -1,3 +1,4 @@
+import { Courtyard, Company } from "../../../../shared/ui/Courtyard";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Game, type TurnReport } from "../../../../../../gameplay/core/Game";
 import {
@@ -142,13 +143,17 @@ export function BasicTournament({ onExit }: { onExit: () => void }) {
 
   return (
     <main className="basic-shell react-basic-shell" id="basic-shell">
+      <Courtyard place="arena" />
       <header className="basic-header">
+        <Courtyard>
+          <Company members={["Monk", "Knight", "Swordsman"]} />
+        </Courtyard>
         <div>
-          <p className="eyebrow">ПОШАГОВАЯ МОДЕЛЬ · TYPESCRIPT</p>
+          <p className="eyebrow">АРЕНА · ОТДЕЛЬНЫЙ РЕЖИМ</p>
           <h1>Базовый турнир</h1>
           <p>
-            Создавайте участников, разыгрывайте турнирную сетку и наблюдайте за
-            вызовами методов во время каждого хода.
+            Соберите бойцов, выберите арену и разыграйте кубок по ходам или в
+            автобое.
           </p>
         </div>
         <div className="basic-head-actions">
@@ -179,23 +184,6 @@ export function BasicTournament({ onExit }: { onExit: () => void }) {
           </button>
         </div>
       </header>
-      <section
-        className="basic-patterns paper-panel"
-        aria-label="Последовательность механизмов"
-      >
-        {[
-          ["Simple Factory", "PlayerFactory создаёт конкретный подкласс"],
-          ["Template Method", "Player.attack() задаёт общий порядок хода"],
-          ["Polymorphism", "Класс переопределяет часть поведения"],
-          ["Strategy", "IArena изменяет итоговый урон"],
-        ].map(([name, description], index) => (
-          <article key={name}>
-            <b>0{index + 1}</b>
-            <strong>{name}</strong>
-            <small>{description}</small>
-          </article>
-        ))}
-      </section>
       <div className="basic-workbench">
         <BasicRoster
           players={players}
@@ -211,13 +199,13 @@ export function BasicTournament({ onExit }: { onExit: () => void }) {
           playerCount={players.length}
           arena={arena}
           automatic={automatic}
+          speed={delay}
           matches={matches}
           onArenaChange={setArena}
           onStart={start}
           onStep={step}
           onToggleAutomatic={() => setAutomatic((value) => !value)}
         />
-        <BasicInspector created={created} report={report} />
       </div>
       {settingsOpen && (
         <Modal
@@ -235,8 +223,29 @@ export function BasicTournament({ onExit }: { onExit: () => void }) {
           </div>
         </Modal>
       )}
-      <BasicClassManual samples={samples} />
-      <BasicChronicle logs={logs} onClear={() => setLogs([])} />
+      <details className="basic-explanation">
+        <summary>Как устроен турнир</summary>
+        <section
+          className="basic-patterns paper-panel"
+          aria-label="Последовательность механизмов"
+        >
+          {[
+            ["Simple Factory", "PlayerFactory создаёт конкретный подкласс"],
+            ["Template Method", "Player.attack() задаёт общий порядок хода"],
+            ["Polymorphism", "Класс переопределяет часть поведения"],
+            ["Strategy", "IArena изменяет итоговый урон"],
+          ].map(([name, description], index) => (
+            <article key={name}>
+              <b>0{index + 1}</b>
+              <strong>{name}</strong>
+              <small>{description}</small>
+            </article>
+          ))}
+        </section>
+        <BasicInspector created={created} report={report} />
+        <BasicClassManual samples={samples} />
+        <BasicChronicle logs={logs} onClear={() => setLogs([])} />
+      </details>
     </main>
   );
 }

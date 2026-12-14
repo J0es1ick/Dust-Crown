@@ -1,3 +1,5 @@
+import { ArenaScene } from "../../../../shared/ui/ArenaScene";
+import { Icon } from "../../../../shared/ui/Emblem";
 import type { Player } from "../../../../../../abstract/Player";
 import type { Game } from "../../../../../../gameplay/core/Game";
 import type { PlayerClass } from "../../../../../../factories/PlayerFactory";
@@ -21,12 +23,13 @@ function Fighter({
 }) {
   return (
     <article>
+      {!fighter && <Icon name="hero" size={60} />}
       <small>БОЕЦ {prefix === "first" ? "I" : "II"}</small>
       <h3 id={`basic-${prefix}`}>{fighter?.name ?? "—"}</h3>
       <p>
         {fighter
-          ? `${BASIC_CLASS_LABELS[fighter.className as PlayerClass]} · ${fighter.weapon.name} · ${fighter.mechanic.method}`
-          : "Метод ещё не вызван"}
+          ? `${BASIC_CLASS_LABELS[fighter.className as PlayerClass]} · ${fighter.weapon.name}`
+          : "В ожидании жеребьёвки"}
       </p>
       <div className="basic-health">
         <i
@@ -39,8 +42,8 @@ function Fighter({
       </div>
       <footer>
         {fighter
-          ? `HP ${Math.ceil(fighter.health)} / ${fighter.initialHealth} · STR ${fighter.strength}`
-          : "HP 0 · STR 0"}
+          ? `HP ${Math.ceil(fighter.health)} / ${fighter.initialHealth} · Сила ${fighter.strength}`
+          : "Место свободно"}
       </footer>
     </article>
   );
@@ -51,6 +54,7 @@ export function BasicArenaBoard({
   playerCount,
   arena,
   automatic,
+  speed,
   matches,
   onArenaChange,
   onStart,
@@ -61,6 +65,7 @@ export function BasicArenaBoard({
   playerCount: number;
   arena: string;
   automatic: boolean;
+  speed: number;
   matches: readonly BasicMatchEntry[];
   onArenaChange: (value: string) => void;
   onStart: () => void;
@@ -69,16 +74,18 @@ export function BasicArenaBoard({
 }) {
   const running = game?.state === "battle";
   const finished = game?.state === "finished";
+  const [left, right] = game?.battleFighters ?? [];
+  const report = game?.lastTurnReport;
   return (
     <section className="paper-panel basic-arena-board">
       <header>
         <div>
           <p className="eyebrow">
             {finished
-              ? "B · ТУРНИР ЗАВЕРШЁН"
+              ? "ТУРНИР ЗАВЕРШЁН"
               : running
-                ? `B · РАУНД ${game!.round}`
-                : "B · СОСТОЯНИЕ ТУРНИРА"}
+                ? `РАУНД ${game!.round}`
+                : "АРЕНА"}
           </p>
           <h2 id="basic-status">
             {finished
@@ -98,6 +105,22 @@ export function BasicArenaBoard({
           ХОД {String(game?.turn ?? 0).padStart(3, "0")}
         </span>
       </header>
+      {left && right && (
+        <ArenaScene
+          left={left.className as PlayerClass}
+          right={right.className as PlayerClass}
+          speed={speed}
+          action={
+            report && !report.skipped && !report.battleFinished
+              ? {
+                  turn: game!.turn,
+                  from: report.attacker === left ? "left" : "right",
+                  damage: report.damage,
+                }
+              : undefined
+          }
+        />
+      )}
       <div className="basic-versus">
         <Fighter fighter={game?.battleFighters[0]} prefix="first" />
         <b>VS</b>

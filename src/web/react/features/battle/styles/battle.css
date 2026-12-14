@@ -44,7 +44,7 @@
   margin: 0;
   color: #b8ad99;
   font:
-    12px "Courier New",
+    12px var(--ui-font),
     monospace;
 }
 .battle-title h2 {
@@ -64,7 +64,7 @@
   margin-bottom: 8px;
   color: var(--text-soft, #5c5549);
   font:
-    9px "Courier New",
+    9px var(--ui-font),
     monospace;
 }
 .bracket-strip {
@@ -95,7 +95,7 @@
 .bracket-strip small {
   color: var(--muted);
   font:
-    10px "Courier New",
+    10px var(--ui-font),
     monospace;
 }
 .bracket-strip span {
@@ -104,7 +104,7 @@
 }
 .bracket-strip strong {
   font:
-    700 10px "Inter Tight",
+    700 10px var(--ui-font),
     sans-serif;
 }
 .battle-controls {
@@ -123,7 +123,7 @@
   gap: 9px;
   color: #d8cfbd;
   font:
-    12px "Courier New",
+    12px var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
@@ -164,7 +164,7 @@
 .combatant-role {
   color: var(--text-danger, var(--red));
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
 }
 .combatant h3 {
@@ -195,7 +195,7 @@
 }
 .combatant strong {
   font:
-    12px "Courier New",
+    12px var(--ui-font),
     monospace;
 }
 .bracket-strip article.pending-match:not(.live-match) {
@@ -214,7 +214,7 @@
   border-top: 1px dotted var(--border-muted, #b8ae9b);
   color: var(--text-soft, #625c50);
   font:
-    11px/1.35 "Courier New",
+    11px/1.35 var(--ui-font),
     monospace;
 }
 .battle-runtime[hidden] {
@@ -239,7 +239,7 @@
   color: #fff;
   background: var(--red);
   font:
-    9px "Courier New",
+    9px var(--ui-font),
     monospace;
 }
 .battle-action b {
@@ -248,7 +248,7 @@
   margin: 17px 0 8px;
   overflow-wrap: anywhere;
   font:
-    700 17px/1.2 "Inter Tight",
+    700 17px/1.2 var(--ui-font),
     sans-serif;
 }
 .battle-action p {
@@ -274,7 +274,7 @@
   border-bottom: 1px dotted var(--border-muted, #c2b8a6);
   color: var(--text-soft, #625c50);
   font:
-    11px/1.35 "Courier New",
+    11px/1.35 var(--ui-font),
     monospace;
 }
 .battle-log p.critical {
@@ -297,7 +297,7 @@
   margin-bottom: 7px;
   color: var(--text-soft, #625b4e);
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -314,7 +314,7 @@
   color: var(--text-soft, #625c50);
   background: var(--surface-raised, #eee8dc);
   font:
-    11px/1.25 "Courier New",
+    11px/1.25 var(--ui-font),
     monospace;
   overflow-wrap: anywhere;
   transition:
@@ -343,7 +343,7 @@
 }
 .battle-skill.used {
   color: #f5eddd;
-  background: #3a352d;
+  background: #2c3b4f;
   transform: translateY(-2px);
   box-shadow: 2px 2px 0 var(--yellow);
 }
@@ -363,7 +363,7 @@
   padding: 17px 20px;
   border-top: 1px solid var(--border-muted, #8e8472);
   color: #e9e1d0;
-  background: #373229;
+  background: #1d2b3c;
 }
 .battle-result h3 {
   margin: 0 0 4px;
@@ -393,7 +393,7 @@
   margin-top: 13px;
   padding: 11px;
   border: 1px solid var(--border-muted, #777061);
-  background: #2d2923;
+  background: #19293b;
 }
 .battle-feature-changes h4 {
   margin: 0 0 8px;
@@ -408,14 +408,14 @@
 .battle-feature-change {
   padding: 9px 10px;
   border-left: 4px solid var(--green);
-  background: #403a31;
+  background: #2c3b4f;
 }
 .battle-feature-change.negative,
 .battle-feature-change.adaptation {
   border-left-color: #bd6658;
 }
 .battle-feature-change.adaptation {
-  background: #493830;
+  background: #49303a;
 }
 .battle-feature-change.adaptation small {
   color: #deb0a2;
@@ -425,9 +425,9 @@
   display: block;
 }
 .battle-feature-change small {
-  color: #baaf9d;
+  color: #c0cddd;
   font:
-    11px/1.3 "Courier New",
+    11px/1.3 var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
@@ -450,14 +450,14 @@
   padding: 3px 6px;
   border: 1px solid currentColor;
   font:
-    700 11px "Courier New",
+    700 11px var(--ui-font),
     monospace;
 }
 .battle-feature-stats .positive {
   color: #a9c6a2;
 }
 .battle-feature-stats .negative {
-  color: var(--text-danger, #e49786);
+  color: #ffb5a2;
 }
 .battle-result-actions {
   display: flex;

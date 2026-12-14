@@ -1,3 +1,4 @@
+import { FighterArt } from "../src/web/react/features/equipment/components/Artwork/Artwork";
 import { act, cleanup, fireEvent, render } from "@testing-library/react/pure";
 import { WorldGame } from "../src/gameplay/core/WorldGame";
 import { ARENAS } from "../src/catalogs/WorldCatalog";
@@ -97,6 +98,60 @@ describe("interactive React battle screens", () => {
     jest.spyOn(store, "checkpoint").mockImplementation(() => undefined);
     return store;
   }
+
+  test("rival portraits and arena models follow equipped slots even for mixed sets", () => {
+    const game = WorldGame.create("Duel", "Knight", 93201);
+    const pending = game.beginDuel();
+    const enemy = pending.enemy;
+    const base = game.save.hero.inventory[0];
+    const chest = {
+      ...base,
+      slot: "chest" as const,
+      id: "coat",
+      name: "Rival Coat",
+      setId: "wanderer",
+    };
+    const other = {
+      ...chest,
+      id: "robe",
+      name: "Spare Robe",
+      setId: "faction-ledger",
+    };
+    const helm = {
+      ...base,
+      slot: "head" as const,
+      id: "helm",
+      name: "Rival Helm",
+      setId: "argent",
+    };
+    enemy.equipment = [chest, other, helm];
+    enemy.equipped = { chest: chest.id, head: helm.id };
+    const store = storeFor(game);
+    const view = render(
+      <GameProvider store={store}>
+        <BattleDialog />
+      </GameProvider>,
+    );
+    const titles = Array.from(
+      document.querySelectorAll(".arena-side.right .doll-slot title"),
+      (el) => el.textContent,
+    );
+    expect(titles).toEqual([chest.name, helm.name]);
+    view.unmount();
+    const portrait = render(<FighterArt fighter={enemy} />);
+    const image = () =>
+      decodeURIComponent(
+        portrait.container.querySelector("img")!.getAttribute("src")!,
+      );
+    expect(image()).toContain(chest.name);
+    expect(image()).toContain(helm.name);
+    expect(image()).not.toContain(other.name);
+    enemy.equipped = { chest: other.id };
+    portrait.rerender(<FighterArt fighter={enemy} />);
+    expect(image()).toContain(other.name);
+    expect(image()).not.toContain(chest.name);
+    expect(image()).not.toContain(helm.name);
+  });
 
   test("manual actions keep the fighter DOM and checkpoint only the battle", () => {
     const game = WorldGame.create("Ручной ход", "Knight", 93201);

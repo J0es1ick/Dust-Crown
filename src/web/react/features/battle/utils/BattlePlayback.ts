@@ -53,6 +53,9 @@ export class BattlePlayback {
   public get snapshot() {
     return this.pending.session;
   }
+  public get enemy() {
+    return this.pending.enemy;
+  }
   public get tournament() {
     return this.pending.tournament;
   }

@@ -61,7 +61,7 @@
 .react-dungeon-dialog .expedition-shrine-option :is(p, span),
 .react-dungeon-dialog .expedition-merchant-option :is(p, span) {
   font:
-    14px/1.5 "Inter",
+    14px/1.5 var(--ui-font),
     sans-serif;
 }
 

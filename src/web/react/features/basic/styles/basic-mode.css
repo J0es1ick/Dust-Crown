@@ -40,7 +40,7 @@
   max-width: 220px;
   color: var(--muted);
   font:
-    10px/1.35 "Courier New",
+    10px/1.35 var(--ui-font),
     monospace;
   text-align: right;
 }
@@ -68,13 +68,13 @@
 .basic-patterns b {
   color: var(--text-danger, var(--red));
   font:
-    10px "Courier New",
+    10px var(--ui-font),
     monospace;
 }
 .basic-patterns strong {
   margin: 8px 0 4px;
   font:
-    700 13px "Inter Tight",
+    700 13px var(--ui-font),
     sans-serif;
 }
 .basic-patterns small {
@@ -116,7 +116,7 @@
 #basic-match {
   color: var(--text-danger, var(--red));
   font:
-    700 11px "Courier New",
+    700 11px var(--ui-font),
     monospace;
 }
 .basic-random-loader {
@@ -133,7 +133,7 @@
   gap: 5px;
   color: var(--muted);
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
 }
 .basic-random-loader select,
@@ -195,7 +195,7 @@
   justify-content: space-between;
   padding: 14px 2px;
   font:
-    700 10px "Courier New",
+    700 10px var(--ui-font),
     monospace;
   list-style: none;
 }
@@ -249,7 +249,7 @@
 .basic-versus article small {
   color: var(--text-danger, var(--red));
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
 }
 .basic-versus h3 {
@@ -267,7 +267,7 @@
   margin-top: 8px;
   color: var(--muted);
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
 }
 .basic-versus > b {
@@ -314,7 +314,7 @@
   padding: 14px;
   border: 1px solid var(--border-muted, #768469);
   background: var(--surface-base, #cad8b9);
-  font-family: "Courier New", monospace;
+  font-family: var(--ui-font), monospace;
 }
 .basic-factory-trace small,
 .basic-factory-trace strong,
@@ -363,7 +363,7 @@
 #basic-trace b {
   color: var(--muted);
   font:
-    10px "Courier New",
+    10px var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
@@ -385,7 +385,7 @@
   border-top: 1px solid var(--border-muted, #aaa08d);
   color: var(--muted);
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
 }
 .basic-trace-legend span {
@@ -433,7 +433,7 @@
 #basic-class-manual code {
   color: var(--text-danger, var(--red));
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
 }
 #basic-class-manual h3 {
@@ -475,7 +475,7 @@
   border-bottom: 1px dotted var(--border-muted, #94a386);
   color: var(--text-soft, #42523b);
   font:
-    9px/1.4 "Courier New",
+    9px/1.4 var(--ui-font),
     monospace;
 }
 .basic-log p:nth-child(even) {
@@ -488,4 +488,182 @@
 .basic-log p.result {
   color: var(--text-danger, var(--red));
   font-weight: bold;
+}
+
+.react-basic-shell .basic-header {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff0d6;
+  background: #102131;
+  border: 0;
+  border-radius: 18px;
+  padding: clamp(18px, 3vw, 40px);
+  align-items: center;
+}
+
+.react-basic-shell .basic-header h1 {
+  font: 700 clamp(28px, 3.8vw, 52px)/1.1 var(--display-font);
+  letter-spacing: -0.02em;
+}
+.react-basic-shell .basic-header .eyebrow {
+  color: #eec381;
+}
+.react-basic-shell .basic-header p:last-child {
+  font-size: 14px;
+  color: #e3eaf0;
+}
+.react-basic-shell .basic-head-actions > span {
+  font-size: 13px;
+  color: white;
+  text-shadow: 0 1px 5px #000;
+}
+.react-basic-shell .basic-workbench {
+  grid-template-columns: minmax(300px, 0.43fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.react-basic-shell .paper-panel {
+  border-radius: 15px;
+  box-shadow: var(--elevation);
+}
+.react-basic-shell .basic-roster-row:has(.class-art) {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 2px 12px;
+}
+.basic-roster-row .class-art {
+  grid-row: span 2;
+  border-radius: 50%;
+}
+.react-basic-shell .basic-roster-row strong {
+  font-size: 14px;
+}
+.react-basic-shell .basic-roster-row small {
+  font-size: 12px;
+}
+.react-basic-shell .basic-versus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
+  align-items: stretch;
+}
+.react-basic-shell .basic-versus article {
+  border-radius: 14px;
+  min-width: 0;
+  background: var(--surface-base);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  padding: 18px;
+}
+.react-basic-shell .basic-versus svg {
+  margin: 0 auto 14px;
+  width: min(124px, 75%);
+  height: auto;
+  color: var(--muted);
+  border-radius: 50%;
+}
+.react-basic-shell .basic-versus > b {
+  align-self: center;
+  text-align: center;
+  font-size: 20px;
+}
+.react-basic-shell .basic-versus h3 {
+  font: 700 clamp(24px, 2.4vw, 36px)/1.1 var(--display-font);
+  margin: 7px 0;
+}
+.react-basic-shell .basic-versus p {
+  margin-bottom: auto;
+  padding-bottom: 14px;
+  font-size: 13px;
+}
+.basic-health {
+  border-radius: 20px;
+  overflow: hidden;
+}
+.react-basic-shell .basic-control-deck {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+}
+.react-basic-shell .basic-control-deck button {
+  min-height: 44px;
+}
+.react-basic-shell .basic-control-deck select,
+.react-basic-shell .basic-random-loader select {
+  width: 100%;
+  border-radius: 9px;
+  font-size: 14px;
+  height: 44px;
+}
+.basic-explanation {
+  max-width: 1500px;
+  margin: 20px auto;
+}
+.basic-explanation > summary {
+  cursor: pointer;
+  padding: 16px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--surface-raised);
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+@media (max-width: 900px) {
+  .react-basic-shell .basic-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .react-basic-shell .basic-header {
+    display: grid;
+    gap: 15px;
+  }
+  .react-basic-shell .basic-head-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .react-basic-shell .basic-head-actions > span {
+    display: none;
+  }
+  .react-basic-shell .basic-inspector {
+    grid-column: auto;
+  }
+}
+@media (max-width: 600px) {
+  .react-basic-shell {
+    padding: 12px;
+  }
+  .react-basic-shell .basic-versus {
+    gap: 7px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .react-basic-shell .basic-versus > b {
+    display: none;
+  }
+  .react-basic-shell .basic-versus article {
+    padding: 10px 6px;
+  }
+  .react-basic-shell .basic-control-deck button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .react-basic-shell .basic-control-deck label,
+  .react-basic-shell .basic-control-deck small {
+    grid-column: span 2;
+  }
+  .react-basic-shell .basic-control-deck #basic-create {
+    grid-column: span 2;
+  }
+}
+
+.basic-arena-board .arena-scene {
+  height: clamp(128px, 18vh, 194px);
+  margin-block: 12px;
+}
+.basic-arena-board .arena-scene + .basic-versus {
+  min-height: 0;
+  padding: 0 0 16px;
+  gap: 6px;
+}
+.basic-arena-board .arena-scene + .basic-versus article {
+  min-height: 0;
+  padding: 12px;
 }

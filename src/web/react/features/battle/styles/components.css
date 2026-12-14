@@ -239,7 +239,9 @@
 }
 
 .react-battle-dialog .battle-stage {
-  grid-template-columns: minmax(0, 1fr) minmax(160px, 0.85fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(268px, 1.65fr) minmax(0, 1fr);
+  grid-template-areas: "hero scene enemy" "hero action enemy";
+  grid-template-rows: 166px 134px;
   align-items: stretch;
   min-height: 230px;
   gap: 16px;
@@ -250,7 +252,7 @@
 .react-battle-dialog .combatant {
   padding: 18px;
   box-shadow: none;
-  height: 300px;
+  height: 100%;
   overflow-y: auto;
   scrollbar-gutter: stable;
 }
@@ -283,7 +285,7 @@
 .react-battle-dialog .battle-runtime {
   min-height: 44px;
   font:
-    13px/1.45 "Inter",
+    13px/1.45 var(--ui-font),
     sans-serif;
   overflow-wrap: anywhere;
 }
@@ -293,12 +295,24 @@
   font-size: 13px;
 }
 
+.react-battle-dialog .hero-combatant {
+  grid-area: hero;
+}
+.react-battle-dialog .enemy-combatant {
+  grid-area: enemy;
+}
+.react-battle-dialog .arena-scene {
+  grid-area: scene;
+  height: 100%;
+}
 .react-battle-dialog .battle-action {
+  grid-area: action;
+  overflow-y: auto;
   display: flex;
   min-width: 0;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
 }
 
 .react-battle-dialog .battle-action > span {
@@ -307,14 +321,14 @@
 
 .react-battle-dialog .battle-action b {
   max-width: 100%;
-  margin: 12px 0 8px;
+  margin: 5px 0 4px;
   font-size: 21px;
   line-height: 1.2;
   text-wrap: balance;
 }
 
 .react-battle-dialog .battle-action p {
-  max-width: 30ch;
+  max-width: 44ch;
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
@@ -341,7 +355,7 @@
   min-height: 34px;
   padding: 7px 9px;
   font:
-    13px/1.4 "Inter",
+    13px/1.4 var(--ui-font),
     sans-serif;
   text-align: left;
 }
@@ -411,7 +425,7 @@
 .react-battle-log-details .battle-log p {
   padding: 8px 0;
   font:
-    13px/1.55 "Inter",
+    13px/1.55 var(--ui-font),
     sans-serif;
   overflow-wrap: anywhere;
 }
@@ -433,7 +447,7 @@
 .react-battle-dialog .battle-controls label {
   color: #dbcdb5;
   font:
-    13px/1.4 "Inter",
+    13px/1.4 var(--ui-font),
     sans-serif;
   text-transform: none;
 }
@@ -548,15 +562,15 @@
     padding: 14px;
   }
   .react-battle-dialog .battle-stage {
+    grid-template-areas: "scene scene" "hero enemy" "action action";
+    grid-template-rows: 134px auto 116px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     min-height: 0;
     padding: 14px;
     gap: 12px;
   }
   .react-battle-dialog .battle-action {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    height: 150px;
+    height: 116px;
     overflow-y: auto;
     scrollbar-gutter: stable;
   }
@@ -610,4 +624,196 @@
   font-size: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.react-battle-dialog .react-modal-heading {
+  background: linear-gradient(110deg, #0e1a27, #1a3244);
+  border: 0;
+}
+.react-battle-dialog .react-modal-heading .eyebrow {
+  color: #edc487;
+}
+.react-battle-dialog .react-modal-heading .modal-close {
+  color: #eee4d0;
+}
+.react-battle-dialog .battle-stage {
+  background:
+    radial-gradient(ellipse at 50% 150%, var(--surface-warm), transparent 80%),
+    var(--paper);
+}
+.react-battle-dialog .combatant {
+  border-radius: 15px;
+  box-shadow: var(--elevation);
+  background: var(--paper-light);
+  scrollbar-width: thin;
+}
+
+.react-battle-dialog .combatant-role {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+}
+.react-battle-dialog .hero-combatant .combatant-role {
+  color: var(--text-positive);
+}
+.react-battle-dialog .combatant p {
+  font-size: 13px;
+}
+.react-battle-dialog .combatant .battle-health {
+  clear: both;
+  border: 0;
+  background: var(--surface-inset);
+}
+.react-battle-dialog .battle-health i,
+.basic-health i {
+  background: linear-gradient(90deg, #217867, #4bbe99);
+}
+.react-battle-dialog .enemy-combatant .battle-health i,
+.basic-versus article:last-child .basic-health i {
+  background: linear-gradient(90deg, #b24438, #e07a60);
+}
+.battle-resource-meter i {
+  background: #d7a455;
+}
+.react-battle-dialog .battle-impact span {
+  border-radius: 9px;
+  box-shadow: 0 4px 16px var(--shadow);
+}
+.react-battle-dialog .combatant.hit {
+  background: var(--surface-danger);
+}
+.react-battle-dialog .battle-action > span {
+  border-radius: 20px;
+  padding: 5px 13px;
+  background: var(--surface-warm);
+  color: var(--text-warm);
+  font-weight: 750;
+}
+.react-battle-dialog .battle-action b {
+  font: 700 23px/1.1 var(--display-font);
+}
+.react-battle-dialog .battle-skill {
+  border-radius: 9px;
+  min-height: 40px;
+}
+.react-battle-dialog button.battle-skill.ready:hover {
+  box-shadow: 0 4px 12px var(--shadow);
+  transform: translateY(-2px);
+}
+.react-battle-dialog .battle-controls .button {
+  border-radius: 9px;
+}
+.react-battle-dialog .battle-controls label {
+  color: #e9eff4;
+}
+.react-battle-dialog .battle-controls select {
+  background: #243647;
+  color: #fff4db;
+  border-color: #516272;
+  border-radius: 8px;
+}
+.react-battle-dialog .react-modal-footer {
+  border: 0;
+  background: #112030;
+}
+@media (max-width: 900px) {
+  .react-battle-dialog .combatant {
+    text-align: center;
+  }
+
+  .react-battle-dialog .combatant p,
+  .react-battle-dialog .battle-runtime {
+    font-size: 12px;
+  }
+
+  .react-battle-dialog .combatant .combatant-role {
+    font-size: 10px;
+  }
+  .react-battle-dialog .battle-action b {
+    font-size: 18px;
+    margin: 6px 0;
+  }
+}
+@media (max-width: 700px) {
+  .react-battle-dialog .battle-stage {
+    gap: 9px;
+    padding: 10px;
+  }
+  .react-battle-dialog .battle-action {
+    height: 116px;
+    scrollbar-gutter: auto;
+    justify-content: safe center;
+  }
+  .react-battle-dialog .battle-action p {
+    font-size: 13px;
+  }
+  .react-battle-dialog .react-modal-footer {
+    padding: 10px 12px;
+  }
+  .react-battle-dialog .battle-controls {
+    gap: 6px;
+  }
+}
+
+.react-battle-dialog .combatant {
+  padding: 18px 14px;
+  scrollbar-gutter: auto;
+}
+.react-battle-dialog .combatant h3 {
+  margin: 2px 0;
+  font: 800 18px/1.2 var(--ui-font);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.react-battle-dialog .combatant .battle-health {
+  margin: 8px 0 2px;
+  height: 9px;
+}
+.react-battle-dialog .combatant .battle-runtime {
+  margin-top: 5px;
+  padding-top: 5px;
+}
+.react-battle-dialog .battle-controls .plain-button {
+  border-color: #54687f;
+  background: #24374a;
+}
+.react-battle-dialog .battle-controls .plain-button:hover:not(:disabled) {
+  background: #354a60;
+  color: #ffdc95;
+}
+.react-battle-dialog .combatant.acting {
+  transform: none;
+}
+@media (max-width: 700px) {
+  .react-battle-dialog .combatant {
+    padding: 8px;
+    height: 212px;
+  }
+  .react-battle-dialog .combatant h3 {
+    min-height: 2.4em;
+    display: grid;
+    align-content: center;
+    font-size: 15px;
+  }
+
+  .react-battle-dialog .battle-controls .plain-button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .react-battle-dialog .battle-controls label {
+    grid-column: 1;
+    display: grid;
+    gap: 4px;
+  }
+  .react-battle-dialog .battle-controls select {
+    max-width: 100%;
+    min-height: 36px;
+    width: 100%;
+  }
+  .react-battle-dialog .battle-controls .button {
+    padding-inline: 7px;
+  }
+  .react-battle-dialog .battle-action p {
+    line-height: 1.35;
+  }
 }

@@ -1,3 +1,5 @@
+import { ArenaScene } from "../../../../shared/ui/ArenaScene";
+import { FighterArt } from "../../../equipment/components/Artwork/Artwork";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TOURNAMENT_RULES } from "../../../../../../catalogs/WorldExpansionCatalog";
 import type { BattleAction } from "../../../../../../gameplay/combat/AdvancedBattle";
@@ -45,6 +47,7 @@ export function BattleDialog() {
   } = useGame();
   const [playback] = useState(() => new BattlePlayback(game));
   const [tick, setTick] = useState(0);
+  const initialTurn = useRef(playback.turn);
   const preferences = useUiPreferences();
   const speed = preferences.battleSpeed;
   const manual = game.save.hero.combatMode === "manual";
@@ -389,6 +392,24 @@ export function BattleDialog() {
       />
       <div className="battle-stage" ref={stageElement}>
         <CombatantCard side="hero" fighter={snapshot.hero} turn={turn} />
+        <ArenaScene
+          left={snapshot.hero.classId}
+          right={snapshot.enemy.classId}
+          speed={speed}
+          action={
+            turn && turn !== initialTurn.current && !skipping
+              ? {
+                  turn: turn.turn,
+                  from: turn.actorId === snapshot.hero.id ? "left" : "right",
+                  damage: turn.damage,
+                  critical: turn.critical,
+                  healing: turn.healing,
+                }
+              : undefined
+          }
+          actor={<FighterArt fighter={game.save.hero} view="arena" />}
+          opponent={<FighterArt fighter={playback.enemy} view="arena" />}
+        />
         <div
           className="battle-action"
           tabIndex={0}

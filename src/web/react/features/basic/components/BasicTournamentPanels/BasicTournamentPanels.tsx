@@ -1,3 +1,4 @@
+import { Portrait } from "../../../../shared/ui/Emblem";
 import type { Player } from "../../../../../../abstract/Player";
 import type { Game, TurnReport } from "../../../../../../gameplay/core/Game";
 import type {
@@ -37,7 +38,7 @@ export function BasicRoster({
     <aside className="paper-panel basic-roster">
       <header>
         <div>
-          <p className="eyebrow">A · ВХОДНЫЕ ДАННЫЕ</p>
+          <p className="eyebrow">ПОДГОТОВКА</p>
           <h2>Участники</h2>
         </div>
         <span>{String(players.length).padStart(2, "0")}</span>
@@ -82,12 +83,12 @@ export function BasicRoster({
               key={index}
               className={`basic-roster-row${eliminated.has(fighter) ? " eliminated" : ""}${running && game?.battleFighters.includes(fighter) ? " active" : ""}`}
             >
+              <Portrait id={fighter.className as PlayerClass} />
               <strong>{fighter.name}</strong>
               <small>
                 {BASIC_CLASS_LABELS[fighter.className as PlayerClass]} · ур.{" "}
                 {fighter.level}
               </small>
-              <code>{fighter.mechanic.method}</code>
             </div>
           ))
         ) : (
