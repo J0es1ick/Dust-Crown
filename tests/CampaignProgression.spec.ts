@@ -53,14 +53,9 @@ describe("Classic campaign discovery", () => {
     const available = (page: WorldPageId) =>
       isWorldPageAvailable(page, (id) => game.isFeatureUnlocked(id), game.save);
     expect(available("hero")).toBe(true);
+    expect(available("leaders")).toBe(true);
     expect(available("settings")).toBe(true);
-    for (const page of [
-      "shop",
-      "arsenal",
-      "skills",
-      "chronicle",
-      "leaders",
-    ] as const)
+    for (const page of ["shop", "arsenal", "skills", "chronicle"] as const)
       expect(available(page)).toBe(false);
     for (const [stage, pages] of [
       [1, ["shop", "arsenal", "skills", "forge"]],

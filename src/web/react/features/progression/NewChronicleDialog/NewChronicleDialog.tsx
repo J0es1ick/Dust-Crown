@@ -22,7 +22,7 @@ import type {
   LegacyBoonId,
 } from "../../../../../gameplay/core/WorldTypes";
 import { Modal, css } from "../../../shared/ui/common";
-import { classIcons } from "../../../shared/utils/gameLabels";
+import { Portrait } from "../../../shared/ui/Emblem";
 import { useGame } from "../../../app/state/GameContext";
 import { EquipmentArt } from "../../equipment/components/Artwork/Artwork";
 import { itemName, pageSlice, rarityColors } from "../../equipment/utils/model";
@@ -481,7 +481,7 @@ export function NewChronicleDialog() {
                         style={css({ "--choice-accent": definition.accent })}
                         onClick={() => changeClass(definition.id)}
                       >
-                        {classIcons[definition.id]} {definition.name}
+                        <Portrait id={definition.id} /> {definition.name}
                       </button>
                     ))}
                   </div>

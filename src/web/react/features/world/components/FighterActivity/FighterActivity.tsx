@@ -1,3 +1,4 @@
+import { FighterArt } from "../../../equipment/components/Artwork/Artwork";
 import { useMemo, useState } from "react";
 import { EQUIPMENT_SETS } from "../../../../../../catalogs/WorldCatalog";
 import { useGame } from "../../../../app/state/GameContext";
@@ -56,7 +57,7 @@ export function FighterActivityPanel() {
             >
               <div>
                 <strong>
-                  {fighter.name}
+                  <FighterArt fighter={fighter} /> {fighter.name}
                   {profile?.nickname && ` · «${profile.nickname}»`}
                 </strong>
                 <small>
@@ -104,6 +105,7 @@ export function FighterActivityPanel() {
               onClose={() => setSelectedId(undefined)}
             >
               <div className="fighter-dossier-summary">
+                <FighterArt fighter={selected} view="dossier" />
                 <div>
                   <span>Текущая цель</span>
                   <strong>{goal.name}</strong>

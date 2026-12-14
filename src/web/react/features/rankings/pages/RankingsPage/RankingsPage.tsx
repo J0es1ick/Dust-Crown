@@ -1,3 +1,5 @@
+import { FighterArt } from "../../../equipment/components/Artwork/Artwork";
+import { Portrait } from "../../../../shared/ui/Emblem";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ARENAS,
@@ -36,6 +38,19 @@ export function RankingsTable({
     trackMovement ? loadRankingSnapshot(storageKey) : {},
   );
   const hasPrevious = Object.keys(previous).length > 0;
+  const [query, setQuery] = useState("");
+  const search = query.trim().toLocaleLowerCase("ru-RU");
+  const ranked = entries
+    .map((entry, index) => ({ entry, rank: index + 1 }))
+    .filter(
+      ({ entry }) =>
+        !search ||
+        [
+          entry.name,
+          entry.schoolName,
+          CLASS_DEFINITIONS[entry.classId].name,
+        ].some((value) => value?.toLocaleLowerCase("ru-RU").includes(search)),
+    );
   const body = useRef<HTMLTableSectionElement>(null);
   useEffect(() => {
     if (!trackMovement) return;
@@ -62,11 +77,10 @@ export function RankingsTable({
       { threshold: 0.08 },
     );
     rows.forEach((row) => {
-      row.classList.add("leader-row-awaiting");
       observer.observe(row);
     });
     return () => observer.disconnect();
-  }, [trackMovement]);
+  }, [trackMovement, search, entries]);
   const columns = elite
     ? [
         "Место",
@@ -126,131 +140,172 @@ export function RankingsTable({
           entry.rating,
         ];
   return (
-    <div className="leader-table-wrap">
-      <table className="leader-table">
-        <thead>
-          <tr>
-            {columns.map((column) => (
-              <th
-                key={column}
-                scope="col"
-                data-term={terms[column]}
-                tabIndex={terms[column] ? 0 : undefined}
-              >
-                {column}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody ref={body} id={elite ? "elite-leader-table" : "leader-table"}>
-          {entries.map((entry, index) => {
-            const rank = index + 1,
-              previousRank = previous[entry.id],
-              delta = previousRank === undefined ? 0 : previousRank - rank;
-            const movement = hasPrevious
-              ? previousRank === undefined
-                ? "rank-newcomer"
-                : delta > 0
-                  ? "rank-moved-up"
-                  : delta < 0
-                    ? "rank-moved-down"
-                    : ""
-              : "";
-            const veteran = eraVeteranBadgeCopy(
-                entry.carriedFromCycle,
-                game.save.legacy.cycle,
-              ),
-              fighter = fighters.get(entry.id),
-              faction = FACTIONS.find(
-                (candidate) => candidate.id === fighter?.factionId,
-              );
-            return (
-              <tr
-                key={entry.id}
-                className={`${entry.isHero ? "is-hero" : ""} ${elite && rank <= 5 ? "legend" : ""} ${movement}`}
-                style={css({
-                  "--rank-offset": `${Math.max(-72, Math.min(72, delta * 11))}px`,
-                })}
-              >
-                <td>{elite ? `#${rank}` : rank}</td>
-                {elite && (
-                  <td className={rank <= 5 ? "elite-title" : ""}>
-                    {game.legendTitle(rank) ?? "Элита"}
-                  </td>
-                )}
-                <td className="leader-name-cell">
-                  {entry.name}
-                  {veteran && (
-                    <span
-                      className="era-veteran-badge"
-                      title={veteran.label}
-                      aria-label={veteran.label}
-                    >
-                      {veteran.text}
-                    </span>
+    <>
+      {trackMovement && (
+        <div className="quick-search ranking-search">
+          <input
+            type="search"
+            placeholder="Имя, класс или школа"
+            aria-label="Поиск по рейтингу"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <span role="status">
+            {ranked.length} из {entries.length}
+          </span>
+          {entries.some((entry) => entry.isHero) && (
+            <button
+              type="button"
+              className="plain-button"
+              onClick={() => {
+                setQuery("");
+                requestAnimationFrame(() => {
+                  const row =
+                    body.current?.querySelector<HTMLElement>(".is-hero");
+                  row?.scrollIntoView({ block: "center", inline: "start" });
+                  row?.focus({ preventScroll: true });
+                });
+              }}
+            >
+              Моё место
+            </button>
+          )}
+        </div>
+      )}
+      <div className="leader-table-wrap">
+        <table className="leader-table">
+          <thead>
+            <tr>
+              {columns.map((column) => (
+                <th
+                  key={column}
+                  scope="col"
+                  data-term={terms[column]}
+                  tabIndex={terms[column] ? 0 : undefined}
+                >
+                  {column}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody ref={body} id={elite ? "elite-leader-table" : "leader-table"}>
+            {ranked.map(({ entry, rank }) => {
+              const previousRank = previous[entry.id],
+                delta = previousRank === undefined ? 0 : previousRank - rank;
+              const movement = hasPrevious
+                ? previousRank === undefined
+                  ? "rank-newcomer"
+                  : delta > 0
+                    ? "rank-moved-up"
+                    : delta < 0
+                      ? "rank-moved-down"
+                      : ""
+                : "";
+              const veteran = eraVeteranBadgeCopy(
+                  entry.carriedFromCycle,
+                  game.save.legacy.cycle,
+                ),
+                fighter = fighters.get(entry.id),
+                faction = FACTIONS.find(
+                  (candidate) => candidate.id === fighter?.factionId,
+                );
+              return (
+                <tr
+                  key={entry.id}
+                  tabIndex={entry.isHero ? -1 : undefined}
+                  className={`${entry.isHero ? "is-hero" : ""} ${elite && rank <= 5 ? "legend" : ""} ${movement}`}
+                  style={css({
+                    "--rank-offset": `${Math.max(-72, Math.min(72, delta * 11))}px`,
+                  })}
+                >
+                  <td className="rank-place">{elite ? `#${rank}` : rank}</td>
+                  {elite && (
+                    <td className={rank <= 5 ? "elite-title" : ""}>
+                      {game.legendTitle(rank) ?? "Элита"}
+                    </td>
                   )}
-                  {faction && (
-                    <span
-                      className="fighter-world-badge"
-                      style={css({ "--faction-accent": faction.accent })}
-                      title={fighter?.lastActivity?.description}
-                    >
-                      {faction.name}
-                    </span>
-                  )}
-                  {entry.schoolName && (
-                    <span
-                      className={`fighter-school-badge ${entry.isMentor ? "mentor" : "student"}`}
-                      title={
-                        entry.isMentor
-                          ? `Наставник школы «${entry.schoolName}» продолжает выступать`
-                          : `Ученик наставника ${entry.mentorName ?? "неизвестной школы"}`
-                      }
-                    >
-                      {entry.isMentor ? "наставник" : "ученик"}
-                    </span>
-                  )}
-                  {hasPrevious &&
-                    (previousRank === undefined ? (
-                      <span
-                        className="rank-change newcomer"
-                        title="Вошёл в отображаемый рейтинг с прошлого посещения"
-                      >
-                        вошёл
-                      </span>
+                  <td className="leader-name-cell">
+                    {entry.isHero || fighter ? (
+                      <FighterArt fighter={fighter ?? game.save.hero} />
                     ) : (
-                      delta !== 0 && (
-                        <span
-                          className={`rank-change ${delta > 0 ? "up" : "down"}`}
-                          title={`Изменение с прошлого посещения: ${delta > 0 ? "+" : ""}${delta}`}
-                        >
-                          {delta > 0 ? "↑" : "↓"}
-                          {Math.abs(delta)}
-                        </span>
-                      )
-                    ))}
-                </td>
-                {cells(entry).map((value, cell) => (
-                  <td
-                    key={cell}
-                    className={cell === 1 ? "leader-school-cell" : undefined}
-                  >
-                    {value}
-                    {cell === 1 && entry.schoolName && (
-                      <small>
-                        {entry.isMentor
-                          ? "ведёт школу и выступает"
-                          : `наставник: ${entry.mentorName}`}
-                      </small>
+                      <Portrait id={entry.classId} />
+                    )}{" "}
+                    {entry.name}
+                    {veteran && (
+                      <span
+                        className="era-veteran-badge"
+                        title={veteran.label}
+                        aria-label={veteran.label}
+                      >
+                        {veteran.text}
+                      </span>
                     )}
+                    {faction && (
+                      <span
+                        className="fighter-world-badge"
+                        style={css({ "--faction-accent": faction.accent })}
+                        title={fighter?.lastActivity?.description}
+                      >
+                        {faction.name}
+                      </span>
+                    )}
+                    {entry.schoolName && (
+                      <span
+                        className={`fighter-school-badge ${entry.isMentor ? "mentor" : "student"}`}
+                        title={
+                          entry.isMentor
+                            ? `Наставник школы «${entry.schoolName}» продолжает выступать`
+                            : `Ученик наставника ${entry.mentorName ?? "неизвестной школы"}`
+                        }
+                      >
+                        {entry.isMentor ? "наставник" : "ученик"}
+                      </span>
+                    )}
+                    {hasPrevious &&
+                      (previousRank === undefined ? (
+                        <span
+                          className="rank-change newcomer"
+                          title="Вошёл в отображаемый рейтинг с прошлого посещения"
+                        >
+                          вошёл
+                        </span>
+                      ) : (
+                        delta !== 0 && (
+                          <span
+                            className={`rank-change ${delta > 0 ? "up" : "down"}`}
+                            title={`Изменение с прошлого посещения: ${delta > 0 ? "+" : ""}${delta}`}
+                          >
+                            {delta > 0 ? "↑" : "↓"}
+                            {Math.abs(delta)}
+                          </span>
+                        )
+                      ))}
                   </td>
-                ))}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                  {cells(entry).map((value, cell) => (
+                    <td
+                      key={cell}
+                      className={cell === 1 ? "leader-school-cell" : undefined}
+                    >
+                      {value}
+                      {cell === 1 && entry.schoolName && (
+                        <small>
+                          {entry.isMentor
+                            ? "ведёт школу и выступает"
+                            : `наставник: ${entry.mentorName}`}
+                        </small>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {!ranked.length && (
+          <p className="empty-copy">По этому запросу бойцов нет.</p>
+        )}
+      </div>
+    </>
   );
 }
 
