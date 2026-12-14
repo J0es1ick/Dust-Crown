@@ -1,0 +1,891 @@
+#battle-overlay {
+  --night: #151c2d;
+  --slate: #26334b;
+  --ivory: #fff3d3;
+  --brass: #f2c578;
+  --quiet: #d3dae7;
+  --bar: 50px;
+  padding: 0;
+  background: var(--night);
+  backdrop-filter: none;
+}
+#battle-overlay .react-modal-paper {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--night);
+  animation: none;
+}
+#battle-overlay .react-modal-heading {
+  height: calc(var(--bar) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 16px 0;
+  align-items: center;
+  border: 0;
+  background: linear-gradient(180deg, #26354f, #192437);
+  box-shadow: inset 0 -2px #be925c;
+}
+#battle-overlay .react-modal-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: calc(100% - 364px);
+}
+#battle-overlay .react-modal-heading h2 {
+  overflow: hidden;
+  color: var(--ivory);
+  font: 24px/1.1 var(--pixel);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#battle-overlay .react-modal-heading .eyebrow {
+  margin: 0;
+  color: var(--brass);
+  font: 16px/1 var(--pixel);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+#battle-overlay .react-modal-body {
+  padding: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+#battle-overlay .battle-tools {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  top: env(safe-area-inset-top);
+  height: var(--bar);
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  z-index: 6;
+}
+#battle-overlay
+  :where(.battle-tools, .battle-controls, .battle-drawer > header)
+  button,
+#battle-overlay .battle-controls select,
+#battle-overlay #close-battle {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  gap: 7px;
+  min-height: 42px;
+  color: var(--ivory);
+  padding: 5px 13px;
+  background: var(--hud-fill);
+  border: 2px solid #576985;
+  box-shadow:
+    0 2px #0e1321,
+    inset 0 -2px #1e273a;
+  font: 17px/1 var(--pixel);
+  text-align: center;
+}
+#battle-overlay .battle-tools button {
+  min-height: 34px;
+  border-color: transparent;
+  padding: 4px 9px;
+  box-shadow: none;
+  background: transparent;
+}
+#battle-overlay .battle-tools button[aria-expanded="true"],
+#battle-overlay .battle-tools button:hover,
+#battle-overlay .battle-controls .plain-button:hover {
+  color: var(--brass);
+  background: #354560;
+  border-color: #967951;
+}
+#battle-overlay .battle-stage {
+  display: grid;
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
+  isolation: isolate;
+}
+#battle-overlay .arena-scene {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  border: 0;
+  z-index: -1;
+  box-shadow: none;
+}
+#battle-overlay .arena-scene::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #202a485c,
+    transparent 36%,
+    transparent 93%,
+    #3b2b403d
+  );
+  z-index: 0;
+}
+#battle-overlay .arena-scene .scenery {
+  z-index: -1;
+}
+#battle-overlay .combatant {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 8px;
+  height: auto;
+  min-height: 0;
+  width: min(35vw, 510px);
+
+  padding: 10px 15px 12px;
+  margin: 16px clamp(14px, 2.4vw, 48px);
+  background: #192338f7;
+  color: var(--ivory);
+  border: 2px solid #dab16e;
+  box-shadow: var(--hud-shadow);
+  text-align: left;
+  font: 600 13px/1.2 var(--ui-font);
+  --health: #5bd2a0;
+}
+#battle-overlay .enemy-combatant {
+  justify-self: end;
+  --health: #fa8860;
+}
+#battle-overlay .combatant-role {
+  display: none;
+}
+#battle-overlay .combatant h3 {
+  font: clamp(20px, 2vw, 29px)/1 var(--pixel);
+  color: var(--ivory);
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#battle-overlay .combatant p {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 12px;
+}
+#battle-overlay .combatant > strong {
+  color: #fff;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#battle-overlay .battle-health,
+#battle-overlay .battle-resource-meter {
+  background: #0b1222;
+  height: 15px;
+  border: 2px solid #0b1222;
+  overflow: hidden;
+}
+#battle-overlay .battle-health i,
+#battle-overlay .battle-resource-meter i {
+  display: block;
+  height: 100%;
+  background: var(--health);
+  transition: width 150ms ease-out;
+  box-shadow:
+    inset 0 2px #ffffff42,
+    inset 0 -3px #16213938;
+}
+#battle-overlay .battle-runtime {
+  display: grid;
+  grid-column: 1/-1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 9px;
+  color: var(--quiet);
+  font-size: 12px;
+}
+#battle-overlay .battle-resource-meter {
+  height: 9px;
+  min-width: 0;
+  grid-column: 1;
+  grid-row: 1;
+}
+#battle-overlay .battle-resource-meter i {
+  background: #80b9ed;
+  box-shadow: none;
+}
+#battle-overlay .no-status,
+#battle-overlay .battle-equipment-resonance {
+  display: none;
+}
+#battle-overlay .status-list {
+  grid-column: 1/-1;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: -2px;
+  max-width: 100%;
+  padding: 5px 10px;
+  background: var(--night);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: #ffe3a2;
+}
+#battle-overlay .combatant.low-health {
+  border-color: #ff8c69;
+}
+#battle-overlay .battle-health-warning {
+  color: #ffb89a;
+}
+#battle-overlay .combatant.acting {
+  border-color: #fff1b1;
+}
+#battle-overlay .combatant.hit .battle-health {
+  outline: 1px solid #ffb08c;
+}
+#battle-overlay .battle-stage > .battle-briefing,
+#battle-overlay .pressure-chip {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  translate: -50% 0;
+  background: #192338f2;
+  color: var(--ivory);
+  border: 2px solid #c19a64;
+  box-shadow: var(--hud-shadow);
+  padding: 10px 14px;
+  display: block;
+  width: clamp(222px, 19vw, 286px);
+}
+#battle-overlay .battle-stage .battle-briefing h3 {
+  margin: 0 0 5px;
+  text-align: center;
+  color: var(--brass);
+  font: 18px/1 var(--pixel);
+}
+#battle-overlay .battle-stage .battle-comparison {
+  color: var(--quiet);
+  font-size: 12px;
+}
+#battle-overlay .battle-stage .battle-comparison caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+#battle-overlay .battle-stage .battle-comparison :is(th, td) {
+  padding: 2px;
+  color: var(--ivory);
+  border: 0;
+  background: none;
+}
+#battle-overlay .battle-stage .battle-comparison th {
+  font-weight: 500;
+  color: var(--quiet);
+}
+#battle-overlay .battle-stage .battle-comparison td:nth-child(2) {
+  color: #8debc4;
+}
+#battle-overlay .battle-stage .battle-comparison td:nth-child(3) {
+  color: #ffa98d;
+}
+#battle-overlay .pressure-chip {
+  font: 17px/1 var(--pixel);
+  text-align: center;
+}
+#battle-overlay .react-modal-footer {
+  display: block;
+  border: 0;
+  border-top: 3px solid #d5ab6c;
+  box-shadow: 0 -4px #14172a;
+  padding: 0 max(12px, env(safe-area-inset-left))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-right));
+  background: linear-gradient(#24334b, #141e32);
+  z-index: 3;
+}
+#battle-overlay .battle-deck {
+  max-width: 1450px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 18px;
+  align-items: center;
+}
+#battle-overlay .battle-action {
+  color: var(--ivory);
+  display: flex;
+  align-items: center;
+  grid-area: 1/1/2/-1;
+  justify-content: center;
+  gap: 13px;
+  min-width: 0;
+  height: 43px;
+  border-bottom: 1px solid #4d5a71;
+}
+#battle-overlay .battle-action > span {
+  flex: none;
+  color: var(--brass);
+  font: 17px/1 var(--pixel);
+}
+#battle-overlay .battle-action b {
+  color: var(--ivory);
+  font: 20px/1.1 var(--pixel);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#battle-overlay .battle-action p {
+  font-size: 13px;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--quiet);
+}
+#battle-overlay .battle-controls {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  width: 404px;
+  align-self: center;
+}
+#battle-overlay .battle-controls label {
+  display: flex;
+  min-width: 0;
+}
+#battle-overlay .battle-controls label > span {
+  display: none;
+}
+#battle-overlay .battle-controls select {
+  width: 100%;
+  background-color: var(--slate);
+  color-scheme: dark;
+  cursor: pointer;
+}
+#battle-overlay .battle-controls button:first-child,
+#battle-overlay #close-battle {
+  color: #251f2a;
+  background: linear-gradient(#ffe197 0 48%, #edbb6b 48%);
+  border-color: #ffe8aa;
+  box-shadow:
+    0 3px #875431,
+    inset 0 -2px #da9d51;
+}
+#battle-overlay .battle-controls button:first-child:hover,
+#battle-overlay #close-battle:hover {
+  filter: brightness(1.09);
+}
+#battle-overlay .play-glyph {
+  border: 6px solid transparent;
+  border-left: 9px solid;
+  margin-right: -5px;
+}
+#battle-overlay .pause-glyph {
+  border-inline: 4px solid;
+  width: 11px;
+  height: 12px;
+}
+#battle-skills {
+  display: block;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+#battle-skills strong {
+  display: none;
+}
+#battle-skills > div > div {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  max-width: 880px;
+  margin: auto;
+  gap: 8px;
+}
+#battle-skills .battle-skill {
+  --rune: #ffdb91;
+  min-width: 0;
+  height: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 6px;
+  background: #263750;
+  box-shadow:
+    inset 0 -4px #1a2539,
+    0 2px #10192a;
+  border: 2px solid #50607d;
+  color: #fff6e3;
+  font: 600 13px/1.12 var(--ui-font);
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  position: relative;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+#battle-skills .battle-skill small {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  color: #ffddad;
+  background: #111b2c;
+  padding: 2px 4px;
+  font-size: 11px;
+  border: 1px solid #53667c;
+}
+#battle-skills .battle-skill:has(small) svg {
+  visibility: hidden;
+}
+#battle-skills .battle-skill:only-child {
+  width: min(210px, 100%);
+  justify-self: center;
+  flex-direction: row;
+}
+#battle-skills .attack {
+  --rune: #ff9e7c;
+}
+#battle-skills .heal {
+  --rune: #84e7be;
+}
+#battle-skills .buff {
+  --rune: #f7d46c;
+}
+#battle-skills .control {
+  --rune: #a6cfff;
+}
+#battle-skills svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--rune);
+}
+#battle-skills .battle-skill.ready {
+  border-color: var(--rune);
+  cursor: pointer;
+}
+#battle-skills .battle-skill.used,
+#battle-skills .battle-skill.ready:hover {
+  background: #445679;
+  box-shadow: inset 0 -4px var(--rune);
+}
+#battle-skills .battle-skill[data-recommended="true"] {
+  background: #325850;
+}
+#battle-skills .battle-skill:disabled:not(.used) {
+  color: #b4c3db;
+  cursor: default;
+  background: #202c43;
+}
+#battle-overlay .battle-drawer {
+  position: absolute;
+  top: calc(var(--bar) + env(safe-area-inset-top));
+  bottom: 0;
+  right: 0;
+  width: min(615px, 100%);
+  z-index: 5;
+  overflow: auto;
+  background: var(--paper-light);
+  color: var(--ink);
+  overscroll-behavior: contain;
+  box-shadow:
+    -3px 0 #c6a066,
+    -6px 0 #161927,
+    -20px 0 50px #18192545;
+  animation: show-scout 0.16s ease-out;
+}
+#battle-overlay .battle-drawer > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--night);
+  padding: 10px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+#battle-overlay .battle-drawer h3 {
+  margin: 0;
+}
+#battle-overlay .battle-drawer > header h3 {
+  color: var(--ivory);
+  font: 22px/1 var(--pixel);
+}
+#battle-overlay .battle-drawer .battle-briefing {
+  grid-template-columns: 1fr;
+}
+#battle-overlay .battle-drawer .battle-skills svg {
+  display: none;
+}
+#battle-overlay .battle-drawer .battle-effects,
+#battle-overlay .battle-drawer .battle-rules {
+  display: grid;
+  gap: 5px;
+  padding: 10px 20px;
+  font-size: 14px;
+}
+#battle-overlay .battle-drawer .battle-effects p {
+  margin: 0;
+}
+#battle-overlay .battle-drawer .battle-log {
+  max-height: none;
+  overflow: visible;
+}
+#battle-overlay.settled .react-modal-body {
+  overflow: auto;
+}
+#battle-overlay.settled .battle-stage {
+  height: clamp(200px, 43%, 520px);
+}
+#battle-overlay.settled .battle-result {
+  min-height: 57%;
+  margin: 0;
+  padding: 20px max(16px, calc((100% - 950px) / 2));
+}
+#battle-overlay.settled .react-modal-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+}
+#battle-overlay .battle-finished {
+  color: var(--ivory);
+  font: 22px/1 var(--pixel);
+}
+@keyframes show-scout {
+  from {
+    transform: translateX(30px);
+    opacity: 0;
+  }
+}
+@media (max-width: 1000px) {
+  #battle-overlay .battle-controls {
+    width: 306px;
+  }
+  #battle-overlay .battle-controls button {
+    font-size: 15px;
+    padding-inline: 3px;
+  }
+  #battle-overlay .battle-controls button svg {
+    display: none;
+  }
+  #battle-overlay .combatant {
+    margin: 12px;
+    width: calc(100% - 24px);
+  }
+  #battle-overlay .battle-stage > :is(.battle-briefing, .pressure-chip) {
+    top: 122px;
+    width: 230px;
+  }
+  #battle-overlay .react-modal-heading .eyebrow {
+    display: none;
+  }
+  #battle-skills .battle-skill {
+    font-size: 12px;
+    padding: 3px;
+    height: 84px;
+  }
+}
+@media (max-width: 760px) {
+  #battle-overlay {
+    --bar: 44px;
+  }
+  #battle-overlay .react-modal-heading {
+    padding-inline: 10px;
+  }
+  #battle-overlay .react-modal-heading h2 {
+    font-size: 18px;
+  }
+  #battle-overlay .react-modal-heading > div {
+    max-width: calc(100% - 163px);
+  }
+  #battle-overlay:has(.battle-tools button:nth-child(4))
+    .react-modal-heading
+    > div {
+    max-width: calc(100% - 214px);
+  }
+  #battle-overlay .battle-tools {
+    right: 5px;
+    gap: 1px;
+  }
+  #battle-overlay .battle-tools button {
+    font-size: 14px;
+    min-height: 36px;
+    padding: 3px 5px;
+  }
+  #battle-overlay .battle-tools button[aria-expanded] svg {
+    display: none;
+  }
+  #battle-overlay .combatant {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 8px;
+    margin: 9px;
+    width: calc(100% - 18px);
+  }
+  #battle-overlay .combatant h3 {
+    font-size: 18px;
+  }
+  #battle-overlay .combatant p {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #battle-overlay .combatant > strong {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  #battle-overlay .battle-health-warning {
+    display: none;
+  }
+  #battle-overlay .battle-health {
+    height: 12px;
+  }
+  #battle-overlay .battle-runtime {
+    font-size: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+  #battle-overlay .battle-resource-meter {
+    height: 7px;
+  }
+  #battle-overlay .battle-stage > :is(.battle-briefing, .pressure-chip) {
+    top: 144px;
+    width: min(254px, 75vw);
+  }
+  #battle-overlay .battle-stage .battle-comparison :is(th, td) {
+    padding: 1px;
+    line-height: 1.2;
+  }
+  #battle-overlay .battle-deck {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  #battle-overlay .battle-action {
+    height: 55px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 24px 18px;
+    gap: 0 9px;
+    align-content: center;
+    text-align: left;
+  }
+  #battle-overlay .battle-action b {
+    font-size: 17px;
+  }
+  #battle-overlay .battle-action p {
+    grid-column: 1/-1;
+    font-size: 11px;
+  }
+  #battle-overlay .battle-action > span {
+    font-size: 15px;
+  }
+  #battle-overlay .battle-controls {
+    width: 100%;
+  }
+  #battle-overlay .battle-controls select {
+    font-size: 16px;
+  }
+  #battle-overlay .battle-controls button {
+    font-size: 15px;
+    min-height: 44px;
+  }
+  #battle-overlay .react-modal-footer {
+    padding-inline: 8px;
+  }
+  #battle-skills > div > div {
+    gap: 4px;
+  }
+  #battle-skills .battle-skill {
+    font-size: 11px;
+    padding: 3px;
+    height: 73px;
+    gap: 3px;
+  }
+  #battle-skills .battle-skill:only-child {
+    height: 45px;
+  }
+  #battle-skills svg {
+    height: 16px;
+    width: 16px;
+  }
+  #battle-overlay .battle-finished {
+    display: none;
+  }
+  #battle-overlay.settled .battle-stage {
+    height: clamp(260px, 43%, 360px);
+  }
+}
+@media (max-height: 730px) and (max-width: 1000px),
+  (min-width: 761px) and (max-width: 1000px),
+  (max-height: 540px) {
+  #battle-overlay .battle-stage > .battle-briefing {
+    display: none;
+  }
+  #battle-overlay .arena-scene {
+    --unit: min(42cqw, 63cqh);
+  }
+  #battle-overlay .battle-stage > .pressure-chip {
+    display: none;
+  }
+}
+@media (max-height: 540px) {
+  #battle-overlay {
+    --bar: 38px;
+  }
+  #battle-overlay .react-modal-heading .eyebrow,
+  #battle-overlay .battle-action p,
+  #battle-overlay .battle-controls svg,
+  #battle-overlay .combatant .fighter-class,
+  #battle-overlay .combatant .battle-runtime > span,
+  #battle-overlay .battle-health-warning {
+    display: none;
+  }
+  #battle-overlay .battle-deck {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 270px;
+    gap: 4px 8px;
+  }
+  #battle-overlay .battle-controls {
+    width: 100%;
+    gap: 3px;
+  }
+  #battle-overlay .battle-controls :is(button, select) {
+    min-height: 33px;
+    padding: 2px 3px;
+    font-size: 14px;
+  }
+  #battle-overlay .combatant {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 5px 8px;
+    margin: 6px;
+    width: calc(100% - 14px);
+    gap: 3px;
+  }
+  #battle-overlay .combatant h3 {
+    font-size: 16px;
+  }
+  #battle-overlay .combatant > strong {
+    font-size: 11px;
+  }
+  #battle-overlay .combatant .battle-runtime {
+    display: block;
+  }
+  #battle-overlay .combatant .battle-health {
+    grid-area: 2/1/3/-1;
+    height: 9px;
+  }
+  #battle-overlay .combatant .battle-resource-meter {
+    height: 6px;
+  }
+  #battle-overlay .battle-action {
+    grid-area: 1/1/2/2;
+    display: flex;
+    height: 20px;
+    font-size: 12px;
+  }
+  #battle-overlay .battle-action b {
+    font-size: 15px;
+  }
+  #battle-overlay .battle-controls {
+    grid-area: 1/2/3/3;
+  }
+  #battle-skills .battle-skill,
+  #battle-skills .battle-skill:only-child {
+    height: 45px;
+    font-size: 11px;
+  }
+  #battle-skills .battle-skill svg {
+    display: none;
+  }
+  #battle-skills .battle-skill:has(small) {
+    padding-top: 12px;
+  }
+  #battle-skills .battle-skill small {
+    padding: 0 3px;
+    top: -3px;
+    font-size: 10px;
+  }
+  #battle-overlay .battle-controls .play-glyph {
+    display: none;
+  }
+  #battle-overlay .react-modal-footer {
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  #battle-overlay .arena-actor {
+    bottom: 1%;
+  }
+  #battle-overlay .combatant {
+    grid-template-rows: auto auto auto;
+  }
+}
+@media (max-height: 540px) and (max-width: 550px) {
+  #battle-overlay .battle-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  #battle-overlay .battle-action,
+  #battle-skills {
+    width: 100%;
+  }
+}
+
+#battle-overlay .battle-controls :is(button, select) {
+  height: 44px;
+}
+#battle-overlay .react-modal-footer .battle-controls button {
+  padding-inline: 6px;
+}
+#battle-overlay .battle-drawer .battle-effects {
+  overflow-wrap: anywhere;
+}
+#battle-overlay .battle-stage .combatant {
+  align-self: start;
+}
+#battle-overlay .react-modal-body:has(.battle-drawer) {
+  overflow: hidden;
+}
+@media (max-height: 540px) {
+  #battle-overlay .battle-controls :is(button, select) {
+    height: 34px;
+  }
+}
+@media (max-width: 370px) {
+  #battle-overlay .battle-controls button {
+    font-size: 14px;
+  }
+  #battle-overlay .react-modal-heading h2 {
+    font-size: 16px;
+  }
+  #battle-skills .battle-skill {
+    padding-inline: 1px;
+    font-size: 10.5px;
+  }
+  #battle-skills > div > div {
+    gap: 3px;
+  }
+}
+
+#battle-skills .battle-skill:disabled {
+  opacity: 1;
+}

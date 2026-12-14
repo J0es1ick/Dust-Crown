@@ -727,7 +727,12 @@ test("battle preparation, pause and reload preserve the fight until the player c
   await expect(
     battle.locator(".arena-scene .character-illustration"),
   ).toHaveCount(2);
-  await expect(battle.locator(".arena-scene .hero-figure")).toHaveCount(0);
+  await expect(battle.locator(".arena-scene .hero-figure")).toHaveCount(2);
+  await expect(battle.locator(".arena-scene .forearm")).toHaveCount(4);
+  expect(before!.width).toBeCloseTo(page.viewportSize()!.width, 0);
+  expect(before!.height).toBeCloseTo(page.viewportSize()!.height, 0);
+  await expect(battle.locator("#battle-skills")).toBeInViewport();
+  await expect(battle.locator("#skip-battle")).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath("battle.png") });
   await battle.getByRole("button", { name: "Настройки боя" }).click();
   const settings = page.getByRole("dialog", { name: "Настройки", exact: true });
@@ -741,6 +746,15 @@ test("battle preparation, pause and reload preserve the fight until the player c
   await expect(
     battle.locator(".arena-actor:is(.strike,.heal,.prepare,.spell,.shot)"),
   ).toHaveCount(1);
+  await battle.getByRole("button", { name: "Журнал", exact: true }).click();
+  await expect(
+    battle.getByRole("heading", { name: "Журнал боя" }),
+  ).toBeInViewport();
+  await noOverflow(page);
+  await page.keyboard.press("Escape");
+  await expect(
+    battle.getByRole("button", { name: "Продолжить бой", exact: true }),
+  ).toBeEnabled();
   const progress = await battle.locator(".battle-action > span").innerText();
   const readMeters = () =>
     battle

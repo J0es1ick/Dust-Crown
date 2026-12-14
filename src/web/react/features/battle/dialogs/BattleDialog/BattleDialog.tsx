@@ -1,3 +1,4 @@
+import { Icon } from "../../../../shared/ui/Emblem";
 import { ArenaScene } from "../../../../shared/ui/ArenaScene";
 import { FighterArt } from "../../../equipment/components/Artwork/Artwork";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -11,7 +12,6 @@ import type {
 import { gameAudio } from "../../../../app/audio/GameAudio";
 import { useGame, useUiPreferences } from "../../../../app/state/GameContext";
 import {
-  LazyDetails,
   Modal,
   PagedList,
   useDialogActive,
@@ -32,6 +32,7 @@ import { ExpeditionRewards } from "../../components/ExpeditionRewards/Expedition
 import { BattleBriefing } from "../../components/BattleBriefing/BattleBriefing";
 import { BattleSpeedSelect } from "../../../settings/BattleSpeedSelect";
 import "../../styles/components.css";
+import "../../styles/arena-hud.css";
 
 export function BattleDialog() {
   const active = useDialogActive();
@@ -56,6 +57,11 @@ export function BattleDialog() {
       !store.preferences.getSnapshot().autoStartBattle ||
       playback.snapshot.turns.length > 0,
   );
+  const [drawer, setDrawer] = useState<"info" | "log" | "bracket" | null>(null);
+  const drawerButton = useRef<HTMLButtonElement | null>(null);
+  const drawerClose = useRef<HTMLButtonElement>(null);
+  const skipped = useRef(false);
+  const [finishing, setFinishing] = useState(false);
   const [skipping, setSkipping] = useState(false);
   const [showRewards, setShowRewards] = useState(false);
   const alive = useRef(true);
@@ -81,8 +87,23 @@ export function BattleDialog() {
     snapshot.enemy.actionsTaken ?? snapshot.enemy.attackCounter,
   );
   const actions =
-    !completion && heroTurn ? playback.session.availableActions() : [];
+    !completion && !finishing && heroTurn
+      ? playback.session.availableActions()
+      : [];
   const recommendation = actions.find((action) => action.recommended);
+
+  useEffect(() => {
+    if (!drawer || !active) return;
+    drawerClose.current?.focus({ preventScroll: true });
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDrawer(null);
+        drawerButton.current?.focus({ preventScroll: true });
+      }
+    };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [drawer, active]);
 
   useEffect(() => {
     if (!active || showRewards) return;
@@ -119,6 +140,7 @@ export function BattleDialog() {
 
   const finalize = useCallback(() => {
     if (playback.completion) return;
+    setFinishing(false);
     const finalized = act(() => playback.finalize());
     if (!finalized) return;
     if (!announced.current.has(playback.id)) {
@@ -181,19 +203,27 @@ export function BattleDialog() {
             ? playback.report.heroBefore.classId
             : playback.report.enemyBefore.classId,
         );
-        if (playback.finished) finalize();
-        else checkpoint();
+        if (playback.finished) setFinishing(true);
+        checkpoint();
         setTick((value) => value + 1);
       } catch (error) {
         store.fail(error);
       }
     },
-    [playback, finalize, checkpoint, store],
+    [playback, checkpoint, store],
   );
 
   useEffect(() => {
     if (!active || completion || skipping) return;
     if (playback.finished) {
+      if (
+        finishing &&
+        !preferences.reducedMotion &&
+        !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ) {
+        const timer = window.setTimeout(finalize, Math.min(speed, 880));
+        return () => window.clearTimeout(timer);
+      }
       finalize();
       return;
     }
@@ -206,6 +236,8 @@ export function BattleDialog() {
     tick,
     completion,
     skipping,
+    finishing,
+    preferences.reducedMotion,
     manual,
     paused,
     heroTurn,
@@ -217,6 +249,8 @@ export function BattleDialog() {
 
   const skip = async () => {
     if (busy.current || playback.completion) return;
+    skipped.current = true;
+    setDrawer(null);
     busy.current = true;
     setSkipping(true);
     const abort = new AbortController();
@@ -253,6 +287,8 @@ export function BattleDialog() {
 
   const finish = () => {
     if (!completion) return;
+    setDrawer(null);
+    skipped.current = false;
     if (playback.awaitingNextRound) {
       playback.nextRound();
       setPaused(!preferences.autoStartBattle);
@@ -302,106 +338,226 @@ export function BattleDialog() {
     : report.heroWon
       ? "Победа"
       : "Поражение";
+  const round = playback.tournament?.round;
+  const tool = (
+    panel: NonNullable<typeof drawer>,
+    label: string,
+    icon: "leaders" | "chronicle" | "help",
+  ) => (
+    <button
+      type="button"
+      disabled={skipping || finishing}
+      aria-expanded={drawer === panel}
+      onClick={(event) => {
+        drawerButton.current = event.currentTarget;
+        if (!completion) setPaused(true);
+        setDrawer(drawer === panel ? null : panel);
+      }}
+    >
+      <Icon name={icon} size={16} />
+      {label}
+    </button>
+  );
+  const tools = (
+    <nav className="battle-tools" aria-label="Сведения о бое">
+      {tool("info", rules.length ? "Правила" : "Бойцы", "help")}
+      {tool("log", "Журнал", "chronicle")}
+      {round || tournament ? tool("bracket", "Сетка", "leaders") : null}
+      {!completion && (
+        <button
+          type="button"
+          aria-label="Настройки боя"
+          title="Настройки боя"
+          disabled={skipping || finishing}
+          onClick={() => {
+            setPaused(true);
+            setDrawer(null);
+            openDialog({ kind: "settings" });
+          }}
+        >
+          <Icon name="settings" size={19} />
+        </button>
+      )}
+    </nav>
+  );
   return (
     <Modal
       id="battle-overlay"
-      className="react-battle-dialog"
+      className={"react-battle-dialog" + (completion ? " settled" : "")}
       dismissible={false}
       title={report.activity.name}
-      eyebrow={report.activity.place.toUpperCase()}
+      eyebrow={round ? "Раунд " + round : report.activity.place}
       onClose={finish}
       footer={
         completion ? (
-          <button
-            className="button primary"
-            id="close-battle"
-            type="button"
-            onClick={finish}
-          >
-            {playback.awaitingNextRound
-              ? "Следующий бой"
-              : expedition?.completed || expedition?.retreated
-                ? "Посмотреть итоги похода"
-                : game.save.activeExpedition
-                  ? "Продолжить поход"
-                  : "Продолжить игру"}
-          </button>
-        ) : (
-          <div className="battle-controls">
+          <>
+            <span className="battle-finished">{title}</span>
             <button
               className="button primary"
+              disabled={!!drawer}
+              id="close-battle"
               type="button"
-              disabled={skipping}
-              onClick={() => setPaused((value) => !value)}
+              onClick={finish}
             >
-              {paused
-                ? snapshot.turns.length
-                  ? "Продолжить бой"
-                  : "Начать бой"
-                : "Пауза"}
+              {playback.awaitingNextRound
+                ? "Следующий бой"
+                : expedition?.completed || expedition?.retreated
+                  ? "Посмотреть итоги похода"
+                  : game.save.activeExpedition
+                    ? "Продолжить поход"
+                    : "Продолжить игру"}
             </button>
-            <button
-              className="plain-button"
-              type="button"
-              aria-pressed={manual}
-              disabled={skipping}
-              onClick={() => {
-                act((world) => world.setCombatMode(manual ? "auto" : "manual"));
-                setPaused(false);
-              }}
+          </>
+        ) : (
+          <div
+            inert={!!drawer}
+            className="battle-deck"
+            data-mode={manual ? "manual" : "auto"}
+          >
+            <div
+              className="battle-action"
+              tabIndex={0}
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
             >
-              {manual ? "Включить автобой" : "Управлять вручную"}
-            </button>
-            <label>
-              Скорость боя
-              <BattleSpeedSelect disabled={skipping} />
-            </label>
-            <button
-              className="plain-button"
-              id="skip-battle"
-              type="button"
-              disabled={skipping}
-              onClick={() => void skip()}
-            >
-              {skipping ? "Расчёт…" : "Пропустить бой"}
-            </button>
+              <span>ХОД {turn?.turn ?? 0}</span>
+              <b>
+                {paused
+                  ? snapshot.turns.length
+                    ? "Бой на паузе"
+                    : "Готовы к бою?"
+                  : manual && heroTurn && !finishing
+                    ? "Ваш ход · выберите приём"
+                    : turn
+                      ? `${turn.actorName}: ${turn.action}`
+                      : "Бойцы выходят на арену"}
+              </b>
+              <p>
+                {skipping
+                  ? "Рассчитываем оставшиеся ходы…"
+                  : manual && heroTurn && !paused && recommendation
+                    ? "Совет тактики · " + recommendation.name
+                    : paused && !turn
+                      ? manual
+                        ? "Вы сами выбираете приём на каждом ходу героя."
+                        : "Автобой выберет приёмы по вашей тактике."
+                      : turn
+                        ? battleTurnSummary(turn)
+                        : ""}
+              </p>
+            </div>
+            <div className="battle-skills" id="battle-skills">
+              <BattleSkillList
+                side="hero"
+                fighter={snapshot.hero}
+                actions={actions}
+                turn={turn}
+                active={
+                  manual && heroTurn && !paused && !skipping && !finishing
+                }
+                onUse={
+                  manual
+                    ? (id) =>
+                        step(
+                          id === "basic"
+                            ? { type: "basic" }
+                            : { type: "skill", skillId: id },
+                        )
+                    : undefined
+                }
+              />
+            </div>
+            <div className="battle-controls">
+              <button
+                className="button primary"
+                type="button"
+                disabled={skipping || finishing}
+                onClick={() => {
+                  setDrawer(null);
+                  setPaused((value) => !value);
+                }}
+              >
+                <i
+                  className={paused ? "play-glyph" : "pause-glyph"}
+                  aria-hidden="true"
+                />
+                {paused
+                  ? snapshot.turns.length
+                    ? "Продолжить бой"
+                    : "Начать бой"
+                  : "Пауза"}
+              </button>
+              <button
+                className="plain-button"
+                type="button"
+                aria-label={manual ? "Включить автобой" : "Управлять вручную"}
+                title={
+                  manual ? "Сейчас вы выбираете приёмы" : "Автобой включён"
+                }
+                disabled={skipping || finishing}
+                onClick={() => {
+                  setDrawer(null);
+                  act((world) =>
+                    world.setCombatMode(manual ? "auto" : "manual"),
+                  );
+                  setPaused(false);
+                }}
+              >
+                <Icon name="duel" size={17} />
+                {manual ? "Включить автобой" : "Управлять вручную"}
+              </button>
+              <label>
+                <span>Скорость боя</span>
+                <BattleSpeedSelect disabled={skipping || finishing} />
+              </label>
+              <button
+                className="plain-button"
+                id="skip-battle"
+                type="button"
+                disabled={skipping || finishing}
+                onClick={() => void skip()}
+              >
+                <Icon name="arrow" size={17} />
+                {skipping ? "Расчёт…" : "Пропустить бой"}
+              </button>
+            </div>
           </div>
         )
       }
     >
-      {!completion && (
-        <p className="battle-settings-note">
-          {preferences.autoStartBattle
-            ? "Автозапуск включён."
-            : "Бой можно начинать автоматически."}{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setPaused(true);
-              openDialog({ kind: "settings" });
-            }}
-          >
-            Настройки боя
-          </button>
-        </p>
-      )}
-      <TournamentBracket
-        pending={!tournament ? playback.tournament : undefined}
-        completed={tournament}
-        nameForId={nameForId}
-      />
-      <div className="battle-stage" ref={stageElement}>
-        <CombatantCard side="hero" fighter={snapshot.hero} turn={turn} />
+      {tools}
+      <div inert={!!drawer} className="battle-stage" ref={stageElement}>
+        <CombatantCard
+          side="hero"
+          fighter={snapshot.hero}
+          turn={
+            initialTurn.current === turn || skipped.current ? undefined : turn
+          }
+        />
         <ArenaScene
           left={snapshot.hero.classId}
           right={snapshot.enemy.classId}
           speed={speed}
+          place={
+            playback.kind === "expedition"
+              ? "caves"
+              : playback.kind === "crown-league"
+                ? "palace"
+                : report.activity.kind === "duel"
+                  ? "training"
+                  : "arena"
+          }
           action={
-            turn && turn !== initialTurn.current && !skipping
+            turn &&
+            turn !== initialTurn.current &&
+            !skipping &&
+            !skipped.current
               ? {
                   turn: turn.turn,
                   from: turn.actorId === snapshot.hero.id ? "left" : "right",
                   damage: turn.damage,
+                  skillId: turn.skillId,
                   critical: turn.critical,
                   healing: turn.healing,
                 }
@@ -410,115 +566,161 @@ export function BattleDialog() {
           actor={<FighterArt fighter={game.save.hero} view="arena" />}
           opponent={<FighterArt fighter={playback.enemy} view="arena" />}
         />
-        <div
-          className="battle-action"
-          tabIndex={0}
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <span>ХОД {turn?.turn ?? 0}</span>
-          <b>
-            {completion
-              ? title
-              : paused
-                ? snapshot.turns.length
-                  ? "Бой на паузе"
-                  : "Готовы к бою?"
-                : manual && heroTurn
-                  ? "Ваш ход — выберите доступный приём"
-                  : turn
-                    ? `${turn.actorName}: ${turn.action}`
-                    : "Бойцы выходят на площадку"}
-          </b>
-          <p>
-            {skipping
-              ? "Рассчитываем оставшиеся ходы…"
-              : paused && !turn
-                ? "Изучите характеристики и правила, затем начните бой или выберите ручное управление."
-                : turn
-                  ? battleTurnSummary(turn)
-                  : ""}
-          </p>
-        </div>
-        <CombatantCard side="enemy" fighter={snapshot.enemy} turn={turn} />
-      </div>
-      {!completion && snapshot.turns.length === 0 && (
-        <BattleBriefing snapshot={snapshot} kind={playback.kind} />
-      )}
-      {rules.length > 0 && (
-        <div className="battle-rules" aria-label="Правила боя">
-          {rules.map((rule) => (
-            <span key={rule.id}>
-              <b>{rule.name}</b> {rule.description}
-            </span>
-          ))}
-        </div>
-      )}
-      {!completion && pressure.damageMultiplier > 1 && (
-        <p className="battle-pressure">
-          <strong>Затяжной бой</strong> · урон ×
-          {pressure.damageMultiplier.toFixed(1)} · восстановление{" "}
-          {Math.round(pressure.healingMultiplier * 100)}%
-          <span>
-            Чем дольше сражаются оба бойца, тем сильнее удары и слабее лечение.
-          </span>
-        </p>
-      )}
-      <div className="battle-skills" id="battle-skills">
-        <BattleSkillList
-          side="hero"
-          fighter={snapshot.hero}
-          actions={actions}
-          turn={turn}
-          active={manual && heroTurn && !paused && !completion && !skipping}
-          onUse={
-            manual
-              ? (id) =>
-                  step(
-                    id === "basic"
-                      ? { type: "basic" }
-                      : { type: "skill", skillId: id },
-                  )
-              : undefined
-          }
-        />
-        <BattleSkillList
+        <CombatantCard
           side="enemy"
           fighter={snapshot.enemy}
-          actions={[]}
-          turn={turn}
-          active={false}
+          turn={
+            initialTurn.current === turn || skipped.current ? undefined : turn
+          }
         />
-      </div>
-      {manual && heroTurn && !paused && !completion && recommendation && (
-        <p className="battle-recommendation">
-          <strong>Совет тактики: {recommendation.name}.</strong>{" "}
-          {recommendation.reason}
-        </p>
-      )}
-      <LazyDetails
-        className="react-battle-log-details"
-        summary={`Журнал боя · ${snapshot.turns.length} действий`}
-      >
-        {() => (
-          <PagedList
-            items={[...snapshot.turns].reverse()}
-            className="battle-log"
-            pageSize={100}
-            getKey={(entry) => `${entry.turn}-${entry.actorId}`}
-            render={(entry) => (
-              <p className={entry.critical ? "critical" : ""}>
-                {battleTurnLogLine(entry)}
-              </p>
-            )}
-          />
+        {!completion && paused && !turn && !drawer && (
+          <BattleBriefing snapshot={snapshot} kind={playback.kind} />
         )}
-      </LazyDetails>
+        {!completion && pressure.damageMultiplier > 1 && (
+          <div className="pressure-chip">
+            Затяжной бой · урон ×{pressure.damageMultiplier.toFixed(1)}
+          </div>
+        )}
+      </div>
+      {drawer && (
+        <aside
+          className="battle-drawer"
+          tabIndex={0}
+          aria-label="Сведения о сражении"
+        >
+          <header>
+            <h3>
+              {drawer === "info"
+                ? "Участники и правила"
+                : drawer === "log"
+                  ? "Журнал боя"
+                  : "Турнирная сетка"}
+            </h3>
+            <button
+              ref={drawerClose}
+              type="button"
+              aria-label="Закрыть сведения"
+              onClick={() => {
+                setDrawer(null);
+                drawerButton.current?.focus({ preventScroll: true });
+              }}
+            >
+              ×
+            </button>
+          </header>
+          {drawer === "bracket" && (
+            <TournamentBracket
+              pending={!tournament ? playback.tournament : undefined}
+              completed={tournament}
+              nameForId={nameForId}
+            />
+          )}
+          {drawer === "info" && (
+            <>
+              <BattleBriefing
+                snapshot={snapshot}
+                kind={playback.kind}
+                details
+              />
+              {rules.length > 0 && (
+                <div className="battle-rules" aria-label="Правила боя">
+                  {rules.map((rule) => (
+                    <span key={rule.id}>
+                      <b>{rule.name}</b> {rule.description}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {!completion && pressure.damageMultiplier > 1 && (
+                <p className="battle-pressure">
+                  <strong>Затяжной бой</strong> · урон ×
+                  {pressure.damageMultiplier.toFixed(1)} · восстановление{" "}
+                  {Math.round(pressure.healingMultiplier * 100)}%
+                  <span>
+                    Чем дольше сражаются оба бойца, тем сильнее удары и слабее
+                    лечение.
+                  </span>
+                </p>
+              )}
+
+              <div className="battle-skills">
+                <BattleSkillList
+                  side="hero"
+                  fighter={snapshot.hero}
+                  actions={actions}
+                  turn={turn}
+                  active={false}
+                />
+                <BattleSkillList
+                  side="enemy"
+                  fighter={snapshot.enemy}
+                  actions={[]}
+                  turn={turn}
+                  active={false}
+                />
+              </div>
+              {[snapshot.hero, snapshot.enemy].map((fighter) => (
+                <section className="battle-effects" key={fighter.id}>
+                  <strong>{fighter.name}</strong>
+                  {fighter.equipmentResonance && (
+                    <p>
+                      {fighter.equipmentResonance.setName} ·{" "}
+                      {fighter.equipmentResonance.description}
+                    </p>
+                  )}
+                  {fighter.statuses.map((status) => (
+                    <p key={status.id}>
+                      {status.name} · {status.duration} х. ·{" "}
+                      {status.description}
+                    </p>
+                  ))}
+                  {!fighter.statuses.length && <p>Временных эффектов нет.</p>}
+                </section>
+              ))}
+              {!completion && (
+                <p className="battle-settings-note">
+                  {preferences.autoStartBattle
+                    ? "Автозапуск включён."
+                    : "Автозапуск можно включить в настройках боя."}
+                </p>
+              )}
+              {manual && heroTurn && !completion && recommendation && (
+                <p className="battle-recommendation">
+                  <strong>Совет тактики · {recommendation.name}. </strong>
+                  {recommendation.reason}
+                </p>
+              )}
+            </>
+          )}
+          {drawer === "log" &&
+            (snapshot.turns.length ? (
+              <div className="react-battle-log-details">
+                <PagedList
+                  items={[...snapshot.turns].reverse()}
+                  className="battle-log"
+                  pageSize={100}
+                  getKey={(entry) => `${entry.turn}-${entry.actorId}`}
+                  render={(entry) => (
+                    <p className={entry.critical ? "critical" : ""}>
+                      {battleTurnLogLine(entry)}
+                    </p>
+                  )}
+                />
+              </div>
+            ) : (
+              <p className="battle-settings-note">
+                Здесь появятся записи после первого хода.
+              </p>
+            ))}
+        </aside>
+      )}
       {completion && (
         <section
           className={`battle-result ${report.heroWon ? "battle-victory" : "battle-defeat"}`}
           id="battle-result"
+          inert={!!drawer}
+          tabIndex={0}
+          aria-label="Итоги боя"
           ref={resultElement}
         >
           <div>

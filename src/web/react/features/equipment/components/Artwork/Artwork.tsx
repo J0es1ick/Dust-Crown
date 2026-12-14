@@ -152,7 +152,7 @@ export function FighterArt({
       appearance={appearance}
       items={equipmentIndex(fighter).equipped}
       portrait={view === "portrait"}
-      miniature={view === "arena"}
+      miniature={view === "visitor"}
       compact={view === "visitor"}
     />
   );

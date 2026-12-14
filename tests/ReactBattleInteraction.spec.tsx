@@ -175,6 +175,32 @@ describe("interactive React battle screens", () => {
     expect(game.currentPendingBattle()!.session.turns).toHaveLength(1);
   });
 
+  test("shows the finishing move before applying the result just once", () => {
+    const game = WorldGame.create("Финал", "Knight", 93201);
+    game.save.hero.combatMode = "manual";
+    const pending = game.beginDuel();
+    pending.session.nextActorId = "hero";
+    pending.session.enemy.health = 1;
+    const store = storeFor(game);
+    store.preferences.update({ battleSpeed: 900 });
+    const finalize = jest.spyOn(game, "finalizePendingBattle");
+    const ui = render(
+      <GameProvider store={store}>
+        <BattleDialog />
+      </GameProvider>,
+    );
+    fireEvent.click(ui.getByRole("button", { name: "Начать бой" }));
+    fireEvent.click(ui.getByRole("button", { name: "Обычная атака" }));
+    expect(document.querySelector(".arena-actor.hit")).toBeTruthy();
+    expect(store.checkpoint).toHaveBeenCalledTimes(1);
+    expect(finalize).not.toHaveBeenCalled();
+    act(() => jest.advanceTimersByTime(900));
+    expect(finalize).toHaveBeenCalledTimes(1);
+    expect(game.currentPendingBattle()).toBeUndefined();
+    act(() => jest.advanceTimersByTime(900));
+    expect(finalize).toHaveBeenCalledTimes(1);
+  });
+
   test("automatic playback cancels its scheduled turn when unmounted", () => {
     const game = WorldGame.create("Автобой", "Knight", 93202);
     game.beginDuel();

@@ -37,8 +37,6 @@ export function CombatantCard({
   }, [fighter.id, turn]);
   const health = Math.max(0, Math.ceil(fighter.health));
   const lowHealth = health > 0 && health / fighter.maxHealth <= 0.3;
-  const damage = turn?.targetId === fighter.id ? turn.damage : 0;
-  const healing = turn?.actorId === fighter.id ? turn.healing : 0;
   return (
     <article
       className={`combatant ${side}-combatant ${motion}${lowHealth ? " low-health" : ""}`}
@@ -50,8 +48,8 @@ export function CombatantCard({
         {side === "hero" ? "ВАШ ГЕРОЙ" : "ПРОТИВНИК"}
       </span>
       <h3 title={fighter.name}>{fighter.name}</h3>
-      <p>
-        {CLASS_DEFINITIONS[fighter.classId].name} · уровень {fighter.level}
+      <p className="fighter-class">
+        {CLASS_DEFINITIONS[fighter.classId].name} · ур. {fighter.level}
         {fighter.originalLevel ? ` (снижен с ${fighter.originalLevel})` : ""}
       </p>
       <div
@@ -74,23 +72,6 @@ export function CombatantCard({
           <span className="battle-health-warning"> · Мало здоровья</span>
         )}
       </strong>
-      {turn && (damage > 0 || healing > 0) && (
-        <div
-          className="battle-impact"
-          key={`${turn.turn}-${turn.actorId}`}
-          aria-hidden="true"
-        >
-          {damage > 0 && (
-            <span
-              className={turn.critical ? "impact-critical" : "impact-damage"}
-            >
-              −{damage}
-              {turn.critical ? "!" : ""}
-            </span>
-          )}
-          {healing > 0 && <span className="impact-heal">+{healing}</span>}
-        </div>
-      )}
       <div className="battle-runtime">
         <span title="Классовый ресурс накапливается в бою и срабатывает при заполнении шкалы.">
           {fighter.resource.name}: {fighter.resource.current}/
@@ -111,6 +92,7 @@ export function CombatantCard({
           />
         </div>
         <span
+          className={fighter.statuses.length ? "status-list" : "no-status"}
           title={
             fighter.statuses
               .map((status) => `${status.name}: ${status.description}`)
@@ -139,6 +121,32 @@ export function CombatantCard({
     </article>
   );
 }
+
+const categorySymbols = {
+  basic: "M13 1h2v3L7 12l1 1-1 1-2-2-3 3-1-1 3-3-2-2 1-1 2 2z",
+  attack: "M9 0h4L9 6h5L3 16l3-7H2z",
+  heal: "M6 1h4v5h5v4h-5v5H6v-5H1V6h5z",
+  control: "M6 1h4v3h3v2h2v4h-2v2h-3v3H6v-3H3v-2H1V6h2V4h3zm0 5v4h4V6z",
+  buff: "M2 3h4V1h4v2h4v7h-2v2h-2v2H6v-2H4v-2H2z",
+};
+const skillSymbols: Record<string, string> = {
+  "relic-aegis":
+    "M2 3h4V1h4v2h4v7h-2v2h-2v2H6v-2H4v-2H2zM7 4v2H4v2h3v3h2V8h3V6H9V4z",
+  "relic-blood-pact":
+    "M7 1h2v3h2v2h2v3h1v3h-2v2H4v-2H2V9h1V6h2V4h2zM5 8v3h2V8z",
+  "oath-strike": "M7 0h2v2h1v8h3v2H9v2h1v2H6v-2h1v-2H3v-2h3V2h1z",
+  riposte: "M0 6h3V4h6V2h2v2h2v2h2v2h-2v2h-2V8H9V6H4v2H2v4h5v2H2v-2H0z",
+  "shield-bash": categorySymbols.buff,
+  "double-cut": "M0 12 10 1h4L2 14H0zm5 2L15 4v5L9 15H5z",
+  "cross-cut": "M1 0h3l4 5 5-5h2v3l-5 5 5 5v2h-3l-4-5-5 5H1v-3l5-4-5-5z",
+  "quick-shot": "M1 0h4l8 8-8 8H1l8-8zm-1 5h3l3 3-3 3H0l3-3z",
+  "split-arrow": "M1 0h6v2H5l3 4 3-4H9V0h6v6h-2V4l-4 5v7H7V9L3 4v2H1z",
+  "snap-shot":
+    "M6 0h4v3h3v3h3v4h-3v3h-3v3H6v-3H3v-3H0V6h3V3h3zM5 5v6h6V5zm2 2h2v2H7z",
+  ember: "M9 0v3h2v3h2v3h2v4h-3v2H4v-2H2V6h2v3h2V4h2V0zM7 10v3h3v-3z",
+  "falling-star": "M7 1h2l2 5h5l-4 4 1 5-5-3-5 3 1-5-4-4h5z",
+  palm: "M1 4h2v4h1V1h2v6h1V0h2v7h1V2h2v8h1V7h2v5h-2v2h-2v2H4v-3H1z",
+};
 
 export function BattleSkillList({
   side,
@@ -175,18 +183,35 @@ export function BattleSkillList({
           ]
             .filter(Boolean)
             .join(" ");
+          const kind = skill?.kind ?? "basic";
+          const symbol = skillSymbols[id] ?? categorySymbols[kind];
+          const content = (
+            <>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                width="18"
+                height="18"
+                shapeRendering="crispEdges"
+              >
+                <path fill="currentColor" fillRule="evenodd" d={symbol} />
+              </svg>
+              <span>{label}</span>
+              {remaining > 0 && <small>{remaining} х.</small>}
+            </>
+          );
           return onUse ? (
             <button
               key={id}
               type="button"
               data-skill-id={id}
               className={`battle-skill ${skill?.kind ?? "basic"}${used ? " used" : ""}${available ? " ready" : ""}`}
+              data-recommended={(available && option?.recommended) || undefined}
               disabled={!available}
               title={title}
               onClick={() => onUse(id)}
             >
-              {label}
-              {remaining > 0 ? ` · ${remaining} х.` : ""}
+              {content}
             </button>
           ) : (
             <span
@@ -195,8 +220,7 @@ export function BattleSkillList({
               className={`battle-skill ${skill?.kind ?? "basic"}${used ? " used" : ""}`}
               title={title}
             >
-              {label}
-              {remaining > 0 ? ` · ${remaining} х.` : ""}
+              {content}
             </span>
           );
         })}
