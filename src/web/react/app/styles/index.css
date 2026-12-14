@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap");
+@import "./type.css";
 @import "./foundation.css";
 @import "../../features/basic/styles/basic-mode.css";
 @import "./world-shell.css";
@@ -18,3 +18,7 @@
 @import "./ui-runtime.css";
 @import "./react-ui.css";
 @import "./themes.css";
+
+@import "../../features/onboarding/styles/title.css";
+@import "./royal.css";
+@import "./courtyard.css";

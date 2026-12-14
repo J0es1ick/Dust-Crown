@@ -84,7 +84,7 @@ export function InterfaceSettings() {
         <h2 id="appearance-settings-heading">Оформление и звук</h2>
         <Setting
           title="Тема"
-          description="Светлая бумага или тёмная палитра с тёплыми оттенками."
+          description="Светлый пергамент или тёмно-синяя палитра с золотыми акцентами."
         >
           {(id, descriptionId) => (
             <select

@@ -1,3 +1,4 @@
+import { Crest } from "../../shared/ui/Emblem";
 import "./LoadingScreen.css";
 
 export function LoadingScreen({ full = false }: { full?: boolean }) {
@@ -7,7 +8,7 @@ export function LoadingScreen({ full = false }: { full?: boolean }) {
       role="status"
     >
       <span className="loading-mark" aria-hidden="true">
-        ✦
+        <Crest />
       </span>
       <p>Открываем летопись…</p>
     </div>

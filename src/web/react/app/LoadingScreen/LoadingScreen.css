@@ -9,18 +9,22 @@
 }
 .react-loading-screen {
   min-height: 100dvh;
+  color: #d0dfeb;
+  background: var(--shell);
 }
 .loading-mark {
   display: inline-block;
-  color: var(--text-danger, var(--red));
-  font:
-    44px/1 Georgia,
-    serif;
-  animation: loading-turn 1.8s linear infinite;
+  color: #e8c185;
+  width: 68px;
+  animation: regal-glow 1.4s ease-in-out alternate infinite;
 }
-@keyframes loading-turn {
+@keyframes regal-glow {
+  from {
+    opacity: 0.52;
+  }
   to {
-    transform: rotate(360deg);
+    filter: drop-shadow(0 0 16px #f4c27888);
+    transform: translateY(-3px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

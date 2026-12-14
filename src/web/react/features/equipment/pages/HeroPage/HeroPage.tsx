@@ -1,3 +1,5 @@
+import { AppearanceEditor } from "../../components/Artwork/AppearanceEditor";
+import { Courtyard } from "../../../../shared/ui/Courtyard";
 import { campaignStage } from "../../../../../../gameplay/progression/CampaignProgression";
 import { useMemo, useState } from "react";
 import {
@@ -17,7 +19,7 @@ import type {
 } from "../../../../../../gameplay/core/WorldTypes";
 import { useGame } from "../../../../app/state/GameContext";
 import { Modal, PageHeading } from "../../../../shared/ui/common";
-import { classIcons } from "../../../../shared/utils/gameLabels";
+import { Portrait } from "../../../../shared/ui/Emblem";
 import { CharacterArt, EquipmentArt } from "../../components/Artwork/Artwork";
 import { HeroHistory } from "../../components/HeroHistory/HeroHistory";
 import { itemName, number, statsText } from "../../utils/model";
@@ -114,7 +116,9 @@ function ClassChangeDialog({ onClose }: { onClose: () => void }) {
           ))}
         </select>
         <article>
-          <span aria-hidden="true">{classIcons[choice]}</span>
+          <span aria-hidden="true">
+            <Portrait id={choice} />
+          </span>
           <div>
             <strong>{sentenceCase(CLASS_DEFINITIONS[choice].epithet)}</strong>
             <p>{CLASS_DEFINITIONS[choice].passive}</p>
@@ -127,14 +131,20 @@ function ClassChangeDialog({ onClose }: { onClose: () => void }) {
 
 function HeroClassSummary({ onChange }: { onChange: () => void }) {
   const { game } = useGame();
-  const { hero } = game.save;
+  const { hero, equipped } = useEquipment();
   const definition = CLASS_DEFINITIONS[hero.classId];
   const availability = game.classChangeAvailability();
 
   return (
     <section className="hero-class-summary paper-panel" id="class-change-panel">
       <div className="hero-class-emblem" aria-hidden="true">
-        {classIcons[hero.classId]}
+        <CharacterArt
+          portrait
+          className="class-art"
+          classId={hero.classId}
+          items={equipped}
+          appearance={hero.appearance}
+        />
       </div>
       <div className="hero-class-identity">
         <strong>{hero.name}</strong>
@@ -179,28 +189,33 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
       : {
           eyebrow: "ОБЛИК И ХАРАКТЕР",
           title: "Ваш герой",
-          copy: "Класс, внешность, боевые особенности и текущее снаряжение героя.",
+          copy: "Выберите ячейку снаряжения, чтобы примерить другой предмет.",
         };
   return (
     <section className="page active equipment-page" id="page-hero">
       <PageHeading eyebrow={heading.eyebrow} title={heading.title}>
         <p>{heading.copy}</p>
+        {section === "equipment" && (
+          <button
+            type="button"
+            className="plain-button page-jump"
+            onClick={() =>
+              document.getElementById("worn-designs")?.scrollIntoView()
+            }
+          >
+            К снаряжению ↓
+          </button>
+        )}
       </PageHeading>
       {section === "equipment" && (
         <>
-          <HeroClassSummary onChange={() => setClassChangeOpen(true)} />
           {classChangeOpen && (
             <ClassChangeDialog onClose={() => setClassChangeOpen(false)} />
           )}
           <div className="hero-visual-layout">
             <section className="character-showcase">
-              <div className="character-backdrop">
-                <span id="visual-class-name">
-                  {CLASS_DEFINITIONS[hero.classId].name.toUpperCase()} · УРОВЕНЬ{" "}
-                  {hero.level}
-                </span>
-                <strong id="visual-hero-name">{hero.name}</strong>
-              </div>
+              <Courtyard place="woods" />
+
               <CharacterArt
                 id="paper-doll"
                 classId={hero.classId}
@@ -208,6 +223,7 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
                 appearance={hero.appearance}
               />
             </section>
+            <HeroClassSummary onChange={() => setClassChangeOpen(true)} />
             <section className="worn-designs" id="worn-designs">
               <h2>Надетые предметы</h2>
               {(
@@ -227,6 +243,7 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
                 return (
                   <article
                     key={slot}
+                    data-slot={slot}
                     className={`worn-item ${item?.rarity ?? "empty"}`}
                   >
                     <button
@@ -316,24 +333,16 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
                 )}
               </div>
               <div className="appearance-editor">
-                <strong>Внешность</strong>
-                <label>
-                  Причёска
-                  <select
-                    value={hero.appearance.hairStyle}
-                    onChange={(event) =>
-                      act((world) => {
-                        world.save.hero.appearance.hairStyle = Number(
-                          event.target.value,
-                        ) as 0 | 1 | 2;
-                      })
-                    }
-                  >
-                    <option value="0">Короткая</option>
-                    <option value="1">Зачёс назад</option>
-                    <option value="2">Длинная</option>
-                  </select>
-                </label>
+                <strong>Внешность</strong>{" "}
+                <AppearanceEditor
+                  classId={hero.classId}
+                  appearance={hero.appearance}
+                  onChange={(appearance) =>
+                    act((world) => {
+                      world.save.hero.appearance = appearance;
+                    })
+                  }
+                />
               </div>
             </aside>
           </div>

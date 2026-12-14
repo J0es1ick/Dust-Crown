@@ -15,6 +15,7 @@ import type {
   EquipmentItem,
   EquipmentSlot,
   HeroClass,
+  HeroAppearance,
 } from "../../../../gameplay/core/WorldTypes";
 import {
   SeasonNoticeTracker,
@@ -309,14 +310,17 @@ export class GameStore {
   public createHero(
     name: string,
     classId: HeroClass,
-    hairStyle: 0 | 1 | 2,
+    appearance: HeroAppearance | HeroAppearance["hairStyle"],
   ): void {
     if (this.disposed) return;
     try {
       if (name.trim().length < 2)
         throw new Error("Имя должно состоять минимум из двух символов.");
       const game = WorldGame.create(name.trim(), classId);
-      game.save.hero.appearance = { hairStyle, faceStyle: 0 };
+      game.save.hero.appearance =
+        typeof appearance === "number"
+          ? { hairStyle: appearance, faceStyle: 0 }
+          : { ...appearance };
       this.attach(game);
       this.clearRankingSnapshots();
       this.update({

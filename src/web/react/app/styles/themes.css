@@ -1,45 +1,36 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ink: #e9e2d3;
-  --muted: #beb5a5;
-  --paper: #26241f;
-  --paper-light: #2f2c26;
-  --paper-dark: #211f1b;
-  --line: #5d564a;
-  --shell: #161511;
-  --shell-light: #24211c;
-  --shadow: rgb(0 0 0 / 35%);
-  --text-strong: #e9e2d3;
-  --text-soft: #beb5a5;
-  --text-danger: #e4a090;
-  --text-positive: #b0c49e;
-  --text-info: #a0c4ce;
-  --text-warm: #d9bf8c;
-  --text-violet: #bba4ca;
-  --surface-raised: #302d27;
-  --surface-base: #292720;
-  --surface-inset: #211f1b;
-  --surface-danger: #3c2a24;
-  --surface-positive: #283028;
-  --surface-info: #273035;
-  --surface-warm: #383021;
-  --border-muted: #5d564a;
-  --surface-hover: #38342d;
-  --surface-emblem: #353129;
-  --panel-rim: rgb(213 198 171 / 5%);
-  --relic-glow: rgb(79 137 132 / 9%);
-  --offset-shadow: #171611;
-  --select-arrow: #beb5a5;
+  --ink: #edf2f5;
+  --muted: #b3c3cf;
+  --paper: #0e1925;
+  --paper-light: #162534;
+  --paper-dark: #0b1520;
+  --line: #384b5b;
+  --shadow: rgb(0 6 12 / 28%);
+  --text-danger: #ffad9a;
+  --text-positive: #90dbc4;
+  --text-info: #9bcdf1;
+  --text-warm: #f2ca8b;
+  --text-violet: #d4b8ff;
+  --surface-raised: #1b2c3c;
+  --surface-base: #142232;
+  --surface-inset: #0e1b28;
+  --surface-danger: #3d2930;
+  --surface-positive: #173838;
+  --surface-info: #1b3448;
+  --surface-warm: #382f27;
+  --border-muted: #304251;
+  --surface-hover: #23384a;
+  --surface-emblem: #223649;
+  --panel-rim: #baddff0a;
+  scrollbar-color: #54677a var(--paper);
 }
 
-:root[data-theme="dark"] {
-  scrollbar-color: #686052 #24221d;
-}
 :root[data-theme="dark"] .main-nav button.active::after {
   background: #ceab77;
 }
 :root[data-theme="dark"] :is(.equipment-slot.relic, .item-card.relic) {
-  background: linear-gradient(120deg, #26312d, #302d25 60%, #28312e);
+  background: linear-gradient(120deg, #19343c, #1d2b37 60%, #1b323c);
 }
 :root[data-theme="dark"] .gear-swatch.empty-slot::before {
   border-color: var(--line);
@@ -49,6 +40,7 @@
   box-shadow: inset 3px 0 0 #839476;
 }
 
+:root[data-motion="reduced"],
 :root[data-motion="reduced"] *,
 :root[data-motion="reduced"] *::before,
 :root[data-motion="reduced"] *::after {

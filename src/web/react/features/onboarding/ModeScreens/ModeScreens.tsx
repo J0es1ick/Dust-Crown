@@ -1,9 +1,13 @@
+import { AppearanceEditor } from "../../equipment/components/Artwork/AppearanceEditor";
+import { Scenery, Courtyard } from "../../../shared/ui/Courtyard";
 import { useRef, useState } from "react";
 import { CLASS_DEFINITIONS } from "../../../../../catalogs/WorldCatalog";
-import type { HeroClass } from "../../../../../gameplay/core/WorldTypes";
+import type {
+  HeroClass,
+  HeroAppearance,
+} from "../../../../../gameplay/core/WorldTypes";
 import { useAppSelector, useGameStore } from "../../../app/state/GameContext";
-import { css } from "../../../shared/ui/common";
-import { classIcons } from "../../../shared/utils/gameLabels";
+import { Icon, Portrait } from "../../../shared/ui/Emblem";
 import { SaveActions } from "../../settings/SaveActions";
 import { ModeChoice } from "../ModeChoice/ModeChoice";
 
@@ -11,6 +15,7 @@ export function ModeScreen() {
   const store = useGameStore();
   return (
     <ModeChoice
+      preferences={store.preferences}
       hasSave={store.hasSavedGame()}
       onChoose={(mode) => store.chooseMode(mode)}
     />
@@ -25,56 +30,62 @@ export function CreationScreen() {
   });
   const [name, setName] = useState("");
   const [classId, setClassId] = useState<HeroClass>("Knight");
-  const [hair, setHair] = useState<0 | 1 | 2>(0);
+  const [editing, setEditing] = useState(false);
+  const [appearance, setAppearance] = useState<HeroAppearance>({
+    hairStyle: 0,
+    faceStyle: 0,
+  });
   const classes = Object.values(CLASS_DEFINITIONS);
+  const selected = CLASS_DEFINITIONS[classId];
   const classButtons = useRef<(HTMLButtonElement | null)[]>([]);
   return (
     <main className="creation-screen" id="creation-screen">
+      <Courtyard place="academy" />
       <form
         className="creation-paper"
         onSubmit={(event) => {
           event.preventDefault();
-          store.createHero(name, classId, hair);
+          store.createHero(name, classId, appearance);
         }}
       >
         <p className="eyebrow">НОВАЯ ЛЕТОПИСЬ</p>
         <h1>Кем вас запомнит арена?</h1>
-        <p className="creation-intro">
-          Класс определяет стартовое снаряжение, приёмы и поведение в
-          автоматическом бою. Позже специализацию можно изменить.
-        </p>
+
         {error && (
           <p className="creation-error" role="alert">
             {error}
           </p>
         )}
-        <label className="name-field">
-          Имя героя
-          <input
-            autoFocus
-            required
-            minLength={2}
-            maxLength={20}
-            autoComplete="off"
-            placeholder="Введите имя"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </label>
-        <div className="appearance-choice">
-          <label>
-            Причёска
-            <select
-              value={hair}
-              onChange={(event) =>
-                setHair(Number(event.target.value) as 0 | 1 | 2)
-              }
-            >
-              <option value={0}>Короткая</option>
-              <option value={1}>Зачёс назад</option>
-              <option value={2}>Длинная</option>
-            </select>
+        <div className="identity-fields">
+          <label className="name-field">
+            Имя героя
+            <input
+              autoFocus={window.matchMedia?.("(pointer: fine)").matches}
+              required
+              minLength={2}
+              maxLength={20}
+              autoComplete="off"
+              placeholder="Введите имя"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
           </label>
+
+          <button
+            type="button"
+            className="look-creation"
+            aria-expanded={editing}
+            onClick={() => setEditing(!editing)}
+          >
+            Внешность
+          </button>
+          {editing && (
+            <AppearanceEditor
+              classId={classId}
+              appearance={appearance}
+              onChange={setAppearance}
+            />
+          )}
         </div>
         <div
           className="class-choice"
@@ -91,7 +102,6 @@ export function CreationScreen() {
                 classButtons.current[index] = button;
               }}
               className={`class-option${classId === definition.id ? " selected" : ""}`}
-              style={css({ "--class-accent": definition.accent })}
               key={definition.id}
               onClick={() => setClassId(definition.id)}
               onKeyDown={(event) => {
@@ -114,31 +124,65 @@ export function CreationScreen() {
                 classButtons.current[next]?.focus();
               }}
             >
-              <span className="class-icon" aria-hidden="true">
-                {classIcons[definition.id]}
-              </span>
+              <Portrait
+                id={definition.id}
+                full
+                appearance={classId === definition.id ? appearance : undefined}
+              />
               <span className="class-copy">
                 <strong>{definition.name}</strong>
-                <small>{definition.epithet}</small>
-                <span className="class-description">{definition.passive}</span>
               </span>
+              {classId === definition.id && (
+                <i>
+                  <Icon name="check" size={14} />
+                </i>
+              )}
             </button>
           ))}
         </div>
+        <section
+          className="class-dossier"
+          aria-live="polite"
+          aria-label="Особенности класса"
+        >
+          <div className="dossier-picture" key={classId}>
+            <Scenery />
+            <Portrait id={classId} full appearance={appearance} />
+          </div>
+          <div className="dossier-heading">
+            <small>{selected.epithet}</small>
+            <h2>{selected.name}</h2>
+          </div>
+          <p>{selected.passive}</p>
+          <dl aria-label="Стартовые характеристики">
+            {[
+              ["Здоровье", selected.startingStats.health],
+              ["Атака", selected.startingStats.attack],
+              ["Защита", selected.startingStats.defense],
+              ["Скорость", selected.startingStats.speed],
+              ["Крит", selected.startingStats.crit + "%"],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
         <footer className="creation-footer">
           <button
             type="button"
             className="plain-button"
             onClick={store.exitMode}
           >
-            К выбору режима
+            <Icon name="back" size={17} />К выбору режима
           </button>
           <button
             className="button primary"
             type="submit"
             disabled={name.trim().length < 2}
           >
-            Начать путь
+            Начать путь <Icon name="arrow" size={18} />
           </button>
         </footer>
       </form>

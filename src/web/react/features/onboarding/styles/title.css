@@ -1,0 +1,303 @@
+.creation-screen {
+  padding: clamp(20px, 4vw, 70px);
+  place-items: center;
+}
+
+.creation-paper {
+  width: min(1040px, 100%);
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  column-gap: clamp(20px, 4vw, 64px);
+  row-gap: 20px;
+  align-items: center;
+  padding: clamp(24px, 4vw, 54px);
+  border: 1px solid #405166;
+  border-radius: 16px;
+  background: #233146;
+  box-shadow: 0 8px #111c2c;
+  --ink: #f7ecdb;
+  --muted: #c0c9d2;
+  --paper-light: #152332;
+  --line: #364758;
+  --text-danger: #ffad98;
+}
+.creation-paper > * {
+  grid-column: 1;
+  min-width: 0;
+}
+.creation-paper > .eyebrow {
+  margin: 0;
+  color: #e4be85;
+}
+.creation-paper h1 {
+  font: 700 clamp(30px, 3vw, 42px)/0.98 var(--display-font);
+  letter-spacing: -0.02em;
+  margin: -5px 0 6px;
+  text-wrap: balance;
+}
+.identity-fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1.5fr 1fr;
+}
+.identity-fields label {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #d4deea;
+}
+.identity-fields :is(input, select) {
+  border: 1px solid #445467;
+  min-width: 0;
+  width: 100%;
+  height: 46px;
+  color: #fffbef;
+  background: #09121c;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 15px;
+  color-scheme: dark;
+  outline-offset: 3px;
+}
+.identity-fields input::placeholder {
+  color: #99a8b8;
+}
+.identity-fields :is(input, select):focus {
+  outline: 2px solid #e7c68c;
+}
+.class-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.class-option {
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  background: #3b4e60;
+  border-radius: 10px;
+  border: 1px solid #394756;
+  isolation: isolate;
+  aspect-ratio: 1.14;
+}
+.class-option .class-art {
+  display: block;
+  width: 100%;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 79%;
+  aspect-ratio: auto;
+  z-index: -1;
+  transition: transform 0.45s;
+}
+.class-option.selected {
+  background: #40574f;
+}
+.class-option:is(:hover, .selected) .class-art {
+  transform: scale(1.06);
+}
+.class-option.selected {
+  border-color: #f5d490;
+  box-shadow:
+    0 0 0 1px #f5d490,
+    0 0 16px #faca701c;
+}
+.class-option i {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  color: #111923;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: #f8d89c;
+  border-radius: 50%;
+}
+.class-copy {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 4px 1px 9px;
+  font-size: 14px;
+}
+.class-option.selected .class-copy {
+  color: #ffdc98;
+}
+.creation-paper .class-dossier {
+  grid-column: 2;
+  grid-row: 1/6;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+.creation-paper:has(.creation-error) .class-dossier {
+  grid-row: 1/7;
+}
+.dossier-picture {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  display: grid;
+  place-items: end center;
+  aspect-ratio: 1.28;
+  animation: enter-game 0.3s ease-out;
+}
+.dossier-picture .class-art {
+  width: 65%;
+  z-index: 1;
+  margin-bottom: 4%;
+}
+.dossier-heading {
+  position: relative;
+  margin: 18px 0 8px;
+}
+.dossier-heading small {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  font-weight: 750;
+  color: #efc782;
+  text-transform: uppercase;
+  text-shadow: 0 1px 5px #000;
+}
+.dossier-heading h2 {
+  margin: 0;
+  font: 700 31px/1.15 var(--display-font);
+}
+.class-dossier p {
+  min-height: 5.7em;
+  color: #d1d9e3;
+  line-height: 1.55;
+  font-size: 14px;
+  margin: 0;
+}
+.class-dossier dl {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  border-top: 1px solid #384451;
+  padding-top: 16px;
+}
+.class-dossier dt {
+  font-size: 11px;
+  color: #b9c9d6;
+}
+.class-dossier dd {
+  margin: 3px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.creation-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.creation-paper .creation-footer .plain-button {
+  padding: 10px 0;
+  color: #c7d2df;
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+.creation-footer .button {
+  min-width: 46%;
+}
+.creation-footer button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 940px) {
+  .creation-screen {
+    padding: 16px;
+  }
+  .creation-paper {
+    column-gap: 22px;
+  }
+  .class-option {
+    aspect-ratio: 0.86;
+  }
+  .class-dossier dl {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 740px) {
+  .creation-screen {
+    padding: 0;
+    background: #0f1b28;
+  }
+  .creation-paper {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: min(510px, 100%);
+    padding: 24px 16px;
+    gap: 16px;
+    border: 0;
+    box-shadow: none;
+    background: #182539;
+  }
+  .creation-paper h1 {
+    font-size: 36px;
+    margin-bottom: 0;
+  }
+  .class-option {
+    aspect-ratio: 1.13;
+  }
+  .identity-fields {
+    gap: 9px;
+  }
+  .identity-fields :is(input, select) {
+    font-size: 16px;
+    padding: 0 6px;
+  }
+  .class-copy {
+    font-size: 12px;
+    padding-bottom: 7px;
+  }
+  .class-choice {
+    gap: 8px;
+  }
+  .dossier-picture {
+    display: none;
+  }
+  .dossier-heading {
+    margin: 0 0 6px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+  .dossier-heading h2 {
+    font-size: 27px;
+  }
+  .dossier-heading small {
+    font-size: 9px;
+  }
+  .class-dossier p {
+    font-size: 13px;
+    min-height: 5em;
+  }
+  .class-dossier dl {
+    padding-top: 10px;
+  }
+  .class-dossier dt {
+    font-size: 10px;
+  }
+  .creation-footer button {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .creation-footer .button {
+    min-width: 0;
+  }
+}

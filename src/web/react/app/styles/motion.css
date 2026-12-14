@@ -153,9 +153,6 @@ button:not(:disabled):active,
   animation-delay: 175ms;
 }
 
-.leader-table tbody tr.leader-row-awaiting {
-  opacity: 0;
-}
 .leader-table tbody tr.leader-row-visible {
   animation: leaderboard-row-reveal 260ms var(--motion-ease) both;
 }
