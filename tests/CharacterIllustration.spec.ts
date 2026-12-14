@@ -9,6 +9,8 @@ import {
 } from "../src/web/react/features/equipment/artwork/HeroFigure";
 import {
   createEquipmentIcon,
+  equipmentIconMarkup,
+  rarityTier,
   itemStyle,
   profileFor,
   sprite,
@@ -143,6 +145,40 @@ describe("2D character illustration contracts", () => {
     }
     expect(palettes.size).toBe(EQUIPMENT_SETS.length);
   });
+  it("changes the pixel geometry across sets and rarity levels without relying on colors", () => {
+    const shapes = new Set<string>();
+    for (const set of EQUIPMENT_SETS) {
+      const classes =
+        set.classes === "all"
+          ? (Object.keys(CLASS_DEFINITIONS) as HeroClass[])
+          : set.classes;
+      const pieces = ITEM_TEMPLATES.filter((piece) => piece.setId === set.id);
+      for (const id of classes) {
+        for (const { slot } of pieces) {
+          const tiers = new Set<string>();
+          for (const rarity of Object.keys(rarityTier) as Rarity[]) {
+            const icon = equipmentIconMarkup(
+              slot,
+              id,
+              equipment(slot, set.id, rarity),
+            );
+            const geometry = icon.replace(
+              / (?:fill|style|class|viewBox)="[^"]*"/g,
+              "",
+            );
+            const key = [id, slot, rarity, geometry].join(":");
+            if (shapes.has(key) || tiers.has(geometry))
+              throw new Error(
+                `Repeated shape for ${id} / ${set.id} / ${slot} / ${rarity}`,
+              );
+            shapes.add(key);
+            tiers.add(geometry);
+          }
+        }
+      }
+    }
+  });
+
   it("renders faction rewards with distinct palettes and silhouettes", () => {
     const variants = [
       "faction-wardens",

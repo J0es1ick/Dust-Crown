@@ -1,3 +1,12 @@
+import { armament } from "./Armory";
+import {
+  type ArmorCut,
+  headTrim,
+  tailoring,
+  shoulder,
+  bracer,
+} from "./Tailoring";
+import { box, tile, sigils } from "./Pixels";
 import type {
   EquipmentSlot,
   HeroAppearance,
@@ -44,6 +53,7 @@ export interface VisualProfile {
   shoulders: ShoulderCut;
   motif: Motif;
   variant: number;
+  cut: ArmorCut;
   outerwear?: "longcoat" | "cape";
   collar?: CollarCut;
 }
@@ -365,6 +375,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "layered",
     motif: "cross",
     variant: 60,
+    cut: "bastion",
     outerwear: "cape",
     collar: "high",
   },
@@ -375,6 +386,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "knot",
     variant: 61,
+    cut: "fur",
     outerwear: "longcoat",
     collar: "classic",
   },
@@ -385,6 +397,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "guard",
     motif: "clock",
     variant: 62,
+    cut: "wing",
     outerwear: "longcoat",
     collar: "ceremonial",
   },
@@ -395,6 +408,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "soft",
     motif: "road",
     variant: 0,
+    cut: "mantle",
     outerwear: "longcoat",
     collar: "high",
   },
@@ -405,6 +419,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "guard",
     motif: "cross",
     variant: 1,
+    cut: "chain",
   },
   "ash-hunter": {
     palette: 2,
@@ -413,6 +428,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "wing",
     variant: 2,
+    cut: "fur",
     outerwear: "longcoat",
   },
   argent: {
@@ -422,6 +438,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "layered",
     motif: "cross",
     variant: 3,
+    cut: "mantle",
     collar: "ceremonial",
   },
   "sun-guard": {
@@ -431,6 +448,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "pauldron",
     motif: "sun",
     variant: 4,
+    cut: "fan",
     collar: "ceremonial",
   },
   moth: {
@@ -440,6 +458,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "wing",
     variant: 5,
+    cut: "wing",
     outerwear: "cape",
   },
   thorn: {
@@ -449,6 +468,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "guard",
     motif: "thorn",
     variant: 6,
+    cut: "spire",
   },
   comet: {
     palette: 7,
@@ -457,6 +477,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "layered",
     motif: "star",
     variant: 7,
+    cut: "silk",
   },
   oracle: {
     palette: 8,
@@ -465,6 +486,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "guard",
     motif: "clock",
     variant: 8,
+    cut: "chain",
   },
   "stone-bell": {
     palette: 9,
@@ -473,6 +495,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "soft",
     motif: "bell",
     variant: 9,
+    cut: "bastion",
   },
   lotus: {
     palette: 10,
@@ -481,6 +504,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "soft",
     motif: "lotus",
     variant: 10,
+    cut: "silk",
   },
   "brass-storm": {
     palette: 11,
@@ -489,6 +513,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "guard",
     motif: "gear",
     variant: 11,
+    cut: "bastion",
     outerwear: "longcoat",
     collar: "ceremonial",
   },
@@ -499,6 +524,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "gear",
     variant: 12,
+    cut: "spire",
     outerwear: "longcoat",
     collar: "high",
   },
@@ -509,6 +535,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "guard",
     motif: "moon",
     variant: 13,
+    cut: "chain",
     outerwear: "longcoat",
     collar: "ceremonial",
   },
@@ -519,6 +546,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "soft",
     motif: "knot",
     variant: 14,
+    cut: "mantle",
   },
   bastion: {
     palette: 15,
@@ -527,6 +555,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "pauldron",
     motif: "cross",
     variant: 15,
+    cut: "bastion",
   },
   wind: {
     palette: 16,
@@ -535,6 +564,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "wing",
     variant: 16,
+    cut: "wing",
   },
   astral: {
     palette: 17,
@@ -543,6 +573,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "layered",
     motif: "star",
     variant: 17,
+    cut: "fan",
   },
   crane: {
     palette: 18,
@@ -551,6 +582,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "soft",
     motif: "wing",
     variant: 18,
+    cut: "wing",
   },
   powder: {
     palette: 19,
@@ -559,6 +591,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "guard",
     motif: "gear",
     variant: 19,
+    cut: "chain",
     outerwear: "longcoat",
   },
   dusk: {
@@ -568,6 +601,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "moon",
     variant: 20,
+    cut: "silk",
   },
   verdigris: {
     palette: 21,
@@ -576,6 +610,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "layered",
     motif: "knot",
     variant: 22,
+    cut: "fan",
   },
   kingfisher: {
     palette: 22,
@@ -584,6 +619,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "wing",
     variant: 23,
+    cut: "wing",
   },
   prism: {
     palette: 23,
@@ -592,6 +628,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "star",
     variant: 27,
+    cut: "spire",
   },
   saffron: {
     palette: 24,
@@ -600,6 +637,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "soft",
     motif: "sun",
     variant: 30,
+    cut: "fan",
   },
   cobalt: {
     palette: 25,
@@ -608,6 +646,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "guard",
     motif: "gear",
     variant: 32,
+    cut: "mantle",
     outerwear: "longcoat",
     collar: "high",
   },
@@ -618,6 +657,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "thorn",
     variant: 34,
+    cut: "spire",
   },
   "blood-regent": {
     palette: 27,
@@ -626,6 +666,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "layered",
     motif: "cross",
     variant: 35,
+    cut: "chain",
     outerwear: "longcoat",
     collar: "ceremonial",
   },
@@ -636,6 +677,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "wing",
     variant: 36,
+    cut: "fur",
     outerwear: "longcoat",
     collar: "high",
   },
@@ -646,6 +688,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "guard",
     motif: "gear",
     variant: 37,
+    cut: "wing",
     outerwear: "longcoat",
     collar: "ceremonial",
   },
@@ -656,6 +699,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "moon",
     variant: 38,
+    cut: "fur",
     outerwear: "longcoat",
     collar: "high",
   },
@@ -666,6 +710,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "soft",
     motif: "road",
     variant: 41,
+    cut: "silk",
     outerwear: "longcoat",
     collar: "classic",
   },
@@ -676,6 +721,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "wing",
     variant: 42,
+    cut: "wing",
     outerwear: "cape",
   },
   "duelist-oath": {
@@ -685,6 +731,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "layered",
     motif: "cross",
     variant: 43,
+    cut: "bastion",
     collar: "ceremonial",
   },
   "quiet-scholar": {
@@ -694,6 +741,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "soft",
     motif: "knot",
     variant: 44,
+    cut: "silk",
     collar: "high",
   },
   "border-watch": {
@@ -703,6 +751,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "guard",
     motif: "road",
     variant: 45,
+    cut: "mantle",
     collar: "classic",
   },
   "ashen-circuit": {
@@ -712,6 +761,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "gear",
     variant: 46,
+    cut: "chain",
     outerwear: "longcoat",
     collar: "high",
   },
@@ -722,6 +772,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "layered",
     motif: "bell",
     variant: 48,
+    cut: "chain",
     outerwear: "cape",
     collar: "high",
   },
@@ -732,6 +783,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "layered",
     motif: "knot",
     variant: 49,
+    cut: "fan",
     outerwear: "cape",
     collar: "ceremonial",
   },
@@ -742,6 +794,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "pauldron",
     motif: "gear",
     variant: 50,
+    cut: "bastion",
     outerwear: "longcoat",
     collar: "ceremonial",
   },
@@ -752,6 +805,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "moon",
     variant: 51,
+    cut: "wing",
     outerwear: "cape",
     collar: "high",
   },
@@ -762,6 +816,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "guard",
     motif: "road",
     variant: 52,
+    cut: "fur",
     outerwear: "longcoat",
     collar: "high",
   },
@@ -772,6 +827,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "layered",
     motif: "knot",
     variant: 53,
+    cut: "silk",
     outerwear: "cape",
     collar: "ceremonial",
   },
@@ -782,6 +838,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "soft",
     motif: "sun",
     variant: 54,
+    cut: "mantle",
     collar: "classic",
   },
   "ashen-court": {
@@ -791,6 +848,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "pauldron",
     motif: "cross",
     variant: 55,
+    cut: "fan",
     outerwear: "longcoat",
     collar: "ceremonial",
   },
@@ -801,6 +859,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "asymmetric",
     motif: "wing",
     variant: 56,
+    cut: "spire",
     outerwear: "cape",
     collar: "high",
   },
@@ -811,6 +870,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "layered",
     motif: "moon",
     variant: 57,
+    cut: "mantle",
     collar: "high",
   },
   "crown-sovereign": {
@@ -820,6 +880,7 @@ const profiles: Record<string, VisualProfile> = {
     shoulders: "pauldron",
     motif: "sun",
     variant: 47,
+    cut: "spire",
     outerwear: "longcoat",
     collar: "ceremonial",
   },
@@ -857,6 +918,7 @@ export function profileFor(state: DollEquipmentState): VisualProfile {
       shoulders: "layered",
       motif: "moon",
       variant: 31,
+      cut: "silk",
       outerwear: "cape",
     };
   const known =
@@ -910,6 +972,18 @@ export function profileFor(state: DollEquipmentState): VisualProfile {
     shoulders: shoulders[(hash >>> 5) % shoulders.length],
     motif: motifs[(hash >>> 7) % motifs.length],
     variant: hash % 37,
+    cut: (
+      [
+        "mantle",
+        "chain",
+        "fur",
+        "fan",
+        "wing",
+        "spire",
+        "silk",
+        "bastion",
+      ] as const
+    )[hash % 8],
   };
 }
 
@@ -924,65 +998,6 @@ export function itemStyle(state: DollEquipmentState): string {
   ].join(";");
 }
 
-const inks: Record<string, string> = {
-  d: "var(--item-dark)",
-  m: "var(--item-primary)",
-  l: "var(--item-secondary)",
-  g: "var(--item-accent)",
-  r: "var(--rarity-color)",
-  k: "#303140",
-  s: "#f6c6a0",
-  a: "#cf8769",
-  p: "#e9937c",
-  w: "#fff0c1",
-  b: "#65454a",
-  h: "#b0764e",
-  t: "#515567",
-  H: "var(--hair)",
-  G: "var(--glint)",
-  u: "#a05c4f",
-  v: "#ffd9ae",
-  n: "#1e2432",
-  e: "#494659",
-  f: "#686579",
-  c: "#fff6de",
-  o: "#d89961",
-};
-export function box(
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  color: string,
-  tag = "",
-): string {
-  return `<rect ${tag ? 'class="' + tag + '" ' : ""}x="${x}" y="${y}" width="${width}" height="${height}" fill="${inks[color] ?? color}"/>`;
-}
-export function tile(x: number, y: number, rows: string[], tag = "") {
-  const paths = new Map<string, string>();
-  rows.forEach((row, j) => {
-    for (let i = 0; i < row.length;) {
-      const key = row[i];
-      let end = i + 1;
-      while (row[end] === key) end++;
-      if (key !== ".")
-        paths.set(
-          key,
-          (paths.get(key) ?? "") +
-            `M${x + i} ${y + j}h${end - i}v1h-${end - i}z`,
-        );
-      i = end;
-    }
-  });
-  return (
-    `<g${tag ? ' class="' + tag + '"' : ""}>` +
-    Array.from(
-      paths,
-      ([key, path]) => `<path fill="${inks[key]}" d="${path}"/>`,
-    ).join("") +
-    "</g>"
-  );
-}
 function mirror(shape: string) {
   return `<g transform="translate(36 0) scale(-1 1)">${shape}</g>`;
 }
@@ -1109,20 +1124,6 @@ function face(id: HeroClass, appearance: HeroAppearance, covered: boolean) {
     "</g>"
   );
 }
-export const sigils: Record<Motif, string[]> = {
-  road: ["g..g", ".gg.", "g..g"],
-  cross: [".gg.", "gggg", ".gg."],
-  sun: [".gg.", "gwwg", ".gg."],
-  wing: ["g..g", "gggg", ".ww."],
-  thorn: ["gg..", ".gg.", "..gg"],
-  star: ["g..g", ".ww.", "g..g"],
-  clock: ["gggg", ".ww.", "gggg"],
-  bell: [".gg.", "gggg", "w..w"],
-  lotus: ["g..g", "gwwg", ".gg."],
-  gear: [".gg.", "g..g", ".gg."],
-  moon: [".gg.", "g...", "ggg."],
-  knot: ["gg.g", "g..g", "g.gg"],
-};
 function chestBack(profile: VisualProfile, tier: number) {
   if (!profile.outerwear && !["robe", "haori", "coat"].includes(profile.chest))
     return "";
@@ -1234,8 +1235,19 @@ function chestFront(p: VisualProfile, tier: number) {
     box(14, 17, 8, 7, "m") +
     box(14, 18, 2, 5, "l") +
     cuts[p.chest] +
+    '<g transform="translate(2 8) scale(.5)">' +
+    tailoring(p, tier) +
+    "</g>" +
     coat +
     shoulders +
+    '<g transform="translate(2 7) scale(.5)">' +
+    shoulder(p, tier) +
+    (p.shoulders === "asymmetric"
+      ? ""
+      : '<g transform="translate(64 0) scale(-1 1)">' +
+        shoulder(p, tier) +
+        "</g>") +
+    "</g>" +
     '<g class="armor-collar">' +
     pair(
       box(13, 17, 5, 1, "d", "collar-panel") +
@@ -1254,6 +1266,9 @@ function chestFront(p: VisualProfile, tier: number) {
   );
 }
 export function headFront(p: VisualProfile, tier: number) {
+  return headBase(p, tier) + headTrim(p, tier);
+}
+function headBase(p: VisualProfile, tier: number) {
   const gem = box(17, 7, 2, 2, tier > 0 ? "r" : "g") + box(17, 7, 1, 1, "w");
   const crown =
     box(12, 5, 12, 4, "m") +
@@ -1357,146 +1372,24 @@ export function headFront(p: VisualProfile, tier: number) {
   }
 }
 
-function heldItem(
-  p: VisualProfile,
+export function carried(
+  slot: "weapon" | "offhand",
   id: HeroClass,
-  offhand: boolean,
-  tier: number,
+  state: DollEquipmentState,
 ) {
-  const jewel = tier >= 2 ? "r" : "g";
-  const charm = box(8, 21, 1, 1, jewel);
-  if (offhand) {
-    if (id === "Knight")
-      return (
-        tile(
-          22,
-          20,
-          [
-            ".gggggg.",
-            "glllllmg",
-            "glmmmmmg",
-            "gmmmmmdg",
-            "gmmmmmdg",
-            "gmmmmmdg",
-            ".gmmmdg.",
-            "..gmdg..",
-            "...gg...",
-          ],
-          "shield",
-        ) + tile(24, 22, sigils[p.motif])
-      );
-    if (id === "Wizard")
-      return (
-        tile(
-          23,
-          18,
-          ["..ww..", ".wllg.", "wlmmmg", "glmmmd", ".gmmd.", "..dd.."],
-          "orb",
-        ) + box(25, 20, 1, 1, jewel)
-      );
-    if (id === "Monk")
-      return tile(
-        23,
-        22,
-        [".g.g.", "g...g", "g...g", ".g.g.", "..g..", "..r.."],
-        "beads",
-      );
-    if (id === "Archer")
-      return tile(
-        24,
-        12,
-        [
-          "l..g.l",
-          "l.gl.l",
-          ".l.l.l",
-          ".l.l.l",
-          ".ggggg",
-          ".lmmmd",
-          ".lmmmd",
-          ".lmmd.",
-          ".lmmd.",
-          ".lmmd.",
-          "..gg..",
-        ],
-        "quiver",
-      );
-  }
-  let art: string;
-  if (id === "Wizard")
-    art =
-      box(8, 13, 1, 19, "h") +
-      tile(
-        6,
-        9,
-        ["..w..", ".wlg.", "wlmlg", ".gmg.", "g.d.g", ".gdg.", "..g.."],
-        "staff",
-      ) +
-      box(8, 11, 1, 1, jewel);
-  else if (id === "Monk")
-    art = box(8, 14, 1, 17, "m") + pairTip(14) + pairTip(29);
-  else if (id === "Archer")
-    art = tile(
-      5,
-      14,
-      [
-        "....g.",
-        "...lh.",
-        "..lh.h",
-        ".lh..h",
-        ".lh..h",
-        "lh...h",
-        "lh...h",
-        "lh...h",
-        "gh...h",
-        "gh...h",
-        "lh...h",
-        "lh...h",
-        ".lh..h",
-        ".lh..h",
-        "..lh.h",
-        "...lh.",
-        "....g.",
-      ],
-      "bow-limb",
-    );
-  else if (id === "Gunsmith")
-    art =
-      tile(
-        4,
-        20,
-        ["..llllll", "gggmmmmd", ".ddddmd.", ".....mm.", ".....dd."],
-        "sidearm",
-      ) + charm;
-  else
-    art =
-      tile(
-        6,
-        12,
-        [
-          "..w..",
-          ".wl..",
-          ".wll.",
-          ".wll.",
-          ".wll.",
-          ".wll.",
-          ".wll.",
-          ".wll.",
-          ".wll.",
-          "ggggg",
-          "..d..",
-          "..d..",
-          "..g..",
-        ],
-        "blade-ridge",
-      ) +
-      box(9, 15, 1, 6, tier > 2 ? "g" : "l") +
-      charm;
-  const decorated = art + box(8, 22, 1, 1, "g");
-  return offhand ? mirror(decorated) : decorated;
-  function pairTip(y: number) {
-    return box(8, y, 1, 2, "g") + box(8, y, 1, 1, jewel);
-  }
+  const part = armament(
+    id,
+    profileFor(state),
+    slot === "offhand",
+    rarityTier[state.rarity],
+  );
+  const [x, y] = slot === "weapon" ? [7, 20] : [24, 21];
+  return {
+    ...part,
+    art: part.art + engraving(slot, state, part.mark[0] - x, part.mark[1] - y),
+  };
 }
+
 function itemArtwork(
   slot: EquipmentSlot,
   state: DollEquipmentState,
@@ -1544,7 +1437,17 @@ function itemArtwork(
       break;
     }
     default:
-      shape = heldItem(p, classId, slot === "offhand", tier);
+      const other = slot === "offhand";
+      const part = carried(slot, classId, state);
+      const rear = other && classId === "Archer";
+      const flip = classId === "Gunsmith" || (classId === "Archer" && !other);
+      const art = `<g transform="translate(${rear ? 10 : 9} ${rear ? 17 : 23}) scale(${flip ? -0.43 : 0.43} .43)">${part.art}</g>`;
+      return other ? mirror(art) : art;
+  }
+  if (slot === "hands" || slot === "feet") {
+    const foot = slot === "feet";
+    const detail = `<g transform="translate(${foot ? 3 : 2} ${foot ? 4 : 8}) scale(.5)">${bracer(p, tier, foot)}</g>`;
+    shape += pair(detail);
   }
   return shape + engraving(slot, state);
 }
@@ -1553,6 +1456,7 @@ export function engraving(
   state: DollEquipmentState,
   dx = 0,
   dy = 0,
+  mirrored = true,
 ) {
   const deed = state.appearanceVariant?.match(
     /(championship|lethal|survival|legend)-([1-3])$/,
@@ -1594,7 +1498,7 @@ export function engraving(
           }[deed[1]] ?? "g",
         )
       : "");
-  return `<g class="relic-engraving" data-relic-tier="${tier}">${slot === "hands" || slot === "feet" ? (dx ? glyph + '<g transform="translate(64 0) scale(-1 1)">' + glyph + "</g>" : pair(glyph)) : glyph}</g>`;
+  return `<g class="relic-engraving" data-relic-tier="${tier}">${mirrored && (slot === "hands" || slot === "feet") ? (dx ? glyph + '<g transform="translate(64 0) scale(-1 1)">' + glyph + "</g>" : pair(glyph)) : glyph}</g>`;
 }
 export function dressed(
   slot: EquipmentSlot,
@@ -1607,41 +1511,11 @@ export function dressed(
     .replace(/>/g, "&gt;");
   return `<g class="doll-slot" data-slot="${slot}" style="${itemStyle(state)}"><title>${title}</title>${art}</g>`;
 }
-export function placeGear(
-  slot: EquipmentSlot,
-  owner: HeroClass,
-  art: string,
-  size: "small" | "full",
-) {
-  if (slot !== "weapon" && slot !== "offhand") return art;
-  const secondary = slot === "offhand";
-  const [small, full] = secondary
-    ? (
-        {
-          Knight: [4, 8],
-          Archer: [1, 2],
-          Monk: [3, 8],
-          Wizard: [3, 8],
-          Swordsman: [2, 4],
-          Gunsmith: [2, 4],
-        } as const
-      )[owner]
-    : owner === "Archer"
-      ? [2, 5]
-      : [2, 4];
-  const offset = (secondary ? 1 : -1) * (size === "small" ? small : full);
-  return '<g transform="translate(' + offset + ' 0)">' + art + "</g>";
-}
 function slotGroup(slot: EquipmentSlot, slots: DollSlots, id: HeroClass) {
   const state = slots[slot];
   if (!state) return "";
   const owner = state.visualClassId ?? id;
-  return placeGear(
-    slot,
-    owner,
-    dressed(slot, state, itemArtwork(slot, state, owner)),
-    "small",
-  );
+  return dressed(slot, state, itemArtwork(slot, state, owner));
 }
 export function spriteImage(art: string) {
   const xml = art.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
@@ -1748,21 +1622,12 @@ export function classSprite(
   const { slots, appearance } = classOutfit(id, hairStyle);
   return sprite(id, slots, appearance, portrait);
 }
-function iconViewBox(slot: EquipmentSlot, id: HeroClass) {
-  if (slot === "chest") return "6 13 24 19";
-  if (slot === "head") return "7 0 22 20";
-  if (slot === "hands") return "8 21 7 7";
-  if (slot === "feet") return "11 27 7 8";
-  if (slot === "weapon")
-    return id === "Gunsmith"
-      ? "2 17 12 12"
-      : id === "Wizard"
-        ? "1 7 15 27"
-        : "1 10 15 23";
-  if (id === "Swordsman") return "21 10 14 17";
-  if (id === "Archer") return "19 10 16 15";
-  return "19 15 15 16";
-}
+const iconFrames = {
+  head: "6 -1 24 21",
+  chest: "6 13 24 19",
+  hands: "7 20 9 10",
+  feet: "10 26 10 10",
+};
 export function equipmentIconMarkup(
   slot: EquipmentSlot,
   classId: HeroClass,
@@ -1775,11 +1640,15 @@ export function equipmentIconMarkup(
     rarity: "common",
     rarityColor: "#96a4a8",
   };
+  if (slot === "weapon" || slot === "offhand") {
+    const { art, frame } = carried(slot, id, item);
+    return `<svg class="equipment-illustration" viewBox="${frame}" shape-rendering="crispEdges" aria-hidden="true" style="${itemStyle(item)}">${art}</svg>`;
+  }
   const back =
     slot === "chest"
       ? chestBack(profileFor(item), rarityTier[item.rarity])
       : "";
-  return `<svg class="equipment-illustration" viewBox="${iconViewBox(slot, id)}" shape-rendering="crispEdges" aria-hidden="true" style="${itemStyle(item)}">${back}${itemArtwork(slot, item, id)}</svg>`;
+  return `<svg class="equipment-illustration" viewBox="${iconFrames[slot]}" shape-rendering="crispEdges" aria-hidden="true" style="${itemStyle(item)}">${back}${itemArtwork(slot, item, id)}</svg>`;
 }
 export function createEquipmentIcon(
   slot: EquipmentSlot,
