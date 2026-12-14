@@ -59,6 +59,7 @@ export function BasicArenaBoard({
   onArenaChange,
   onStart,
   onStep,
+  onSkip,
   onToggleAutomatic,
 }: {
   game: Game | null;
@@ -70,6 +71,7 @@ export function BasicArenaBoard({
   onArenaChange: (value: string) => void;
   onStart: () => void;
   onStep: () => void;
+  onSkip: () => void;
   onToggleAutomatic: () => void;
 }) {
   const running = game?.state === "battle";
@@ -110,6 +112,13 @@ export function BasicArenaBoard({
           left={left.className as PlayerClass}
           right={right.className as PlayerClass}
           speed={speed}
+          place={
+            arena === "Учебный двор"
+              ? "arena"
+              : arena === "Древние руины"
+                ? "ruins"
+                : "caves"
+          }
           action={
             report && !report.skipped && !report.battleFinished
               ? {
@@ -170,11 +179,16 @@ export function BasicArenaBoard({
           Скорость боя
           <BattleSpeedSelect />
         </label>
+        {running && (
+          <button className="button" type="button" onClick={onSkip}>
+            Пропустить бой
+          </button>
+        )}
         <small>Автозапуск можно включить в настройках.</small>
       </div>
       {matches.length > 0 && (
         <details className="basic-bracket">
-          <summary>Турнирная сетка · завершено {matches.length} боёв</summary>
+          <summary>Турнирная сетка · боёв {matches.length}</summary>
           <div className="bracket-strip">
             {matches.map((match) => (
               <article key={`${match.round}-${match.match}`}>

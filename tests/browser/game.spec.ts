@@ -609,6 +609,13 @@ test("basic tournament supports manual turns and an optional technical breakdown
     fullPage: true,
   });
   await accessible(page);
+  await page
+    .getByRole("button", { name: "Пропустить бой", exact: true })
+    .click();
+  await expect(page.locator(".basic-bracket summary")).toContainText(
+    "Турнирная сетка",
+  );
+  await expect(page.locator("#basic-match")).toContainText("000");
   await page.locator(".basic-explanation summary").first().click();
   await expect(page.locator(".basic-inspector")).toBeVisible();
   await noOverflow(page);

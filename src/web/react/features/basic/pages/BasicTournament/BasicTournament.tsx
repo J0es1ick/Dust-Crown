@@ -73,40 +73,44 @@ export function BasicTournament({ onExit }: { onExit: () => void }) {
     [factory],
   );
 
-  const step = useCallback(() => {
-    if (!game?.battleActive) {
-      setAutomatic(false);
-      return;
-    }
-    const round = game.round;
-    const match = game.match;
-    const fighters = [...game.battleFighters];
-    const next = game.doStep();
-    if (!next) return;
-    gameAudio.basicTurn(next.damage, next.skipped, next.attacker.className);
-    if (next.battleFinished && next.winner)
-      setMatches((previous) => [
-        ...previous,
-        {
-          round,
-          match,
-          first: fighters[0].name,
-          second: fighters[1].name,
-          winner: next.winner!.name,
-        },
-      ]);
-    if (next.tournamentFinished) {
-      setAutomatic(false);
-      gameAudio.battleResult(true);
-      write(`Турнир завершён. Чемпион — ${game.champion?.name}.`, true);
-    }
-    setReport(next);
-    setTick((value) => value + 1);
-  }, [game, write]);
+  const step = useCallback(
+    (silent = false) => {
+      if (!game?.battleActive) {
+        setAutomatic(false);
+        return;
+      }
+      const round = game.round;
+      const match = game.match;
+      const fighters = [...game.battleFighters];
+      const next = game.doStep();
+      if (!next) return;
+      if (!silent)
+        gameAudio.basicTurn(next.damage, next.skipped, next.attacker.className);
+      if (next.battleFinished && next.winner)
+        setMatches((previous) => [
+          ...previous,
+          {
+            round,
+            match,
+            first: fighters[0].name,
+            second: fighters[1].name,
+            winner: next.winner!.name,
+          },
+        ]);
+      if (next.tournamentFinished) {
+        setAutomatic(false);
+        gameAudio.battleResult(true);
+        write(`Турнир завершён. Чемпион — ${game.champion?.name}.`, true);
+      }
+      setReport(next);
+      setTick((value) => value + 1);
+    },
+    [game, write],
+  );
 
   useEffect(() => {
     if (!automatic || !running) return;
-    const timer = window.setTimeout(step, delay);
+    const timer = window.setTimeout(() => step(), delay);
     return () => window.clearTimeout(timer);
   }, [automatic, running, delay, step, tick]);
 
@@ -117,6 +121,20 @@ export function BasicTournament({ onExit }: { onExit: () => void }) {
     write(
       `PlayerFactory.create() → добавлено участников: ${newPlayers.length}.`,
     );
+  };
+  const skipMatch = () => {
+    if (!game?.battleActive) return;
+    const { round, match } = game;
+    setAutomatic(false);
+    for (
+      let i = 0;
+      i < 4000 &&
+      game.battleActive &&
+      game.round === round &&
+      game.match === match;
+      i++
+    )
+      step(true);
   };
   const reset = () => {
     setAutomatic(false);
@@ -135,6 +153,7 @@ export function BasicTournament({ onExit }: { onExit: () => void }) {
       arenaName: arena,
     });
     tournament.startTournament();
+    document.documentElement.scrollTop = 0;
     setGame(tournament);
     setReport(null);
     setMatches([]);
@@ -142,7 +161,11 @@ export function BasicTournament({ onExit }: { onExit: () => void }) {
   };
 
   return (
-    <main className="basic-shell react-basic-shell" id="basic-shell">
+    <main
+      className="basic-shell react-basic-shell"
+      data-running={running}
+      id="basic-shell"
+    >
       <Courtyard place="arena" />
       <header className="basic-header">
         <Courtyard>
@@ -203,7 +226,8 @@ export function BasicTournament({ onExit }: { onExit: () => void }) {
           matches={matches}
           onArenaChange={setArena}
           onStart={start}
-          onStep={step}
+          onSkip={skipMatch}
+          onStep={() => step()}
           onToggleAutomatic={() => setAutomatic((value) => !value)}
         />
       </div>
