@@ -21,6 +21,34 @@ function finishPending(game: WorldGame, firstHeroSkill?: string) {
 }
 
 describe("persisted battle transaction", () => {
+  test("updates generated names consistently when resuming an old duel", () => {
+    const game = WorldGame.create("Хельга A.", "Knight", 10_001);
+    game.beginDuel();
+    game.stepPendingBattle({ type: "basic" });
+    const save = structuredClone(game.save);
+    const { enemyId, enemy, session } = save.pendingBattle!;
+    const fighter = save.enemies.find(({ id }) => id === enemyId)!;
+    fighter.name = enemy.name = session.enemy.name = session.enemyBefore.name = "Хельга A.";
+    save.worldSeason!.fighterNames![enemyId] = fighter.name;
+    save.hero.rivalries[enemyId] = {
+      enemyId, name: enemy.name, classId: enemy.classId, wins: 1, losses: 0, killed: false, lastMetDay: 1,
+    };
+    const turn = session.turns[0];
+    turn.actorName = turn.targetName = fighter.name;
+    const restored = WorldGame.restore(save).save;
+    expect(restored.hero.name).toBe("Хельга A.");
+    expect(restored.enemies.find(({ id }) => id === enemyId)?.name).toBe("Хальвард A.");
+    expect(restored.worldSeason!.fighterNames![enemyId]).toBe("Хальвард A.");
+    expect(restored.hero.rivalries[enemyId].name).toBe("Хальвард A.");
+    const pending = restored.pendingBattle!;
+    expect(pending.enemy.name).toBe("Хальвард A.");
+    expect(pending.session.enemy.name).toBe("Хальвард A.");
+    expect(pending.session.enemyBefore.name).toBe("Хальвард A.");
+    const first = pending.session.turns[0];
+    expect(first.actorName).toBe(first.actorId === enemyId ? "Хальвард A." : "Хельга A.");
+    expect(first.targetName).toBe(first.targetId === enemyId ? "Хальвард A." : "Хельга A.");
+  });
+
   test("does not apply rewards or records before finalize", () => {
     const game = WorldGame.create("Transaction", "Knight", 10_001);
     const before = {

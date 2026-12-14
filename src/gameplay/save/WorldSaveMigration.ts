@@ -248,6 +248,65 @@ function normalizePendingBattleRuntime(save: GameSave): void {
   }));
 }
 
+const previousFighterNames = new Map([
+  ["Хельга", "Хальвард"],
+  ["Сив", "Сигурд"],
+  ["Рута", "Рудольф"],
+  ["Орса", "Ормунд"],
+  ["Лисса", "Лисандр"],
+  ["Нима", "Никлас"],
+  ["Ингрид", "Ингвар"],
+  ["Мара", "Марек"],
+  ["Сальма", "Салазар"],
+  ["Далия", "Дарий"],
+  ["Элин", "Эдгар"],
+  ["Кира", "Кир"],
+  ["Юна", "Юлиан"],
+  ["Ада", "Адриан"],
+]);
+
+function currentFighterName(name: string) {
+  return name.replace(
+    /^(Хранитель: )?([А-ЯЁа-яё]+)( [A-U]\.)?$/,
+    (original, title, first, initial) => {
+      const next = previousFighterNames.get(first);
+      return next && (title || initial)
+        ? (title ?? "") + next + (initial ?? "")
+        : original;
+    },
+  );
+}
+
+function updateFighterNames(save: GameSave) {
+  for (const fighter of save.enemies) {
+    if (!fighter.id.startsWith("enemy-")) continue;
+    const name = currentFighterName(fighter.name);
+    if (name === fighter.name) continue;
+    fighter.name = name;
+    const rival = save.hero.rivalries[fighter.id];
+    if (rival) rival.name = name;
+    const names = save.worldSeason?.fighterNames;
+    if (names?.[fighter.id]) names[fighter.id] = name;
+  }
+  const pending = save.pendingBattle;
+  if (!pending || !/^(enemy|dungeon)-/.test(pending.enemyId)) return;
+  const name = currentFighterName(pending.enemy.name);
+  if (
+    name === pending.enemy.name &&
+    name === pending.session.enemy.name &&
+    name === pending.session.enemyBefore.name
+  )
+    return;
+  pending.enemy.name =
+    pending.session.enemy.name =
+    pending.session.enemyBefore.name =
+      name;
+  for (const turn of pending.session.turns) {
+    if (turn.actorId === pending.enemyId) turn.actorName = name;
+    if (turn.targetId === pending.enemyId) turn.targetName = name;
+  }
+}
+
 export function normalizeWorldSave(save: GameSave): GameSave {
   const sourceVersion = save.version;
   const hadContractsBeforeMigration = Boolean(
@@ -831,11 +890,14 @@ export function normalizeWorldSave(save: GameSave): GameSave {
     save.enemies,
     save.worldDay,
   );
+  updateFighterNames(save);
   const mentorFighters = new Map(
     save.enemies.map((enemy) => [enemy.id, enemy]),
   );
   save.mentors.forEach((mentor) => {
     const fighter = mentorFighters.get(mentor.fighterId);
+    if (mentor.fighterId.startsWith("enemy-"))
+      mentor.name = currentFighterName(mentor.name);
     const dynasty = save.npcLife?.dynasties.find(
       (candidate) => candidate.id === mentor.dynastyId,
     );

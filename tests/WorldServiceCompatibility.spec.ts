@@ -14,7 +14,7 @@ describe("world service determinism", () => {
     const hash = () =>
       createHash("sha256").update(JSON.stringify(game.save)).digest("hex");
     expect(hash()).toBe(
-      "698e333e86b0fb731e6f09f238cd1c3bfdf238ba8bf49074b09c1bc73e857d76",
+      "cf2f91543ec4139bb1d7cd1bef75b6b8a3af180920917e55653dede103aa395f",
     );
     game.save.hero.temperingMarks = 10;
     game.save.hero.arenaWins[1] = 1;
@@ -22,11 +22,11 @@ describe("world service determinism", () => {
     game.equipBest("set");
     game.setLootTarget({ slot: "weapon" });
     expect(hash()).toBe(
-      "ed7b1402cdb7db5a0fe2a9f8bc8f8ddf1e9f3cbf348534f8cfd065ffd75939ba",
+      "1c8d478b9be0a6be16983726b5a87c5473f8e3758ea22e208d70dbb73f09688e",
     );
     game.duel();
     expect(hash()).toBe(
-      "7b9e9c669a30b951e8fd743bea18271cccb0bd6d970a425ad76610916ae609a3",
+      "0322cff0cc5cc42b608f4f683870ede52d40bb7e07311b288f0cf4780efa625a",
     );
     game.save.hero.level = 8;
     game.save.hero.highestArena = 1;
@@ -34,18 +34,18 @@ describe("world service determinism", () => {
     game.advanceExpeditionNode(game.reachableExpeditionNodes()[0].id);
     if (game.save.activeExpedition) game.retreatExpedition();
     expect(hash()).toBe(
-      "66fd1813ec550671c4f49c51ab13d42b5819f766d0b80afd9329e9ad5204d018",
+      "315774b8edc912553efb0bcdc05b93e75f2eeeab70b85179e1ea25a3fb4ce951",
     );
     game.save.lastSimulatedAt = now - 14 * 600000;
     game.simulateElapsed(now);
     expect(hash()).toBe(
-      "f550cc8b5757b198a770d3228032c88bdf8b2982df7812296beb07f68e33eada",
+      "99b6f8f6ceb4bb1b58193dabbdfde694f7507951c921c862a4443434045d4e3f",
     );
     game.save.worldDay = game.save.worldSeason!.endsDay;
     game.save.lastSimulatedAt = now - 600000;
     game.simulateElapsed(now);
     expect(hash()).toBe(
-      "c57469538e188db4f50376bf33d19dc73e1e85467f775f3afae715518c4b9fbf",
+      "0fabf1ac22ecd12884c0b4cb17d9cac406c510f9a63023a777f05ef1e94815b1",
     );
     game.save.hero.highestArena = ARENAS.length - 1;
     game.save.hero.arenaWins[ARENAS.length - 1] = 1;
@@ -71,7 +71,7 @@ describe("world service determinism", () => {
     );
     expect(
       createHash("sha256").update(JSON.stringify(next.save)).digest("hex"),
-    ).toBe("88efb531293c9daf02b1cfbbb0f626976252e458414a5df1ba71a9b060b1d892");
+    ).toBe("748f2418f18d38d26ba951152cd07318355fdc600e3977e4f867587dc8f3f289");
   });
 
   test.each([
