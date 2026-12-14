@@ -10,9 +10,15 @@ import {
 } from "../src/web/react/features/equipment/components/EquipmentDialogs/EquipmentDialogs";
 import { NewChronicleDialog } from "../src/web/react/features/progression/NewChronicleDialog/NewChronicleDialog";
 import { DialogVisibility } from "../src/web/react/shared/ui/common";
-import { rarityColors, statKeys } from "../src/web/react/features/equipment/utils/model";
+import {
+  rarityColors,
+  statKeys,
+} from "../src/web/react/features/equipment/utils/model";
 
-jest.mock("../src/web/react/features/equipment/styles/components.css", () => ({}));
+jest.mock(
+  "../src/web/react/features/equipment/styles/components.css",
+  () => ({}),
+);
 jest.mock("../src/web/react/app/state/GameContext", () => ({
   useGame: () => mockContext,
 }));
@@ -172,6 +178,15 @@ describe("React equipment dialogs", () => {
         .querySelector<HTMLElement>("#comparison-candidate")!
         .style.getPropertyValue("--rarity-color"),
     ).toBe(rarityColors.epic);
+    const previews = document.querySelectorAll(".try-on .fit-model");
+    expect(previews).toHaveLength(2);
+    expect(
+      previews[0].querySelector('[data-slot="weapon"]')?.getAttribute("style"),
+    ).toContain(rarityColors[equipped.rarity]);
+    expect(
+      previews[1].querySelector('[data-slot="weapon"]')?.getAttribute("style"),
+    ).toContain(rarityColors.epic);
+    expect(hero.equipped.weapon).toBe(equipped.id);
     const rows = Array.from(document.querySelectorAll(".comparison-stat"));
     expect(rows).toHaveLength(statKeys.length);
     statKeys.forEach((stat, index) => {

@@ -6,11 +6,11 @@
   height: auto;
   padding: 10px 12px;
   border: 1px solid var(--border-muted, #aaa08d);
-  border-radius: 2px;
+  border-radius: 8px;
   color: var(--ink);
   background-color: var(--paper-light);
   font:
-    14px/1.4 Inter,
+    14px/1.4 var(--ui-font),
     sans-serif;
   letter-spacing: normal;
   text-transform: none;
@@ -56,7 +56,7 @@
   min-height: 42px;
   height: auto;
   padding: 10px 13px;
-  border-radius: 2px;
+  border-radius: 8px;
   font-size: 14px;
   line-height: 1.35;
   white-space: normal;
@@ -104,7 +104,7 @@
 }
 .equipment-section-tabs > button strong {
   font:
-    700 16px/1.25 "Inter Tight",
+    700 16px/1.25 var(--ui-font),
     sans-serif;
 }
 .equipment-section-tabs > button span {
@@ -161,7 +161,7 @@
   line-height: 1.4;
 }
 .equipment-page .inventory-sell-all > small {
-  font-family: Inter, sans-serif;
+  font-family: var(--ui-font), sans-serif;
   font-size: 12px;
 }
 .equipment-page .inventory-filter-stack {

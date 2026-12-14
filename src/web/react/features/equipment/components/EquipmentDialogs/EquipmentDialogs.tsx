@@ -11,7 +11,7 @@ import {
 import { skillById } from "../../../../../../gameplay/core/WorldGame";
 import { Modal } from "../../../../shared/ui/common";
 import { useGame } from "../../../../app/state/GameContext";
-import { EquipmentArt } from "../Artwork/Artwork";
+import { EquipmentArt, CharacterArt } from "../Artwork/Artwork";
 import { ItemCard } from "../ItemCard/ItemCard";
 import {
   isCompatible,
@@ -181,7 +181,7 @@ export function EquipmentComparisonDialog({
   shopIndex?: number;
 }) {
   const { game, revision, act, closeDialog, notify } = useGame();
-  const { hero, byId } = useEquipment();
+  const { hero, byId, equipped: worn } = useEquipment();
   const offer =
     shopIndex === undefined ? undefined : game.save.shopOffers[shopIndex];
   const item = offer?.item ?? byId.get(itemId);
@@ -223,6 +223,7 @@ export function EquipmentComparisonDialog({
       eyebrow="СРАВНЕНИЕ СНАРЯЖЕНИЯ"
       onClose={closeDialog}
       className="comparison-dialog"
+      scrollLabel="Примерка и сравнение характеристик"
       footer={
         <div className="comparison-actions">
           <button className="button" type="button" onClick={closeDialog}>
@@ -250,6 +251,32 @@ export function EquipmentComparisonDialog({
     >
       {item && comparison ? (
         <>
+          {isCompatible(item, hero.classId) && !equipped && (
+            <section className="try-on" aria-label="Примерка">
+              <div>
+                <CharacterArt
+                  className="fit-model"
+                  classId={hero.classId}
+                  appearance={hero.appearance}
+                  items={worn}
+                />
+                <strong>Сейчас</strong>
+              </div>
+              <span aria-hidden="true">→</span>
+              <div>
+                <CharacterArt
+                  className="fit-model"
+                  classId={hero.classId}
+                  appearance={hero.appearance}
+                  items={[
+                    ...worn.filter((piece) => piece.slot !== item.slot),
+                    item,
+                  ]}
+                />
+                <strong>После замены</strong>
+              </div>
+            </section>
+          )}
           <div className="comparison-columns">
             <ComparisonItem
               id="comparison-equipped"

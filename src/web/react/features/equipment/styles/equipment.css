@@ -87,20 +87,20 @@
 .equipment-slot small {
   color: var(--muted);
   font:
-    12px "Courier New",
+    12px var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
 .equipment-slot strong {
   margin: 6px 0;
   font:
-    700 15px/1.25 "Inter Tight",
+    700 15px/1.25 var(--ui-font),
     sans-serif;
 }
 .equipment-slot span {
   color: var(--text-soft, #5d584c);
   font:
-    12px/1.45 "Courier New",
+    12px/1.45 var(--ui-font),
     monospace;
 }
 .equipment-slot.empty {
@@ -157,7 +157,7 @@
 .inventory-sell-all > small {
   color: var(--text-soft, #6b6457);
   font:
-    10px/1.25 "Courier New",
+    10px/1.25 var(--ui-font),
     monospace;
 }
 .inventory-sell-all:hover:not(:disabled),
@@ -179,7 +179,7 @@
 .inventory-panel > header small {
   color: var(--muted);
   font:
-    12px "Courier New",
+    12px var(--ui-font),
     monospace;
 }
 .inventory-filter-stack {
@@ -199,7 +199,7 @@
   gap: 3px;
   color: var(--muted);
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -211,7 +211,7 @@
   border: 1px solid var(--border-muted, #9f9582);
   background: var(--surface-raised, #eee7d9);
   font:
-    12px Inter,
+    12px var(--ui-font),
     sans-serif;
 }
 .filter-row {
@@ -310,7 +310,7 @@
   gap: 7px;
   color: var(--muted);
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
@@ -359,7 +359,7 @@
   padding: 8px;
   background: var(--surface-base, #e1d9ca);
   font:
-    12px/1.5 "Courier New",
+    12px/1.5 var(--ui-font),
     monospace;
 }
 .item-affix,
@@ -455,14 +455,14 @@
 }
 .tournament-reminder-item strong {
   font:
-    700 14px "Inter Tight",
+    700 14px var(--ui-font),
     sans-serif;
 }
 .tournament-reminder-item small {
   margin-top: 4px;
   color: var(--muted);
   font:
-    12px/1.4 "Courier New",
+    12px/1.4 var(--ui-font),
     monospace;
 }
 .tournament-reminder-item .button {
@@ -530,13 +530,13 @@
   margin-bottom: 5px;
   color: var(--muted);
   font:
-    11px/1.25 "Courier New",
+    11px/1.25 var(--ui-font),
     monospace;
 }
 .loot-reminder-items strong {
   overflow-wrap: anywhere;
   font:
-    700 13px/1.15 "Inter Tight",
+    700 13px/1.15 var(--ui-font),
     sans-serif;
 }
 .loot-reminder-items p {
@@ -547,7 +547,7 @@
 }
 .loot-reminder-items .loot-reminder-stats {
   color: var(--text);
-  font-family: "Courier New", monospace;
+  font-family: var(--ui-font), monospace;
 }
 .loot-reminder-difference {
   display: grid;
@@ -574,7 +574,7 @@
 .loot-reminder-stat .stat-comparison-label {
   color: var(--text-soft, #625b50);
   font:
-    11px/1 "Courier New",
+    11px/1 var(--ui-font),
     monospace;
 }
 .loot-reminder-stat .stat-comparison-values {
@@ -708,14 +708,14 @@ body.ui-modal-open {
 }
 .picker-current-line strong {
   font:
-    700 15px "Inter Tight",
+    700 15px var(--ui-font),
     sans-serif;
 }
 .picker-current-line small {
   margin-top: 3px;
   color: var(--muted);
   font:
-    10px "Courier New",
+    10px var(--ui-font),
     monospace;
 }
 .picker-current-line .small-button {
@@ -762,21 +762,21 @@ body.ui-modal-open {
 .picker-item-copy small {
   color: var(--muted);
   font:
-    10px "Courier New",
+    10px var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
 .picker-item-copy strong {
   margin: 5px 0;
   font:
-    700 16px/1.2 "Inter Tight",
+    700 16px/1.2 var(--ui-font),
     sans-serif;
 }
 .picker-item-copy p {
   margin: 0;
   color: var(--text-soft, #5e584c);
   font:
-    10px/1.45 "Courier New",
+    10px/1.45 var(--ui-font),
     monospace;
 }
 .picker-item-controls {
@@ -827,7 +827,7 @@ body.ui-modal-open {
 .comparison-item small {
   color: var(--muted);
   font:
-    12px "Courier New",
+    12px var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
@@ -875,12 +875,12 @@ body.ui-modal-open {
   border: 1px solid var(--border-muted, #aaa08d);
   background: var(--surface-base, #e7dfd0);
   font:
-    12px "Courier New",
+    12px var(--ui-font),
     monospace;
 }
 .comparison-stat strong {
   font:
-    700 14px "Inter Tight",
+    700 14px var(--ui-font),
     sans-serif;
 }
 .picker-item.relic {
@@ -898,7 +898,7 @@ body.ui-modal-open {
   justify-content: space-between;
   gap: 4px;
   color: var(--text-soft, #655f54);
-  font-family: "Courier New", monospace;
+  font-family: var(--ui-font), monospace;
   white-space: nowrap;
 }
 .stat-comparison-values i {

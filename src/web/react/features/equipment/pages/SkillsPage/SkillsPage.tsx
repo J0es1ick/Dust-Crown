@@ -155,11 +155,20 @@ export function SkillsPage() {
   const gearShown = pageSlice(equipmentSkills, gearPage, 24);
   return (
     <section className="page active equipment-page" id="page-skills">
-      <PageHeading eyebrow="ТАКТИКА И БИЛД" title="Книга навыков">
+      <PageHeading eyebrow="ТАКТИКА И ПРИЁМЫ" title="Книга навыков">
         <p>
           Выберите до четырёх активных приёмов или доверьте сборку герою.
           Реликтовые навыки доступны с подходящей экипировкой.
         </p>
+        <button
+          className="plain-button page-jump"
+          type="button"
+          onClick={() =>
+            document.getElementById("skill-road")?.scrollIntoView()
+          }
+        >
+          К приёмам ↓
+        </button>
       </PageHeading>
       <section className="skill-tactics paper-panel" id="skill-tactics">
         <header className="skill-build-overview">

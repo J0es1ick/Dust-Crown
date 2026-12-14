@@ -77,6 +77,7 @@ export function Modal({
   className = "",
   footer,
   dismissible = true,
+  scrollLabel,
 }: {
   id: string;
   title: string;
@@ -86,6 +87,7 @@ export function Modal({
   className?: string;
   footer?: ReactNode;
   dismissible?: boolean;
+  scrollLabel?: string;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const active = useDialogActive();
@@ -187,7 +189,14 @@ export function Modal({
             </button>
           )}
         </header>
-        <div className="react-modal-body">{children}</div>
+        <div
+          className="react-modal-body"
+          tabIndex={scrollLabel ? 0 : undefined}
+          role={scrollLabel ? "region" : undefined}
+          aria-label={scrollLabel}
+        >
+          {children}
+        </div>
         {footer && <footer className="react-modal-footer">{footer}</footer>}
       </div>
     </div>,

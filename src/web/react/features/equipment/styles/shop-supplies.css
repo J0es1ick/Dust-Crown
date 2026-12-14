@@ -194,10 +194,7 @@
     grid-template-columns: minmax(0, 1fr);
     padding: 15px;
   }
-  .shopkeeper-mark {
-    width: 46px;
-    height: 46px;
-  }
+
   .shop-cycle {
     grid-template-columns: minmax(0, 1fr);
   }

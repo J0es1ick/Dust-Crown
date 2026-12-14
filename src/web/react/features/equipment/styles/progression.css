@@ -88,7 +88,7 @@
 .tactic-label {
   color: var(--muted);
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
@@ -135,7 +135,7 @@
 .tactical-rule-grid span {
   color: var(--muted);
   font:
-    10px "Courier New",
+    10px var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
@@ -192,7 +192,7 @@
 .skill-level {
   color: var(--muted);
   font:
-    9px "Courier New",
+    9px var(--ui-font),
     monospace;
 }
 .skill-node h3 {
@@ -210,7 +210,7 @@
   margin-top: 14px;
   color: var(--muted);
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
 }
 .skill-select {
@@ -234,7 +234,7 @@
 }
 .collection-overview > strong {
   font:
-    700 27px "Inter Tight",
+    700 27px var(--ui-font),
     sans-serif;
 }
 .collection-overview > p {
@@ -274,7 +274,7 @@
 .set-card header small {
   color: var(--text-danger, var(--red));
   font:
-    9px "Courier New",
+    9px var(--ui-font),
     monospace;
 }
 .set-card h2 {
@@ -288,7 +288,7 @@
 .set-count {
   align-self: start;
   font:
-    700 26px "Inter Tight",
+    700 26px var(--ui-font),
     sans-serif;
 }
 .set-purpose {
@@ -339,7 +339,7 @@
 }
 .collection-pieces strong {
   font:
-    700 12px/1.25 "Inter Tight",
+    700 12px/1.25 var(--ui-font),
     sans-serif;
 }
 .collection-pieces small {
@@ -381,19 +381,7 @@
   border: 1px solid var(--border-muted, #9f9582);
   background: var(--surface-base, #d8cfbd);
 }
-.shopkeeper-mark {
-  display: grid;
-  width: 54px;
-  height: 54px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  color: #f5eddb;
-  background: var(--red);
-  font:
-    700 25px Georgia,
-    serif;
-  place-items: center;
-}
+
 .shopkeeper blockquote {
   margin: 0;
   color: var(--text-soft, #5c5548);
@@ -462,7 +450,7 @@
   color: #eae3d4;
   background: #3a352c;
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
   text-align: left;
   text-transform: uppercase;
@@ -504,7 +492,7 @@
   color: var(--text-soft, #405943);
   background: var(--surface-raised, #dfe6d8);
   font:
-    700 9px/1.2 "Courier New",
+    700 9px/1.2 var(--ui-font),
     monospace;
   text-transform: uppercase;
   vertical-align: middle;
@@ -523,7 +511,7 @@
   color: var(--text-warm, #67552f);
   background: var(--surface-base, #eee2c4);
   font:
-    750 10px/1 "Inter Tight",
+    750 10px/1 var(--ui-font),
     sans-serif;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -546,7 +534,7 @@
   color: var(--text-soft, #5b5549);
   background: var(--surface-raised, rgba(244, 240, 229, 0.78));
   font:
-    750 10px/1 "Inter Tight",
+    750 10px/1 var(--ui-font),
     sans-serif;
   vertical-align: middle;
   animation: rank-change-pop 520ms var(--motion-ease) both;

@@ -26,13 +26,20 @@ import {
 } from "../../components/EquipmentShared/EquipmentShared";
 import { useEquipmentSessionState } from "../../utils/sessionState";
 
+const initialFilters: InventoryFilters = {
+  slot: "all",
+  set: "all",
+  rarity: "all",
+  order: "newest",
+};
+
 export function InventoryPage() {
   const { game, revision, act, openDialog, navigate } = useGame();
   const { hero, byId, equipped } = useEquipment();
   const [filters, setFilters] = useEquipmentSessionState<InventoryFilters>(
     game,
     "inventory.filters",
-    { slot: "all", set: "all", rarity: "all", order: "newest" },
+    initialFilters,
   );
   const [page, setPage] = useEquipmentSessionState(game, "inventory.page", 0);
   const items = useMemo(
@@ -129,7 +136,7 @@ export function InventoryPage() {
             <div className="inventory-title">
               <p className="eyebrow">СОДЕРЖИМОЕ РЮКЗАКА</p>
               <h2>Предметы</h2>
-              <small id="inventory-result-count">
+              <small id="inventory-result-count" aria-live="polite">
                 {shown.total
                   ? `${shown.current * 24 + 1}–${shown.current * 24 + shown.items.length}`
                   : "0"}{" "}
@@ -156,6 +163,32 @@ export function InventoryPage() {
             </button>
           </header>
           <div className="inventory-filter-stack">
+            <div className="quick-search">
+              <input
+                aria-label="Поиск по названию предмета"
+                placeholder="Найти предмет"
+                type="search"
+                value={filters.query ?? ""}
+                onChange={(event) => filter({ query: event.target.value })}
+              />
+              <button
+                type="button"
+                className="plain-button"
+                onClick={() => {
+                  setFilters(initialFilters);
+                  setPage(0);
+                }}
+                disabled={
+                  !filters.query &&
+                  filters.slot === "all" &&
+                  filters.set === "all" &&
+                  filters.rarity === "all" &&
+                  filters.order === "newest"
+                }
+              >
+                Сбросить
+              </button>
+            </div>
             <div className="filter-row" id="inventory-filters">
               {(["all", ...equipmentSlots] as const).map((slot) => (
                 <button
