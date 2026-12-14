@@ -1,3 +1,4 @@
+import { normalizeAppearance } from "../core/HeroAppearance";
 import {
   ERA_LAWS,
   eraLawLimit,
@@ -670,14 +671,7 @@ function cloneArchive(archive: LegacyHeroRecord): LegacyHeroRecord {
         ),
       ),
     ].slice(0, MAX_ARCHIVE_WITNESSES),
-    appearance: {
-      hairStyle: [0, 1, 2].includes(archive.appearance?.hairStyle)
-        ? archive.appearance.hairStyle
-        : 0,
-      faceStyle: [0, 1, 2].includes(archive.appearance?.faceStyle)
-        ? archive.appearance.faceStyle
-        : 0,
-    },
+    appearance: normalizeAppearance(archive.appearance),
     equipment: (archive.equipment ?? []).map(cloneItem),
     notableFighters: (archive.notableFighters ?? []).map(cloneFighter),
     fallenNames: [...(archive.fallenNames ?? [])],

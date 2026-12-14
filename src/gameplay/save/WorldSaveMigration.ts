@@ -1,3 +1,4 @@
+import { normalizeAppearance } from "../core/HeroAppearance";
 import { removeRetiredCampaignEquipment } from "./RetiredEquipmentMigration";
 import {
   ARENAS,
@@ -579,7 +580,7 @@ export function normalizeWorldSave(save: GameSave): GameSave {
       "демонстрационный комплект",
     );
   });
-  hero.appearance ??= { hairStyle: 0, faceStyle: 0 };
+  hero.appearance = normalizeAppearance(hero.appearance);
   hero.highestArena = Math.max(
     0,
     Math.min(ARENAS.length - 1, Math.floor(hero.highestArena)),

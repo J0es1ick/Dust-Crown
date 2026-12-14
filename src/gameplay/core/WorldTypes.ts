@@ -251,7 +251,10 @@ export interface EquipmentResonance {
 }
 
 export interface HeroAppearance {
-  hairStyle: 0 | 1 | 2;
+  hairStyle: 0 | 1 | 2 | 3 | 4 | 5;
+  beardStyle?: 0 | 1 | 2 | 3 | 4;
+  hairColor?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  eyeColor?: 0 | 1 | 2 | 3 | 4 | 5;
   faceStyle: 0 | 1 | 2;
 }
 

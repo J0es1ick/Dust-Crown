@@ -24,6 +24,21 @@ function copy(save: GameSave): GameSave {
 }
 
 describe("world save safety", () => {
+
+  it("keeps classic appearances and all custom features through a save round trip", () => {
+    const { save } = WorldGame.create("Ирма", "Knight", 42);
+    const classic = { hairStyle: 1, faceStyle: 2 } as const;
+    save.hero.appearance = classic;
+    expect(normalizeWorldSave(save).hero.appearance).toEqual(classic);
+    const custom = { hairStyle: 5, faceStyle: 1, hairColor: 7, beardStyle: 4, eyeColor: 5 } as const;
+    save.hero.appearance = custom;
+    const restored = parseWorldSave(exportWorldSave(save, 42));
+    expect(normalizeWorldSave(restored).hero.appearance).toEqual(custom);
+    expect(normalizeWorldSave(restored).hero.appearance).toEqual(custom);
+    Object.assign(restored.hero.appearance, { hairColor: -1, eyeColor: 8, beardStyle: "4" });
+    expect(normalizeWorldSave(restored).hero.appearance).toEqual({ hairStyle: 5, faceStyle: 1 });
+  });
+
   it("protects a newer battle checkpoint from a stale full save", () => {
     const storage = new MemoryStorage();
     const first = new WorldSaveRepository(storage, "game-save");
