@@ -5,7 +5,7 @@
   color: var(--text-soft, #4f493e);
   background: var(--surface-base, #e4dccb);
   font:
-    600 11px/1.45 "Inter",
+    600 11px/1.45 var(--ui-font),
     sans-serif;
 }
 
@@ -62,7 +62,7 @@
 .expedition-stamina strong {
   color: var(--ink);
   font:
-    700 15px "Inter Tight",
+    700 15px var(--ui-font),
     sans-serif;
 }
 .expedition-stamina-meter {
@@ -109,7 +109,7 @@
 .expedition-choice small {
   color: var(--muted);
   font:
-    10px "Courier New",
+    10px var(--ui-font),
     monospace;
 }
 .expedition-choice h4 {
@@ -133,7 +133,7 @@
   margin: 16px 0 8px;
   color: var(--muted);
   font:
-    12px "Courier New",
+    12px var(--ui-font),
     monospace;
 }
 
@@ -194,7 +194,7 @@
 .world-control-card > small {
   color: var(--muted);
   font:
-    10px/1.3 "Courier New",
+    10px/1.3 var(--ui-font),
     monospace;
 }
 .world-control-card > strong {
@@ -344,7 +344,7 @@
 .world-season-championships small {
   color: var(--muted);
   font:
-    10px/1.3 "Courier New",
+    10px/1.3 var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
@@ -390,7 +390,7 @@
 .territory-ledger small {
   color: var(--muted);
   font:
-    10px/1.3 "Courier New",
+    10px/1.3 var(--ui-font),
     monospace;
 }
 .territory-ledger strong {
@@ -499,9 +499,20 @@
 .fighter-dossier-dialog .react-modal-paper {
   width: min(760px, 100%);
 }
+.fighter-dossier-summary .rival-figure {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border-radius: 12px;
+  background: #abc2c4;
+}
+.fighter-dossier-summary .rival-figure svg {
+  width: 120px;
+  height: 132px;
+}
 .fighter-dossier-summary {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: auto repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 .fighter-dossier-summary > div {
@@ -513,7 +524,7 @@
   display: block;
   color: var(--muted);
   font:
-    10px "Courier New",
+    10px var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
@@ -620,7 +631,7 @@
 .world-relic-entry small {
   color: var(--text-warm, #796344);
   font:
-    11px/1.35 "Courier New",
+    11px/1.35 var(--ui-font),
     monospace;
 }
 .world-relic-entry p {
@@ -641,7 +652,7 @@
     var(--surface-raised, #eee3c8)
   );
   font:
-    11px/1.35 "Courier New",
+    11px/1.35 var(--ui-font),
     monospace;
 }
 .rivalry-world-intent,
@@ -663,7 +674,7 @@
     var(--surface-raised, #eee7da)
   );
   font:
-    9px/1.2 "Courier New",
+    9px/1.2 var(--ui-font),
     monospace;
   vertical-align: middle;
 }
@@ -691,7 +702,7 @@
 .expedition-route-column > small {
   color: var(--text-soft, #746b5c);
   font:
-    11px/1.3 "Courier New",
+    11px/1.3 var(--ui-font),
     monospace;
   letter-spacing: 0.08em;
 }
@@ -734,7 +745,7 @@
 .expedition-route-node small {
   color: var(--text-soft, #756b5c);
   font:
-    10px/1.35 "Courier New",
+    10px/1.35 var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
@@ -761,7 +772,7 @@
   margin-top: auto;
   color: var(--text-soft, #716858);
   font:
-    11px/1.3 "Courier New",
+    11px/1.3 var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
@@ -802,7 +813,7 @@
 }
 .expedition-shrine-option span {
   font:
-    11px/1.4 "Courier New",
+    11px/1.4 var(--ui-font),
     monospace;
 }
 .expedition-shrine-option span.positive {
@@ -857,7 +868,7 @@
 .expedition-merchant-option span {
   align-self: end;
   font:
-    11px/1.35 "Courier New",
+    11px/1.35 var(--ui-font),
     monospace;
 }
 .expedition-merchant-option.unavailable {
@@ -877,7 +888,7 @@
 .battle-analysis-heading small {
   color: #c4b8a4;
   font:
-    10px/1.3 "Courier New",
+    10px/1.3 var(--ui-font),
     monospace;
   letter-spacing: 0.08em;
 }
@@ -974,7 +985,7 @@
   gap: 6px;
   color: var(--muted);
   font:
-    11px/1.3 "Courier New",
+    11px/1.3 var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
@@ -1041,7 +1052,7 @@
   margin: 0;
   color: var(--text-warm, #695d4a);
   font:
-    11px/1.35 "Courier New",
+    11px/1.35 var(--ui-font),
     monospace;
 }
 .reforge-control-body button {
@@ -1133,7 +1144,7 @@
 .fighter-feature-list small {
   color: var(--muted);
   font:
-    9px "Courier New",
+    9px var(--ui-font),
     monospace;
 }
 .fighter-feature-list b {
@@ -1223,7 +1234,7 @@
 .reputation-tier-list small {
   color: var(--text-danger, var(--red));
   font:
-    9px "Courier New",
+    9px var(--ui-font),
     monospace;
   letter-spacing: 0.06em;
 }
@@ -1233,7 +1244,7 @@
 .reputation-tier-list span {
   color: var(--text-positive, #426343);
   font:
-    700 10px/1.4 "Courier New",
+    700 10px/1.4 var(--ui-font),
     monospace;
 }
 .faction-contract-benefit {
@@ -1265,7 +1276,7 @@
   grid-row: 1 / span 2;
   color: var(--muted);
   font:
-    10px/1.3 "Courier New",
+    10px/1.3 var(--ui-font),
     monospace;
 }
 .faction-perk b {
@@ -1346,7 +1357,7 @@
 .narrative-choice small {
   color: var(--text-danger, #9a5144);
   font:
-    11px/1.3 "Courier New",
+    11px/1.3 var(--ui-font),
     monospace;
   letter-spacing: 0.1em;
 }
@@ -1367,7 +1378,7 @@
   border-top: 1px solid var(--border-muted, #bcb19e);
   color: var(--text-soft, #536b59);
   font:
-    12px/1.45 "Courier New",
+    12px/1.45 var(--ui-font),
     monospace;
 }
 .narrative-choice:disabled .narrative-consequence {
@@ -1405,7 +1416,7 @@
   padding: 10px;
   background: var(--surface-base, #ded6c6);
   font:
-    11px/1.45 "Courier New",
+    11px/1.45 var(--ui-font),
     monospace;
 }
 .contract-actions {
@@ -1465,7 +1476,7 @@
 .contract-approach-tooltip small {
   color: var(--text-danger, var(--red));
   font:
-    9px "Courier New",
+    9px var(--ui-font),
     monospace;
   letter-spacing: 0.08em;
 }
@@ -1483,7 +1494,7 @@
   margin-top: 8px;
   color: var(--text-soft, #526b58);
   font:
-    700 11px/1.45 "Courier New",
+    700 11px/1.45 var(--ui-font),
     monospace;
 }
 .contract-approach-option:hover .contract-approach-tooltip,
@@ -1586,7 +1597,7 @@
 .relic-item-kicker {
   color: var(--text-soft, #6d6457);
   font:
-    11px/1.35 "Courier New",
+    11px/1.35 var(--ui-font),
     monospace;
   letter-spacing: 0.035em;
   text-transform: uppercase;
@@ -1603,7 +1614,7 @@
   padding: 4px 8px;
   border: 1px solid currentColor;
   font:
-    700 11px/1 "Courier New",
+    700 11px/1 var(--ui-font),
     monospace;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1664,7 +1675,7 @@
 .relic-path-tooltip small {
   color: var(--text-danger, var(--red));
   font:
-    9px "Courier New",
+    9px var(--ui-font),
     monospace;
   letter-spacing: 0.08em;
 }
@@ -1682,7 +1693,7 @@
   margin-top: 8px;
   color: var(--text-soft, #526b58);
   font:
-    700 11px "Courier New",
+    700 11px var(--ui-font),
     monospace;
 }
 .relic-path-option:hover .relic-path-tooltip,
@@ -1741,7 +1752,7 @@
 .relic-salvage-heading small {
   color: var(--text-soft, #716858);
   font:
-    12px/1.4 "Courier New",
+    12px/1.4 var(--ui-font),
     monospace;
 }
 .relic-salvage-bulk {
@@ -1847,7 +1858,7 @@
 .relic-salvage-stats {
   color: var(--text-soft, #5e574d);
   font:
-    12px/1.35 "Courier New",
+    12px/1.35 var(--ui-font),
     monospace;
 }
 .relic-salvage-state {
@@ -1865,7 +1876,7 @@
 .relic-dust-yield {
   color: var(--text-warm, #715a28);
   font:
-    800 14px/1.2 "Courier New",
+    800 14px/1.2 var(--ui-font),
     monospace;
 }
 .relic-salvage-button {

@@ -1,3 +1,4 @@
+import { LocationScene } from "../../../map/components/MapShortcuts/LocationScene";
 import type { CSSProperties } from "react";
 import { PageHeading } from "../../../../shared/ui/common";
 import { useGame } from "../../../../app/state/GameContext";
@@ -100,11 +101,18 @@ export function ShopPage() {
             : "Здесь можно подобрать снаряжение под класс и уровень героя."}{" "}
           Покупки не продвигают день мира.
         </p>
+        <button
+          className="plain-button page-jump"
+          type="button"
+          onClick={() =>
+            document.getElementById("shop-stock-heading")?.scrollIntoView()
+          }
+        >
+          К товарам ↓
+        </button>
       </PageHeading>
+      <LocationScene place="shop" />
       <section className="shop-intro paper-panel" id="shop-intro">
-        <div className="shopkeeper-mark" aria-hidden="true">
-          И
-        </div>
         <div className="shop-intro-copy">
           <p className="eyebrow">ИОНА · ХОЗЯЙКА ЛАВКИ</p>
           <h2>Сначала решите, какой бой хотите вести</h2>

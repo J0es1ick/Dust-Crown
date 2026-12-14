@@ -1,0 +1,141 @@
+import { useMemo, useState } from "react";
+import { useGame } from "../../../../app/state/GameContext";
+import { Courtyard } from "../../../../shared/ui/Courtyard";
+import { Icon } from "../../../../shared/ui/Emblem";
+import {
+  ARENAS,
+  CLASS_DEFINITIONS,
+} from "../../../../../../catalogs/WorldCatalog";
+import {
+  CharacterArt,
+  FighterArt,
+} from "../../../equipment/components/Artwork/Artwork";
+import { equipmentIndex } from "../../../equipment/utils/model";
+import { presentFighters, places, type PlaceId } from "./places";
+import "./realm.css";
+
+const backgrounds = {
+  "duels-section": "yard",
+  "tournaments-section": "arena",
+  "daily-actions-section": "training",
+  "dungeons-section": "caves",
+  "bosses-section": "ruins",
+  "endgame-section": "palace",
+  chronicle: "hall",
+  fighters: "academy",
+  forge: "forge",
+  shop: "shop",
+  contracts: "guild",
+  legacy: "shrine",
+} as const;
+
+export function LocationScene({ place }: { place: PlaceId }) {
+  const { game, revision, navigate } = useGame();
+  const [start, setStart] = useState(0);
+  const [selected, setSelected] = useState<string>();
+  const visitors = useMemo(
+    () => presentFighters(game.save, place),
+    [game, place, revision],
+  );
+  const offset = start >= visitors.length ? 0 : start;
+  const visible = visitors.slice(offset, offset + 3);
+  const focus = visible.find((f) => f.id === selected);
+  const hero = game.save.hero;
+  const equipped = focus ? equipmentIndex(focus).equipped : [];
+  return (
+    <section
+      className="location-scene"
+      aria-label={"Локация · " + places[place]}
+    >
+      <div className="location-bar">
+        <button
+          className="plain-button"
+          type="button"
+          onClick={() => navigate("map")}
+        >
+          <Icon name="back" size={16} /> На карту
+        </button>
+        <strong className="location-sign">{places[place]}</strong>
+        <span>
+          {visitors.length
+            ? "Бойцы рядом · " + visitors.length
+            : "Пока здесь только вы"}
+        </span>
+        {visitors.length > 3 && (
+          <div className="location-pages">
+            <button
+              type="button"
+              aria-label="Предыдущие бойцы"
+              disabled={!offset}
+              onClick={() => setStart(offset - 3)}
+            >
+              ‹
+            </button>
+            <small>
+              {offset + 1}–{offset + visible.length}
+            </small>
+            <button
+              type="button"
+              aria-label="Следующие бойцы"
+              disabled={offset + 3 >= visitors.length}
+              onClick={() => setStart(offset + 3)}
+            >
+              ›
+            </button>
+          </div>
+        )}
+      </div>
+      <div className="place-stage">
+        <Courtyard place={backgrounds[place]} />
+        <div className="place-company">
+          <button
+            type="button"
+            className="place-visitor place-me"
+            aria-label="Ваш герой"
+            onClick={() => navigate("hero")}
+          >
+            <CharacterArt
+              className="place-sprite"
+              classId={hero.classId}
+              appearance={hero.appearance}
+              items={equipmentIndex(hero).equipped}
+            />
+            <span>Вы</span>
+          </button>
+          {visible.map((f) => (
+            <button
+              type="button"
+              className="place-visitor"
+              key={f.id}
+              title={f.name}
+              aria-pressed={focus === f}
+              onClick={() => setSelected(focus === f ? undefined : f.id)}
+            >
+              <FighterArt view="visitor" fighter={f} />
+              <span>{f.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {focus && (
+        <div className="visitor-info" role="status">
+          <strong>
+            {focus.name} · {CLASS_DEFINITIONS[focus.classId].name}, ур.{" "}
+            {focus.level}
+          </strong>
+          <span>
+            {ARENAS[focus.arenaIndex]?.name} · {focus.wins} побед
+          </span>
+          <span>
+            {equipped.map((item) => item.name).join(" · ") || "Без снаряжения"}
+          </span>
+          {focus.lastActivity && (
+            <span>
+              День {focus.lastActivity.day} · {focus.lastActivity.description}
+            </span>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

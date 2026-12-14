@@ -1,3 +1,4 @@
+import { LocationScene } from "../../../map/components/MapShortcuts/LocationScene";
 import {
   FACTIONS,
   FACTION_REPUTATION_TIERS,
@@ -39,6 +40,7 @@ export function ContractsPage() {
           Как устроен мир
         </button>
       </PageHeading>
+      <LocationScene place="contracts" />
       <section className="active-contract paper-panel" id="active-contract">
         {active ? (
           <>

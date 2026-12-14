@@ -1,3 +1,4 @@
+import { LocationScene } from "../../../map/components/MapShortcuts/LocationScene";
 import type { WorldPageId } from "../../../../app/routing/WorldPageCatalog";
 import { useGame } from "../../../../app/state/GameContext";
 import { PageHeading } from "../../../../shared/ui/common";
@@ -64,6 +65,9 @@ export function ChroniclePage({
           Как устроен мир
         </button>
       </PageHeading>
+      {(section === "chronicle" || section === "fighters") && (
+        <LocationScene place={section} />
+      )}
       <div
         className={`living-world-board chronicle-${section}`}
         id="living-world-board"

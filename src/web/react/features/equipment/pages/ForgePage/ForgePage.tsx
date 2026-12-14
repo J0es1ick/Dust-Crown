@@ -1,3 +1,4 @@
+import { LocationScene } from "../../../map/components/MapShortcuts/LocationScene";
 import { useMemo, useState, type CSSProperties } from "react";
 import {
   RARITY_LABELS,
@@ -214,6 +215,7 @@ export function ForgePage() {
           печати. Оба улучшения навсегда меняют предмет.
         </p>
       </PageHeading>
+      <LocationScene place="forge" />
       <div className="forge-summary paper-panel">
         <div>
           <small>ДОСТУПНЫЙ РЕСУРС</small>

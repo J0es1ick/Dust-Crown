@@ -1,3 +1,4 @@
+import { LocationScene } from "../../../map/components/MapShortcuts/LocationScene";
 import { type CSSProperties } from "react";
 import {
   RELIC_PATHS,
@@ -66,6 +67,7 @@ export function LegacyPage() {
           заслужили имя в боях.
         </p>
       </PageHeading>
+      <LocationScene place="legacy" />
       <div className="legacy-layout">
         <LootTarget />
         <section className="legacy-workspace" id="relic-workshop">
