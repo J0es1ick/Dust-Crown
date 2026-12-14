@@ -1,3 +1,7 @@
+import { CharacterArt } from "../../../equipment/components/Artwork/Artwork";
+import { equipmentIndex } from "../../../equipment/utils/model";
+import { MapShortcuts } from "../MapShortcuts/MapShortcuts";
+import { battlePlace, type PlaceId } from "../MapShortcuts/places";
 import { useMemo } from "react";
 import {
   ARENAS,
@@ -11,7 +15,7 @@ import {
 import { useGame } from "../../../../app/state/GameContext";
 import { useBeginBattle } from "../../../../app/state/useBeginBattle";
 import { StatRow, css } from "../../../../shared/ui/common";
-import { classIcons } from "../../../../shared/utils/gameLabels";
+import { Icon } from "../../../../shared/ui/Emblem";
 
 export function HeroSummaryCard() {
   const { game, revision } = useGame();
@@ -30,7 +34,13 @@ export function HeroSummaryCard() {
           className="large-portrait"
           style={css({ "--portrait-accent": definition.accent })}
         >
-          {classIcons[hero.classId]}
+          <CharacterArt
+            className="class-art"
+            portrait
+            classId={hero.classId}
+            appearance={hero.appearance}
+            items={equipmentIndex(hero).equipped}
+          />
         </div>
         <div>
           <small>УРОВЕНЬ {hero.level}</small>
@@ -57,7 +67,7 @@ export function HeroSummaryCard() {
   );
 }
 
-export function NextGoalCard() {
+export function KingdomMap() {
   const { game, navigate, openDialog } = useGame();
   const begin = useBeginBattle();
   const hero = game.save.hero;
@@ -90,8 +100,10 @@ export function NextGoalCard() {
   let action = registeredDay ? "К записи на турнир" : "К турнирам";
   let onAction = () => navigate("map", "tournaments-section");
   let urgent = false;
+  let destination: PlaceId = "tournaments-section";
 
   if (firstDuel) {
+    destination = "duels-section";
     title = "Первый бой";
     detail =
       "Знакомство с ареной: дуэль без риска гибели. Один игровой день, опыт и награда за победу. Перед началом вы увидите соперника.";
@@ -100,6 +112,7 @@ export function NextGoalCard() {
   }
 
   if (finalArenaWon) {
+    destination = "endgame-section";
     title = epoch.unlocked
       ? "Эпоха готова к завершению"
       : "Путь к вершине элиты";
@@ -133,9 +146,14 @@ export function NextGoalCard() {
           ? "endgame-section"
           : "tournaments-section",
       );
+    destination =
+      game.save.pendingEliteChallengeId || crownDue
+        ? "endgame-section"
+        : "tournaments-section";
     urgent = true;
   }
   if (game.save.activeExpedition) {
+    destination = "dungeons-section";
     title = "Продолжить экспедицию";
     detail =
       "Поход ещё не завершён. Выберите следующий узел или вернитесь с собранной добычей.";
@@ -143,6 +161,7 @@ export function NextGoalCard() {
     onAction = () => openDialog({ kind: "dungeon" });
   }
   if (game.save.pendingBattle) {
+    destination = battlePlace(game.save.pendingBattle);
     title = "Незавершённый бой";
     detail =
       "Соперник и все сделанные ходы сохранены. Можно продолжить с места остановки.";
@@ -158,66 +177,70 @@ export function NextGoalCard() {
   const progress = Math.min(100, (current / Math.max(1, target)) * 100);
 
   return (
-    <section
-      className={`next-goal map-priority${urgent ? " goal-urgent" : ""}${firstDuel ? " first-duel-goal" : ""}`}
-      id="next-goal"
-      aria-label="Ближайшая цель"
-    >
-      <div className="next-goal-copy">
-        <p className="eyebrow">
-          {urgent
-            ? "ТРЕБУЕТ ВНИМАНИЯ"
-            : `БЛИЖАЙШАЯ ЦЕЛЬ · ЭПОХА ${game.save.legacy.cycle}`}
-        </p>
-        <h2>{title}</h2>
-        <p>{detail}</p>
-      </div>
-      {!firstDuel && (
-        <div className="next-goal-progress">
-          <div>
-            <span>
-              {finalArenaWon
-                ? "Условия перехода эпохи"
-                : "Чемпионства на этой арене"}
-            </span>
-            <strong>
-              {current} из {target}
-            </strong>
-          </div>
-          <div
-            className="goal-progress-line"
-            role="progressbar"
-            aria-label={
-              finalArenaWon
-                ? "Условия перехода эпохи"
-                : "Чемпионства на этой арене"
-            }
-            aria-valuemin={0}
-            aria-valuemax={target}
-            aria-valuenow={current}
-          >
-            <i style={{ width: `${progress}%` }} />
-          </div>
-          {next && (
-            <small>
-              На {next.unlockLevel} уровне откроется «{next.name}»
-            </small>
-          )}
-          {!urgent && registeredDay && registeredDay > game.save.worldDay && (
-            <small>
-              Запись: день {registeredDay} · осталось{" "}
-              {registeredDay - game.save.worldDay} дн.
-            </small>
-          )}
-        </div>
-      )}
-      <button
-        className="button primary next-goal-action"
-        type="button"
-        onClick={onAction}
+    <>
+      <MapShortcuts destination={destination} />
+      <section
+        className={`realm-goal${urgent ? " goal-urgent" : ""}${firstDuel ? " first-duel-goal" : ""}`}
+        id="next-goal"
+        aria-label="Ближайшая цель"
+        title={detail}
       >
-        {action}
-      </button>
-    </section>
+        <div className="next-goal-copy">
+          <p className="eyebrow">
+            {urgent
+              ? "ТРЕБУЕТ ВНИМАНИЯ"
+              : `БЛИЖАЙШАЯ ЦЕЛЬ · ЭПОХА ${game.save.legacy.cycle}`}
+          </p>
+          <h2>{title}</h2>
+          <p>{firstDuel ? "Дуэль без риска гибели · 1 день" : detail}</p>
+        </div>
+        {!firstDuel && (
+          <div className="next-goal-progress">
+            <div>
+              <span>
+                {finalArenaWon
+                  ? "Условия перехода эпохи"
+                  : "Чемпионства на этой арене"}
+              </span>
+              <strong>
+                {current} из {target}
+              </strong>
+            </div>
+            <div
+              className="goal-progress-line"
+              role="progressbar"
+              aria-label={
+                finalArenaWon
+                  ? "Условия перехода эпохи"
+                  : "Чемпионства на этой арене"
+              }
+              aria-valuemin={0}
+              aria-valuemax={target}
+              aria-valuenow={current}
+            >
+              <i style={{ width: `${progress}%` }} />
+            </div>
+            {next && (
+              <small>
+                На {next.unlockLevel} уровне откроется «{next.name}»
+              </small>
+            )}
+            {!urgent && registeredDay && registeredDay > game.save.worldDay && (
+              <small>
+                Запись: день {registeredDay} · осталось{" "}
+                {registeredDay - game.save.worldDay} дн.
+              </small>
+            )}
+          </div>
+        )}
+        <button
+          className="button primary next-goal-action"
+          type="button"
+          onClick={onAction}
+        >
+          {action} <Icon name="arrow" size={18} />
+        </button>
+      </section>
+    </>
   );
 }

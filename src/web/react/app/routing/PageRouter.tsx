@@ -87,14 +87,27 @@ function NavigationScroll({ page }: { page: WorldPageId }) {
   useEffect(() => {
     if (!navigation || navigation.page !== page) return;
     const frame = requestAnimationFrame(() => {
-      if (navigation.anchor) {
+      if (
+        navigation.anchor &&
+        !(page === "map" && navigation.anchor.endsWith("-section"))
+      ) {
         const target = document.getElementById(
           navigation.anchor.replace(/^#/, ""),
         );
-        target?.scrollIntoView({ behavior: "smooth", block: "start" });
+        const reduced =
+          document.documentElement.dataset.motion === "reduced" ||
+          window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        target?.scrollIntoView({
+          behavior: reduced ? "instant" : "smooth",
+          block: "start",
+        });
       } else {
         window.scrollTo({ top: 0, behavior: "instant" });
-        document.getElementById("main-content")?.focus({ preventScroll: true });
+        const panel = document.getElementById("main-content");
+        if (panel) {
+          panel.scrollTop = 0;
+          panel.focus({ preventScroll: true });
+        }
       }
       store.completeNavigation(navigation.id);
     });

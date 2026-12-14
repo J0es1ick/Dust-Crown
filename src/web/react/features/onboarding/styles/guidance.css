@@ -79,7 +79,7 @@
 .expedition-reward-loot > header > span {
   color: var(--text-soft, #6a6255);
   font:
-    11px/1.3 "Courier New",
+    11px/1.3 var(--ui-font),
     monospace;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -138,7 +138,7 @@
   margin-bottom: 4px;
   color: var(--rarity-color, var(--text-soft, #6b6254));
   font:
-    11px/1.2 "Courier New",
+    11px/1.2 var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
@@ -238,7 +238,7 @@
   flex: 0 0 auto;
   color: var(--text-soft, #6b6357);
   font:
-    700 12px "Courier New",
+    700 12px var(--ui-font),
     monospace;
 }
 
@@ -276,7 +276,7 @@
   margin-bottom: 3px;
   color: var(--text-soft, #756c5e);
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
   letter-spacing: 0.08em;
 }

@@ -1,142 +1,683 @@
-.campaign-layout .nav-primary {
+.campaign-layout {
+  --hud-top: max(14px, env(safe-area-inset-top));
+  --hud-edge: clamp(14px, 1.9vw, 38px);
+  --hud-floor: max(16px, env(safe-area-inset-bottom));
+  --hud-height: 70px;
+  --tools-height: 70px;
+  --map-top: calc(var(--hud-top) + var(--hud-height) + 10px);
+  --map-bottom: calc(var(--hud-floor) + var(--tools-height) + 10px);
+  --world-height: max(100dvh, 590px, calc(34vw + 186px));
+  --window-height: calc(var(--map-top) + 12px);
+  --content-offset: var(--window-height);
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  background: transparent;
+}
+html:has(.campaign-layout) {
+  scrollbar-gutter: auto;
+}
+.campaign-layout .game-header {
+  position: fixed;
+  inset: var(--hud-top) var(--hud-edge) auto;
+  height: var(--hud-height);
+  min-height: 0;
+  z-index: 34;
   display: flex;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0;
+  margin: 0;
+  gap: 14px;
+  background: none;
+  color: #fff4d0;
+  pointer-events: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
 }
-.campaign-layout .nav-primary > button {
-  flex: 1 1 120px;
+.campaign-layout .game-header > * {
+  pointer-events: auto;
 }
-.campaign-layout .resources > [hidden] {
+.campaign-layout
+  :is(
+    .hero-summary,
+    .resources,
+    .header-actions > .plain-button,
+    .header-save-menu > summary,
+    .nav-primary button,
+    .nav-secondary,
+    .realm-goal
+  ) {
+  background: var(--hud-fill);
+  color: var(--hud-ink);
+  border: 2px solid var(--hud-gold);
+  border-radius: 0;
+  box-shadow: var(--hud-shadow);
+}
+.campaign-layout .game-header button.hero-summary {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  justify-content: start;
+  padding: 5px 14px 6px 6px;
+  margin: 0;
+  min-width: 0;
+  width: clamp(195px, 18vw, 265px);
+  height: 100%;
+  flex-shrink: 0;
+  cursor: pointer;
+  font: 400 20px/1 var(--pixel);
+}
+.campaign-layout .game-header .hero-summary:is(:hover, :focus-visible) {
+  background: #39445a;
+}
+.campaign-layout .hero-summary .portrait {
+  display: block;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 2px solid #131828;
+  border-radius: 0;
+  box-shadow: 0 0 0 2px #a77a52;
+  background: #97b9ad;
+  image-rendering: pixelated;
+}
+.hero-summary .hud-name {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  flex: 1;
+}
+.campaign-layout .hero-summary .hud-name :is(strong, small) {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 400 22px/1 var(--pixel);
+  letter-spacing: 0;
+  color: #ffdf89;
+  margin: 0;
+}
+.campaign-layout .hero-summary .hud-name small {
+  font-size: 15px;
+  color: #ffefd2;
+}
+.hud-exp {
+  background: #121427;
+  display: block;
+  height: 6px;
+  box-shadow: 0 1px #526078;
+}
+.hud-exp i {
+  display: block;
+  height: 100%;
+  background: #79dbc6;
+  box-shadow: inset 0 -2px #369082;
+}
+.campaign-layout .game-header .resources {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 7px 0;
+  margin: 0 0 0 auto;
+  min-width: 0;
+  width: auto;
+  align-self: start;
+}
+.campaign-layout .game-header .resources div:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 clamp(8px, 1vw, 18px);
+  margin: 0;
+  min-width: 0;
+  flex: auto;
+  border: 0;
+}
+.campaign-layout .game-header .resources div + div {
+  border-left: 2px solid #141b2a;
+}
+.campaign-layout .resources dt,
+.campaign-layout .resources dd {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  margin: 0;
+  gap: 6px;
+  padding: 0;
+  font: 400 20px/1 var(--pixel);
+  color: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+  border: 0;
+}
+.campaign-layout .resources dt {
+  font-size: 0;
+  gap: 0;
+  position: relative;
+}
+.campaign-layout .resources dt span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  font-size: 14px;
+}
+.campaign-layout .resources dd button {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+.campaign-layout .resources dd button:hover {
+  color: #ffdc76;
+  text-decoration: underline;
+}
+.campaign-layout .resources div:last-child dt {
+  font-size: 18px;
+  gap: 6px;
+  color: #ffdc85;
+}
+.campaign-layout .game-header .header-actions {
+  width: auto;
+  display: flex;
+  gap: 9px;
+  align-items: start;
+  justify-content: end;
+  margin: 0;
+  flex: none;
+}
+.campaign-layout .header-actions > .plain-button,
+.campaign-layout .header-save-menu > summary {
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+.campaign-layout .header-actions > .plain-button:hover,
+.campaign-layout .header-save-menu:is([open], :hover) > summary {
+  background: #404860;
+}
+.campaign-layout .header-save-menu {
+  position: relative;
+}
+.campaign-layout .header-save-menu .header-save-popover {
+  position: absolute;
+  inset: auto 0 auto auto;
+  top: calc(100% + 12px);
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 120px);
+  overflow: auto;
+  border-radius: 0;
+  box-shadow: var(--window-frame);
+  animation: ui-dialog-in 0.16s ease-out;
+}
+.campaign-layout .hud-icon {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: block;
+  filter: drop-shadow(0 2px #15192a);
+  pointer-events: none;
+}
+.campaign-layout .resources dt .hud-icon {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+.campaign-layout .main-nav {
+  position: fixed;
+  inset: auto var(--hud-edge) var(--hud-floor) auto;
+  z-index: 31;
+  width: auto;
+  display: block;
+  min-height: 0;
+  background: none;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  border: 0;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.campaign-layout .main-nav .nav-primary {
+  display: flex;
+  width: auto;
+  padding: 0;
+  gap: 10px;
+  overflow: visible;
+  justify-content: end;
+  align-items: end;
+  pointer-events: auto;
+}
+.campaign-layout .main-nav .nav-primary button {
+  display: flex;
+  flex-flow: column nowrap;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  height: var(--tools-height);
+  min-height: 0;
+  min-width: 0;
+  width: 78px;
+  padding: 4px 2px 6px;
+  flex: none;
+  cursor: pointer;
+  transition: translate 0.12s steps(2);
+}
+.campaign-layout .nav-primary button .nav-icon {
+  color: inherit;
+  display: grid;
+  place-items: center;
+  height: 35px;
+  width: 100%;
+  background: none;
+  border: none;
+}
+.campaign-layout .nav-icon .hud-icon {
+  width: 34px;
+  height: 34px;
+}
+.campaign-layout
+  .main-nav
+  .nav-primary
+  button:is([data-page="arsenal"], [data-page="settings"]) {
+  width: 94px;
+}
+.campaign-layout .main-nav .nav-primary button.active {
+  background: #544031;
+  color: #ffde85;
+  border-color: #ffe78d;
+}
+.campaign-layout .main-nav .nav-primary button::after,
+.campaign-layout .nav-secondary button::after {
   display: none;
 }
-@media (max-width: 700px) {
-  .campaign-layout .hero-summary small {
-    display: none;
+.campaign-layout .main-nav .nav-primary button:hover {
+  background: #394760;
+  translate: 0 -4px;
+}
+.campaign-layout .main-nav .nav-primary button:active {
+  translate: 0 2px;
+}
+.campaign-layout .nav-primary button .nav-copy {
+  display: block;
+  min-width: 0;
+  text-align: center;
+  overflow: visible;
+}
+.campaign-layout .nav-primary button .nav-copy b {
+  display: block;
+  overflow: visible;
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0;
+  font: 400 16px/1 var(--pixel);
+  color: inherit;
+}
+.campaign-layout .main-nav .nav-secondary:not([hidden]) {
+  pointer-events: auto;
+  position: fixed;
+  top: var(--window-height);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: stretch;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--hud-edge));
+  padding: 4px;
+  gap: 3px;
+  margin: 0;
+  overflow: visible;
+}
+.campaign-layout .nav-secondary button {
+  min-height: 36px;
+  min-width: 0;
+  width: auto;
+  padding: 4px 14px;
+  cursor: pointer;
+  color: #f8eaca;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  white-space: normal;
+  font: 400 18px/1 var(--pixel);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.campaign-layout .nav-secondary button.active {
+  background: #ebc47e;
+  color: #292135;
+}
+.campaign-layout .nav-secondary button:not(.active):hover {
+  background: #45526b;
+}
+.campaign-layout .nav-secondary button span {
+  font: inherit;
+  color: inherit;
+  margin-left: 6px;
+}
+.campaign-layout:has(.nav-secondary:not([hidden])) {
+  --content-offset: calc(var(--window-height) + 54px);
+}
+@media (max-width: 1000px) {
+  .campaign-layout .main-nav .nav-primary button {
+    width: 61px;
   }
-  .campaign-layout .game-header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px;
+  .campaign-layout
+    .main-nav
+    .nav-primary
+    button:is([data-page="arsenal"], [data-page="settings"]) {
+    width: 83px;
   }
-  .campaign-layout .header-brand {
-    grid-row: 1;
-    grid-column: 1 / -1;
-  }
-  .campaign-layout .header-brand > small {
-    display: none;
-  }
-  .campaign-layout .hero-summary {
-    grid-row: 2;
-    grid-column: 1;
-    padding: 0;
-    border: 0;
-  }
-  .campaign-layout .hero-summary .portrait {
-    display: none;
-  }
-  .campaign-layout .hero-summary strong {
+  .campaign-layout .nav-primary button .nav-copy b {
     font-size: 14px;
   }
-  .campaign-layout .resources {
-    grid-row: 2;
-    grid-column: 2;
-    grid-template-columns: repeat(5, auto);
-    gap: 6px;
-    padding: 0;
-    border: 0;
-    width: auto;
+  .campaign-layout .resources div:last-child dt {
+    font-size: 0;
+    gap: 0;
   }
-  .campaign-layout .resources > div {
-    padding-left: 5px;
-  }
-  .campaign-layout .header-actions {
-    grid-row: 3;
-    grid-column: 1 / -1;
-  }
-  .campaign-layout .header-actions .plain-button {
-    min-height: 36px;
-  }
-  .campaign-layout .nav-primary > button {
-    flex: 1 1 24%;
-    min-width: 0;
-  }
-  .campaign-layout .game-shell {
-    padding-top: 18px;
-  }
-}
-
-.campaign-map[data-stage="0"] .map-layout,
-.campaign-map[data-stage="1"] .map-layout,
-.campaign-map[data-stage="2"] .map-layout {
-  grid-template-columns: minmax(0, 1fr);
-}
-.campaign-training {
-  margin-top: 24px;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
-}
-.campaign-training summary {
-  cursor: pointer;
-  color: var(--muted);
-  padding-block: 10px;
-}
-.campaign-map .activity-route > .activity-card:only-child {
-  grid-column: 1 / -1;
-}
-.campaign-map[data-stage="0"] .duel-route .activity-card {
-  min-height: 0;
-}
-.campaign-map[data-stage="0"] .duel-route .activity-card > p {
-  min-height: 0;
-}
-.campaign-unlock {
-  font-size: 13px;
-  color: var(--muted);
-  margin: -8px 0 20px;
-}
-
-.campaign-layout .resources {
-  grid-template-columns: none;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-}
-.campaign-map > .map-utilities {
-  margin-top: 24px;
-}
-@media (max-width: 700px) {
-  .campaign-layout .nav-copy small {
-    display: none;
-  }
-  .campaign-layout .nav-primary button {
-    min-height: 44px;
-    text-align: center;
-  }
-  .campaign-layout .nav-secondary {
-    display: flex;
-    flex-wrap: wrap;
+  .campaign-layout .game-header .resources div:last-child dd:before {
+    content: "День";
+    margin-right: 2px;
   }
   .campaign-layout .nav-secondary button {
-    flex: 1 1 30%;
-    min-height: 40px;
-    padding-inline: 6px;
+    padding: 4px 9px;
+  }
+}
+@media (max-width: 800px) {
+  .campaign-layout {
+    --hud-height: 60px;
+    --tools-height: 58px;
+    --hud-edge: 12px;
+    --hud-floor: max(12px, env(safe-area-inset-bottom));
+    --hud-top: max(12px, env(safe-area-inset-top));
+    --world-height: max(100dvh, 710px, calc(74vw + 236px));
+    --map-bottom: calc(var(--hud-floor) + var(--tools-height) + 82px);
+  }
+  .campaign-layout .game-header {
+    gap: 10px;
+  }
+  .campaign-layout .game-header button.hero-summary {
+    width: clamp(145px, 26vw, 195px);
+    padding: 4px 7px;
+    gap: 8px;
+  }
+  .campaign-layout .hero-summary .portrait {
+    width: 42px;
+    height: 42px;
+  }
+  .campaign-layout .hero-summary .hud-name :is(strong, small) {
+    font-size: 18px;
+  }
+  .campaign-layout .hero-summary .hud-name small {
+    font-size: 14px;
+  }
+  .campaign-layout .hero-summary .hud-name small span {
+    display: none;
+  }
+  .campaign-layout .game-header .resources {
+    flex-wrap: wrap;
+    max-width: 330px;
+  }
+  .campaign-layout .resources dd {
+    font-size: 16px;
+  }
+  .campaign-layout .game-header .resources div:not([hidden]) {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .campaign-layout .game-header .header-actions {
+    gap: 8px;
+  }
+  .campaign-layout .header-actions > .plain-button,
+  .campaign-layout .header-save-menu > summary {
+    width: 36px;
+    height: 36px;
+  }
+  .campaign-layout .header-actions > .plain-button:nth-child(2) {
+    display: none;
+  }
+  .campaign-layout .main-nav {
+    left: var(--hud-edge);
+  }
+  .campaign-layout .main-nav .nav-primary {
+    width: fit-content;
+    margin: auto;
+    gap: 8px;
+  }
+  .campaign-layout .nav-primary button .nav-icon {
+    height: 28px;
+  }
+  .campaign-layout .nav-icon .hud-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .campaign-layout .nav-secondary button {
+    font-size: 16px;
+    flex: auto;
+    padding: 5px 7px;
+  }
+  .campaign-layout .nav-secondary button span {
+    display: none;
+  }
+  .campaign-layout .main-nav .nav-secondary:not([hidden]) {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+}
+@media (max-width: 620px) {
+  .campaign-layout .game-header .resources {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, auto));
+    gap: 3px 7px;
+    padding: 5px 6px;
+    height: 100%;
+    max-width: none;
+  }
+  .campaign-layout .game-header .resources div:not([hidden]) {
+    padding: 0;
+    justify-content: start;
+    gap: 2px;
+  }
+  .campaign-layout .game-header .resources dt .hud-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .campaign-layout .resources dd {
+    font-size: 15px;
+  }
+  .campaign-layout .game-header .header-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .campaign-layout .header-actions > .plain-button,
+  .campaign-layout .header-save-menu > summary {
+    width: 32px;
+    height: 26px;
+  }
+  .campaign-layout .header-actions .hud-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .campaign-layout .main-nav .nav-primary {
+    width: 100%;
+    max-width: 430px;
+    justify-content: center;
+  }
+  .campaign-layout .main-nav .nav-primary button,
+  .campaign-layout
+    .main-nav
+    .nav-primary
+    button:is([data-page="arsenal"], [data-page="settings"]) {
+    width: auto;
+    flex: 1;
+    max-width: 86px;
+  }
+  .campaign-layout .nav-primary:has(button:nth-child(5)) button .nav-copy b {
+    font-size: 13px;
+  }
+  .campaign-layout
+    .main-nav
+    .nav-primary:has(button:nth-child(5))
+    [data-page="arsenal"]
+    .nav-copy,
+  .campaign-layout
+    .main-nav
+    .nav-primary:has(button:nth-child(5))
+    [data-page="settings"]
+    .nav-copy {
+    font-size: 0;
+  }
+  .campaign-layout
+    .main-nav
+    .nav-primary:has(button:nth-child(5))
+    [data-page="arsenal"]
+    .nav-copy
+    b,
+  .campaign-layout
+    .main-nav
+    .nav-primary:has(button:nth-child(5))
+    [data-page="settings"]
+    .nav-copy
+    b {
+    display: none;
+  }
+  .campaign-layout
+    .main-nav
+    .nav-primary:has(button:nth-child(5))
+    [data-page="arsenal"]
+    .nav-copy:after {
+    content: "Вещи";
+    font: 400 13px/1 var(--pixel);
+  }
+  .campaign-layout
+    .main-nav
+    .nav-primary:has(button:nth-child(5))
+    [data-page="settings"]
+    .nav-copy:after {
+    content: "Опции";
+    font: 400 13px/1 var(--pixel);
+  }
+  .campaign-layout .main-nav .nav-secondary:not([hidden]) {
+    width: calc(100% - 2 * var(--hud-edge));
+  }
+  .campaign-layout .nav-secondary button {
+    padding: 3px 4px;
+    min-height: 28px;
+    font-size: 15px;
+  }
+  .campaign-layout:has(.nav-secondary:not([hidden]) button:nth-child(4)) {
+    --content-offset: calc(var(--window-height) + 80px);
+  }
+}
+@media (max-width: 390px) {
+  .campaign-layout .game-header button.hero-summary {
+    width: 37vw;
+    min-width: 118px;
+  }
+  .campaign-layout .game-header .resources {
+    column-gap: 4px;
+  }
+  .campaign-layout .game-header .resources div:last-child dd:before {
+    content: "Д.";
+  }
+  .campaign-layout .resources dd {
+    font-size: 14px;
+  }
+}
+@media (max-height: 500px) {
+  .campaign-layout .game-header {
+    position: absolute;
+  }
+  .campaign-layout .main-nav .nav-secondary:not([hidden]) {
+    position: fixed;
+    top: 6px;
+  }
+  .campaign-layout:has(.nav-secondary:not([hidden])) .game-header {
+    visibility: hidden;
+  }
+}
+
+.campaign-layout:has(.realm-map) :is(.main-nav, .game-header) {
+  position: absolute;
+}
+@media (max-width: 480px) {
+  .campaign-layout {
+    --world-height: max(100dvh, calc(85vw + 220px), 550px);
+  }
+}
+@media (max-width: 350px) {
+  .campaign-layout .game-header {
+    gap: 7px;
+  }
+  .campaign-layout .game-header .resources {
+    padding-inline: 3px;
+  }
+  .campaign-layout .game-header .resources div:not([hidden]) {
+    gap: 1px;
+  }
+  .campaign-layout .resources dd {
+    font-size: 13px;
+  }
+  .campaign-layout .resources dt .hud-icon {
+    width: 15px;
+    height: 15px;
+  }
+  .campaign-layout .main-nav .nav-primary {
+    gap: 7px;
+  }
+  .campaign-layout .nav-primary button .nav-copy b {
     font-size: 12px;
   }
-  .campaign-layout .hero-summary {
-    grid-column: 1 / -1;
+}
+@media (max-height: 500px) and (min-width: 801px) {
+  .campaign-layout {
+    --tools-height: 51px;
+    --hud-height: 45px;
+    --hud-top: 9px;
+    --hud-floor: 9px;
+    --world-height: max(100dvh, calc(32vw + 126px));
   }
-  .campaign-layout .resources {
-    grid-row: 3;
-    grid-column: 1 / -1;
-    width: 100%;
-    gap: 4px;
-    grid-template-columns: none;
+  .campaign-layout .game-header button.hero-summary {
+    width: 160px;
+    padding: 3px 6px;
   }
-  .campaign-layout .header-actions {
-    grid-row: 4;
+  .campaign-layout .hero-summary .portrait {
+    width: 34px;
+    height: 34px;
   }
-  .campaign-map .page-heading-copy {
+  .campaign-layout .hero-summary .hud-name :is(strong, small) {
     font-size: 14px;
-    margin-top: 8px;
   }
-  .campaign-map .route-section {
-    padding: 14px;
+  .campaign-layout .hero-summary .hud-name .hud-exp {
+    height: 3px;
+  }
+  .campaign-layout .nav-primary button .nav-icon {
+    height: 22px;
+  }
+  .campaign-layout .nav-icon .hud-icon {
+    width: 23px;
+    height: 23px;
+  }
+  .campaign-layout .nav-primary button .nav-copy b {
+    font-size: 14px;
   }
 }

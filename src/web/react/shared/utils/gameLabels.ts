@@ -1,13 +1,5 @@
-import type { HeroClass, Stats } from "../../../../gameplay/core/WorldTypes";
+import type { Stats } from "../../../../gameplay/core/WorldTypes";
 
-export const classIcons: Record<HeroClass, string> = {
-  Knight: "♜",
-  Archer: "➶",
-  Wizard: "✦",
-  Monk: "◉",
-  Gunsmith: "⚙",
-  Swordsman: "⚔",
-};
 export const statLabels: Record<keyof Stats, string> = {
   health: "Здоровье",
   attack: "Атака",

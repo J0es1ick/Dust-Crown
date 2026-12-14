@@ -3,7 +3,7 @@
   box-sizing: border-box;
   color: var(--ink, var(--text-strong, #28271f));
   font:
-    14px/1.45 "Inter",
+    14px/1.45 var(--ui-font),
     sans-serif;
 }
 
@@ -11,7 +11,7 @@
   margin: 4px 0 0;
   color: inherit;
   font:
-    700 23px/1.16 "Inter Tight",
+    700 23px/1.16 var(--ui-font),
     sans-serif;
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
@@ -22,7 +22,7 @@
   margin: 0;
   color: var(--text-soft, #655b49);
   font:
-    12px/1.4 "Courier New",
+    12px/1.4 var(--ui-font),
     monospace;
   letter-spacing: 0.055em;
 }
@@ -46,11 +46,11 @@
   padding: 0;
   place-items: center;
   border: 1px solid transparent;
-  border-radius: 2px;
+  border-radius: 8px;
   color: inherit;
   background: transparent;
   font:
-    22px/1 "Inter",
+    22px/1 var(--ui-font),
     sans-serif;
   cursor: pointer;
   transition:
@@ -71,11 +71,11 @@
   gap: 10px;
   padding: 9px 14px;
   border: 1px solid var(--border-muted, #8b806c);
-  border-radius: 2px;
+  border-radius: 8px;
   color: var(--text-strong, #353024);
   background: var(--surface-base, #e6decb);
   box-shadow: 0 2px 0 rgb(76 63 44 / 18%);
-  font-family: "Inter", sans-serif;
+  font-family: var(--ui-font), sans-serif;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.25;
@@ -165,7 +165,7 @@
 .notice-tournament-row strong {
   display: block;
   font:
-    700 17px/1.3 "Inter Tight",
+    700 17px/1.3 var(--ui-font),
     sans-serif;
   overflow-wrap: anywhere;
 }
@@ -226,8 +226,9 @@
   border: 1px solid var(--border-muted, #706650);
   border-left: 4px solid var(--notice-accent);
   color: #f5edde;
-  background: #302c24;
-  box-shadow: 5px 6px 0 rgb(20 16 10 / 24%);
+  background: #233247;
+  box-shadow: 0 8px 26px rgb(11 22 38 / 22%);
+  border-radius: 12px;
   animation: notice-enter 200ms ease-out both;
   pointer-events: auto;
 }
@@ -253,9 +254,9 @@
   align-items: start;
   justify-items: center;
   padding-top: 22px;
-  border-right: 1px solid #514b3d;
+  border-right: 1px solid #445670;
   color: var(--notice-accent);
-  background: #353127;
+  background: #30445b;
   font:
     26px/1 Georgia,
     serif;
@@ -288,7 +289,7 @@
 }
 
 .react-event-notice .notice-close:hover {
-  background: #484134;
+  background: #36475d;
 }
 .react-event-notice .notice-action {
   margin-top: 12px;
@@ -304,7 +305,7 @@
   border: 1px solid var(--border-muted, #746954);
   color: #eee4ce;
   font:
-    13px/1.4 "Inter",
+    13px/1.4 var(--ui-font),
     sans-serif;
   font-variant-numeric: tabular-nums;
 }
@@ -356,7 +357,7 @@
 }
 .notice-loot-item strong {
   font:
-    700 15px/1.3 "Inter Tight",
+    700 15px/1.3 var(--ui-font),
     sans-serif;
   overflow-wrap: anywhere;
 }
@@ -388,7 +389,7 @@
 .notice-loot-stat .stat-comparison-label {
   color: inherit;
   font:
-    600 12px/1.3 "Inter",
+    600 12px/1.3 var(--ui-font),
     sans-serif;
 }
 .notice-loot-stat .stat-comparison-values {
@@ -398,7 +399,7 @@
   gap: 3px;
   color: var(--text-soft, #665e50);
   font:
-    12px/1.35 "Inter",
+    12px/1.35 var(--ui-font),
     sans-serif;
   white-space: normal;
 }
@@ -412,7 +413,7 @@
   border: 0;
   color: inherit;
   font:
-    700 18px/1.15 "Inter Tight",
+    700 18px/1.15 var(--ui-font),
     sans-serif;
 }
 .react-notice .notice-equip {

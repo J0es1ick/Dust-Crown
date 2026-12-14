@@ -12,8 +12,14 @@ import {
 
 jest.mock("../src/web/react/features/battle/styles/components.css", () => ({}));
 jest.mock("../src/web/react/features/basic/styles/components.css", () => ({}));
-jest.mock("../src/web/react/features/onboarding/TutorialDialog/TutorialDialog.css", () => ({}));
-jest.mock("../src/web/react/features/equipment/styles/components.css", () => ({}));
+jest.mock(
+  "../src/web/react/features/onboarding/TutorialDialog/TutorialDialog.css",
+  () => ({}),
+);
+jest.mock(
+  "../src/web/react/features/equipment/styles/components.css",
+  () => ({}),
+);
 jest.mock("../src/web/react/app/Notifications/Notifications.css", () => ({}), {
   virtual: true,
 });
@@ -117,12 +123,8 @@ describe("React activity return navigation", () => {
       { timeout: 5000 },
     );
     if (page === "shop") {
-      fireEvent.click(tab(ui, "Лавка"));
-      await ui.findByRole(
-        "heading",
-        { name: "Лавка Ионы" },
-        { timeout: 5000 },
-      );
+      fireEvent.click(ui.getByRole("button", { name: "Лавка" }));
+      await ui.findByRole("heading", { name: "Лавка Ионы" }, { timeout: 5000 });
       await waitFor(() => expect(store.getSnapshot().navigation).toBeNull());
     }
     await frames();
@@ -269,11 +271,13 @@ describe("React activity return navigation", () => {
         );
       } else {
         fireEvent.click(
-          (await ui.findAllByRole(
-            "button",
-            { name: "Выбрать путь" },
-            { timeout: 5000 },
-          ))[0],
+          (
+            await ui.findAllByRole(
+              "button",
+              { name: "Выбрать путь" },
+              { timeout: 5000 },
+            )
+          )[0],
         );
       }
       fireEvent.click(
@@ -290,7 +294,7 @@ describe("React activity return navigation", () => {
     act(() => store.openDialog({ kind: "battle" }));
     fireEvent.click(await ui.findByRole("button", { name: "Продолжить игру" }));
     await expectReturn("map", pageElement);
-    fireEvent.click(tab(ui, "Лавка"));
+    fireEvent.click(ui.getByRole("button", { name: "Лавка" }));
     await ui.findByRole("heading", { name: "Лавка Ионы" });
     await waitFor(() => expect(store.getSnapshot().navigation).toBeNull());
     expect(store.getSnapshot().page).toBe("shop");

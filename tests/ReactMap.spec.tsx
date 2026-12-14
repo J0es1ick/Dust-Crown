@@ -1,4 +1,8 @@
-import { readFileSync } from "fs";
+import {
+  places,
+  presentFighters,
+  type PlaceId,
+} from "../src/web/react/features/map/components/MapShortcuts/places";
 import type { GameStore as GameStoreType } from "../src/web/react/app/state/GameStore";
 import type { WorldGame as WorldGameType } from "../src/gameplay/core/WorldGame";
 import {
@@ -86,12 +90,16 @@ describe("React world map", () => {
         <MapPage />
       </GameProvider>,
     );
-    expect(ui.queryByRole("button", { name: /Кузница/ })).toBeNull();
-    expect(ui.queryByRole("button", { name: /Лига короны/ })).toBeNull();
-    expect(ui.queryByRole("button", { name: /Контракты/ })).toBeNull();
+    expect(ui.getByRole("button", { name: /Кузница Закрыто/ })).toBeTruthy();
+    expect(
+      ui.getByRole("button", { name: /Лига короны Закрыто/ }),
+    ).toBeTruthy();
+    expect(ui.getByRole("button", { name: /Контракты Закрыто/ })).toBeTruthy();
+    fireEvent.click(ui.getByRole("button", { name: /^Дуэли/ }));
     fireEvent.click(ui.getByText("Подготовка и ожидание турнира"));
     expect(ui.getByRole("heading", { name: "Дуэльный круг" })).toBeTruthy();
     expect(ui.getByRole("heading", { name: "Тренировка" })).toBeTruthy();
+    fireEvent.click(ui.getByRole("button", { name: "На карту" }));
     fireEvent.click(ui.getByRole("button", { name: /Турниры/ }));
     expect(
       ui.getByRole("heading", { name: "Календарь турниров" }),
@@ -103,7 +111,11 @@ describe("React world map", () => {
     );
     const conditionLinks = ui.getAllByText("Условия");
     expect(conditionLinks).toHaveLength(1);
-    ARENAS.slice(1).forEach(arena => expect(ui.queryByRole("heading", {name: arena.name, level: 3})).toBeNull());
+    ARENAS.slice(1).forEach((arena) =>
+      expect(
+        ui.queryByRole("heading", { name: arena.name, level: 3 }),
+      ).toBeNull(),
+    );
     conditionLinks[0].focus();
     fireEvent.click(conditionLinks[0]);
     const dialog = ui.getByRole("dialog", {
@@ -265,87 +277,40 @@ describe("React world map", () => {
     });
   });
 
-  test("measures shortcut height independently of world renders and disconnects its observers on exit", () => {
-    const originalObserver = Object.getOwnPropertyDescriptor(
-      globalThis,
-      "ResizeObserver",
+  test("explaining a locked destination does not move the hero or advance time", () => {
+    const ui = render(
+      <GameProvider store={store}>
+        <MapPage />
+      </GameProvider>,
     );
-    const instances: Array<{
-      callback: ResizeObserverCallback;
-      observe: jest.Mock;
-      disconnect: jest.Mock;
-    }> = [];
-    class TestResizeObserver {
-      observe = jest.fn();
-      unobserve = jest.fn();
-      disconnect = jest.fn();
-      constructor(public callback: ResizeObserverCallback) {
-        instances.push(this);
-      }
-    }
-    Object.defineProperty(globalThis, "ResizeObserver", {
-      configurable: true,
-      value: TestResizeObserver,
-    });
-    let height = 89.4;
-    const originalRect = HTMLElement.prototype.getBoundingClientRect;
-    jest
-      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
-      .mockImplementation(function (this: HTMLElement) {
-        const rect = originalRect.call(this);
-        return this.classList.contains("map-shortcuts")
-          ? ({ ...rect, height } as DOMRect)
-          : rect;
-      });
-    const removed = jest.spyOn(window, "removeEventListener");
-    try {
-      const ui = render(
-        <GameProvider store={store}>
-          <MapPage />
-        </GameProvider>,
-      );
-      const root = ui.container.querySelector<HTMLElement>(".react-map-page")!;
-      const shortcuts = ui.getByRole("navigation", {
-        name: "Быстрый доступ к активностям",
-      });
-      expect(root.style.getPropertyValue("--map-shortcuts-height")).toBe(
-        "90px",
-      );
-      expect(instances).toHaveLength(1);
-      expect(instances[0].observe).toHaveBeenCalledWith(shortcuts);
-      height = 131.2;
-      act(() =>
-        instances[0].callback([], instances[0] as unknown as ResizeObserver),
-      );
-      expect(root.style.getPropertyValue("--map-shortcuts-height")).toBe(
-        "132px",
-      );
-      act(() => store.publish());
-      expect(instances).toHaveLength(1);
-      ui.unmount();
-      expect(instances[0].disconnect).toHaveBeenCalledTimes(1);
-      expect(removed).toHaveBeenCalledWith("resize", expect.any(Function));
-      expect(root.style.getPropertyValue("--map-shortcuts-height")).toBe("");
-    } finally {
-      if (originalObserver)
-        Object.defineProperty(globalThis, "ResizeObserver", originalObserver);
-      else Reflect.deleteProperty(globalThis, "ResizeObserver");
-    }
+    const before = JSON.stringify(game.save);
+    fireEvent.click(ui.getByRole("button", { name: /Лавка Закрыто/ }));
+    expect(ui.getByRole("dialog").textContent).toContain("арене 2");
+    fireEvent.click(ui.getByRole("button", { name: "Понятно" }));
+    expect(store.getSnapshot().mapPlace).toBeUndefined();
+    expect(JSON.stringify(game.save)).toBe(before);
   });
-
-  test("sticky offsets and anchor scrolling use measured navigation height and exclude the mobile header", () => {
-    const stylesheet = readFileSync(
-      "src/web/react/features/map/styles/components.css",
-      "utf8",
+  test("living fighters appear in one place and follow their latest activity", () => {
+    const [buyer, smith, dead] = game.save.enemies;
+    buyer.lastActivity = {
+      day: game.save.worldDay,
+      activity: "shopping",
+      description: "Лавка",
+    };
+    smith.lastActivity = {
+      day: game.save.worldDay,
+      activity: "forging",
+      description: "Кузница",
+    };
+    dead.alive = false;
+    const before = JSON.stringify(game.save);
+    expect(presentFighters(game.save, "shop")).toContain(buyer);
+    expect(presentFighters(game.save, "forge")).toContain(smith);
+    const all = (Object.keys(places) as PlaceId[]).flatMap((place) =>
+      presentFighters(game.save, place),
     );
-    expect(stylesheet).toContain(
-      "--map-header-offset: var(--game-header-height, 76px)",
-    );
-    expect(stylesheet).toContain("var(--map-shortcuts-height, 86px)");
-    expect(stylesheet).toContain("scroll-margin-top: var(--map-sidebar-top)");
-    expect(stylesheet).toMatch(
-      /@media\s*\(max-width:\s*820px\)[\s\S]*--map-header-offset:\s*0px/,
-    );
-    expect(stylesheet).not.toContain("230px");
+    expect(new Set(all).size).toBe(all.length);
+    expect(all).not.toContain(dead);
+    expect(JSON.stringify(game.save)).toBe(before);
   });
 });

@@ -21,7 +21,7 @@
   overflow: hidden;
   color: var(--text-soft, #9d9482);
   font:
-    10px/1.2 "Courier New",
+    10px/1.2 var(--ui-font),
     monospace;
   letter-spacing: 0.07em;
   text-overflow: ellipsis;
@@ -34,7 +34,7 @@
   gap: 7px;
   color: #f2ead7;
   font:
-    700 22px/1 "Inter Tight",
+    700 22px/1 var(--ui-font),
     sans-serif;
   text-decoration: none;
   text-transform: uppercase;
@@ -135,7 +135,7 @@
   display: block;
 }
 .hero-summary strong {
-  font-family: "Inter Tight", sans-serif;
+  font-family: var(--ui-font), sans-serif;
   font-size: 15px;
 }
 .hero-summary small {
@@ -200,7 +200,7 @@
   margin-top: 2px;
   color: var(--text-soft, #6d6659);
   font:
-    600 10px/1.35 "Inter Tight",
+    600 10px/1.35 var(--ui-font),
     sans-serif;
 }
 .rivalry-world-rank.ranked {
@@ -223,7 +223,7 @@
   margin: -2px 0 12px;
   color: var(--muted);
   font:
-    650 10px/1.2 "Inter Tight",
+    650 10px/1.2 var(--ui-font),
     sans-serif;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -237,7 +237,7 @@
   background-color: var(--surface-raised, #ece6d8);
   color: var(--ink);
   font:
-    600 12px/1 "Inter Tight",
+    600 12px/1 var(--ui-font),
     sans-serif;
   letter-spacing: normal;
   text-transform: none;
@@ -254,7 +254,7 @@
   border-bottom: 1px solid var(--border-muted, #aaa18f);
   color: var(--muted);
   font:
-    650 10px/1.2 "Inter Tight",
+    650 10px/1.2 var(--ui-font),
     sans-serif;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -265,7 +265,7 @@
 }
 .rivalry-score {
   font:
-    750 15px/1 "Inter Tight",
+    750 15px/1 var(--ui-font),
     sans-serif;
   font-variant-numeric: tabular-nums;
 }
@@ -297,7 +297,7 @@
   color: var(--text-soft, #746b5c);
   content: "+";
   font:
-    700 16px/1 "Inter Tight",
+    700 16px/1 var(--ui-font),
     sans-serif;
 }
 .rivalry-memory[open] > summary::after {
@@ -328,7 +328,7 @@
   overflow: hidden;
   color: var(--text-strong, #3f3a31);
   font:
-    700 14px/1.25 "Inter Tight",
+    700 14px/1.25 var(--ui-font),
     sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -336,7 +336,7 @@
 .rivalry-memory-heading small {
   color: var(--text-soft, #766e61);
   font:
-    12px/1.35 "Inter Tight",
+    12px/1.35 var(--ui-font),
     sans-serif;
 }
 .rivalry-memory-body {
@@ -374,7 +374,7 @@
 .rivalry-memory-progress output {
   color: var(--text-soft, #544c41);
   font:
-    700 12px/1 "Courier New",
+    700 12px/1 var(--ui-font),
     monospace;
 }
 .rivalry-memory-note {
@@ -396,7 +396,7 @@
 .rivalry-memory-section > strong {
   color: var(--text-soft, #6e6659);
   font:
-    700 12px/1.25 "Courier New",
+    700 12px/1.25 var(--ui-font),
     monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -489,7 +489,7 @@
   border-bottom: 1px solid var(--border-muted, #aaa18f);
   color: var(--muted);
   font:
-    650 10px/1.2 "Inter Tight",
+    650 10px/1.2 var(--ui-font),
     sans-serif;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -508,7 +508,7 @@
 .career-lethal-wins strong {
   color: var(--ink);
   font:
-    750 15px/1 "Inter Tight",
+    750 15px/1 var(--ui-font),
     sans-serif;
   font-variant-numeric: tabular-nums;
 }
@@ -543,7 +543,7 @@
 }
 .forge-summary strong {
   font:
-    750 24px/1.1 "Inter Tight",
+    750 24px/1.1 var(--ui-font),
     sans-serif;
 }
 .forge-summary p {
@@ -615,7 +615,7 @@
 .resources dt {
   color: var(--text-soft, #948b7a);
   font:
-    10px/1.3 "Courier New",
+    10px/1.3 var(--ui-font),
     monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -624,7 +624,7 @@
   margin: 4px 0 0;
   color: #fff6df;
   font:
-    700 15px/1 "Inter Tight",
+    700 15px/1 var(--ui-font),
     sans-serif;
 }
 
@@ -667,7 +667,7 @@
   border-right: 1px solid var(--border-muted, #a99f8c);
   background: transparent;
   font:
-    700 14px/1 "Inter Tight",
+    700 14px/1 var(--ui-font),
     sans-serif;
 }
 .main-nav button:hover {
@@ -706,7 +706,7 @@
 .nav-copy b {
   overflow: hidden;
   font:
-    700 14px/1.05 "Inter Tight",
+    700 14px/1.05 var(--ui-font),
     sans-serif;
   text-overflow: ellipsis;
 }
@@ -714,7 +714,7 @@
   overflow: hidden;
   color: var(--text-strong, #4b453b);
   font:
-    600 11px/1.15 "Inter Tight",
+    600 11px/1.15 var(--ui-font),
     sans-serif;
   letter-spacing: 0.015em;
   text-overflow: ellipsis;
@@ -748,7 +748,7 @@
   margin-left: 5px;
   color: inherit;
   opacity: 1;
-  font-family: "Courier New", monospace;
+  font-family: var(--ui-font), monospace;
   font-size: 12px;
 }
 
@@ -798,59 +798,6 @@
   font-size: 13px;
   line-height: 1.55;
 }
-.map-shortcuts {
-  position: sticky;
-  z-index: 22;
-  top: calc(
-    var(--game-header-height, 76px) + var(--main-nav-height, 82px) + 8px
-  );
-  display: grid;
-  width: 100%;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  align-items: stretch;
-  gap: 6px;
-  margin: -6px 0 18px;
-  padding: 6px;
-  border: 1px solid var(--border-muted, #8f8573);
-  background: var(--surface-base, rgba(224, 216, 200, 0.96));
-  box-shadow: 4px 5px 0 rgba(64, 55, 43, 0.15);
-}
-.map-shortcuts button {
-  display: grid;
-  min-width: 0;
-  max-width: none;
-  gap: 3px;
-  padding: 9px 13px;
-  border: 1px solid var(--border-muted, #8f8573);
-  border-left: 4px solid var(--border-muted, #786f61);
-  text-align: left;
-  background: var(--surface-raised, #f1eadc);
-}
-.map-shortcuts button:hover,
-.map-shortcuts button:focus-visible,
-.map-shortcuts button.active {
-  border-left-color: var(--red);
-  color: #fff;
-  background: var(--shell-light);
-  outline: none;
-  transform: translateY(-1px);
-}
-.map-shortcuts b {
-  font:
-    700 14px "Inter Tight",
-    sans-serif;
-}
-.map-shortcuts small {
-  color: var(--muted);
-  font:
-    12px "Courier New",
-    monospace;
-}
-.map-shortcuts button:hover small,
-.map-shortcuts button:focus-visible small,
-.map-shortcuts button.active small {
-  color: #c9c0af;
-}
 #daily-actions-section,
 #duels-section,
 #bosses-section,
@@ -892,7 +839,7 @@
 .hero-card-top small {
   color: var(--muted);
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
 }
 .hero-card-top h2 {
@@ -920,7 +867,7 @@
   margin-top: 5px;
   color: var(--muted);
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
   text-align: right;
 }
@@ -942,7 +889,7 @@
 .stat-row strong {
   color: var(--ink);
   font:
-    700 15px "Inter Tight",
+    700 15px var(--ui-font),
     sans-serif;
 }
 .passive {
@@ -978,7 +925,7 @@
 .training-strip span {
   color: var(--muted);
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
   letter-spacing: 0.08em;
 }
@@ -1024,7 +971,7 @@
 }
 .map-quick-actions > div strong {
   font:
-    700 15px/1.2 "Inter Tight",
+    700 15px/1.2 var(--ui-font),
     sans-serif;
 }
 .map-quick-actions button {
@@ -1063,13 +1010,13 @@
 }
 .map-quick-actions button b {
   font:
-    700 14px/1.2 "Inter Tight",
+    700 14px/1.2 var(--ui-font),
     sans-serif;
 }
 .map-quick-actions button small {
   color: var(--muted);
   font:
-    11px/1.3 "Courier New",
+    11px/1.3 var(--ui-font),
     monospace;
 }
 .route-section {
@@ -1095,7 +1042,7 @@
   color: #fff;
   background: var(--red);
   font:
-    700 12px "Courier New",
+    700 12px var(--ui-font),
     monospace;
   place-items: center;
 }
@@ -1157,7 +1104,7 @@
   color: var(--text-danger, #773e34);
   background: var(--surface-raised, #eee6d8);
   font:
-    700 10px/1.2 "Inter Tight",
+    700 10px/1.2 var(--ui-font),
     sans-serif;
   text-transform: none;
   cursor: pointer;
@@ -1172,7 +1119,7 @@
   border-top: 1px solid var(--border-muted, #aaa08d);
   color: var(--text-danger, var(--red));
   font:
-    700 17px "Inter Tight",
+    700 17px var(--ui-font),
     sans-serif;
 }
 .boss-route .activity-card {
@@ -1220,7 +1167,7 @@
   gap: 9px;
   color: var(--muted);
   font:
-    11px "Courier New",
+    11px var(--ui-font),
     monospace;
   text-transform: uppercase;
 }
@@ -1267,7 +1214,7 @@
 .activity-levels {
   margin-top: auto;
   color: var(--text-strong, #403c34);
-  font-family: "Courier New", monospace;
+  font-family: var(--ui-font), monospace;
   font-size: 12px;
 }
 .activity-state {
@@ -1368,7 +1315,7 @@
   line-height: 1.45;
 }
 .elite-rank {
-  font-family: "Courier New", monospace;
+  font-family: var(--ui-font), monospace;
 }
 .elite-title {
   color: var(--text-warm, #76551f);
@@ -1413,7 +1360,7 @@
 }
 .hero-class-identity strong {
   font:
-    750 21px/1.15 "Inter Tight",
+    750 21px/1.15 var(--ui-font),
     sans-serif;
 }
 .hero-class-identity span,
@@ -1432,7 +1379,7 @@
 .hero-specialization small {
   color: var(--text-soft, #715063);
   font:
-    10px/1.3 "Courier New",
+    10px/1.3 var(--ui-font),
     monospace;
   letter-spacing: 0.08em;
 }
@@ -1470,7 +1417,7 @@
 .class-change-controls > label {
   color: var(--muted);
   font:
-    11px/1.4 "Courier New",
+    11px/1.4 var(--ui-font),
     monospace;
   letter-spacing: 0.07em;
   text-transform: uppercase;

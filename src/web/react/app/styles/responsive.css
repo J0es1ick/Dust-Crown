@@ -151,23 +151,6 @@
     align-items: start;
     flex-direction: column;
   }
-  .creation-screen,
-  .mode-screen {
-    padding: 0;
-  }
-  .creation-paper,
-  .mode-paper {
-    min-height: 100vh;
-    margin: 0;
-    border: 0;
-    box-shadow: none;
-  }
-  .mode-choice {
-    grid-template-columns: 1fr;
-  }
-  .mode-card {
-    min-height: 220px;
-  }
   .basic-workbench {
     grid-template-columns: 1fr;
   }
@@ -191,9 +174,6 @@
   .basic-log p:nth-child(even) {
     padding-left: 0;
     border-left: 0;
-  }
-  .class-choice {
-    grid-template-columns: 1fr 1fr;
   }
   .game-header {
     position: static;
@@ -247,16 +227,6 @@
   .loot-reminder {
     right: 16px;
     bottom: 16px;
-  }
-  .map-shortcuts {
-    position: sticky;
-    top: calc(var(--main-nav-height, 82px) + 8px);
-    width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: -10px 0 20px;
-  }
-  .map-shortcuts > button:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
   }
   .map-layout,
   .arsenal-layout {
@@ -336,38 +306,6 @@
   }
   .training-strip .button {
     width: 100%;
-  }
-  .creation-paper {
-    padding: 28px 16px;
-  }
-  .creation-paper > h1 {
-    font-size: 43px;
-  }
-  .class-choice {
-    grid-template-columns: 1fr;
-  }
-  .class-option {
-    min-height: 82px;
-    align-items: start;
-  }
-  .class-option:not(.selected) .class-description {
-    display: none;
-  }
-  .class-option .class-copy small {
-    margin-bottom: 0;
-  }
-  .class-option.selected .class-description {
-    margin-top: 12px;
-  }
-  .creation-footer {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .mode-paper {
-    padding: 36px 16px;
-  }
-  .mode-paper > h1 {
-    font-size: 48px;
   }
   .basic-shell {
     padding: 24px 12px;
@@ -502,17 +440,6 @@
   }
   .loot-reminder-difference {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .map-shortcuts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    padding: 6px;
-  }
-  .map-shortcuts button {
-    width: auto;
-    min-width: 0;
-    max-width: none;
   }
   .hero-card {
     display: block;

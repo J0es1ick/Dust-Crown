@@ -1,8 +1,9 @@
+import { Icon } from "../../../../shared/ui/Emblem";
+import { mapIcons, type MapSectionId } from "../MapShortcuts/MapShortcuts";
 import type { ReactNode } from "react";
 
 interface RouteSectionProps {
-  id: string;
-  number: string;
+  id: MapSectionId;
   title: string;
   copy: string;
   className?: string;
@@ -11,7 +12,6 @@ interface RouteSectionProps {
 
 export function RouteSection({
   id,
-  number,
   title,
   copy,
   children,
@@ -24,7 +24,9 @@ export function RouteSection({
       aria-labelledby={`${id}-title`}
     >
       <header>
-        <span>{number}</span>
+        <span>
+          <Icon name={mapIcons[id]} size={23} />
+        </span>
         <div>
           <h2 id={`${id}-title`}>{title}</h2>
           <p>{copy}</p>

@@ -72,7 +72,14 @@ export function useTutorialTarget(
             block: "nearest",
             inline: "center",
           });
-        else if (!target.closest(".game-header")) {
+        else if (
+          target.closest(".game-shell") &&
+          !target.closest(".campaign-map:has(.realm-map)")
+        ) {
+          target.scrollIntoView({ block: "center", behavior: "instant" });
+        } else if (
+          !target.closest(".game-header,.campaign-map:has(.realm-map)")
+        ) {
           const bounds = target.getBoundingClientRect();
           const navigation = document
             .querySelector<HTMLElement>(".main-nav")

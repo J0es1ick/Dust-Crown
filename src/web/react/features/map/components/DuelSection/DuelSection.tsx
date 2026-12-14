@@ -87,7 +87,6 @@ export function DuelSection({
     return (
       <RouteSection
         id="bosses-section"
-        number="02"
         title="Особые противники"
         copy="Одноразовые испытания с собственными условиями доступа и уникальной добычей."
         className="duel-section boss-section"
@@ -105,7 +104,6 @@ export function DuelSection({
   return (
     <RouteSection
       id="duels-section"
-      number="00"
       title="Дуэльный круг"
       copy={`Победы ${hero.duelWins} · поражения ${hero.duelLosses}. Мировой рейтинг от этих боёв не меняется.`}
       className="duel-section"

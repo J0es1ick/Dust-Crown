@@ -1,3 +1,5 @@
+import { CharacterArt } from "../../features/equipment/components/Artwork/Artwork";
+import { equipmentIndex } from "../../features/equipment/utils/model";
 import { campaignStage } from "../../../../gameplay/progression/CampaignProgression";
 import { useLayoutEffect, useRef } from "react";
 import { CLASS_DEFINITIONS } from "../../../../catalogs/WorldCatalog";
@@ -8,21 +10,19 @@ import {
   type WorldPageId,
 } from "../routing/WorldPageCatalog";
 import { useAppSelector, useGame } from "../state/GameContext";
-import { classIcons } from "../../shared/utils/gameLabels";
+import { HudIcon } from "./HudIcon";
 import { SaveActions } from "../../features/settings/SaveActions";
 
 const groups = [
-  { label: "Карта", page: "map", icon: "✦" },
-  { label: "Снаряжение", page: "arsenal", icon: "◈" },
-  { label: "Герой", page: "hero", icon: "♟" },
-  { label: "Лавка", page: "shop", icon: "¤" },
-  { label: "Рейтинги", page: "leaders", icon: "♜" },
-  { label: "Мир", page: "chronicle", icon: "◎" },
-  { label: "Настройки", page: "settings", icon: "⚙" },
+  { label: "Карта", page: "map" },
+  { label: "Снаряжение", page: "arsenal" },
+  { label: "Герой", page: "hero" },
+  { label: "Топы", page: "leaders" },
+  { label: "Мир", page: "chronicle" },
+  { label: "Настройки", page: "settings" },
 ] as const satisfies ReadonlyArray<{
   label: string;
   page: WorldPageId;
-  icon: string;
 }>;
 const labels: Record<WorldPageId, string> = {
   map: "Карта окрестностей",
@@ -92,7 +92,6 @@ export function Header() {
     map: `${stage + 1} / 6 · арены`,
     hero: `ур. ${hero.level}`,
     arsenal: itemCount(hero.inventory.length),
-    shop: `${hero.gold.toLocaleString("ru-RU")} ¤`,
     leaders: eliteRank ? `элита #${eliteRank}` : `место #${game.heroRank()}`,
     chronicle: `день ${game.save.worldDay}`,
     settings: "тема и управление",
@@ -111,12 +110,31 @@ export function Header() {
       root.style.setProperty("--main-nav-height", `${navRect?.height ?? 0}px`);
       root.style.setProperty(
         "--announcement-top",
-        `${Math.max(0, headerRect?.bottom ?? 0, navRect?.bottom ?? 0) + 12}px`,
+        `${Math.max(0, headerRect?.bottom ?? 0, navRect && navRect.top < window.innerHeight / 2 ? navRect.bottom : 0, nav.current?.querySelector(".nav-secondary:not([hidden])")?.getBoundingClientRect().bottom ?? 0) + 12}px`,
       );
     };
     const scheduleMeasure = () => {
       if (!frame) frame = requestAnimationFrame(measure);
     };
+    const menu = header.current?.querySelector("details");
+    const dismiss = (event: Event) => {
+      if (
+        menu?.open &&
+        event.target instanceof Node &&
+        !menu.contains(event.target)
+      )
+        menu.open = false;
+    };
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && menu?.open) {
+        event.preventDefault();
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", close);
     measure();
     const observer =
       typeof ResizeObserver === "undefined"
@@ -124,76 +142,96 @@ export function Header() {
         : new ResizeObserver(scheduleMeasure);
     if (header.current) observer?.observe(header.current);
     if (nav.current) observer?.observe(nav.current);
+    const tabs = nav.current?.querySelector(".nav-secondary");
+    if (tabs) observer?.observe(tabs);
     window.addEventListener("resize", scheduleMeasure);
     window.addEventListener("scroll", scheduleMeasure, { passive: true });
     return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", close);
       cancelAnimationFrame(frame);
       observer?.disconnect();
       window.removeEventListener("resize", scheduleMeasure);
       window.removeEventListener("scroll", scheduleMeasure);
     };
-  }, []);
+  }, [group]);
   return (
     <>
       <header className="game-header" ref={header}>
-        <div className="header-brand">
-          <a
-            className="wordmark"
-            href="#/map"
-            onClick={(event) => {
-              event.preventDefault();
-              navigate("map");
-            }}
-          >
-            <span>Пыль</span>
-            <i>&amp;</i>
-            <span>Корона</span>
-          </a>
-          <small>{labels[page]}</small>
-        </div>
-        <div className="hero-summary">
-          <div
-            className="portrait"
-            style={{ background: CLASS_DEFINITIONS[hero.classId].accent }}
-          >
-            {classIcons[hero.classId]}
-          </div>
-          <div>
+        <button
+          type="button"
+          className="hero-summary"
+          onClick={() => navigate("hero")}
+          aria-label={"Открыть персонажа · " + hero.name}
+        >
+          <span className="portrait">
+            <CharacterArt
+              className="class-art"
+              portrait
+              classId={hero.classId}
+              appearance={hero.appearance}
+              items={equipmentIndex(hero).equipped}
+            />
+          </span>
+          <span className="hud-name">
             <strong>{hero.name}</strong>
             <small>
-              {CLASS_DEFINITIONS[hero.classId].name} · побед в турнирах{" "}
-              {hero.arenaWins.reduce((total, wins) => total + wins, 0)} · побед
-              в дуэлях {hero.duelWins ?? 0}
+              <span>{CLASS_DEFINITIONS[hero.classId].name} · </span>Ур.{" "}
+              {hero.level}
             </small>
-          </div>
-        </div>
+            <span
+              className="hud-exp"
+              title={
+                hero.experience + " / " + hero.experienceToNextLevel + " опыта"
+              }
+            >
+              <i
+                style={{
+                  width:
+                    Math.min(
+                      100,
+                      (100 * hero.experience) /
+                        Math.max(1, hero.experienceToNextLevel),
+                    ) + "%",
+                }}
+              />
+            </span>
+          </span>
+        </button>
         <dl className="resources">
           <div>
-            <dt data-term="level" tabIndex={0}>
-              Уровень
-            </dt>
-            <dd>{hero.level}</dd>
-          </div>
-          <div>
             <dt data-term="gold" tabIndex={0}>
-              Монеты
+              <HudIcon name="gold" />
+              <span>Монеты</span>
             </dt>
-            <dd>{hero.gold.toLocaleString("ru-RU")} ¤</dd>
+            <dd>{hero.gold.toLocaleString("ru-RU")}</dd>
           </div>
-          <div hidden={stage === 0}>
+          <div className="hud-marks" hidden={stage === 0}>
             <dt data-term="marks" tabIndex={0}>
-              Печати
+              <HudIcon name="seal" />
+              <span>Печати</span>
             </dt>
             <dd>{hero.temperingMarks ?? 0}</dd>
           </div>
-          <div hidden={stage < 3}>
+          <div>
             <dt data-term="rank" tabIndex={0}>
-              Место
+              <HudIcon name="leaders" />
+              <span>Место</span>
             </dt>
-            <dd>{eliteRank ? `Элита #${eliteRank}` : `#${game.heroRank()}`}</dd>
+            <dd>
+              <button
+                type="button"
+                onClick={() => navigate(eliteRank ? "elite" : "leaders")}
+                aria-label={eliteRank ? "Открыть элиту" : "Открыть рейтинг"}
+              >
+                #{eliteRank ?? game.heroRank()}
+              </button>
+            </dd>
           </div>
           <div>
             <dt data-term="day" tabIndex={0}>
+              <HudIcon name="day" />
               День мира
             </dt>
             <dd>{game.save.worldDay}</dd>
@@ -202,15 +240,28 @@ export function Header() {
         <div className="header-actions">
           <button
             className="plain-button"
+            aria-label="Как играть"
+            title="Как играть"
             onClick={() => openDialog({ kind: "tutorial", id: "base" })}
           >
-            Как играть
+            <HudIcon name="help" />
           </button>
-          <button className="plain-button" onClick={store.exitMode}>
-            Сменить режим
+          <button
+            className="plain-button"
+            aria-label="Сменить режим"
+            title="Сменить режим"
+            onClick={store.exitMode}
+          >
+            <HudIcon name="back" />
           </button>
           <details className="header-save-menu">
-            <summary className="plain-button">Сохранение</summary>
+            <summary
+              className="plain-button"
+              aria-label="Сохранение"
+              title="Сохранение"
+            >
+              <HudIcon name="save" />
+            </summary>
             <div className="header-save-popover">
               <SaveActions />
             </div>
@@ -232,6 +283,8 @@ export function Header() {
             .map((entry) => (
               <button
                 key={entry.page}
+                data-page={entry.page}
+                title={entry.label + " · " + primaryStatus[entry.page]}
                 className={
                   WORLD_PAGE_NAV_GROUP[entry.page] === group ? "active" : ""
                 }
@@ -244,11 +297,10 @@ export function Header() {
                 onClick={() => navigate(entry.page)}
               >
                 <span className="nav-icon" aria-hidden="true">
-                  {entry.icon}
+                  <HudIcon name={entry.page} />
                 </span>
                 <span className="nav-copy">
                   <b>{entry.label}</b>
-                  <small aria-hidden="true">{primaryStatus[entry.page]}</small>
                 </span>
               </button>
             ))}

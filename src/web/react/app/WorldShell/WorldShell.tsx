@@ -15,9 +15,12 @@ import {
   WORLD_PAGE_NAV_GROUP,
   isWorldPageAvailable,
 } from "../routing/WorldPageCatalog";
-import { pageFromHash } from "../routing/UiRuntime";
+import { pageFromHash, mapPlaceFromHash } from "../routing/UiRuntime";
 import { useAppSelector, useGame } from "../state/GameContext";
 
+const Terrain = lazy(
+  () => import("../../features/map/components/MapShortcuts/Terrain"),
+);
 const LootNotifications = lazy(() =>
   import("../../features/battle/components/LootNotifications/LootNotifications").then(
     (module) => ({
@@ -30,10 +33,37 @@ export function WorldShell() {
   const { game, revision, store } = useGame();
   const page = useAppSelector((state) => state.page);
   const dialogs = useAppSelector((state) => state.dialogs);
+  const mapPlace = useAppSelector((state) => state.mapPlace);
+  useEffect(() => {
+    if (dialogs.length || (page === "map" && !mapPlace)) return;
+    function returnToMap(event: KeyboardEvent) {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        event.repeat ||
+        document.querySelector(
+          '[role="dialog"],[role="alertdialog"],.header-save-menu[open]',
+        ) ||
+        (event.target instanceof Element &&
+          event.target.closest("input,textarea,select,[contenteditable=true]"))
+      )
+        return;
+      event.preventDefault();
+      store.navigate("map");
+    }
+    window.addEventListener("keydown", returnToMap);
+    return () => window.removeEventListener("keydown", returnToMap);
+  }, [dialogs.length, mapPlace, page, store]);
 
   useEffect(() => {
-    const fromLocation = () =>
-      store.setPage(pageFromHash(location.hash, WORLD_PAGE_IDS, "map"));
+    const fromLocation = () => {
+      store.setPage(
+        pageFromHash(location.hash, WORLD_PAGE_IDS, "map"),
+        mapPlaceFromHash(location.hash),
+      );
+      const panel = document.getElementById("main-content");
+      if (panel) panel.scrollTop = 0;
+    };
     window.addEventListener("hashchange", fromLocation);
     window.addEventListener("popstate", fromLocation);
     return () => {
@@ -70,6 +100,9 @@ export function WorldShell() {
 
   return (
     <div className="campaign-layout">
+      <Suspense fallback={null}>
+        <Terrain />
+      </Suspense>
       <a
         className="skip-link"
         href="#main-content"

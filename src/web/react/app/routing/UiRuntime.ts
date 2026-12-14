@@ -16,3 +16,7 @@ export function pageFromHash<Page extends string>(
   }
   return pages.includes(decoded as Page) ? (decoded as Page) : fallback;
 }
+
+export function mapPlaceFromHash(hash: string) {
+  return new URLSearchParams(hash.split("?")[1]).get("place") ?? undefined;
+}

@@ -2,10 +2,16 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react/pure";
 import { WorldGame } from "../src/gameplay/core/WorldGame";
 import { DialogVisibility } from "../src/web/react/shared/ui/common";
 import { TutorialDialog } from "../src/web/react/features/onboarding/TutorialDialog/TutorialDialog";
-import { GameProvider, useAppState } from "../src/web/react/app/state/GameContext";
+import {
+  GameProvider,
+  useAppState,
+} from "../src/web/react/app/state/GameContext";
 import { GameStore } from "../src/web/react/app/state/GameStore";
 
-jest.mock("../src/web/react/features/onboarding/TutorialDialog/TutorialDialog.css", () => ({}));
+jest.mock(
+  "../src/web/react/features/onboarding/TutorialDialog/TutorialDialog.css",
+  () => ({}),
+);
 
 class MemoryStorage {
   private entries = new Map<string, string>();
@@ -183,10 +189,14 @@ describe("interactive React tutorial", () => {
         <Shell />
       </GameProvider>,
     );
-    expect(document.getElementById("tutorial-progress")!.textContent).toBe("1 / 10");
-    for (let step = 0; step < 9; step++) {
+    expect(document.getElementById("tutorial-progress")!.textContent).toBe(
+      "1 / 11",
+    );
+    for (let step = 0; step < 10; step++) {
       fireEvent.click(ui.getByRole("button", { name: "Далее" }));
-      expect(["map", "hero", "settings"]).toContain(store.getSnapshot().page);
+      expect(["map", "hero", "leaders", "settings"]).toContain(
+        store.getSnapshot().page,
+      );
     }
     fireEvent.click(ui.getByRole("button", { name: "Завершить обучение" }));
     expect(store.getSnapshot().dialogs).toHaveLength(0);

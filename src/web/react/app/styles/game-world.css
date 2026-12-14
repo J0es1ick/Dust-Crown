@@ -1,0 +1,1080 @@
+:root {
+  --pixel: "Tiny5", "Russo One", monospace;
+  --display-font: var(--pixel);
+  --hud-gold: #e4b46a;
+  --hud-ink: #fff5da;
+  --hud-fill: linear-gradient(#303e55 0 46%, #28344b 46%);
+  --hud-shadow:
+    inset 0 0 0 2px #121729, 0 0 0 3px #241c28, 0 4px 0 3px #19182970;
+  --window-frame:
+    0 0 0 2px #4c3840, 0 0 0 5px #daa859, 0 0 0 8px #2c2031,
+    0 9px 0 8px #0e132055;
+}
+:root:not([data-theme="dark"]) .campaign-layout {
+  --paper: #f5e4bd;
+  --surface-base: #f5e6c6;
+  --surface-inset: #e9d5a9;
+  --surface-raised: #fff1cd;
+  --surface-emblem: #eddbb6;
+  --surface-hover: #ffedc4;
+  --border-muted: #b59b73;
+  --muted: #564938;
+  --ink: #2e2632;
+}
+:root[data-theme="dark"] {
+  --hud-gold: #c39b67;
+  --hud-fill: linear-gradient(#243249 0 46%, #202a40 46%);
+  --window-frame:
+    0 0 0 2px #191927, 0 0 0 5px #9f7d52, 0 0 0 8px #191424,
+    0 9px 0 8px #0e132055;
+}
+body
+  :is(
+    .campaign-layout,
+    .react-modal-paper,
+    .creation-screen,
+    .title-scene,
+    .basic-mode,
+    .modal-backdrop
+  )
+  :is(
+    button,
+    input,
+    select,
+    summary,
+    details,
+    article,
+    section,
+    aside,
+    figure,
+    header,
+    .paper-panel,
+    .portrait,
+    .class-art,
+    .paper-doll,
+    .item-icon,
+    .stat-row,
+    .page-heading,
+    .gear-swatch,
+    .look-portrait,
+    .scenery,
+    .courtyard,
+    .experience-line,
+    .goal-progress-line,
+    .large-portrait,
+    .equipment-art,
+    .battle-stage,
+    .hero-card,
+    .battle-arena,
+    .route-section,
+    .visitor-info,
+    .paper,
+    .panel
+  ),
+body
+  :is(
+    .react-modal-paper,
+    .modal-paper,
+    .toast,
+    .notification,
+    .paper-panel,
+    .dialog-paper
+  ) {
+  border-radius: 0;
+}
+body
+  :is(
+    .campaign-layout,
+    .react-modal-paper,
+    .creation-screen,
+    .title-scene,
+    .react-basic-shell
+  )
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    .button,
+    .eyebrow,
+    .page-title,
+    .section-title,
+    .section-heading,
+    .button-label
+  ) {
+  font-family: var(--pixel);
+  letter-spacing: 0;
+  font-weight: 400;
+}
+body
+  :is(
+    .game-shell,
+    .react-modal-paper,
+    .creation-screen,
+    .title-scene,
+    .basic-mode
+  )
+  .button {
+  border: 2px solid #5b453b;
+  box-shadow:
+    inset 0 2px #ffffff42,
+    inset 0 -3px #47313926,
+    0 2px #25192555;
+  font-size: 17px;
+  line-height: 1.05;
+  font-weight: 400;
+  text-transform: none;
+}
+body
+  :is(
+    .game-shell,
+    .react-modal-paper,
+    .creation-screen,
+    .title-scene,
+    .basic-mode
+  )
+  .button.primary {
+  background: linear-gradient(#ffdf87 0 48%, #f3bf66 48%);
+  color: #32202c;
+  border-color: #694232;
+  box-shadow:
+    inset 0 3px #fff3ae,
+    inset 0 -3px #cb813c,
+    0 2px 0 #361f2b;
+}
+body
+  :is(
+    .game-shell,
+    .react-modal-paper,
+    .creation-screen,
+    .title-scene,
+    .basic-mode
+  )
+  .button:not(:disabled):hover {
+  filter: brightness(1.05);
+  translate: 0 -1px;
+}
+body
+  :is(
+    .game-shell,
+    .react-modal-paper,
+    .creation-screen,
+    .title-scene,
+    .basic-mode
+  )
+  .button:not(:disabled):active {
+  translate: 0 2px;
+  box-shadow: inset 0 3px #2b203545;
+}
+body :is(.react-modal-paper, .dialog-paper) {
+  border: 2px solid #382636;
+  box-shadow: var(--window-frame);
+}
+.campaign-layout .kingdom-field {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -1;
+  overflow: hidden;
+  height: var(--world-height);
+  background: #617f58;
+  pointer-events: none;
+}
+.campaign-layout .kingdom-field canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  --portrait-map: 0;
+}
+.kingdom-field .kingdom-bounds {
+  position: absolute;
+  inset: var(--map-top) 0 var(--map-bottom);
+}
+:root[data-theme="dark"] .kingdom-field canvas {
+  filter: brightness(0.7) saturate(0.92) hue-rotate(15deg);
+}
+.kingdom-field:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 5vw #19234080;
+  background: linear-gradient(
+    #16233555,
+    transparent 15%,
+    transparent 80%,
+    #14243656
+  );
+}
+.campaign-layout:not(:has(.realm-map)) .kingdom-field:after {
+  background: #12182482;
+}
+.campaign-layout .game-shell {
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  background: none;
+  box-shadow: none;
+  padding: calc(var(--content-offset) + 10px) max(20px, 4vw)
+    calc(var(--tools-height) + var(--hud-floor) + 38px);
+  margin: 0;
+}
+.campaign-layout .game-shell .page.active {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1340px;
+  min-height: 0;
+  padding: clamp(16px, 2vw, 30px);
+  box-shadow: var(--window-frame);
+  background: var(--paper);
+  border: 2px solid var(--border-muted);
+  border-radius: 0;
+}
+.campaign-layout:has(.realm-map) .game-shell,
+.campaign-layout .game-shell #page-map:has(.realm-map) {
+  background: none;
+  padding: 0;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+.campaign-layout:has(.realm-map) .kingdom-field {
+  position: absolute;
+}
+.campaign-layout #page-map .campaign-map:has(.realm-map) {
+  display: block;
+  width: 100%;
+  position: relative;
+  height: var(--world-height);
+  margin: 0;
+  padding: 0;
+}
+#page-map .campaign-map .realm-map {
+  position: absolute;
+  inset: var(--map-top) 0 var(--map-bottom);
+  margin: 0;
+  width: 100%;
+  height: auto;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  overflow: visible;
+  isolation: auto;
+  animation: none;
+}
+#page-map .realm-map:after {
+  display: none;
+}
+#page-map .realm-map .realm-pin span {
+  font: 400 clamp(16px, 1.42vw, 24px)/1 var(--pixel);
+  padding: 4px 11px 6px;
+  gap: 6px;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 2px #252034,
+    0 4px #1c182cb0;
+  border-radius: 0;
+}
+#page-map .realm-map .realm-pin.sealed span {
+  background: #383746f2;
+  color: #f5e8cb;
+  border-color: #968978;
+}
+#page-map .realm-map .realm-pin:is(:hover, :focus-visible) span {
+  background: #ffdf88;
+  color: #342736;
+  border-color: #ffefb5;
+}
+#page-map .realm-map .realm-pin:not(.sealed) span {
+  background: #402634;
+  border-color: #fad780;
+  color: #ffedc5;
+}
+#page-map .realm-map .realm-pin:not(.sealed):is(:hover, :focus-visible) span {
+  background: #ffdf88;
+  color: #342736;
+}
+#page-map .campaign-map > .realm-heading {
+  position: absolute;
+  top: var(--hud-top);
+  left: calc(var(--hud-edge) + clamp(195px, 18vw, 265px) + 18px);
+  margin: 0;
+  display: grid;
+  gap: 1px;
+  color: #fff4d5;
+  background: var(--hud-fill);
+  padding: 6px 12px 8px;
+  border: 2px solid var(--hud-gold);
+  box-shadow: var(--hud-shadow);
+}
+#page-map .campaign-map > .realm-heading h1 {
+  font: 400 20px/1 var(--pixel);
+  color: #ffe396;
+}
+#page-map .campaign-map > .realm-heading span {
+  font: 400 15px/1 var(--pixel);
+  color: var(--hud-ink);
+}
+#page-map .campaign-map:has(.realm-map) .realm-goal {
+  position: absolute;
+  bottom: var(--hud-floor);
+  left: var(--hud-edge);
+  width: fit-content;
+  max-width: calc(100% - var(--hud-edge) * 2 - 566px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 8px 14px;
+  margin: 0;
+  min-height: var(--tools-height);
+}
+#page-map .campaign-map:has(.realm-map) .realm-goal.first-duel-goal {
+  max-width: calc(100% - var(--hud-edge) * 2 - 390px);
+}
+#page-map .realm-goal .next-goal-copy .eyebrow {
+  display: none;
+}
+#page-map .realm-goal .next-goal-copy h2 {
+  color: #ffdc8d;
+  font-size: 21px;
+  line-height: 1;
+}
+#page-map .realm-goal .next-goal-copy > p:last-child {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.3;
+}
+#page-map .realm-goal .next-goal-progress {
+  flex: 0 1 190px;
+}
+#page-map .realm-goal .next-goal-progress small {
+  display: none;
+}
+#page-map .realm-goal .next-goal-action {
+  font-size: 18px;
+  line-height: 1.05;
+  padding: 7px 12px;
+  gap: 6px;
+  max-width: 42%;
+  min-height: 42px;
+}
+#page-map .realm-goal .next-goal-action svg {
+  display: none;
+}
+#page-map .realm-goal:has(.next-goal-progress) .next-goal-copy > p:last-child {
+  max-width: 42ch;
+}
+#page-map .realm-visit + .realm-goal {
+  display: none;
+}
+.campaign-layout .game-shell .page.active:has(.location-scene) {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+.campaign-layout .location-scene {
+  position: relative;
+  margin: 0 0 15px;
+  box-shadow: var(--window-frame);
+  border: 0;
+  overflow: visible;
+  background: var(--paper);
+}
+.campaign-layout .location-scene .location-bar {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  gap: 8px;
+  color: #fff0d4;
+  pointer-events: none;
+}
+.campaign-layout .location-bar > * {
+  pointer-events: auto;
+}
+.campaign-layout .location-bar > :is(span, .plain-button, .location-pages),
+.campaign-layout .place-visitor > span {
+  color: var(--hud-ink);
+  font: 400 18px/1 var(--pixel);
+  border: 2px solid var(--hud-gold);
+  box-shadow: var(--hud-shadow);
+  background: var(--hud-fill);
+  border-radius: 0;
+  padding: 6px 11px 8px;
+}
+.campaign-layout .location-bar > span {
+  margin-left: auto;
+}
+.campaign-layout .location-bar > .plain-button {
+  margin: 0;
+  align-self: start;
+  cursor: pointer;
+}
+.campaign-layout .location-bar .location-pages {
+  padding: 0 2px;
+  gap: 5px;
+}
+.campaign-layout .location-pages button {
+  background: transparent;
+  color: inherit;
+  width: 32px;
+  height: 34px;
+  border: 0;
+}
+.campaign-layout .location-scene .place-stage {
+  height: clamp(290px, 35dvh, 450px);
+}
+.campaign-layout .place-stage .place-company {
+  bottom: 4%;
+}
+.campaign-layout .place-company .place-visitor > span {
+  padding: 4px 9px 5px;
+}
+.campaign-layout
+  .place-company
+  .place-visitor:is(:hover, :focus-visible, [aria-pressed="true"], .place-me)
+  > span {
+  background: #ffda8b;
+  color: #312135;
+}
+.campaign-layout #page-map .realm-visit .realm-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.campaign-layout #map-activity-panel,
+.campaign-layout
+  .page.active:not(#page-map):has(.location-scene)
+  > :not(.location-scene) {
+  padding: clamp(14px, 1.6vw, 24px);
+  background: var(--paper);
+  box-shadow: var(--window-frame);
+  margin-bottom: 20px;
+}
+.campaign-layout #map-activity-panel .activity-card {
+  border: 2px solid var(--border-muted);
+  background: var(--surface-raised);
+  box-shadow: inset 0 -3px #5c44251c;
+}
+.campaign-layout #map-activity-panel .route-section > header > span {
+  border-radius: 0;
+}
+.campaign-layout .game-shell .page-heading h1 {
+  font-size: clamp(26px, 3vw, 42px);
+}
+@media (max-width: 1150px) {
+  #page-map .campaign-map > .realm-heading span {
+    display: none;
+  }
+  #page-map .campaign-map > .realm-heading {
+    padding: 8px;
+  }
+  #page-map .campaign-map > .realm-heading h1 {
+    font-size: 17px;
+  }
+  #page-map .realm-goal .next-goal-progress {
+    display: none;
+  }
+}
+@media (max-width: 1090px) {
+  #page-map .campaign-map > .realm-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  #page-map .campaign-map:has(.realm-map) .realm-goal {
+    max-width: calc(100% - var(--hud-edge) * 2 - 480px);
+  }
+  #page-map .realm-goal .next-goal-copy > p:last-child {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  #page-map .campaign-map:has(.realm-map) .realm-goal,
+  #page-map .campaign-map:has(.realm-map) .realm-goal.first-duel-goal {
+    bottom: calc(var(--tools-height) + var(--hud-floor) + 14px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - var(--hud-edge) * 2);
+    max-width: 530px;
+    min-height: 58px;
+    gap: 6px;
+    padding: 5px 7px 5px 10px;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  .campaign-layout .game-shell {
+    padding-inline: 16px;
+  }
+  .campaign-layout .game-shell .page.active {
+    padding: 12px;
+  }
+  #page-map .realm-goal .next-goal-copy h2 {
+    font-size: 18px;
+  }
+  #page-map .realm-goal .next-goal-action {
+    font-size: 16px;
+    flex-shrink: 0;
+    max-width: 45%;
+    padding: 5px 7px;
+  }
+  #page-map .realm-goal.first-duel-goal .next-goal-copy > p:last-child {
+    display: block;
+    font-size: 11px;
+  }
+  #page-map .realm-map .realm-pin span {
+    font-size: clamp(13px, 3.8vw, 19px);
+    gap: 3px;
+    padding: 4px 6px 5px;
+  }
+  .campaign-layout .location-scene .place-stage {
+    height: clamp(210px, 52vw, 280px);
+  }
+  .campaign-layout .location-scene .location-bar {
+    top: 9px;
+    left: 9px;
+    right: 9px;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .campaign-layout .location-bar > :is(span, .plain-button, .location-pages),
+  .campaign-layout .place-company .place-visitor > span {
+    font-size: 15px;
+    padding: 5px;
+  }
+  .campaign-layout .location-bar > .location-pages {
+    padding: 0;
+    gap: 2px;
+  }
+  .campaign-layout .location-pages button {
+    height: 32px;
+    width: 28px;
+  }
+  .campaign-layout .location-bar .plain-button svg {
+    display: none;
+  }
+  .campaign-layout .place-company .place-visitor > span {
+    white-space: nowrap;
+    line-height: 1;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+}
+@media (max-width: 709px) {
+  .campaign-layout .kingdom-field canvas {
+    --portrait-map: 1;
+  }
+}
+@media (max-width: 440px) {
+  .campaign-layout .location-bar:has(.location-pages) > span {
+    display: none;
+  }
+  .campaign-layout .location-bar > .location-pages {
+    margin-left: auto;
+  }
+  .campaign-layout .game-shell .page.active {
+    padding-inline: 9px;
+  }
+  .campaign-layout #map-activity-panel,
+  .campaign-layout
+    .page.active:not(#page-map):has(.location-scene)
+    > :not(.location-scene) {
+    padding: 11px;
+  }
+}
+@media (max-height: 500px) {
+  .campaign-layout .game-shell {
+    padding-top: var(--map-top);
+  }
+}
+
+@media (min-height: 501px) {
+  .campaign-layout:not(:has(.realm-map)) .game-shell {
+    position: absolute;
+    inset: var(--content-offset) 0
+      calc(var(--tools-height) + var(--hud-floor) + 10px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    max-height: none;
+    min-height: 0;
+    padding-block: 12px 23px;
+    scrollbar-color: #f0bb70 #192438;
+    scrollbar-width: thin;
+  }
+  .campaign-layout
+    .game-shell
+    :is(.visual-stats, .inventory-filters, .shop-filters) {
+    top: 0;
+  }
+  .campaign-layout .game-shell > * {
+    --content-offset: 12px;
+  }
+  .campaign-layout
+    .game-shell
+    .page
+    :is(
+      section,
+      .route-section,
+      .gear-layout,
+      .paper-panel,
+      article,
+      button,
+      [id]
+    ) {
+    scroll-margin-block: 12px;
+  }
+}
+.campaign-layout .game-shell .location-scene .location-sign {
+  color: var(--hud-ink);
+  font: 400 20px/1 var(--pixel);
+  text-shadow: 2px 2px #1c1020;
+  background: var(--hud-fill);
+  padding: 7px 12px;
+  border: 2px solid var(--hud-gold);
+  box-shadow: var(--hud-shadow);
+}
+.campaign-layout .game-shell .location-scene .location-bar {
+  justify-content: flex-start;
+  min-height: 0;
+}
+.campaign-layout .game-shell .location-bar .location-sign {
+  margin-left: 4px;
+}
+.campaign-layout .game-shell .location-scene .location-bar > span {
+  margin-left: auto;
+}
+.campaign-layout .game-shell .place-visitor.place-me > span {
+  background: #ffda8b;
+  color: #312135;
+}
+@media (max-width: 640px) {
+  .campaign-layout .location-bar:has(.location-pages) > span {
+    display: none;
+  }
+  .campaign-layout .location-bar .location-pages {
+    margin-left: auto;
+  }
+  .campaign-layout .game-shell .location-bar .location-sign {
+    font-size: 15px;
+    padding: 5px 6px;
+  }
+  .campaign-layout .location-bar:not(:has(.location-pages)) > span {
+    font-size: 12px;
+    max-width: 45%;
+  }
+}
+@media (max-width: 360px) {
+  .campaign-layout .game-shell .location-bar .location-sign {
+    display: none;
+  }
+}
+body
+  .campaign-layout
+  .game-shell
+  .page.active
+  :is(
+    .paper-panel,
+    .gear-swatch,
+    .character-showcase,
+    .gear-info,
+    .gear-slot,
+    .hero-class-summary,
+    .hero-class-emblem,
+    .hero-class-emblem .class-art,
+    .inventory-item,
+    .inventory-panel,
+    .item-card,
+    .leader-summary > div,
+    .hero-visual-layout > section,
+    .skill-card,
+    .gear-card,
+    .paper-doll,
+    button,
+    summary,
+    select,
+    input,
+    .class-art,
+    .equipment-art,
+    .courtyard,
+    .battle-stage,
+    .tag,
+    .item-name,
+    .slot-preview,
+    .item-preview,
+    .feature-card
+  ),
+body
+  .react-modal-paper
+  :is(
+    .combatant,
+    .battle-health,
+    .battle-health i,
+    .battle-rules,
+    .battle-skills,
+    .battle-stage,
+    .battle-card,
+    .battle-action,
+    .arena-scene,
+    .react-modal-heading,
+    .react-modal-footer,
+    button,
+    select,
+    .battle-skill
+  ),
+body
+  .react-basic-shell
+  :is(
+    header,
+    section,
+    summary,
+    article,
+    .basic-header,
+    .basic-workbench,
+    .basic-versus,
+    aside,
+    .paper-panel,
+    .courtyard,
+    .arena-scene,
+    button,
+    select,
+    input
+  ),
+body
+  #creation-screen
+  :is(
+    .creation-paper,
+    .class-dossier,
+    .dossier-picture,
+    .class-art,
+    .courtyard,
+    .class-option,
+    .look-editor,
+    button,
+    select,
+    input
+  ),
+body #mode-screen :is(button, .mode-card),
+body
+  #tutorial-layer
+  :is(button, .react-tutorial-dialog, .tutorial-action, .tutorial-spotlight) {
+  border-radius: 0;
+}
+body .react-tutorial-dialog,
+body #creation-screen .creation-paper,
+body .react-basic-shell .basic-header {
+  box-shadow: var(--window-frame);
+  border: 2px solid #554037;
+}
+body #creation-screen .creation-paper {
+  margin-block: 12px;
+}
+
+body #mode-screen .mode-label {
+  font-size: 18px;
+  color: #ffdd96;
+  letter-spacing: 1px;
+}
+body #mode-screen .mode-card {
+  border: 2px solid #ecc687;
+  box-shadow: var(--hud-shadow);
+}
+body #mode-screen .mode-card strong,
+body #creation-screen .creation-footer button,
+body .react-basic-shell :is(.button, h2, h3),
+body .react-modal-paper .combatant h3,
+body #tutorial-layer :is(h2, button),
+body .campaign-layout .game-shell .page.active .plain-button {
+  font-family: var(--pixel);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+body .campaign-layout .game-shell .page.active .plain-button {
+  font-size: 16px;
+}
+body .react-modal-paper .combatant {
+  border: 2px solid var(--border-muted);
+  box-shadow: inset 0 -4px #673b2219;
+}
+body .react-modal-paper .combatant .battle-health {
+  border: 2px solid #283040;
+  min-height: 12px;
+}
+body .react-modal-paper .battle-action .arena-scene,
+body #creation-screen .dossier-picture {
+  outline: 2px solid #e8b961;
+  outline-offset: -2px;
+}
+body .react-modal-paper .react-modal-heading {
+  border-bottom: 3px solid #b28754;
+}
+body #tutorial-layer .react-tutorial-dialog[data-above="true"] {
+  top: clamp(18px, 12vh, 110px);
+  bottom: auto;
+  max-height: calc(100dvh - 200px);
+}
+body #tutorial-layer .react-tutorial-dialog h2 {
+  font-size: 23px;
+}
+body #tutorial-layer .react-tutorial-dialog button {
+  font-size: 16px;
+}
+@media (max-width: 440px) {
+  body #tutorial-layer .react-tutorial-dialog {
+    width: calc(100vw - 32px);
+    max-width: calc(100vw - 32px);
+    left: 16px;
+    right: auto;
+  }
+  body #tutorial-layer .react-tutorial-dialog[data-above="true"] {
+    top: 16px;
+    max-height: calc(100dvh - 168px);
+  }
+  .campaign-layout .location-bar > .plain-button {
+    font-size: 14px;
+  }
+}
+
+#page-map .realm-map .realm-pin[data-destination] > span {
+  color: #322337;
+  background: #ffdd77;
+  border-color: #fff1b1;
+  box-shadow:
+    inset 0 -3px #d79148,
+    0 0 0 2px #4f3030,
+    0 4px #231d2b88;
+}
+#page-map
+  .realm-map
+  .realm-pin[data-destination]:is(:focus-visible, :hover)
+  > span {
+  background: #ffefb0;
+  color: #231628;
+}
+.realm-pin .map-guide {
+  position: absolute;
+  display: block;
+  bottom: 25%;
+  left: -8%;
+  width: 43%;
+  max-width: 104px;
+  pointer-events: none;
+  filter: drop-shadow(0 3px #25172870);
+}
+.map-guide:after {
+  content: "";
+  position: absolute;
+  bottom: 94%;
+  left: 50%;
+  width: 16px;
+  height: 12px;
+  translate: -50% 0;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 34%,
+    75% 34%,
+    75% 66%,
+    62% 66%,
+    62% 100%,
+    38% 100%,
+    38% 66%,
+    25% 66%,
+    25% 34%,
+    0 34%
+  );
+  background: #ffe178;
+  animation: path-marker 1.5s steps(4) infinite alternate;
+}
+@keyframes path-marker {
+  to {
+    transform: translateY(-5px);
+  }
+}
+.map-traveller img {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+@container (max-width:709px) {
+  .realm-pin .map-guide {
+    bottom: 22%;
+    left: -6%;
+    width: 39%;
+  }
+  .realm-pin[data-place="duels-section"] .map-guide {
+    left: auto;
+    right: -5%;
+  }
+  .map-guide:after {
+    width: 12px;
+    height: 9px;
+  }
+}
+body #creation-screen > .courtyard,
+body #basic-shell > .courtyard {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+body #creation-screen > .courtyard:after,
+body #basic-shell > .courtyard:after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: #11192980;
+}
+body #basic-shell {
+  isolation: isolate;
+  background: transparent;
+  position: relative;
+}
+body #basic-shell :is(.basic-workbench, .basic-explanation) {
+  background: var(--paper);
+  box-shadow: var(--window-frame);
+  padding: clamp(10px, 1.3vw, 20px);
+  margin-top: 22px;
+}
+body #basic-shell .basic-header {
+  margin-top: 6px;
+}
+body #mode-screen {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  min-height: max(100svh, 570px);
+  padding-bottom: clamp(26px, 5vh, 58px);
+}
+body #mode-screen > .courtyard {
+  position: absolute;
+  inset: 0;
+  grid-area: auto;
+  border: 0;
+}
+body #mode-screen .yard-party {
+  bottom: calc(180px + 6svh);
+}
+body #mode-screen .yard-party .class-art {
+  width: min(14vw, calc(56svh - 160px));
+  min-width: 120px;
+}
+body #mode-screen .mode-choice {
+  margin-bottom: 0;
+  position: relative;
+}
+body #mode-screen .mode-label {
+  position: relative;
+  margin: 16px 0 20px;
+  align-self: start;
+  text-shadow: 2px 2px #211d2c;
+  color: #fff4c4;
+}
+body #mode-screen .mode-label:before,
+body #mode-screen .mode-label:after {
+  background: #ffe5a0;
+}
+body #mode-screen .title-lockup {
+  width: min(60vw, 90svh, 820px);
+}
+body #mode-screen > .courtyard:after {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(185px + 6svh);
+  content: "";
+  background: linear-gradient(transparent, #101d32ac 25%, #10192fea);
+}
+@media (max-width: 820px) {
+  body #mode-screen {
+    min-height: max(100svh, 635px);
+  }
+  body #mode-screen .yard-party {
+    bottom: calc(236px + 6svh);
+  }
+  body #mode-screen > .courtyard:after {
+    height: calc(242px + 6svh);
+  }
+  body #mode-screen .yard-party .class-art {
+    width: min(19vw, 24svh);
+    min-width: 0;
+  }
+  body #mode-screen .title-lockup {
+    width: min(84vw, 65svh);
+  }
+}
+@media (max-width: 620px) {
+  body #mode-screen .yard-party .class-art {
+    width: min(26vw, 24svh);
+  }
+  body #mode-screen .title-lockup {
+    margin-top: clamp(72px, 13svh, 110px);
+  }
+  body #mode-screen .mode-choice {
+    margin-top: 0;
+  }
+}
+@media (max-height: 570px) and (min-width: 621px) {
+  body #mode-screen .title-lockup {
+    width: 385px;
+  }
+  body #mode-screen {
+    min-height: 435px;
+  }
+  body #mode-screen > .courtyard:after {
+    height: 150px;
+  }
+  body #mode-screen .mode-label {
+    margin: 8px 0 12px;
+  }
+  body #mode-screen .yard-party {
+    bottom: 145px;
+  }
+  body #mode-screen .yard-party .class-art {
+    width: min(14vw, 140px);
+    min-width: 0;
+  }
+  body #mode-screen .mode-card {
+    min-height: 70px;
+  }
+}
+
+@media (max-height: 500px) and (min-width: 801px) {
+  #page-map .campaign-map:has(.realm-map) .realm-goal {
+    padding: 3px 5px 3px 10px;
+  }
+  #page-map .realm-goal .next-goal-copy > p:last-child {
+    display: none;
+  }
+  #page-map .realm-map .realm-pin span {
+    font-size: 14px;
+    padding: 3px 6px;
+  }
+}
+@media (max-width: 350px) {
+  #page-map .realm-map .realm-pin span {
+    font-size: 12px;
+    padding: 3px 4px;
+  }
+  #page-map .realm-goal.first-duel-goal .next-goal-copy > p:last-child {
+    font-size: 10px;
+  }
+}
+@media (max-height: 740px) and (max-width: 480px) {
+  .realm-pin .map-guide {
+    max-width: 52px;
+  }
+}

@@ -32,7 +32,7 @@ import {
   isWorldPageAvailable,
   type WorldPageId,
 } from "../routing/WorldPageCatalog";
-import { pageFromHash } from "../routing/UiRuntime";
+import { pageFromHash, mapPlaceFromHash } from "../routing/UiRuntime";
 import { UiPreferencesStore } from "./UiPreferences";
 
 export type GameDialog =
@@ -71,6 +71,7 @@ export interface AppSnapshot {
     | "error"
     | "conflict";
   page: WorldPageId;
+  mapPlace?: string;
   dialogs: GameDialog[];
   error: string | null;
   effects: EffectNotice[];
@@ -102,6 +103,7 @@ export class GameStore {
   private snapshot: AppSnapshot = {
     mode: "choose",
     page: "map",
+    mapPlace: undefined,
     dialogs: [],
     error: null,
     effects: [],
@@ -264,6 +266,10 @@ export class GameStore {
           typeof location === "undefined"
             ? "map"
             : pageFromHash(location.hash, WORLD_PAGE_IDS, "map"),
+        mapPlace:
+          typeof location === "undefined"
+            ? undefined
+            : mapPlaceFromHash(location.hash),
         navigation: null,
       });
       this.persist();
@@ -326,6 +332,7 @@ export class GameStore {
       this.update({
         mode: "world",
         page: "map",
+        mapPlace: undefined,
         error: null,
         navigation: null,
       });
@@ -344,6 +351,7 @@ export class GameStore {
     this.update({
       mode: "world",
       page: "map",
+      mapPlace: undefined,
       dialogs: [],
       loot: [],
       effects: [],
@@ -480,9 +488,18 @@ export class GameStore {
       )
     )
       return;
-    this.update({ page, navigation: { id: ++this.sequence, page, anchor } });
+    const mapPlace =
+      page === "map" && anchor?.endsWith("-section") ? anchor : undefined;
+    this.update({
+      page,
+      mapPlace,
+      navigation: { id: ++this.sequence, page, anchor },
+    });
     if (typeof window !== "undefined") {
-      const nextHash = `#/${page}`;
+      const nextHash =
+        "#/" +
+        page +
+        (mapPlace ? "?place=" + encodeURIComponent(mapPlace) : "");
       if (location.hash !== nextHash) history.pushState(null, "", nextHash);
     }
   };
@@ -491,7 +508,7 @@ export class GameStore {
     if (this.snapshot.navigation?.id === id) this.update({ navigation: null });
   };
 
-  public setPage = (page: WorldPageId): void => {
+  public setPage = (page: WorldPageId, mapPlace?: string): void => {
     if (
       !this.game ||
       isWorldPageAvailable(
@@ -500,7 +517,11 @@ export class GameStore {
         this.game.save,
       )
     )
-      this.update({ page, navigation: null });
+      this.update({
+        page,
+        mapPlace: page === "map" ? mapPlace : undefined,
+        navigation: null,
+      });
   };
 
   public openDialog = (dialog: GameDialog): void => {

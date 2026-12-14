@@ -1,5 +1,11 @@
+import { CharacterArt } from "../../../equipment/components/Artwork/Artwork";
+import { equipmentIndex } from "../../../equipment/utils/model";
+import { css, Modal } from "../../../../shared/ui/common";
+import { useState } from "react";
+import { places, lockedReason, isLocal, type PlaceId } from "./places";
+import { landmarks } from "./landscape";
 import { campaignMapSectionAvailable } from "../../../../../../gameplay/progression/CampaignProgression";
-import type { Ref } from "react";
+
 import {
   ARENAS,
   DUEL_BOSSES,
@@ -19,16 +25,17 @@ export const MAP_SECTION_IDS = [
 
 export type MapSectionId = (typeof MAP_SECTION_IDS)[number];
 
+export const mapIcons = {
+  "duels-section": "duel",
+  "bosses-section": "boss",
+  "tournaments-section": "leaders",
+  "dungeons-section": "cave",
+  "endgame-section": "crown",
+} as const;
 interface MapShortcut {
   id: MapSectionId;
   name: string;
   status: string;
-}
-
-export function isMapSectionId(
-  value: string | undefined,
-): value is MapSectionId {
-  return MAP_SECTION_IDS.includes(value as MapSectionId);
 }
 
 function endgameStatus(game: WorldGame): string {
@@ -96,35 +103,100 @@ export function mapShortcuts(game: WorldGame): MapShortcut[] {
   );
 }
 
-export function MapShortcuts({
-  navigationRef,
-  activeId,
-}: {
-  navigationRef?: Ref<HTMLElement>;
-  activeId?: MapSectionId;
-}) {
+export function MapShortcuts({ destination }: { destination?: PlaceId }) {
   const { game, navigate } = useGame();
 
+  const [locked, setLocked] = useState<PlaceId>();
+  const info = locked && lockedReason(game, locked);
+  const labels = mapShortcuts(game);
+  const hero = game.save.hero;
+
   return (
-    <nav
-      className="map-shortcuts"
-      aria-label="Быстрый доступ к активностям"
-      ref={navigationRef}
-    >
-      {mapShortcuts(game).map(({ id, name, status }) => (
-        <button
-          type="button"
-          key={id}
-          data-scroll-target={id}
-          className={activeId === id ? "active" : ""}
-          aria-pressed={activeId === id}
-          aria-controls="map-activity-panel"
-          onClick={() => navigate("map", id)}
+    <nav className="realm-map" aria-label="Быстрый доступ к активностям">
+      {(Object.keys(places) as PlaceId[]).map((id) => {
+        const [x, y, mx, my] = landmarks[id];
+        const reason = lockedReason(game, id);
+        const status = labels.find((s) => s.id === id)?.status;
+        const title = places[id];
+        return (
+          <button
+            type="button"
+            className={"realm-pin" + (reason ? " sealed" : "")}
+            key={id}
+            data-destination={(!reason && id === destination) || undefined}
+            data-place={id}
+            style={css({
+              "--land-x": x + "%",
+              "--land-y": y + "%",
+              "--tall-x": mx + "%",
+              "--tall-y": my + "%",
+            })}
+            aria-label={[title, reason ? "Закрыто" : status]
+              .filter(Boolean)
+              .join(" ")}
+            title={
+              reason ??
+              (id === destination
+                ? ["Ближайшая цель", title, status].filter(Boolean).join(" · ")
+                : (status ?? title))
+            }
+            onClick={() =>
+              reason
+                ? setLocked(id)
+                : isLocal(id)
+                  ? navigate("map", id)
+                  : navigate(id)
+            }
+          >
+            {!reason && id === destination && (
+              <div className="map-guide" aria-hidden="true">
+                <CharacterArt
+                  className="map-traveller"
+                  miniature
+                  compact
+                  classId={hero.classId}
+                  appearance={hero.appearance}
+                  items={equipmentIndex(hero).equipped}
+                />
+              </div>
+            )}
+            <span aria-hidden="true">
+              {reason && (
+                <svg
+                  viewBox="0 0 12 14"
+                  width="11"
+                  height="13"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M2 6V2h2V0h4v2h2v4h2v8H0V6zm2 0h4V2H4zm1 3v3h2V9z"
+                    fillRule="evenodd"
+                  />
+                </svg>
+              )}
+              {title}
+            </span>
+          </button>
+        );
+      })}
+      {locked && info && (
+        <Modal
+          id="place-locked"
+          title={places[locked]}
+          eyebrow="МЕСТО ЗАКРЫТО"
+          onClose={() => setLocked(undefined)}
+          footer={
+            <button
+              className="button primary"
+              onClick={() => setLocked(undefined)}
+            >
+              Понятно
+            </button>
+          }
         >
-          <b>{name}</b>
-          <small>{status}</small>
-        </button>
-      ))}
+          <p>{info}</p>
+        </Modal>
+      )}
     </nav>
   );
 }

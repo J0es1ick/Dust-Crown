@@ -29,7 +29,9 @@ export function TutorialDialog({
   const active = useDialogActive();
   const [origin] = useState(() => ({
     page: app.page,
+    mapPlace: app.mapPlace,
     scroll: window.scrollY,
+    panelScroll: document.getElementById("main-content")?.scrollTop ?? 0,
     url: window.location.href,
     focus: document.activeElement as HTMLElement | null,
   }));
@@ -87,8 +89,7 @@ export function TutorialDialog({
       step.page === "map" && /^#[a-z-]+-section$/.test(step.target)
         ? step.target.slice(1)
         : undefined;
-    if (anchor) store.navigate("map", anchor);
-    else store.setPage(step.page as WorldPageId);
+    store.setPage(step.page as WorldPageId, anchor);
     window.history.replaceState(null, "", `#/${step.page}`);
   }, [active, index, step, store]);
 
@@ -112,11 +113,14 @@ export function TutorialDialog({
         )
           ? origin.page
           : "map",
+        origin.mapPlace,
       );
       closeDialog();
     });
     window.history.replaceState(null, "", origin.url);
     window.scrollTo({ top: origin.scroll, behavior: "auto" });
+    const content = document.getElementById("main-content");
+    if (content) content.scrollTop = origin.panelScroll;
     if (origin.focus?.isConnected) origin.focus.focus({ preventScroll: true });
   }, [act, closeDialog, game, id, origin, store]);
 
@@ -145,6 +149,9 @@ export function TutorialDialog({
       )}
       <section
         className="tutorial-dialog react-tutorial-dialog"
+        data-above={
+          step?.target === "#next-goal" || step?.target === ".main-nav"
+        }
         ref={panel}
         role="dialog"
         aria-modal="false"

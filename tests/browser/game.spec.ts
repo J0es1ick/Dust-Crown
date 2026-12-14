@@ -44,13 +44,33 @@ async function noOverflow(page: Page) {
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.width);
 }
 
-async function createHero(page: Page, finishTutorial = false) {
+async function createHero(
+  page: Page,
+  finishTutorial = false,
+  customize = false,
+) {
   await page.goto("./");
   await page.getByRole("button", { name: /Живой мир/ }).click();
   await page
     .getByRole("textbox", { name: "Имя героя" })
     .fill("Проверка браузера");
   await page.getByRole("radio", { name: /Мечник/ }).click();
+  if (customize) {
+    await page.locator(".look-creation").click();
+    await page
+      .getByRole("combobox", { name: "Причёска", exact: true })
+      .selectOption("3");
+    await page
+      .getByRole("combobox", { name: "Борода", exact: true })
+      .selectOption("4");
+    await page
+      .getByRole("combobox", { name: "Цвет волос", exact: true })
+      .selectOption("2");
+    await page
+      .getByRole("combobox", { name: "Цвет глаз", exact: true })
+      .selectOption("3");
+    await noOverflow(page);
+  }
   await page.getByRole("button", { name: "Начать путь" }).click();
   if (finishTutorial) {
     await expect(page.locator("#tutorial-progress")).toHaveText("1 / 4");
@@ -135,38 +155,37 @@ async function importProgressedCampaign(
     .click();
 }
 
-async function filledRows(page: Page, selector: string) {
-  const rows = await page.locator(selector).evaluate((element) => {
-    const container = element.getBoundingClientRect();
-    const style = getComputedStyle(element);
-    const left =
-      container.left +
-      parseFloat(style.paddingLeft) +
-      parseFloat(style.borderLeftWidth);
-    const right =
-      container.right -
-      parseFloat(style.paddingRight) -
-      parseFloat(style.borderRightWidth);
-    const buttons = Array.from(
-      element.querySelectorAll<HTMLButtonElement>(":scope > button"),
-    ).map((button) => ({
-      left: button.getBoundingClientRect().left,
-      right: button.getBoundingClientRect().right,
-      top: button.offsetTop,
-    }));
-    return [...new Set(buttons.map((button) => button.top))].map((top) => {
-      const row = buttons.filter((button) => button.top === top);
-      return {
-        leftGap: Math.min(...row.map((button) => button.left)) - left,
-        rightGap: right - Math.max(...row.map((button) => button.right)),
-      };
-    });
+async function checkMap(page: Page) {
+  const points = page.locator(".realm-map .realm-pin");
+  await expect(points).toHaveCount(12);
+  await expect(page.locator(".map-guide img")).toBeVisible();
+  const fits = await points.evaluateAll((nodes) => {
+    const box = nodes[0].parentElement!.getBoundingClientRect();
+    const toolbar = document
+      .querySelector(".main-nav")!
+      .getBoundingClientRect();
+    const labels = nodes.map((n) =>
+      n.querySelector(":scope > span")!.getBoundingClientRect(),
+    );
+    return labels.every(
+      (r, i) =>
+        r.width > 0 &&
+        r.left >= box.left - 1 &&
+        r.right <= box.right + 1 &&
+        r.top >= box.top &&
+        r.bottom <= box.bottom &&
+        r.bottom <= toolbar.top &&
+        !labels.some(
+          (b, j) =>
+            j !== i &&
+            b.left < r.right &&
+            b.right > r.left &&
+            b.top < r.bottom &&
+            b.bottom > r.top,
+        ),
+    );
   });
-  expect(rows.length).toBeGreaterThan(0);
-  rows.forEach((row) => {
-    expect(Math.abs(row.leftGap)).toBeLessThan(2);
-    expect(Math.abs(row.rightGap)).toBeLessThan(2);
-  });
+  expect(fits).toBe(true);
 }
 
 test("discovery layouts fill available space and world cards align in both themes", async ({
@@ -174,11 +193,13 @@ test("discovery layouts fill available space and world cards align in both theme
 }, testInfo) => {
   await createHero(page);
   const navigation = page.getByRole("navigation", { name: "Разделы игры" });
-  await filledRows(page, ".map-shortcuts");
+  await checkMap(page);
   await expect(page.locator(".map-quick-actions")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Лига короны/ })).toHaveCount(
-    0,
+  await page.getByRole("button", { name: /Лига короны Закрыто/ }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    /первое место|первую строчку|№ 1/i,
   );
+  await page.getByRole("button", { name: "Понятно" }).click();
   await expect(
     navigation.getByRole("button", { name: "Снаряжение", exact: true }),
   ).toHaveCount(0);
@@ -253,8 +274,8 @@ test("discovery layouts fill available space and world cards align in both theme
     await navigation
       .getByRole("button", { name: "Карта", exact: true })
       .click();
-    await filledRows(page, ".map-shortcuts");
-    await filledRows(page, ".map-quick-actions");
+    await checkMap(page);
+
     await noOverflow(page);
     await navigation.getByRole("button", { name: "Мир", exact: true }).click();
     await navigation
@@ -344,10 +365,11 @@ test("a second tab waits and resumes the latest campaign after the first closes"
     other.getByRole("heading", { name: "Ожидаем доступ к игре" }),
   ).toBeVisible();
   await expect(
-    other.getByRole("button", { name: "Начать дуэль", exact: true }),
+    other.getByRole("button", { name: "Первая дуэль", exact: true }),
   ).toHaveCount(0);
   await accessible(other);
   await noOverflow(other);
+  await page.locator('.realm-pin[data-place="duels-section"]').click();
   await page
     .getByRole("button", { name: "Начать дуэль", exact: true })
     .first()
@@ -452,8 +474,7 @@ test("settings persist, dark screens remain readable and autostart can be paused
     "Снаряжение",
     "Навыки",
     "Коллекции",
-    "Лавка",
-    "Рейтинги",
+    "Топы",
     "Мир",
     "Реликвии",
     "Карта",
@@ -471,6 +492,7 @@ test("settings persist, dark screens remain readable and autostart can be paused
     await noOverflow(page);
     await accessible(page);
   }
+  await page.locator('.realm-pin[data-place="duels-section"]').click();
   await page
     .getByRole("button", { name: "Начать дуэль", exact: true })
     .first()
@@ -514,7 +536,7 @@ test("settings persist, dark screens remain readable and autostart can be paused
 
 test("mode chooser is lightweight and class selection works with the keyboard", async ({
   page,
-}) => {
+}, testInfo) => {
   const scripts: string[] = [];
   page.on("response", (response) => {
     if (response.url().endsWith(".js")) scripts.push(response.url());
@@ -530,10 +552,15 @@ test("mode chooser is lightweight and class selection works with the keyboard", 
   ).toBe(false);
   await noOverflow(page);
   await accessible(page);
+  await page.screenshot({ path: testInfo.outputPath("title.png") });
   await page.getByRole("button", { name: /Живой мир/ }).click();
   const radios = page.getByRole("radio");
   await expect(radios).toHaveCount(6);
   await expect(page.locator(".class-copy")).toHaveCount(6);
+  await expect(page.locator(".class-dossier .class-art")).toHaveAttribute(
+    "data-portrait",
+    "Knight",
+  );
   await expect(page.getByText("Предыстория", { exact: true })).toHaveCount(0);
   await radios.first().focus();
   await page.keyboard.press("ArrowRight");
@@ -542,6 +569,15 @@ test("mode chooser is lightweight and class selection works with the keyboard", 
   await page.keyboard.press("Home");
   await page.keyboard.press("ArrowLeft");
   await expect(radios.last()).toBeFocused();
+  await expect(page.locator(".class-dossier .class-art")).toHaveAttribute(
+    "data-portrait",
+    "Swordsman",
+  );
+  await page.screenshot({
+    path: testInfo.outputPath("creation.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
   await expect(page.locator('[role="radio"][tabindex="0"]')).toHaveCount(1);
   await page.keyboard.press("Tab");
   await expect(
@@ -549,6 +585,33 @@ test("mode chooser is lightweight and class selection works with the keyboard", 
   ).toBeFocused();
   await noOverflow(page);
   await accessible(page);
+});
+
+test("basic tournament supports manual turns and an optional technical breakdown", async ({
+  page,
+}, testInfo) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Базовый турнир/ }).click();
+  await page.locator("#basic-add-random").click();
+  await page.locator("#basic-create").click();
+  await page.locator("#basic-step").click();
+  await expect(page.locator("#basic-match")).toContainText("001");
+  await expect(page.locator(".basic-arena-board .arena-scene")).toBeVisible();
+  await expect(
+    page.locator(".basic-arena-board .arena-model .class-art"),
+  ).toHaveCount(2);
+  await expect(
+    page.locator(".basic-arena-board .arena-model").first(),
+  ).toBeVisible();
+  await noOverflow(page);
+  await page.screenshot({
+    path: testInfo.outputPath("basic.png"),
+    fullPage: true,
+  });
+  await accessible(page);
+  await page.locator(".basic-explanation summary").first().click();
+  await expect(page.locator(".basic-inspector")).toBeVisible();
+  await noOverflow(page);
 });
 
 test("hero, battle, saved reload and touch-readable tournament rules", async ({
@@ -559,6 +622,7 @@ test("hero, battle, saved reload and touch-readable tournament rules", async ({
   await createHero(page);
   await noOverflow(page);
   await accessible(page);
+  await page.locator('.realm-pin[data-place="duels-section"]').click();
   await page
     .getByRole("button", { name: "Начать дуэль", exact: true })
     .first()
@@ -578,6 +642,7 @@ test("hero, battle, saved reload and touch-readable tournament rules", async ({
     .locator("..")
     .getByRole("definition");
   await expect(worldDay).toHaveText("2");
+  await page.getByRole("button", { name: "На карту", exact: true }).click();
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Карта окрестностей" }),
@@ -609,8 +674,7 @@ test("hero, battle, saved reload and touch-readable tournament rules", async ({
   for (const [name, heading] of [
     ["Герой", "Ваш герой"],
     ["Снаряжение", "Инвентарь"],
-    ["Лавка", "Лавка Ионы"],
-    ["Рейтинги", "Сотня лучших бойцов"],
+    ["Топы", "Сотня лучших бойцов"],
     ["Мир", "Обзор мира"],
   ]) {
     await navigation
@@ -634,8 +698,9 @@ test("hero, battle, saved reload and touch-readable tournament rules", async ({
 
 test("battle preparation, pause and reload preserve the fight until the player continues", async ({
   page,
-}) => {
+}, testInfo) => {
   await createHero(page);
+  await page.locator('.realm-pin[data-place="duels-section"]').click();
   await page
     .getByRole("button", { name: "Начать дуэль", exact: true })
     .first()
@@ -659,6 +724,11 @@ test("battle preparation, pause and reload preserve the fight until the player c
       elements.map((element) => element.getBoundingClientRect().height),
     );
   expect(combatants[0]).toBe(combatants[1]);
+  await expect(
+    battle.locator(".arena-scene .character-illustration"),
+  ).toHaveCount(2);
+  await expect(battle.locator(".arena-scene .hero-figure")).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath("battle.png") });
   await battle.getByRole("button", { name: "Настройки боя" }).click();
   const settings = page.getByRole("dialog", { name: "Настройки", exact: true });
   await settings
@@ -668,6 +738,9 @@ test("battle preparation, pause and reload preserve the fight until the player c
   await battle.getByRole("button", { name: "Начать бой", exact: true }).click();
   await expect(battle.getByText("ХОД 1", { exact: true })).toBeVisible();
   await battle.getByRole("button", { name: "Пауза", exact: true }).click();
+  await expect(
+    battle.locator(".arena-actor:is(.strike,.heal,.prepare,.spell,.shot)"),
+  ).toHaveCount(1);
   const progress = await battle.locator(".battle-action > span").innerText();
   const readMeters = () =>
     battle
@@ -685,6 +758,7 @@ test("battle preparation, pause and reload preserve the fight until the player c
   ).toBeVisible();
   await expect(battle.locator(".battle-action > span")).toHaveText(progress);
   expect(await readMeters()).toEqual(health);
+  await expect(battle.locator(".arena-actor.idle")).toHaveCount(2);
   await battle
     .getByRole("button", { name: "Пропустить бой", exact: true })
     .click();
@@ -708,6 +782,58 @@ test("battle preparation, pause and reload preserve the fight until the player c
   await expect(day).toHaveText("2");
 });
 
+test("inventory fitting and ranking search preserve the original hero", async ({
+  page,
+}, testInfo) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true);
+  await page.goto("./#/arsenal");
+  const inventory = page.locator("#inventory-grid .item-card");
+  const search = page.getByRole("searchbox", {
+    name: "Поиск по названию предмета",
+  });
+  await search.fill("несуществующий предмет");
+  await expect(inventory).toHaveCount(0);
+  await page
+    .locator(".inventory-filter-stack")
+    .getByRole("button", { name: "Сбросить" })
+    .click();
+  const equipped = page.locator("#inventory-grid .item-card.equipped");
+  await expect(equipped).toHaveCount(6);
+  const compare = page
+    .locator("#inventory-grid .item-card:not(.equipped)")
+    .first()
+    .getByRole("button", { name: "Сравнить" });
+  await compare.click();
+  await expect(page.locator(".try-on .fit-model .hero-figure")).toHaveCount(2);
+  await noOverflow(page);
+  await accessible(page);
+  await page.screenshot({
+    path: testInfo.outputPath("try-on.png"),
+    animations: "disabled",
+  });
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("region", { name: "Примерка и сравнение характеристик" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(compare).toBeFocused();
+  await expect(page.locator(".try-on")).toHaveCount(0);
+  await expect(equipped).toHaveCount(6);
+  await page.goto("./#/leaders");
+  const row = page.locator("#leader-table .is-hero");
+  const rank = await row.locator(".rank-place").innerText();
+  await page
+    .getByRole("searchbox", { name: "Поиск по рейтингу" })
+    .fill("Чемпион браузера");
+  await expect(page.locator("#leader-table tr")).toHaveCount(1);
+  await expect(row.locator(".rank-place")).toHaveText(rank);
+  await page.getByRole("button", { name: "Моё место" }).click();
+  await expect(row).toBeFocused();
+  await expect(row).toBeInViewport();
+});
+
 test("campaign navigation expands by arena without nemesis content", async ({
   page,
 }, testInfo) => {
@@ -716,13 +842,14 @@ test("campaign navigation expands by arena without nemesis content", async ({
   await expect(page.locator(".nav-primary button")).toHaveText([
     /Карта/,
     /Герой/,
+    /Топы/,
     /Настройки/,
   ]);
-  await expect(page.locator(".map-shortcuts button")).toHaveText([
-    /Дуэли/,
-    /Турниры/,
-  ]);
+  await checkMap(page);
+  await expect(page.locator(".realm-pin.sealed")).toHaveCount(9);
+  await page.locator('.realm-pin[data-place="duels-section"]').click();
   await expect(page.locator(".duel-route .activity-card")).toHaveCount(1);
+  await page.getByRole("button", { name: "На карту", exact: true }).click();
   await page.goto("./#/shop");
   await expect(
     page.getByRole("heading", { name: "Карта окрестностей" }),
@@ -734,9 +861,9 @@ test("campaign navigation expands by arena without nemesis content", async ({
     fullPage: true,
   });
   for (const [stage, present, absent] of [
-    [1, ["Снаряжение", "Лавка"], ["Мир", "Рейтинги"]],
-    [2, ["Мир"], ["Рейтинги"]],
-    [3, ["Рейтинги"], []],
+    [1, ["Снаряжение", "Топы"], ["Мир", "Лавка"]],
+    [2, ["Мир", "Топы"], ["Лавка"]],
+    [3, ["Топы"], []],
   ] as const) {
     await importProgressedCampaign(page, stage);
     for (const name of present)
@@ -847,3 +974,54 @@ for (const theme of ["light", "dark"] as const) {
     expect(errors).toEqual([]);
   });
 }
+
+test("places open from the map, appearance persists across visits", async ({
+  page,
+}) => {
+  await createHero(page, false, true);
+  const original = page.viewportSize()!;
+  await page.setViewportSize(
+    original.width < 500
+      ? { width: 320, height: 568 }
+      : { width: 850, height: 400 },
+  );
+  await checkMap(page);
+  await page.setViewportSize(original);
+  await page.goto("./#/hero");
+  await page.reload();
+  for (const [name, value] of [
+    ["Причёска", "3"],
+    ["Борода", "4"],
+    ["Цвет волос", "2"],
+    ["Цвет глаз", "3"],
+  ]) {
+    await expect(page.getByRole("combobox", { name, exact: true })).toHaveValue(
+      value,
+    );
+  }
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".realm-map")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Открыть рейтинг", exact: true })
+    .click();
+  await expect(page.locator("#page-leaders")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".realm-map")).toBeVisible();
+  await importProgressedCampaign(page, 5, false, true);
+  await page.goto("./#/map");
+  await checkMap(page);
+  const points = page.locator(".realm-pin");
+  await expect(page.locator(".realm-pin.sealed")).toHaveCount(0);
+  for (let i = 0; i < 12; i++) {
+    await points.nth(i).click();
+    await expect(page.locator(".location-scene")).toBeVisible();
+    await noOverflow(page);
+    const visitor = page.locator("button.place-visitor:not(.place-me)").first();
+    if (await visitor.isVisible()) {
+      await visitor.click();
+      await expect(page.locator(".visitor-info")).toBeVisible();
+    }
+    await page.getByRole("button", { name: "На карту", exact: true }).click();
+    await expect(points).toHaveCount(12);
+  }
+});

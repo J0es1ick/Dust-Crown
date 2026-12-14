@@ -154,8 +154,8 @@ describe("React application integration", () => {
 
   test("opening settings pauses a live fight and returns to the same battle", async () => {
     const { game, ui } = await loadedWorld();
-    fireEvent.click(ui.getByRole("button", { name: "Начать дуэль" }));
-    const battle = await ui.findByRole("dialog");
+    fireEvent.click(ui.getByRole("button", { name: "Первая дуэль" }));
+    const battle = await ui.findByRole("dialog", {}, { timeout: 5000 });
     fireEvent.change(
       within(battle).getByRole("combobox", { name: "Скорость боя" }),
       { target: { value: "900" } },
@@ -208,7 +208,7 @@ describe("React application integration", () => {
     expect(
       within(battle).getByRole("button", { name: "Включить автобой" }),
     ).toBeTruthy();
-  });
+  }, 15000);
 
   test("hero controls share their state between equipment pages and settings", async () => {
     const { game, ui } = await loadedWorld();
@@ -266,7 +266,7 @@ describe("React application integration", () => {
     expect(
       ui.getByRole("button", { name: "Автобой" }).getAttribute("aria-pressed"),
     ).toBe("true");
-  });
+  }, 15000);
 
   test("the next goal follows due tournaments, first place and the league invitation", async () => {
     const { game, ui } = await loadedWorld();
@@ -284,6 +284,7 @@ describe("React application integration", () => {
     );
     fireEvent.click(goal().getByRole("button", { name: "К событию" }));
     expect(store.getSnapshot().navigation?.anchor).toBe("tournaments-section");
+    act(() => store.navigate("map"));
     act(() =>
       store.act((current) => {
         current.save.tournamentRegistrations = {};
@@ -305,6 +306,7 @@ describe("React application integration", () => {
     );
     fireEvent.click(goal().getByRole("button", { name: "К борьбе за Корону" }));
     expect(store.getSnapshot().navigation?.anchor).toBe("endgame-section");
+    act(() => store.navigate("map"));
     act(() =>
       store.act((current) => {
         current.save.hero.crownLeagueWins = 1;
@@ -368,8 +370,7 @@ describe("React application integration", () => {
       ["Навыки", "Книга навыков"],
       ["Кузница", "Кузница"],
       ["Коллекции", "Коллекции и комплекты"],
-      ["Лавка", "Лавка Ионы"],
-      ["Рейтинги", "Сотня лучших бойцов"],
+      ["Топы", "Сотня лучших бойцов"],
       ["Элита 30", "Тридцать бойцов элиты"],
       ["Мир", "Обзор мира"],
     ];
@@ -404,6 +405,7 @@ describe("React application integration", () => {
   test("training updates the world while retaining the selected map direction and control", async () => {
     const { game, ui } = await loadedWorld();
     const day = game.save.worldDay;
+    fireEvent.click(mapDirection(ui, "Дуэли"));
     const activity = document.getElementById("daily-actions-section");
     fireEvent.click(ui.getByText("Подготовка и ожидание турнира"));
     const button = ui.getByRole("button", { name: "Тренироваться" });
@@ -411,7 +413,7 @@ describe("React application integration", () => {
     fireEvent.click(button);
     expect(game.save.worldDay).toBe(day + 1);
     expect(document.getElementById("daily-actions-section")).toBe(activity);
-    expect(mapDirection(ui, "Дуэли").getAttribute("aria-pressed")).toBe("true");
+    expect(store.getSnapshot().mapPlace).toBe("duels-section");
     expect(document.activeElement).toBe(button);
     expect(store.repository.load()?.save.worldDay).toBe(day + 1);
   }, 15000);

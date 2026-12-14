@@ -77,8 +77,7 @@ describe("world page catalog", () => {
   });
 
   it("gates legacy behind equipment-legacy without gating the shop", () => {
-    const locked = (feature: string) =>
-      feature === "contracts";
+    const locked = (feature: string) => feature === "contracts";
     const unlocked = () => true;
 
     expect(isWorldPageAvailable("legacy", locked)).toBe(false);
@@ -139,7 +138,7 @@ describe("world page markup", () => {
     expect(runtime).toContain("<GameProvider");
   });
 
-  it("renders shop only in primary navigation and legacy in equipment navigation", () => {
+  it("keeps shop on the map and legacy in equipment navigation", () => {
     store.game!.save.hero.highestArena = 4;
     store.game!.save.hero.arenaWins[3] = 1;
     store.setPage("legacy");
@@ -147,7 +146,7 @@ describe("world page markup", () => {
     const primary = ui.container.querySelector<HTMLElement>(".nav-primary")!;
     const secondary =
       ui.container.querySelector<HTMLElement>(".nav-secondary")!;
-    expect(within(primary).getByRole("button", { name: "Лавка" })).toBeTruthy();
+    expect(within(primary).queryByRole("button", { name: "Лавка" })).toBeNull();
     expect(secondary.querySelector('[data-page="shop"]')).toBeNull();
     expect(
       within(secondary)
@@ -199,7 +198,7 @@ describe("world page markup", () => {
     store.setPage("arsenal");
     const ui = show(Header);
     expect(ui.container.querySelector('[data-page="legacy"]')).toBeNull();
-    expect(ui.getByRole("button", { name: "Лавка" })).toBeTruthy();
+    expect(ui.getByRole("button", { name: "Топы" })).toBeTruthy();
   });
 
   it("orders world navigation from the current world to people, relics, contracts and history", () => {
