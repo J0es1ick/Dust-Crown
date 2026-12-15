@@ -160,11 +160,12 @@ const STATUS_TEXT: Readonly<
   },
   marked: {
     name: "Метка",
-    description: "Следующий входящий удар наносит на 18% больше урона.",
+    description:
+      "Следующий удар игнорирует 75% защиты и наносит на 18% больше урона.",
   },
   "arcane-surge": {
     name: "Астральный прилив",
-    description: "Следующая атакующая способность наносит на 30% больше урона.",
+    description: "Следующая атакующая способность наносит на 24% больше урона.",
   },
   burning: {
     name: "Горение",
@@ -250,6 +251,14 @@ export class BattleEffectPipeline {
     return { damage, detail, statusComboIds };
   }
 
+  public effectiveDefense(
+    target: Pick<EffectFighter, "statuses"> & { defense: number },
+  ): number {
+    return target.statuses.some((status) => status.id === "marked")
+      ? target.defense * 0.25
+      : target.defense;
+  }
+
   public modifyDamage(
     actor: EffectFighter,
     target: EffectFighter,
@@ -276,7 +285,7 @@ export class BattleEffectPipeline {
       detail.push("ошеломление ослабило удар");
     }
     if (isSkill && consume(actor, "arcane-surge")) {
-      result *= 1.3;
+      result *= 1.24;
       detail.push("арканный прилив усилил навык");
       if (targetBurning) {
         result *= 1.12;

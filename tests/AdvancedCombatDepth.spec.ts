@@ -132,7 +132,10 @@ describe("углублённая тактика боя", () => {
     expect(ignition.statusComboIds).toContain("arcane-ignition");
 
     pipeline.addStatus(target, "marked", 3, wizard.id);
+    const armor = { statuses: target.statuses, defense: 100 };
+    expect(pipeline.effectiveDefense(armor)).toBe(25);
     const wound = pipeline.modifyDamage(wizard, target, 100, false);
+    expect(pipeline.effectiveDefense(armor)).toBe(100);
     expect(wound.statusComboIds).toContain("exposed-wound");
     expect(wound.damage).toBeGreaterThan(100);
   });

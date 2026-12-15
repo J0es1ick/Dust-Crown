@@ -2,6 +2,18 @@ import type { SkillDefinition } from "../core/WorldTypes";
 
 export const MAX_DIRECT_DAMAGE_SHARE = 0.35;
 
+export function attackGrowth(
+  startingAttack: number,
+  completedLevels: number,
+): number {
+  const openingGap = 17 - startingAttack;
+  return (
+    completedLevels * 1.75 +
+    completedLevels ** 2 * 0.075 +
+    openingGap * Math.min(0.4, completedLevels * 0.3)
+  );
+}
+
 export function combatArmorMultiplier(defense: number): number {
   return 180 / (180 + Math.max(0, defense));
 }

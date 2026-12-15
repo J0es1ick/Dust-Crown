@@ -7,7 +7,7 @@ import {
   DUNGEONS,
   ARENAS,
 } from "../src/catalogs/WorldCatalog";
-import { createStarterItems } from "../src/factories/ItemFactory";
+import { createItem, createStarterItems } from "../src/factories/ItemFactory";
 import { DEFAULT_TACTICAL_PROFILES } from "../src/catalogs/WorldExpansionCatalog";
 import { WorldGame } from "../src/gameplay/core/WorldGame";
 import { SeededRandom } from "../src/gameplay/core/RandomSource";
@@ -15,15 +15,23 @@ import type {
   CombatantSnapshot,
   HeroClass,
   HeroProfile,
+  EquipmentItem,
+  Rarity,
 } from "../src/gameplay/core/WorldTypes";
 
-function fighter(classId: HeroClass): CombatantSnapshot {
-  const inventory = createStarterItems(classId, new SeededRandom("starter"));
+function fighter(
+  classId: HeroClass,
+  level = 1,
+  inventory: EquipmentItem[] = createStarterItems(
+    classId,
+    new SeededRandom("starter"),
+  ),
+): CombatantSnapshot {
   return combatantSnapshot({
     id: classId,
     name: classId,
     classId,
-    level: 1,
+    level,
     inventory,
     equipped: Object.fromEntries(inventory.map((item) => [item.slot, item.id])),
     traitIds: [],
@@ -39,7 +47,7 @@ function fighter(classId: HeroClass): CombatantSnapshot {
 describe("classic campaign balance regressions", () => {
   test("all six starting classes are competitive with their real starting equipment", () => {
     const classes = Object.keys(CLASS_DEFINITIONS) as HeroClass[];
-    const snapshots = classes.map(fighter);
+    const snapshots = classes.map((id) => fighter(id));
     const wins = Object.fromEntries(classes.map((c) => [c, 0]));
     for (let a = 0; a < classes.length; a++)
       for (let b = a + 1; b < classes.length; b++) {
@@ -64,6 +72,51 @@ describe("classic campaign balance regressions", () => {
       expect(share - uncertainty).toBeLessThanOrEqual(0.6);
     }
   });
+
+  test.each<[number, Rarity]>([
+    [10, "rare"],
+    [20, "epic"],
+    [30, "legendary"],
+    [40, "mythic"],
+  ])(
+    "mixed loadouts at level %i keep every class competitive",
+    (level, rarity) => {
+      const classes = Object.keys(CLASS_DEFINITIONS) as HeroClass[];
+      const runs = 100;
+      const wins = Object.fromEntries(classes.map((id) => [id, 0]));
+      for (let seed = 0; seed < runs; seed++) {
+        const group = classes.map((classId) => {
+          const randomSource = new SeededRandom(
+            `kit:${level}:${seed}:${classId}`,
+          );
+          const inventory = (
+            ["weapon", "offhand", "chest", "hands", "feet", "head"] as const
+          ).map((slot) =>
+            createItem(level, { slot, rarity, classId, randomSource }),
+          );
+          return fighter(classId, level, inventory);
+        });
+        for (let a = 0; a < classes.length; a++)
+          for (let b = a + 1; b < classes.length; b++) {
+            const pair = seed % 2 ? [group[a], group[b]] : [group[b], group[a]];
+            const winner = new BattleSession(pair[0], pair[1], {
+              recordTurns: false,
+              randomSource: new SeededRandom(
+                `battle:${level}:${seed}:${a}:${b}`,
+              ),
+            }).runToWinner();
+            wins[winner]++;
+          }
+      }
+      const battles = runs * (classes.length - 1);
+      for (const id of classes) {
+        const share = wins[id] / battles;
+        const uncertainty = 1.96 * Math.sqrt((share * (1 - share)) / battles);
+        expect(share + uncertainty).toBeGreaterThanOrEqual(0.4);
+        expect(share - uncertainty).toBeLessThanOrEqual(0.6);
+      }
+    },
+  );
 
   test("a special shot does not receive a second copy of its skill multiplier", () => {
     const gun = {

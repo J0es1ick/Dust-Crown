@@ -52,6 +52,7 @@ import {
 } from "./BattleAnalytics";
 import { chooseTacticalSkill, TacticalDecision } from "./BattleTactics";
 import {
+  attackGrowth,
   combatActionRate,
   combatArmorMultiplier,
   combatPressure,
@@ -315,7 +316,7 @@ function toRuntime(
   const completedLevels = effectiveLevel - 1;
   const levelBonus: Partial<Stats> = {
     health: completedLevels * 16 + completedLevels ** 2 * 0.27,
-    attack: completedLevels * 1.75 + completedLevels ** 2 * 0.075,
+    attack: attackGrowth(definition.startingStats.attack, completedLevels),
     defense: completedLevels * 0.85,
     speed: Math.floor((effectiveLevel - 1) / 4),
     crit: Math.floor((effectiveLevel - 1) / 6),
@@ -802,7 +803,8 @@ function attackDamage(
     (critical ? 1.45 : 1);
   actor.buff = 0;
   const armorMultiplier = combatArmorMultiplier(
-    target.defense * (1 - (classAttack.armorPenetration ?? 0)),
+    effects.effectiveDefense(target) *
+      (1 - (classAttack.armorPenetration ?? 0)),
   );
   let damage = Math.max(1, Math.round(raw * armorMultiplier));
   const defended = target.model.modifyCombatDefense(damage, {
