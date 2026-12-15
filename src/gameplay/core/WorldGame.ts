@@ -1395,11 +1395,8 @@ export class WorldGame {
     if (this.save.activeExpedition)
       throw new Error("Сначала завершите текущий поход или отступите.");
     const levelCap = this.trainingLevelCap();
-    if (this.save.hero.level >= levelCap) {
-      throw new Error(
-        `Тренировки больше не дают уровень. Сначала продвиньтесь на следующую арену; текущий предел — ${levelCap}.`,
-      );
-    }
+    if (this.save.hero.level >= levelCap)
+      throw new Error(this.trainingLimitReason());
     this.prepareDayActivity();
     const trainingBonus =
       1 +
@@ -1435,6 +1432,14 @@ export class WorldGame {
     const arena =
       ARENAS[Math.min(this.save.hero.highestArena, ARENAS.length - 1)];
     return arena.enemyLevel[1] + 1;
+  }
+
+  public trainingLimitReason(): string {
+    const suggestion =
+      this.save.hero.highestArena >= ARENAS.length - 1
+        ? "Дальше получайте опыт в боях и экспедициях."
+        : "Повысьте предел, открыв следующую арену.";
+    return `Достигнут текущий предел тренировок — ${this.trainingLevelCap()} ур. ${suggestion}`;
   }
 
   public duel(tierId = DUEL_TIERS[0].id): DailyActivityReport {

@@ -181,6 +181,9 @@ describe("постоянный RPG-мир", () => {
     expect(() => game.train()).toThrow("текущий предел");
     game.save.hero.highestArena = 1;
     expect(game.trainingLevelCap()).toBe(ARENAS[1].enemyLevel[1] + 1);
+    game.save.hero.highestArena = ARENAS.length - 1;
+    game.save.hero.level = 51;
+    expect(() => game.train()).toThrow("опыт в боях и экспедициях");
   });
 
   test("не предлагает и без штрафа отзывает контракт на недоступные тренировки", () => {

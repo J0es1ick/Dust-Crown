@@ -50,7 +50,7 @@ export function Training() {
       </div>
       <p>
         {blocked
-          ? `Достигнут предел ${cap} ур. Продвиньтесь в следующую турнирную лигу.`
+          ? game.trainingLimitReason()
           : `Безопасный опыт до ${cap} уровня без риска поражения.`}
       </p>
       <div>
