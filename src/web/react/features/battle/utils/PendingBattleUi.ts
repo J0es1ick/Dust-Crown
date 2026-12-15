@@ -163,6 +163,13 @@ export function pendingBattleActivity(
     );
   }
   if (pending.kind === "duel") {
+    const arena = ARENAS.find((a) => a.id === pending.context?.contestArenaId);
+    if (arena)
+      return {
+        ...DUEL_TIERS[0],
+        name: "Поединок за знамя",
+        place: arena.place,
+      };
     return (
       DUEL_TIERS.find((activity) => activity.id === pending.activityId) ??
       fallbackActivity(pending)

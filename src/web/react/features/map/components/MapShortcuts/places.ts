@@ -75,7 +75,7 @@ export function battlePlace(
     case "arena-tournament":
       return "tournaments-section";
     case "duel":
-      return "duels-section";
+      return active.context?.contestArenaId ? "contracts" : "duels-section";
     case "boss":
       return "bosses-section";
     case "dungeon":

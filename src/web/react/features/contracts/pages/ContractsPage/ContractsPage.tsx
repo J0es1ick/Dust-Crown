@@ -7,10 +7,14 @@ import { useGame } from "../../../../app/state/GameContext";
 import { PageHeading, Hint, css } from "../../../../shared/ui/common";
 import { FactionCards } from "../../components/FactionCards/FactionCards";
 import { ControlBoard } from "../../components/ControlBoard/ControlBoard";
+import { BannerContest } from "../../components/ControlBoard/BannerContest";
+import { useState } from "react";
+import { ARENAS } from "../../../../../../catalogs/WorldCatalog";
 
 export function ContractsPage() {
   const { game, act, notify, openDialog } = useGame();
   const active = game.save.activeContract;
+  const [showContest, setShowContest] = useState(false);
   const accept = (id: string, approach: "honor" | "profit") => {
     const contract = act((current) => current.acceptContract(id, approach));
     if (contract)
@@ -30,9 +34,16 @@ export function ContractsPage() {
     <>
       <PageHeading eyebrow="ПОРУЧЕНИЯ И РЕПУТАЦИЯ" title="Фракции и контракты">
         <p>
-          Выполняйте дополнительные цели во время обычных занятий и открывайте
-          привилегии фракций.
+          Выберите знамя и сразитесь за контроль над ареной. Контракты повышают
+          доверие фракций.
         </p>
+        <button
+          type="button"
+          className="button primary"
+          onClick={() => setShowContest(true)}
+        >
+          Поединок за знамя
+        </button>
         <button
           className="plain-button"
           onClick={() => openDialog({ kind: "tutorial", id: "world" })}
@@ -41,6 +52,12 @@ export function ContractsPage() {
         </button>
       </PageHeading>
       <LocationScene place="contracts" />
+      {showContest && (
+        <BannerContest
+          arenaId={ARENAS[game.save.hero.highestArena].id}
+          onClose={() => setShowContest(false)}
+        />
+      )}
       <section className="active-contract paper-panel" id="active-contract">
         {active ? (
           <>
