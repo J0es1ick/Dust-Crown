@@ -113,6 +113,41 @@ describe("React new chronicle", () => {
     expect(mockContext.store.replaceGame).not.toHaveBeenCalled();
   });
 
+  it("explains the missing class victories and offers a route to the shop", () => {
+    eligible();
+    const game = mockContext.game;
+    game.save.hero.temperingMarks = 3;
+    game.save.eraChallengeProgress.masteredClassIds = ["Knight"];
+    const status = game.newGamePlusStatus();
+    jest
+      .spyOn(game, "newGamePlusStatus")
+      .mockReturnValue({
+        ...status,
+        unlocked: false,
+        requirements: [
+          ...status.requirements,
+          {
+            id: "epoch-goal-many-schools",
+            label: "Множество школ (1/3)",
+            met: false,
+          },
+        ],
+      });
+    render();
+    expect(query(".class-roster .mastered").textContent).toContain("Рыцарь");
+    expect(query(".epoch-notes").textContent).toContain(
+      "Не хватает печатей: 2",
+    );
+    click(query('[data-requirement="final-arena"]'));
+    expect(query(".epoch-notes").textContent).toContain("чемпионом последней");
+    click(query('[data-requirement="epoch-goal-many-schools"]'));
+    click(query(".epoch-links button"));
+    expect(mockContext.store.navigate).toHaveBeenCalledWith(
+      "shop",
+      "shop-supplies",
+    );
+  });
+
   it("disables a legacy whose seal cost cannot be paid", () => {
     eligible();
     const status = mockContext.game.newGamePlusStatus();

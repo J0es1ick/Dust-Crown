@@ -197,8 +197,7 @@ body .react-notice-panel {
   ) {
   border-radius: var(--radius);
 }
-.new-chronicle-class .class-art,
-.class-change-controls .class-art {
+.new-chronicle-class .class-art {
   width: 44px;
   border-radius: 50%;
   margin: auto;

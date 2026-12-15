@@ -23,7 +23,10 @@ import {
   useUpdatePreferences,
 } from "../../../../app/state/GameContext";
 import { Modal, PageHeading } from "../../../../shared/ui/common";
-import { Portrait } from "../../../../shared/ui/Emblem";
+import {
+  equipmentItemsForLoadout,
+  findBestEquipmentLoadout,
+} from "../../../../../../gameplay/equipment/EquipmentLoadout";
 import { CharacterArt, EquipmentArt } from "../../components/Artwork/Artwork";
 import { HeroHistory } from "../../components/HeroHistory/HeroHistory";
 import { itemName, number, statsText } from "../../utils/model";
@@ -41,14 +44,27 @@ function sentenceCase(value: string): string {
 function ClassChangeDialog({ onClose }: { onClose: () => void }) {
   const { game, act, notify, queueLoot } = useGame();
   const hero = game.save.hero;
-  const [selected, setSelected] = useState<HeroClass>(
-    hero.classId === "Knight" ? "Archer" : "Knight",
-  );
   const classes = Object.values(CLASS_DEFINITIONS).filter(
     (definition) => definition.id !== hero.classId,
   );
+  const mastered = game.save.eraChallengeProgress.masteredClassIds;
+  const task = game
+    .newGamePlusStatus()
+    .requirements.some((r) => r.id === "epoch-goal-many-schools" && !r.met);
+  const [selected, setSelected] = useState<HeroClass>(
+    () =>
+      (task && classes.find((c) => !mastered.includes(c.id))?.id) ||
+      classes[0].id,
+  );
   const choice =
     classes.find((entry) => entry.id === selected)?.id ?? classes[0].id;
+  const preview = useMemo(() => {
+    const candidate = { ...hero, classId: choice };
+    return equipmentItemsForLoadout(
+      candidate,
+      findBestEquipmentLoadout(candidate),
+    );
+  }, [hero, choice]);
   const availability = game.classChangeAvailability();
   const change = () => {
     const previousIds = new Set(hero.inventory.map((item) => item.id));
@@ -116,13 +132,30 @@ function ClassChangeDialog({ onClose }: { onClose: () => void }) {
           {classes.map((definition) => (
             <option key={definition.id} value={definition.id}>
               {definition.name} — {sentenceCase(definition.epithet)}
+              {task && mastered.includes(definition.id) ? " · зачтено" : ""}
             </option>
           ))}
         </select>
+        <div className="class-exhibition">
+          <Courtyard place="academy" />
+          <CharacterArt
+            className="class-stand"
+            classId={choice}
+            items={preview}
+            appearance={hero.appearance}
+          />
+          <span>Из вашего инвентаря · {preview.length} из 6</span>
+        </div>
         <article>
-          <span aria-hidden="true">
-            <Portrait id={choice} />
-          </span>
+          {task && (
+            <b>
+              {mastered.includes(choice)
+                ? "Уже зачтено в «Множестве школ»"
+                : !mastered.includes(hero.classId)
+                  ? "За текущий класс ещё нет победы. Сохраните печати и выиграйте им бой."
+                  : "Победа за этот класс продвинет «Множество школ»"}
+            </b>
+          )}
           <div>
             <strong>{sentenceCase(CLASS_DEFINITIONS[choice].epithet)}</strong>
             <p>{CLASS_DEFINITIONS[choice].passive}</p>

@@ -480,7 +480,8 @@ export const ERA_OBJECTIVES: readonly EraObjectiveDefinition[] = [
   {
     id: "many-schools",
     name: "Множество школ",
-    description: "Добиться побед, используя несколько классов героя.",
+    description:
+      "Выиграйте по одному бою тремя разными классами героя за эту эпоху. Зачтётся и вольный спарринг.",
     requirements: [{ metric: "classesMastered", target: 3 }],
     optional: true,
     rewardDescription: OBJECTIVE_REWARD,

@@ -27,6 +27,7 @@ import { useGame } from "../../../app/state/GameContext";
 import { EquipmentArt } from "../../equipment/components/Artwork/Artwork";
 import { itemName, pageSlice, rarityColors } from "../../equipment/utils/model";
 import { Pagination } from "../../equipment/components/EquipmentShared/EquipmentShared";
+import { ChronicleRequirements } from "./ChronicleRequirements";
 
 const stepNames = ["Наследие", "Предмет", "Закон мира", "Подтверждение"];
 
@@ -322,7 +323,7 @@ export function NewChronicleDialog() {
     <Modal
       id="new-chronicle-layer"
       className="new-chronicle-layer"
-      title="Начать новую летопись"
+      title={status.unlocked ? "Начать новую летопись" : "Условия перехода"}
       eyebrow="ЗАВЕРШЕНИЕ ЭПОХИ"
       onClose={closeDialog}
       dismissible={!busy}
@@ -332,10 +333,10 @@ export function NewChronicleDialog() {
             id="new-chronicle-back"
             type="button"
             className="button"
-            disabled={step === 0 || busy}
-            onClick={() => move(-1)}
+            disabled={(status.unlocked && step === 0) || busy}
+            onClick={() => (status.unlocked ? move(-1) : closeDialog())}
           >
-            Назад
+            {status.unlocked ? "Назад" : "Вернуться"}
           </button>
           {step < 3 ? (
             <button
@@ -345,7 +346,7 @@ export function NewChronicleDialog() {
               disabled={!canContinue}
               onClick={() => move(1)}
             >
-              Продолжить
+              {status.unlocked ? "Продолжить" : "Эпоха ещё не завершена"}
             </button>
           ) : (
             <button
@@ -363,42 +364,37 @@ export function NewChronicleDialog() {
         </div>
       }
     >
-      <p id="new-chronicle-progress" role="status">
-        Шаг {step + 1} из 4
-      </p>
-      <ol className="new-chronicle-steps" id="new-chronicle-steps">
-        {stepNames.map((label, index) => (
-          <li
-            key={label}
-            className={
-              index === step ? "active" : index < step ? "complete" : ""
-            }
-            aria-current={index === step ? "step" : undefined}
-          >
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            <b>{label}</b>
-          </li>
-        ))}
-      </ol>
+      {status.unlocked && (
+        <>
+          <p id="new-chronicle-progress" role="status">
+            Шаг {step + 1} из 4
+          </p>
+          <ol className="new-chronicle-steps" id="new-chronicle-steps">
+            {stepNames.map((label, index) => (
+              <li
+                key={label}
+                className={
+                  index === step ? "active" : index < step ? "complete" : ""
+                }
+                aria-current={index === step ? "step" : undefined}
+              >
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <b>{label}</b>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
       <div ref={stage} id="new-chronicle-stage" className="new-chronicle-stage">
         {!status.unlocked ? (
           <>
             <StageHeading
-              eyebrow="ЭПОХА ЕЩЁ НЕ ЗАВЕРШЕНА"
+              eyebrow={`ЭПОХА ${game.save.legacy.cycle} · ${status.requirements.filter((r) => r.met).length} ИЗ ${status.requirements.length}`}
               title="Сначала выполните условия"
             >
-              {status.reason}
+              Наведите на условие или нажмите на него, чтобы узнать подробности.
             </StageHeading>
-            <ul className="chronicle-requirements">
-              {status.requirements.map((requirement) => (
-                <li
-                  key={requirement.id}
-                  className={`chronicle-requirement ${requirement.met ? "complete" : "locked"}`}
-                >
-                  {requirement.label}
-                </li>
-              ))}
-            </ul>
+            <ChronicleRequirements requirements={status.requirements} />
             <EraChallengeSummary />
           </>
         ) : (

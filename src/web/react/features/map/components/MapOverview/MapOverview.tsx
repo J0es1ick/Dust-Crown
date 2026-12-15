@@ -113,14 +113,26 @@ export function KingdomMap() {
 
   if (finalArenaWon) {
     destination = "endgame-section";
+    const remaining = epoch.requirements.find((entry) => !entry.met);
+    const trial = remaining?.id.startsWith("epoch-goal-");
     title = epoch.unlocked
       ? "Эпоха готова к завершению"
-      : "Путь к вершине элиты";
-    detail = epoch.reason;
-    action = epoch.unlocked ? "Завершение эпохи" : "К борьбе за Корону";
-    onAction = epoch.unlocked
-      ? () => openDialog({ kind: "new-chronicle" })
-      : () => navigate("map", "endgame-section");
+      : trial
+        ? "Испытание эпохи"
+        : "Путь к вершине элиты";
+    detail =
+      remaining?.id === "epoch-goal-many-schools"
+        ? `Победы разными классами · ${game.save.eraChallengeProgress.masteredClassIds.length} из 3`
+        : epoch.reason;
+    action = epoch.unlocked
+      ? "Завершение эпохи"
+      : trial
+        ? "Как выполнить"
+        : "К борьбе за Корону";
+    onAction =
+      epoch.unlocked || trial
+        ? () => openDialog({ kind: "new-chronicle" })
+        : () => navigate("map", "endgame-section");
   }
   if (
     !game.isFeatureUnlocked("crown-league") &&
