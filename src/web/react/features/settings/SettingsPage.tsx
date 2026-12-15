@@ -3,6 +3,7 @@ import {
   useGame,
   useGameStore,
   useUiPreferences,
+  useUpdatePreferences,
 } from "../../app/state/GameContext";
 import type { UiPreferences } from "../../app/state/UiPreferences";
 import { SaveActions } from "./SaveActions";
@@ -61,20 +62,8 @@ function Toggle({
 }
 
 export function InterfaceSettings() {
-  const store = useGameStore();
   const preferences = useUiPreferences();
-  const update = (patch: Partial<UiPreferences>) => {
-    try {
-      store.preferences.update(patch);
-    } catch {
-      store.fail(
-        new Error(
-          "Настройка действует в этой вкладке, но браузер не разрешил сохранить её для следующего запуска.",
-        ),
-        "Настройка не сохранена",
-      );
-    }
-  };
+  const update = useUpdatePreferences();
   return (
     <>
       <section
@@ -140,6 +129,8 @@ export function InterfaceSettings() {
 
 function HeroSettings() {
   const { game, act } = useGame();
+  const preferences = useUiPreferences();
+  const update = useUpdatePreferences();
   const hero = game.save.hero;
   const inBattle = Boolean(game.currentPendingBattle());
   return (
@@ -148,6 +139,12 @@ function HeroSettings() {
       aria-labelledby="automation-settings-heading"
     >
       <h2 id="automation-settings-heading">Управление героем</h2>
+      <Toggle
+        title="Скрыть шлем"
+        description="Показывать причёску героя даже в бою. Шлем остаётся надетым и сохраняет все бонусы."
+        checked={preferences.hideHelmet}
+        onChange={(hideHelmet) => update({ hideHelmet })}
+      />
       <Setting
         title="Ведение боя"
         description="Автобой выбирает приёмы по вашей тактике. При ручном управлении каждый ход героя ждёт вашего решения."
@@ -229,8 +226,9 @@ export function SettingsPage() {
     <div className="settings-page">
       <PageHeading eyebrow="ПЫЛЬ И КОРОНА" title="Настройки">
         <p>
-          Изменения применяются сразу. Тема и темп боя сохраняются в браузере,
-          настройки героя — в летописи.
+          Изменения применяются сразу. Оформление, видимость шлема, звук и темп
+          боя сохраняются в браузере. Правила управления героем сохраняются в
+          летописи.
         </p>
       </PageHeading>
       <div className="settings-content paper-panel">

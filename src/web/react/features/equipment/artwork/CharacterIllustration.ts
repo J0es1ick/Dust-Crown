@@ -1390,6 +1390,30 @@ export function carried(
   };
 }
 
+export function floatingGear(
+  slot: "weapon" | "offhand",
+  id: HeroClass,
+  state: DollEquipmentState,
+  small = false,
+) {
+  const owner = state.visualClassId ?? id;
+  const {
+    art,
+    frame: [x, y, width, height],
+  } = carried(slot, owner, state);
+  const flip =
+    owner === "Gunsmith" || (owner === "Archer" && slot === "weapon");
+  const scale = small
+    ? Math.min(0.42, 5.5 / width, 29 / height)
+    : Math.min(1, 18 / width, 64 / height);
+  const cx = (small ? 5.75 : 5) - (width * scale) / 2;
+  const prop = `<g class="floating-gear"><g transform="translate(${cx} ${small ? 19 : 33}) scale(${flip ? -scale : scale} ${scale}) translate(${-x - width / 2} ${-y - height / 2})">${art}</g></g>`;
+  if (slot === "weapon") return prop;
+  return small
+    ? mirror(prop)
+    : `<g transform="translate(64 0) scale(-1 1)">${prop}</g>`;
+}
+
 function itemArtwork(
   slot: EquipmentSlot,
   state: DollEquipmentState,
@@ -1437,12 +1461,7 @@ function itemArtwork(
       break;
     }
     default:
-      const other = slot === "offhand";
-      const part = carried(slot, classId, state);
-      const rear = other && classId === "Archer";
-      const flip = classId === "Gunsmith" || (classId === "Archer" && !other);
-      const art = `<g transform="translate(${rear ? 10 : 9} ${rear ? 17 : 23}) scale(${flip ? -0.43 : 0.43} .43)">${part.art}</g>`;
-      return other ? mirror(art) : art;
+      return floatingGear(slot, classId, state, true);
   }
   if (slot === "hands" || slot === "feet") {
     const foot = slot === "feet";
@@ -1525,13 +1544,11 @@ export function sprite(
   id: HeroClass,
   slots: DollSlots,
   appearance: HeroAppearance = { hairStyle: 0, faceStyle: 0 },
-  portrait = false,
 ) {
   const chest = slots.chest;
   const cover =
     slots.head &&
     ["helmet", "hood", "mask", "hat"].includes(profileFor(slots.head).head);
-  const rear = (slots.offhand?.visualClassId ?? id) === "Archer";
   const [dark, main, light, gold] = looks[id];
   const upper =
     box(13, 17, 10, 9, main) +
@@ -1554,13 +1571,12 @@ export function sprite(
     mirror(foot) +
     "</g>";
   const part = (slot: EquipmentSlot) => slotGroup(slot, slots, id);
-  return `<svg class="character-illustration hair-style-${appearance.hairStyle} face-style-${appearance.faceStyle}${slots.chest ? " has-chest" : ""}${slots.hands ? " has-hands" : ""}" viewBox="${portrait ? "6 0 24 24" : "0 0 36 36"}" shape-rendering="crispEdges" ${portrait ? 'aria-hidden="true"' : 'role="img" aria-label="Персонаж и надетое снаряжение"'} style="${baseStyle(id, appearance)}">
- ${portrait ? "" : box(10, 33, 16, 2, "#22253b38")}
- ${rear ? part("offhand") : ""}
+  return `<svg class="character-illustration hair-style-${appearance.hairStyle} face-style-${appearance.faceStyle}${slots.chest ? " has-chest" : ""}${slots.hands ? " has-hands" : ""}" viewBox="0 0 36 36" shape-rendering="crispEdges" role="img" aria-label="Персонаж и надетое снаряжение" style="${baseStyle(id, appearance)}">
+ ${box(10, 33, 16, 2, "#22253b38")}
  ${chest ? `<g style="${itemStyle(chest)}">${chestBack(profileFor(chest), rarityTier[chest.rarity])}</g>` : ""}
  <g class="sprite-legs">${feet}${part("feet")}</g>
  <g class="sprite-upper">${upper}${part("chest")}${part("hands")}${face(id, appearance, Boolean(cover))}${part("head")}
- <g class="sprite-held">${part("weapon")}${rear ? "" : part("offhand")}</g></g></svg>`;
+ </g>${part("weapon")}${part("offhand")}</svg>`;
 }
 export function renderCharacterIllustration(
   container: HTMLElement,
@@ -1614,14 +1630,6 @@ export function classOutfit(
     } as HeroAppearance,
   };
 }
-export function classSprite(
-  id: HeroClass,
-  portrait = false,
-  hairStyle?: HeroAppearance["hairStyle"],
-) {
-  const { slots, appearance } = classOutfit(id, hairStyle);
-  return sprite(id, slots, appearance, portrait);
-}
 const iconFrames = {
   head: "6 -1 24 21",
   chest: "6 13 24 19",
@@ -1642,7 +1650,7 @@ export function equipmentIconMarkup(
   };
   if (slot === "weapon" || slot === "offhand") {
     const { art, frame } = carried(slot, id, item);
-    return `<svg class="equipment-illustration" viewBox="${frame}" shape-rendering="crispEdges" aria-hidden="true" style="${itemStyle(item)}">${art}</svg>`;
+    return `<svg class="equipment-illustration" viewBox="${frame.join(" ")}" shape-rendering="crispEdges" aria-hidden="true" style="${itemStyle(item)}">${art}</svg>`;
   }
   const back =
     slot === "chest"

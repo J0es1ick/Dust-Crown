@@ -736,6 +736,10 @@ test("battle preparation, pause and reload preserve the fight until the player c
   ).toHaveCount(2);
   await expect(battle.locator(".arena-scene .hero-figure")).toHaveCount(2);
   await expect(battle.locator(".arena-scene .forearm")).toHaveCount(4);
+  await expect(battle.locator(".arena-scene .floating-gear")).toHaveCount(0);
+  await expect(
+    battle.locator(".arena-side.left .hand-prop").first(),
+  ).toBeVisible();
   expect(before!.width).toBeCloseTo(page.viewportSize()!.width, 0);
   expect(before!.height).toBeCloseTo(page.viewportSize()!.height, 0);
   await expect(battle.locator("#battle-skills")).toBeInViewport();
@@ -1009,7 +1013,13 @@ test("places open from the map, appearance persists across visits", async ({
   await checkMap(page);
   await page.setViewportSize(original);
   await page.goto("./#/hero");
+  await page.getByLabel("Скрыть шлем").check();
   await page.reload();
+  await expect(page.getByLabel("Скрыть шлем")).toBeChecked();
+  await expect(
+    page.locator("#paper-doll .floating-gear").first(),
+  ).toBeVisible();
+  await expect(page.locator("#paper-doll .hand-prop")).toHaveCount(0);
   for (const [name, value] of [
     ["Причёска", "3"],
     ["Борода", "4"],
@@ -1037,6 +1047,10 @@ test("places open from the map, appearance persists across visits", async ({
     await points.nth(i).click();
     await expect(page.locator(".location-scene")).toBeVisible();
     await noOverflow(page);
+    await expect(page.locator(".place-company .hero-figure")).toHaveCount(
+      await page.locator(".place-visitor").count(),
+    );
+    await expect(page.locator(".place-company .hand-prop")).toHaveCount(0);
     const visitor = page.locator("button.place-visitor:not(.place-me)").first();
     if (await visitor.isVisible()) {
       await visitor.click();

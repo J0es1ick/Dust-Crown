@@ -320,7 +320,7 @@
   bottom: 2%;
   display: flex;
   justify-content: center;
-  gap: min(5cqw, 12cqh);
+  gap: min(1.2cqw, 3cqh);
   align-items: end;
 }
 .place-visitor,
@@ -328,7 +328,8 @@
   display: grid;
   place-items: center;
   gap: 3px;
-  width: min(22cqw, 57cqh);
+  grid-template-columns: minmax(0, 1fr);
+  width: min(23.6cqw, 75cqh);
   background: none;
   border: 0;
   box-shadow: none;
@@ -342,14 +343,13 @@
 }
 .place-stage .place-visitor .place-sprite {
   width: 100%;
-  aspect-ratio: 64/70;
+  aspect-ratio: 94/74;
   min-width: 0;
   pointer-events: none;
 }
-.place-visitor .place-sprite img {
-  display: block;
-  width: 100%;
-  height: auto;
+.place-visitor:nth-child(even) .sprite-upper,
+.place-visitor:nth-child(even) .sprite-eyes {
+  animation-delay: -1.8s;
 }
 .place-visitor > span {
   display: block;

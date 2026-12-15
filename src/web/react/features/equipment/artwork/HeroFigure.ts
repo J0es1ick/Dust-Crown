@@ -14,6 +14,7 @@ import {
   looks,
   profileFor,
   carried,
+  floatingGear,
   rarityTier,
   type DollSlots,
   type VisualProfile,
@@ -523,7 +524,12 @@ function jacket(p: VisualProfile, tier: number) {
 }
 const joint = (name: string, art: string) => `<g class="${name}">${art}</g>`;
 
-function arm(slots: DollSlots, id: HeroClass, secondary: boolean) {
+function arm(
+  slots: DollSlots,
+  id: HeroClass,
+  secondary: boolean,
+  armed: boolean,
+) {
   const { chest, hands } = slots;
   const sleeve = tile(15, 21, [
     ".....ddddd",
@@ -569,7 +575,7 @@ function arm(slots: DollSlots, id: HeroClass, secondary: boolean) {
   const state = slots[slot];
   const owner = state?.visualClassId ?? id;
   let held = "";
-  if (state && !(owner === "Archer" && secondary)) {
+  if (armed && state && !(owner === "Archer" && secondary)) {
     const { art } = carried(slot, owner, state);
     const facing =
       owner === "Gunsmith" || (owner === "Archer" && !secondary)
@@ -619,21 +625,59 @@ function arm(slots: DollSlots, id: HeroClass, secondary: boolean) {
   );
 }
 
+type FigureView = "preview" | "portrait" | "arena";
+
 export function heroFigure(
   id: HeroClass,
   slots: DollSlots,
   appearance: HeroAppearance,
+  view: FigureView = "preview",
 ) {
+  const armed = view === "arena";
   const [dark, main, light, gold] = looks[id];
   const { chest, hands, feet, head: helm, offhand } = slots;
   const covered =
     helm && ["helmet", "hood", "mask", "hat"].includes(profileFor(helm).head);
+  const face = joint(
+    "fighter-head",
+    head(id, appearance, Boolean(covered)) +
+      (helm
+        ? dressed(
+            "head",
+            helm,
+            move(
+              headFront(profileFor(helm), rarityTier[helm.rarity]) +
+                engraving("head", helm),
+              14,
+              1,
+            ),
+          )
+        : ""),
+  );
+  const frame =
+    view === "portrait" ? "23 2 28 28" : armed ? "0 0 74 74" : "-10 0 94 74";
+  const style =
+    baseStyle(id, appearance) +
+    `;--item-dark:${dark};--item-primary:${main};--item-secondary:${light};--item-accent:${gold}`;
+  const opening =
+    `<svg class="character-illustration hero-figure" viewBox="${frame}" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Герой в выбранном снаряжении" shape-rendering="crispEdges" style="${style}">` +
+    '<g transform="translate(5 3)">';
+  if (view === "portrait") {
+    const shoulders = chest
+      ? dressed(
+          "chest",
+          chest,
+          jacket(profileFor(chest), rarityTier[chest.rarity]),
+        )
+      : undercoat();
+    return opening + shoulders + face + "</g></svg>";
+  }
   const cloak = chest
     ? `<g style="${itemStyle(chest)}" data-slot="chest">${tails(profileFor(chest), rarityTier[chest.rarity])}</g>`
     : "";
   const archer = (offhand?.visualClassId ?? id) === "Archer";
   const quiver =
-    archer && offhand
+    armed && archer && offhand
       ? dressed(
           "offhand",
           offhand,
@@ -662,29 +706,15 @@ export function heroFigure(
           engraving("chest", chest, 14, 5),
       )
     : undercoat();
-  const face = joint(
-    "fighter-head",
-    head(id, appearance, Boolean(covered)) +
-      (helm
-        ? dressed(
-            "head",
-            helm,
-            move(
-              headFront(profileFor(helm), rarityTier[helm.rarity]) +
-                engraving("head", helm),
-              14,
-              1,
-            ),
-          )
-        : ""),
-  );
-  const arms = arm(slots, id, true) + arm(slots, id, false);
-  const style =
-    baseStyle(id, appearance) +
-    `;--item-dark:${dark};--item-primary:${main};--item-secondary:${light};--item-accent:${gold}`;
+  const arms = arm(slots, id, true, armed) + arm(slots, id, false, armed);
+  const display = (slot: "weapon" | "offhand") => {
+    const item = slots[slot];
+    return item && view === "preview"
+      ? dressed(slot, item, floatingGear(slot, id, item))
+      : "";
+  };
   return (
-    `<svg class="character-illustration hero-figure" viewBox="0 0 74 74" role="img" aria-label="Герой в выбранном снаряжении" shape-rendering="crispEdges" style="${style}">` +
-    '<g transform="translate(5 3)">' +
+    opening +
     box(12, 66, 40, 2, "#29233440") +
     box(16, 65, 32, 1, "#29233430") +
     joint(
@@ -696,6 +726,8 @@ export function heroFigure(
           quiver + suit + face + (hands ? dressed("hands", hands, arms) : arms),
         ),
     ) +
+    display("weapon") +
+    display("offhand") +
     "</g></svg>"
   );
 }
@@ -704,7 +736,8 @@ export function classFigure(
   id: HeroClass,
   hair?: HeroAppearance["hairStyle"],
   custom?: HeroAppearance,
+  view: FigureView = "preview",
 ) {
   const { slots, appearance } = classOutfit(id, hair);
-  return heroFigure(id, slots, custom ?? appearance);
+  return heroFigure(id, slots, custom ?? appearance, view);
 }

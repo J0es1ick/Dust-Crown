@@ -36,7 +36,7 @@ export function HeroSummaryCard() {
         >
           <CharacterArt
             className="class-art"
-            portrait
+            view="portrait"
             classId={hero.classId}
             appearance={hero.appearance}
             items={equipmentIndex(hero).equipped}

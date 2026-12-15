@@ -90,7 +90,7 @@ export function ArenaScene({
               <div className="arena-motion">
                 <div className="arena-model">
                   {(side === "left" ? actor : opponent) ?? (
-                    <Portrait id={id} full />
+                    <Portrait id={id} full arena />
                   )}
                 </div>
                 {kind === "strike" &&

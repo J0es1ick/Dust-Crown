@@ -14,12 +14,14 @@ describe("interface preferences", () => {
       UI_PREFERENCES_KEY,
       JSON.stringify({
         theme: "neon",
+        hideHelmet: "true",
         autoStartBattle: "true",
         battleSpeed: -1,
       }),
     );
     expect(readUiPreferences(storage)).toEqual({
       theme: "light",
+      hideHelmet: false,
       soundMuted: true,
       autoStartBattle: false,
       battleSpeed: 450,
@@ -36,6 +38,7 @@ describe("interface preferences", () => {
     const second = new UiPreferencesStore(storage);
     first.update({
       theme: "dark",
+      hideHelmet: true,
       autoStartBattle: true,
       battleSpeed: 160,
       reducedMotion: true,

@@ -8,6 +8,31 @@
   box-sizing: border-box;
   min-width: 0;
 }
+.helmet-toggle {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  color: #fff3da;
+  background: #192338f7;
+  border: 1px solid #e1be7a;
+  box-shadow: var(--hud-shadow);
+  font: 17px/1 var(--pixel);
+  cursor: pointer;
+}
+.helmet-toggle input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #e1be7a;
+  cursor: pointer;
+}
 .worn-designs {
   display: grid;
   gap: 8px;

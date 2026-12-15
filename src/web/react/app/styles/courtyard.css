@@ -62,10 +62,6 @@
   object-fit: contain;
   object-position: center bottom;
 }
-.class-art:not(.full-body) > img {
-  transform-origin: 50% 32%;
-  transform: scale(1.2);
-}
 .map-fighter {
   translate: -50% 0;
 }
@@ -359,8 +355,9 @@
 }
 .character-showcase .paper-doll {
   position: absolute;
-  width: min(96%, 365px);
-  aspect-ratio: 64/70;
+  width: min(98%, 465px);
+  aspect-ratio: 94 / 74;
+  max-height: calc(94% - 60px);
   height: auto;
   left: 50%;
   bottom: 6%;
@@ -449,8 +446,7 @@
     gap: 12px;
   }
   .title-scene .yard-party .class-art {
-    width: min(19vw, 32cqh);
-    margin-inline: -1.4vw;
+    width: min(16vw, 32cqh);
   }
   .react-basic-shell .basic-header {
     display: grid;
@@ -462,9 +458,6 @@
   #page-hero .character-showcase {
     min-height: 340px;
   }
-  .character-showcase .paper-doll {
-    width: min(276px, 88%);
-  }
   .creation-paper .class-copy {
     font-size: 12px;
     padding-bottom: 5px;
@@ -472,8 +465,7 @@
 }
 @media (max-width: 620px) {
   .title-scene .yard-party .class-art {
-    width: 26vw;
-    margin-inline: -1.2vw;
+    width: 24vw;
   }
   .title-scene .yard-party > .class-art:nth-child(n + 5) {
     display: none;
@@ -556,6 +548,21 @@
   .paper-doll
   [data-slot="offhand"] {
   filter: brightness(1.3) drop-shadow(0 0 1px #fff3bb);
+}
+
+.hero-figure .floating-gear {
+  animation: gear-hover 3.2s ease-in-out infinite alternate;
+}
+.hero-figure [data-slot="offhand"] .floating-gear {
+  animation-delay: -1.6s;
+}
+@keyframes gear-hover {
+  from {
+    transform: translateY(1px);
+  }
+  to {
+    transform: translateY(-1px);
+  }
 }
 
 .hero-figure .coat-tail,

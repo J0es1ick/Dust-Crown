@@ -17,7 +17,11 @@ import type {
   EquipmentSlot,
   HeroClass,
 } from "../../../../../../gameplay/core/WorldTypes";
-import { useGame } from "../../../../app/state/GameContext";
+import {
+  useGame,
+  useUiPreferences,
+  useUpdatePreferences,
+} from "../../../../app/state/GameContext";
 import { Modal, PageHeading } from "../../../../shared/ui/common";
 import { Portrait } from "../../../../shared/ui/Emblem";
 import { CharacterArt, EquipmentArt } from "../../components/Artwork/Artwork";
@@ -139,7 +143,7 @@ function HeroClassSummary({ onChange }: { onChange: () => void }) {
     <section className="hero-class-summary paper-panel" id="class-change-panel">
       <div className="hero-class-emblem" aria-hidden="true">
         <CharacterArt
-          portrait
+          view="portrait"
           className="class-art"
           classId={hero.classId}
           items={equipped}
@@ -174,6 +178,8 @@ function HeroClassSummary({ onChange }: { onChange: () => void }) {
 }
 
 export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
+  const { hideHelmet } = useUiPreferences();
+  const update = useUpdatePreferences();
   const { game, revision, act, openDialog } = useGame();
   const { hero, equipped, byId } = useEquipment();
   const snapshot = useMemo(() => combatantSnapshot(hero), [game, revision]);
@@ -215,6 +221,16 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
           <div className="hero-visual-layout">
             <section className="character-showcase">
               <Courtyard place="woods" />
+              <label className="helmet-toggle">
+                <input
+                  type="checkbox"
+                  checked={hideHelmet}
+                  onChange={(event) =>
+                    update({ hideHelmet: event.target.checked })
+                  }
+                />
+                Скрыть шлем
+              </label>
 
               <CharacterArt
                 id="paper-doll"

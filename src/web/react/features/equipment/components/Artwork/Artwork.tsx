@@ -1,5 +1,6 @@
 import { heroFigure } from "../../artwork/HeroFigure";
-import { useMemo } from "react";
+import { useMemo, type ComponentProps } from "react";
+import { useUiPreferences } from "../../../../app/state/GameContext";
 import {
   equipmentIconMarkup,
   fighterAppearance,
@@ -72,14 +73,12 @@ export function EquipmentArt({
   );
 }
 
-export function CharacterArt({
+function CharacterModel({
   classId,
   items,
   appearance,
   className = "paper-doll",
-  portrait = false,
-  miniature = false,
-  compact = false,
+  view = "preview",
   id,
 }: {
   classId: HeroClass;
@@ -87,24 +86,36 @@ export function CharacterArt({
   appearance: HeroAppearance;
   className?: string;
   id?: string;
-  portrait?: boolean;
-  miniature?: boolean;
-  compact?: boolean;
+  view?: "preview" | "portrait" | "map" | "arena";
 }) {
+  const portrait = view === "portrait";
   const slots = Object.fromEntries(
-    items.map((item) => [item.slot, dollState(item, classId)]),
+    items
+      .filter(
+        (item) => !portrait || item.slot === "head" || item.slot === "chest",
+      )
+      .map((item) => [item.slot, dollState(item, classId)]),
   );
   const signature = JSON.stringify(slots);
   const art = useMemo(() => {
     const markup =
-      portrait || miniature
-        ? sprite(classId, slots, appearance, portrait)
-        : heroFigure(classId, slots, appearance);
-    return portrait || compact
-      ? { children: <img alt="" draggable={false} src={spriteImage(markup)} /> }
+      view === "map"
+        ? sprite(classId, slots, appearance)
+        : heroFigure(classId, slots, appearance, view);
+    return view === "portrait" || view === "map"
+      ? {
+          children: (
+            <img
+              alt=""
+              decoding="async"
+              draggable={false}
+              src={spriteImage(markup)}
+            />
+          ),
+        }
       : { dangerouslySetInnerHTML: { __html: markup } };
   }, [
-    compact,
+    view,
     classId,
     signature,
     appearance.hairStyle,
@@ -112,18 +123,30 @@ export function CharacterArt({
     appearance.hairColor,
     appearance.beardStyle,
     appearance.eyeColor,
-    portrait,
-    miniature,
   ]);
   const Tag = portrait ? "span" : "div";
   return (
     <Tag
-      aria-hidden={portrait || compact || undefined}
+      aria-hidden={portrait || view === "map" || undefined}
       id={id}
       className={className}
       data-class={classId}
       data-portrait={portrait ? classId : undefined}
       {...art}
+    />
+  );
+}
+
+export function CharacterArt(props: ComponentProps<typeof CharacterModel>) {
+  const { hideHelmet } = useUiPreferences();
+  return (
+    <CharacterModel
+      {...props}
+      items={
+        hideHelmet
+          ? props.items.filter((item) => item.slot !== "head")
+          : props.items
+      }
     />
   );
 }
@@ -139,6 +162,7 @@ export function FighterArt({
     "appearance" in fighter
       ? fighter.appearance
       : fighterAppearance(fighter.id);
+  const Model = fighter.id === "hero" ? CharacterArt : CharacterModel;
   const classes = {
     portrait: "class-art",
     arena: "class-art full-body",
@@ -146,14 +170,12 @@ export function FighterArt({
     visitor: "place-sprite",
   };
   return (
-    <CharacterArt
+    <Model
       className={classes[view]}
       classId={fighter.classId}
       appearance={appearance}
       items={equipmentIndex(fighter).equipped}
-      portrait={view === "portrait"}
-      miniature={view === "visitor"}
-      compact={view === "visitor"}
+      view={view === "visitor" || view === "dossier" ? "preview" : view}
     />
   );
 }

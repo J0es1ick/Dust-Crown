@@ -58,10 +58,7 @@ export function AppearanceEditor({
   classId: HeroClass;
   onChange: (next: HeroAppearance) => void;
 }) {
-  const portrait = heroFigure(classId, {}, appearance).replace(
-    'viewBox="0 0 64 70"',
-    'viewBox="20 0 24 24"',
-  );
+  const portrait = heroFigure(classId, {}, appearance, "portrait");
   const [, , , , hair] = looks[classId];
   return (
     <div className="look-editor">

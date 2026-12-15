@@ -124,6 +124,8 @@ describe("interactive React battle screens", () => {
       name: "Rival Helm",
       setId: "argent",
     };
+    game.save.hero.inventory.push({ ...helm, name: "Hero Helm" });
+    game.save.hero.equipped.head = helm.id;
     enemy.equipment = [chest, other, helm];
     enemy.equipped = { chest: chest.id, head: helm.id };
     const store = storeFor(game);
@@ -137,6 +139,17 @@ describe("interactive React battle screens", () => {
       (el) => el.textContent,
     );
     expect(titles).toEqual([chest.name, helm.name]);
+    const head = (side: string) =>
+      document.querySelector(`.arena-side.${side} [data-slot="head"] title`)
+        ?.textContent;
+    expect(head("left")).toBe("Hero Helm");
+    const save = JSON.stringify(game.save);
+    act(() => store.preferences.update({ hideHelmet: true }));
+    expect(head("left")).toBeUndefined();
+    expect(head("right")).toBe(helm.name);
+    expect(JSON.stringify(game.save)).toBe(save);
+    act(() => store.preferences.update({ hideHelmet: false }));
+    expect(head("left")).toBe("Hero Helm");
     view.unmount();
     const portrait = render(<FighterArt fighter={enemy} />);
     const image = () =>

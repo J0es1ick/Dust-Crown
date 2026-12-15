@@ -21,6 +21,7 @@ jest.mock(
 );
 jest.mock("../src/web/react/app/state/GameContext", () => ({
   useGame: () => mockContext,
+  useUiPreferences: () => ({ hideHelmet: false }),
 }));
 
 const { JSDOM } = require("jsdom");

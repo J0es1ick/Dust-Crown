@@ -9,7 +9,11 @@ import {
 } from "react";
 import { GameStore } from "./GameStore";
 import type { AppSnapshot } from "./GameStore";
-import { applyAppearance, UI_PREFERENCES_KEY } from "./UiPreferences";
+import {
+  applyAppearance,
+  UI_PREFERENCES_KEY,
+  type UiPreferences,
+} from "./UiPreferences";
 import { gameAudio } from "../audio/GameAudio";
 export type {
   GameDialog,
@@ -55,6 +59,22 @@ export function useUiPreferences() {
     store.preferences.getSnapshot,
     store.preferences.getSnapshot,
   );
+}
+
+export function useUpdatePreferences() {
+  const store = useGameStore();
+  return (patch: Partial<UiPreferences>) => {
+    try {
+      store.preferences.update(patch);
+    } catch {
+      store.fail(
+        new Error(
+          "Настройка действует в этой вкладке, но браузер не разрешил сохранить её для следующего запуска.",
+        ),
+        "Настройка не сохранена",
+      );
+    }
+  };
 }
 
 export function useGameStore(): GameStore {

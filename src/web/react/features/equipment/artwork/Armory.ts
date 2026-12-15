@@ -2,7 +2,11 @@ import type { HeroClass } from "../../../../../gameplay/core/WorldTypes";
 import type { VisualProfile } from "./CharacterIllustration";
 import { box, sigils, tile } from "./Pixels";
 
-type Piece = { art: string; frame: string; mark: [number, number] };
+type Piece = {
+  art: string;
+  frame: [number, number, number, number];
+  mark: [number, number];
+};
 const rows = (n: number, draw: (i: number) => string) =>
   Array.from({ length: n }, (_, i) => draw(i));
 
@@ -94,7 +98,7 @@ function blade(p: VisualProfile, tier: number, short: boolean): Piece {
             ),
           )
         : fuller),
-    frame: `-8 ${-length - 6} 17 ${length + 15}`,
+    frame: [-8, -length - 6, 17, length + 15],
     mark: [-1, -10],
   };
 }
@@ -185,7 +189,7 @@ function shield(p: VisualProfile, tier: number): Piece {
   );
   return {
     art: tile(-r, top, face, "shield") + heraldry + crest + boss + wings,
-    frame: `${-r - 2} ${top - 4} ${2 * r + 5} ${h + 5}`,
+    frame: [-r - 2, top - 4, 2 * r + 5, h + 5],
     mark: [-1, -2],
   };
 }
@@ -292,7 +296,7 @@ function pistol(p: VisualProfile, tier: number): Piece {
           ])
         : "") +
       "</g>",
-    frame: `-7 -13 ${size + 10} 19`,
+    frame: [-7, -13, size + 10, 19],
     mark: [0, -7],
   };
 }
@@ -357,7 +361,7 @@ function bow(p: VisualProfile, tier: number): Piece {
       tile(-draw, -radius, wood, "bow-limb") +
       fins +
       ends,
-    frame: `${-draw - 2} ${-radius - 2} ${draw + 8} ${2 * radius + 5}`,
+    frame: [-draw - 2, -radius - 2, draw + 8, 2 * radius + 5],
     mark: [0, -2],
   };
 }
@@ -449,7 +453,7 @@ function staff(p: VisualProfile, tier: number, arcane: boolean): Piece {
         rows(2 + tier, (i) => (i % 2 ? ".lmd." : "ggggg")),
       ) +
       (tier > 1 ? tile(-2, 5, ["ggrgg", ".lml.", "ggggg"]) : ""),
-    frame: `-7 ${-span - top.length} 15 ${span * 2 + top.length + 1}`,
+    frame: [-7, -span - top.length, 15, span * 2 + top.length + 1],
     mark: [-1, -span],
   };
 }
@@ -500,7 +504,7 @@ export function armament(
             1,
             "g",
           ),
-        frame: "-6 -15 12 23",
+        frame: [-6, -15, 12, 23],
         mark: [-2, -3],
       };
     }
@@ -543,7 +547,7 @@ export function armament(
           tile(-2, -1, sigils[p.motif]) +
           gem +
           (tier % 2 ? tile(-2, -r - 2, ["..w..", ".grg.", "ggggg"]) : ""),
-        frame: `${-r - 1} ${-r - 3} ${2 * r + 3} ${2 * r + 7}`,
+        frame: [-r - 1, -r - 3, 2 * r + 3, 2 * r + 7],
         mark: [-1, -1],
       };
     }

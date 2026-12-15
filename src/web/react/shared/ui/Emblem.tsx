@@ -1,8 +1,5 @@
 import { classFigure } from "../../features/equipment/artwork/HeroFigure";
-import {
-  classSprite,
-  spriteImage,
-} from "../../features/equipment/artwork/CharacterIllustration";
+import { spriteImage } from "../../features/equipment/artwork/CharacterIllustration";
 import { memo } from "react";
 import type {
   HeroClass,
@@ -93,7 +90,9 @@ function portraitImage(id: HeroClass, whole = false) {
   const key = whole ? id + "-body" : id;
   let image = portraits.get(key);
   if (!image) {
-    image = spriteImage(whole ? classFigure(id) : classSprite(id, true));
+    image = spriteImage(
+      classFigure(id, undefined, undefined, whole ? "preview" : "portrait"),
+    );
     portraits.set(key, image);
   }
   return image;
@@ -110,13 +109,13 @@ export function BackgroundFighter({ id }: { id: HeroClass }) {
 export const Portrait = memo(function Portrait({
   id,
   full = false,
-  miniature = false,
+  arena = false,
   hair,
   appearance,
 }: {
   id: HeroClass;
   full?: boolean;
-  miniature?: boolean;
+  arena?: boolean;
   hair?: HeroAppearance["hairStyle"];
   appearance?: HeroAppearance;
 }) {
@@ -132,9 +131,12 @@ export const Portrait = memo(function Portrait({
       className="class-art full-body"
       data-portrait={id}
       dangerouslySetInnerHTML={{
-        __html: miniature
-          ? classSprite(id, false, hair)
-          : classFigure(id, appearance?.hairStyle ?? hair, appearance),
+        __html: classFigure(
+          id,
+          appearance?.hairStyle ?? hair,
+          appearance,
+          arena ? "arena" : "preview",
+        ),
       }}
     />
   );

@@ -488,10 +488,6 @@ body:has(
   min-width: 164px;
   font-weight: 700;
 }
-.leader-name-cell .class-art[data-portrait] > img,
-.living-world-list .class-art[data-portrait] > img {
-  transform: none;
-}
 .leader-name-cell .class-art,
 .living-world-list .class-art {
   display: inline-block;

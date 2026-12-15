@@ -134,8 +134,14 @@ describe("2D character illustration contracts", () => {
         const art = [
           heroFigure(id, slots, { hairStyle: 0, faceStyle: 0 }),
           sprite(id, slots),
-          sprite(id, slots, undefined, true),
+          heroFigure(id, slots, { hairStyle: 0, faceStyle: 0 }, "arena"),
         ];
+        for (const preview of art.slice(0, 2)) {
+          expect(preview.match(/class="floating-gear"/g)).toHaveLength(2);
+          expect(preview).not.toContain("hand-prop");
+        }
+        expect(art[2]).toContain("hand-prop");
+        expect(art[2]).not.toContain("floating-gear");
         for (const markup of art) {
           expect(markup).not.toMatch(/undefined|NaN/);
           expect(markup.split('class="doll-slot"').length).toBe(7);

@@ -152,8 +152,7 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
               <div className="map-guide" aria-hidden="true">
                 <CharacterArt
                   className="map-traveller"
-                  miniature
-                  compact
+                  view="map"
                   classId={hero.classId}
                   appearance={hero.appearance}
                   items={equipmentIndex(hero).equipped}
