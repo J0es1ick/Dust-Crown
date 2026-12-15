@@ -1,0 +1,441 @@
+:root {
+  --wood: #473024;
+  --groove: #96734e;
+  --bevel: #fff1b9;
+  --grain: url("./parchment-grain.svg");
+  --binding: url("./parchment-frame.svg") 12 / 12px / 5px stretch;
+  --page-edge: inset 0 0 0 2px #5b332739, inset 0 0 22px #98502532;
+  --inlay: inset 0 2px var(--bevel), inset 0 -3px #64341f26, 0 2px #3c231a44;
+  --tab: #f0d7a2;
+  --hud-gold: #bc854b;
+  --hud-fill: linear-gradient(#443339 0 12%, #352731 12% 90%, #251d26 90%);
+  --hud-shadow: inset 0 0 0 2px #211820, 0 0 0 2px #201720, 0 4px #18121bb3;
+}
+:root:not([data-theme="dark"]) :is(
+  .campaign-layout,
+  .react-modal-layer:not(#battle-overlay),
+  .react-tutorial-layer,
+  .creation-paper,
+  .react-basic-shell
+) {
+  --ink: #32211e;
+  --muted: #58412d;
+  --text-strong: var(--ink);
+  --text-soft: var(--muted);
+  --text-danger: #882e26;
+  --text-warm: #683817;
+  --text-info: #263f56;
+  --text-positive: #284b30;
+  --text-violet: #573668;
+  --paper: #e6c893;
+  --paper-light: #f4deb2;
+  --paper-dark: #d3b17d;
+  --surface-base: #eed5a6;
+  --surface-inset: #dfc18d;
+  --surface-raised: #fae5ba;
+  --surface-emblem: #dcb881;
+  --surface-warm: #eed099;
+  --surface-positive: #d4d8a4;
+  --surface-danger: #edbe9a;
+  --surface-info: #d3d9bd;
+  --surface-hover: #ffeeba;
+  --line: #856341;
+  --border-muted: #a48055;
+}
+:root[data-theme="dark"] {
+  --wood: #160f17;
+  --groove: #8d745b;
+  --bevel: #ffffff19;
+  --grain: url("./parchment-grain.svg");
+  --page-edge: inset 0 0 0 2px #c0996740, inset 0 0 20px #0005;
+  --tab: #324051;
+  --hud-fill: linear-gradient(#333548 0 12%, #212639 12% 90%, #151925 90%);
+}
+
+.campaign-layout[data-window],
+.campaign-layout[data-window] .game-shell,
+.campaign-layout[data-window] .realm-visit {
+  cursor: pointer;
+}
+.campaign-layout[data-window] :is(.game-header, .main-nav, .game-shell > .page) {
+  cursor: auto;
+}
+
+body .campaign-layout .game-shell .page.active:not(:has(.realm-map, .location-scene)),
+body .campaign-layout #map-activity-panel,
+body .campaign-layout .page.active:not(#page-map):has(.location-scene) > :not(.location-scene),
+body .campaign-layout .header-save-menu .header-save-popover,
+body .react-modal-layer:not(#battle-overlay) .react-modal-paper,
+body #tutorial-layer .react-tutorial-dialog,
+body #creation-screen .creation-paper,
+body .react-basic-shell .basic-header {
+  background: var(--grain), var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--wood);
+  border-image: var(--binding);
+  border-radius: 0;
+  box-shadow: var(--page-edge), 0 8px 0 3px #160f1b66;
+}
+body .campaign-layout .page .location-scene {
+  border: 2px solid var(--wood);
+  border-image: var(--binding);
+  box-shadow: 0 7px 0 3px #160f1b66;
+  margin-bottom: 19px;
+}
+body .react-modal-layer:not(#battle-overlay) {
+  background: #17111cb0;
+  backdrop-filter: none;
+}
+body .react-modal-layer:not(#battle-overlay) .react-modal-heading,
+body .react-modal-layer:not(#battle-overlay) .react-modal-footer {
+  background: var(--grain), var(--surface-base);
+  border-color: var(--groove);
+  box-shadow: inset 0 2px var(--bevel), inset 0 -2px #48280f26;
+}
+body .campaign-layout .page.active .page-heading {
+  position: relative;
+  gap: 8px 20px;
+  padding: 0 48px 13px 0;
+  border-bottom: 2px solid var(--groove);
+  box-shadow: 0 2px var(--bevel);
+  margin-bottom: 18px;
+}
+body .campaign-layout .page.active:has(.location-scene) > .page-heading {
+  padding: 16px 70px 16px 20px;
+  border-image: var(--binding);
+  box-shadow: var(--page-edge), 0 7px 0 3px #160f1b66;
+}
+body .campaign-layout .page .page-heading:after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #b55f32;
+  border: 2px solid #62381f;
+  box-shadow: 0 0 0 2px var(--paper);
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: rotate(45deg);
+}
+body .campaign-layout .page:has(.location-scene) > .page-heading:after {
+  display: none;
+}
+body .campaign-layout .page .window-close,
+body .react-modal-layer:not(#battle-overlay) .react-modal-heading .modal-close,
+body #tutorial-layer .react-tutorial-dialog .tutorial-dismiss {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0 0 3px;
+  border: 2px solid #431f20;
+  color: #fff6cf;
+  background: #a53d2e;
+  box-shadow: inset 0 3px #e88459, inset 0 -3px #70262a, 0 2px #3d2426;
+  font: 400 28px/1 var(--pixel);
+  cursor: pointer;
+}
+body .campaign-layout .page .window-close {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+body .campaign-layout .page:has(.location-scene) .window-close {
+  top: 14px;
+  right: 16px;
+}
+body :is(.window-close, .modal-close, .tutorial-dismiss):hover {
+  filter: brightness(1.14);
+}
+body .campaign-layout .page .eyebrow,
+body .react-modal-layer:not(#battle-overlay) .react-modal-heading .eyebrow,
+body #tutorial-layer .react-tutorial-dialog .eyebrow {
+  font: 400 15px/1.1 var(--pixel);
+  color: var(--text-warm);
+  letter-spacing: .035em;
+}
+body .campaign-layout .page .page-heading .eyebrow,
+body .react-modal-layer:not(#battle-overlay) .react-modal-heading .eyebrow {
+  margin: 0 0 5px;
+}
+body .campaign-layout .page-heading .eyebrow:before,
+body .react-modal-layer:not(#battle-overlay) .react-modal-heading .eyebrow:before {
+  content: "";
+  display: inline-block;
+  vertical-align: 1px;
+  background: #a74b2c;
+  box-shadow: inset 0 2px #db8440;
+  width: 10px;
+  height: 12px;
+  margin-right: 7px;
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 70%,0 100%);
+}
+body .campaign-layout .game-shell .page.active :is(
+  .paper-panel, .leader-table-wrap, .leader-summary > div, .shop-intro,
+  .worn-item, .item-card, .set-card, .skill-node, .forge-card, .inventory-filter-stack
+),
+body .campaign-layout #map-activity-panel .activity-card,
+body .react-modal-layer:not(#battle-overlay) .react-modal-paper :is(
+  .picker-item, .picker-current, .item-card, .comparison-item, .paper-panel, .try-on
+),
+body .react-basic-shell .paper-panel {
+  border-radius: 0;
+  border-color: var(--groove);
+  background-image: var(--grain);
+  box-shadow: var(--inlay);
+}
+body .campaign-layout .game-shell .page.active .worn-item {
+  border-left: 1px solid var(--groove);
+  background-color: var(--paper-light);
+}
+body .campaign-layout .page.active .worn-item-choice .gear-swatch {
+  border: 2px solid var(--groove);
+  background: var(--surface-inset);
+  box-shadow: inset 2px 3px #36192729, 0 1px var(--bevel);
+}
+.campaign-layout .page.active .worn-item:is(.rare,.epic,.legendary,.mythic,.relic) {
+  --quality: #418c87;
+}
+.campaign-layout .page.active .worn-item.rare { --quality: #477ca8; }
+.campaign-layout .page.active .worn-item.epic { --quality: #76519d; }
+.campaign-layout .page.active .worn-item.legendary { --quality: #c58b2d; }
+.campaign-layout .page.active .worn-item.mythic { --quality: #a13c43; }
+body .campaign-layout .page.active .worn-item-choice .gear-swatch.equipment-art {
+  border-color: var(--quality, var(--groove));
+  background-color: color-mix(in srgb, var(--quality, var(--groove)) 17%, var(--paper-light));
+}
+body .campaign-layout .game-shell .hero-visual-layout .worn-item {
+  padding: 7px 9px;
+  gap: 7px;
+}
+body .campaign-layout .worn-item-choice :is(small,strong),
+body .campaign-layout .hero-class-identity strong,
+body .campaign-layout .hero-specialization strong,
+body .react-modal-layer:not(#battle-overlay) .picker-current strong {
+  font: 400 18px/1.1 var(--pixel);
+  letter-spacing: 0;
+}
+body .campaign-layout .worn-item-choice small {
+  color: var(--text-warm);
+  font-size: 13px;
+}
+body .campaign-layout .hero-class-identity strong {
+  font-size: 25px;
+}
+body .campaign-layout .page .hero-visual-layout .character-showcase {
+  border: 3px solid var(--wood);
+  box-shadow: 0 2px var(--bevel);
+}
+body .campaign-layout .hero-visual-layout .hero-class-emblem {
+  outline: 2px solid var(--wood);
+}
+body .campaign-layout .game-shell .page.active .hero-class-summary {
+  padding: 11px 14px;
+}
+body .campaign-layout .hero-visual-layout .visual-stats {
+  scrollbar-width: thin;
+}
+body .campaign-layout #map-activity-panel .activity-card {
+  border-top: 4px solid var(--activity-accent, var(--groove));
+  background-color: var(--paper-light);
+}
+body .campaign-layout #map-activity-panel .activity-card.locked {
+  background-color: var(--surface-inset);
+}
+body .campaign-layout #map-activity-panel .activity-card:after {
+  display: none;
+}
+body :is(.campaign-layout .game-shell .page, .react-modal-layer:not(#battle-overlay) .react-modal-paper,
+  .react-tutorial-dialog, .creation-paper, .react-basic-shell)
+  :is(.button, .small-button, .plain-button):not(.modal-close,.tutorial-dismiss,.location-bar *, .place-visitor) {
+  border: 2px solid var(--wood);
+  border-radius: 0;
+  color: var(--ink);
+  background: var(--tab);
+  box-shadow: var(--inlay);
+  font: 400 17px/1.1 var(--pixel);
+  letter-spacing: 0;
+  text-transform: none;
+}
+body :is(.campaign-layout .page, .react-modal-layer:not(#battle-overlay), .react-tutorial-dialog, .creation-paper, .react-basic-shell)
+  :is(.button.primary, .activity-card .activity-button, .tutorial-primary):not(:disabled) {
+  color: #fff9db;
+  background: #486336;
+  border: 2px solid #29331f;
+  box-shadow: inset 0 3px #91a85c, inset 0 -3px #30422b, 0 2px #422b23;
+}
+body :is(.campaign-layout .page,.react-modal-layer:not(#battle-overlay),.react-tutorial-dialog)
+  :is(.button,.plain-button,.small-button).danger {
+  color: #ffefce;
+  background: #973a2b;
+  border-color: #54201e;
+  box-shadow: inset 0 2px #d68157, inset 0 -3px #6b291d, 0 2px #422b23;
+}
+body :is(.campaign-layout .page,.react-modal-layer:not(#battle-overlay))
+  :is(.button,.plain-button,.small-button):disabled {
+  color: var(--muted);
+  background: var(--surface-inset);
+  border-color: var(--groove);
+  box-shadow: none;
+  opacity: 1;
+}
+body :is(.campaign-layout .page,.react-modal-layer:not(#battle-overlay))
+  :is(.button,.plain-button,.small-button):enabled:hover {
+  filter: brightness(1.08);
+  translate: 0 -1px;
+  transform: none;
+}
+body .react-notice-stage .react-event-notice {
+  border-radius: 0;
+  border: 2px solid var(--notice-accent);
+  box-shadow: 0 0 0 3px var(--wood), 0 6px #15111e77;
+}
+body .react-notice-stage .react-event-notice .notice-title {
+  font: 400 23px/1.08 var(--pixel);
+  letter-spacing: 0;
+}
+body .react-notice-stage .react-event-notice button {
+  border-radius: 0;
+  font-family: var(--pixel);
+  font-size: 17px;
+}
+body .campaign-layout .main-nav .nav-primary button.active,
+body .campaign-layout .main-nav .nav-secondary button.active {
+  background: var(--grain), #e5bd7b;
+  color: #39231e;
+  border-color: #ffdf97;
+  box-shadow: inset 0 -3px #ab7444, inset 0 2px #ffe4a0, 0 0 0 2px #251822;
+}
+body .campaign-layout .main-nav .nav-primary button.active:hover,
+body .campaign-layout .main-nav .nav-secondary button.active:hover {
+  color: #281e22;
+  background-color: #ffe2a1;
+}
+body #creation-screen .creation-paper :is(.identity-fields label,.class-dossier p,.class-dossier dt) {
+  color: var(--ink);
+}
+body #creation-screen .creation-paper :is(.dossier-heading small, .eyebrow) {
+  color: var(--text-warm);
+  font: 400 16px/1.1 var(--pixel);
+  text-shadow: none;
+  letter-spacing: 0;
+}
+body #creation-screen .creation-paper .class-option {
+  border: 2px solid var(--wood);
+  background: #4a433a;
+  color: #fff3d3;
+  box-shadow: inset 0 0 0 2px #63584d, 0 2px #301d173d;
+}
+body #creation-screen .creation-paper .class-option.selected {
+  background: #3b593d;
+  box-shadow: inset 0 0 0 2px #ffd174, 0 2px #301d173d;
+}
+body #creation-screen .creation-paper .class-copy {
+  font: 400 clamp(14px, 1.4vw, 18px)/1 var(--pixel);
+}
+body #creation-screen .class-copy strong { font-weight: 400; }
+body #creation-screen .dossier-picture {
+  border: 2px solid var(--wood);
+  box-shadow: 0 2px var(--bevel);
+}
+body #creation-screen .creation-paper .identity-fields :is(input, .look-creation) {
+  background: var(--tab);
+  border: 2px solid var(--wood);
+  color: var(--ink);
+  box-shadow: var(--inlay);
+}
+body #creation-screen .creation-paper .identity-fields input {
+  background: var(--paper-light);
+  box-shadow: inset 2px 3px #311d1724;
+  color-scheme: inherit;
+}
+body #creation-screen .identity-fields input::placeholder { color: var(--muted); }
+body #creation-screen .creation-paper .creation-footer .plain-button {
+  padding-inline: 9px;
+}
+body #creation-screen .creation-paper :is(button,input):focus-visible {
+  outline: 3px solid var(--text-info);
+  outline-offset: 3px;
+}
+body .campaign-layout .page :is(.living-world-section, .faction-card, .contract-card,
+    .world-control-card, .expedition-choice, .training-strip, .map-quick-actions,
+    .epoch-card, .world-season-stats, .active-contract, .world-control-board),
+body .campaign-layout .page :is(.world-season-championships, .world-season-controls,
+    .living-world-list, .world-relic-list, .territory-ledger, .history-list, .school-prestige,
+    .epoch-stat-grid, .world-dynasty-list) > :is(article, div) {
+  border-radius: 0;
+}
+body .campaign-layout .main-nav .nav-primary button.active .hud-icon {
+  filter: drop-shadow(1px 0 #442219) drop-shadow(-1px 0 #442219) drop-shadow(0 2px #442219);
+}
+body .campaign-layout .game-header :is(.hero-summary,.resources) {
+  border-image: var(--binding);
+  box-shadow: 0 6px 0 2px #16121b80;
+}
+body .campaign-layout .hero-summary .hud-exp i {
+  background: #9ac069;
+  box-shadow: inset 0 -2px #536b39;
+}
+body .campaign-layout .page.active .hero-visual-layout {
+  gap: 14px;
+}
+@media (min-width: 821px) {
+  body .campaign-layout .game-shell #page-hero .character-showcase {
+    min-height: clamp(310px, calc(100dvh - var(--window-height) - 230px), 445px);
+  }
+}
+@media (min-width: 1181px) {
+  body .campaign-layout #page-hero .hero-visual-layout {
+    grid-template-areas: "portrait gear stats" "identity gear stats";
+    grid-template-rows: auto 1fr;
+  }
+  body .campaign-layout #page-hero .hero-class-summary {
+    grid-area: identity;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+  }
+  body .campaign-layout #page-hero .hero-class-action {
+    grid-column: 1/-1;
+  }
+  body .campaign-layout #page-hero .hero-specialization { display: none; }
+  body .campaign-layout #page-hero .character-showcase { grid-area: portrait; }
+  body .campaign-layout #page-hero .worn-designs { grid-area: gear; }
+  body .campaign-layout #page-hero .visual-stats { grid-area: stats; }
+}
+@media (max-width: 820px) {
+  body .campaign-layout .page.active .page-heading,
+  body .campaign-layout .page.active:has(.location-scene) > .page-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    padding-right: 0;
+    gap: 8px;
+    margin-bottom: 13px;
+  }
+  body .campaign-layout .page.active:has(.location-scene) > .page-heading {
+    padding: 12px;
+    margin-bottom: 19px;
+  }
+  body .campaign-layout .page .window-close {
+    position: static;
+    grid-area: 1/2;
+  }
+  body .campaign-layout .page .page-heading-copy {
+    grid-column: 1/-1;
+    line-height: 1.4;
+  }
+  body .campaign-layout .page .page-heading .eyebrow {
+    font-size: 13px;
+  }
+  body .campaign-layout .game-shell #page-hero .character-showcase {
+    min-height: clamp(270px, 85vw, 390px);
+  }
+  body .campaign-layout .game-shell .page .unequip-inline {
+    min-width: 60px;
+    padding-inline: 5px;
+  }
+  body .campaign-layout .game-shell .page .worn-item-choice {
+    gap: 7px;
+  }
+}

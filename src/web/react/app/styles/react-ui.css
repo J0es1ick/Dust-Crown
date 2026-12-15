@@ -316,11 +316,12 @@
 
 @media (max-width: 700px) {
   .react-modal-layer {
-    padding: 8px;
+    grid-template-columns: minmax(0, 1fr);
   }
   .react-modal-paper {
-    width: calc(100vw - 16px);
-    max-height: calc(100dvh - 16px);
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 32px);
     box-shadow: 4px 5px 0 rgb(10 8 5 / 38%);
   }
   .react-modal-heading,

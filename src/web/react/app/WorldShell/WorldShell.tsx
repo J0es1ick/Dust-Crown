@@ -1,6 +1,6 @@
 import { campaignStage } from "../../../../gameplay/progression/CampaignProgression";
 import "./CampaignLayout.css";
-import { Suspense, lazy, useEffect } from "react";
+import { Suspense, lazy, useEffect, useRef } from "react";
 import { GlossaryProvider } from "../GlossaryProvider/GlossaryProvider";
 import { Header } from "../Header/Header";
 import { LoadingScreen } from "../LoadingScreen/LoadingScreen";
@@ -21,6 +21,10 @@ import { useAppSelector, useGame } from "../state/GameContext";
 const Terrain = lazy(
   () => import("../../features/map/components/MapShortcuts/Terrain"),
 );
+const blockingLayer =
+  '[role="dialog"],[role="alertdialog"],.header-save-menu[open]';
+const mapBackground =
+  ".campaign-layout, .game-shell, .realm-visit, .campaign-map:has(.realm-visit), .page.active:has(.location-scene)";
 const LootNotifications = lazy(() =>
   import("../../features/battle/components/LootNotifications/LootNotifications").then(
     (module) => ({
@@ -34,6 +38,8 @@ export function WorldShell() {
   const page = useAppSelector((state) => state.page);
   const dialogs = useAppSelector((state) => state.dialogs);
   const mapPlace = useAppSelector((state) => state.mapPlace);
+  const backgroundPress = useRef<EventTarget | null>(null);
+  const inWindow = page !== "map" || Boolean(mapPlace);
   useEffect(() => {
     if (dialogs.length || (page === "map" && !mapPlace)) return;
     function returnToMap(event: KeyboardEvent) {
@@ -41,9 +47,7 @@ export function WorldShell() {
         event.key !== "Escape" ||
         event.defaultPrevented ||
         event.repeat ||
-        document.querySelector(
-          '[role="dialog"],[role="alertdialog"],.header-save-menu[open]',
-        ) ||
+        document.querySelector(blockingLayer) ||
         (event.target instanceof Element &&
           event.target.closest("input,textarea,select,[contenteditable=true]"))
       )
@@ -99,7 +103,36 @@ export function WorldShell() {
   }, [game, revision, page, dialogs.length, store]);
 
   return (
-    <div className="campaign-layout">
+    <div
+      className="campaign-layout"
+      data-window={inWindow || undefined}
+      onPointerDown={(event) => {
+        backgroundPress.current =
+          inWindow &&
+          !dialogs.length &&
+          event.button === 0 &&
+          event.target instanceof Element &&
+          event.target.matches(mapBackground) &&
+          !document.querySelector(blockingLayer)
+            ? event.target
+            : null;
+      }}
+      onPointerCancel={() => {
+        backgroundPress.current = null;
+      }}
+      onClick={(event) => {
+        const from = backgroundPress.current;
+        backgroundPress.current = null;
+        if (
+          from === event.target &&
+          inWindow &&
+          !dialogs.length &&
+          !event.defaultPrevented &&
+          !document.querySelector(blockingLayer)
+        )
+          store.navigate("map");
+      }}
+    >
       <Suspense fallback={null}>
         <Terrain />
       </Suspense>

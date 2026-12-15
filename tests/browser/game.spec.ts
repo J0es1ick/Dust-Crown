@@ -1029,6 +1029,40 @@ test("places open from the map, appearance persists across visits", async ({
     page.locator("#paper-doll .floating-gear").first(),
   ).toBeVisible();
   await expect(page.locator("#paper-doll .hand-prop")).toHaveCount(0);
+  const movement = await page.locator(".character-showcase").evaluate((scene) =>
+    (
+      [
+        [".sprite-upper", 0.38],
+        [".sprite-eyes", 0.97],
+        [".yard-clouds", 0.5],
+      ] as const
+    ).map(([selector, progress]) => {
+      const part = scene.querySelector(selector)!;
+      const animation = part
+        .getAnimations()
+        .find((a) => a instanceof CSSAnimation);
+      if (!animation?.effect || animation.playState !== "running") return false;
+      const time = animation.currentTime;
+      animation.currentTime = 0;
+      const initial = getComputedStyle(part).transform;
+      animation.currentTime =
+        Number(animation.effect.getComputedTiming().duration) * progress;
+      const changed = initial !== getComputedStyle(part).transform;
+      animation.currentTime = time;
+      return changed;
+    }),
+  );
+  expect(movement).toEqual([true, true, true]);
+  const tapOutside = async () => {
+    const y = Math.floor(original.height / 2);
+    if (original.width < 500) await page.touchscreen.tap(5, y);
+    else await page.mouse.click(5, y);
+  };
+  await page.locator(".worn-item-choice").first().click();
+  await expect(page.locator("#equipment-picker")).toBeVisible();
+  await tapOutside();
+  await expect(page.locator("#equipment-picker")).toBeHidden();
+  await expect(page.locator("#page-hero")).toBeVisible();
   for (const [name, value] of [
     ["Причёска", "3"],
     ["Борода", "4"],
@@ -1039,12 +1073,24 @@ test("places open from the map, appearance persists across visits", async ({
       value,
     );
   }
-  await page.keyboard.press("Escape");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("#paper-doll .sprite-upper")).toHaveCSS(
+    "transform",
+    "none",
+  );
+  await page.locator(".window-close").click();
   await expect(page.locator(".realm-map")).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page
     .getByRole("button", { name: "Открыть рейтинг", exact: true })
     .click();
   await expect(page.locator("#page-leaders")).toBeVisible();
+  await page.locator("#page-leaders .page-heading").click();
+  await expect(page.locator("#page-leaders")).toBeVisible();
+  await tapOutside();
+  await expect(page.locator(".realm-map")).toBeVisible();
+  await page.locator('.realm-pin[data-place="duels-section"]').click();
+  await expect(page.locator(".location-scene")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".realm-map")).toBeVisible();
   await importProgressedCampaign(page, 5, false, true);

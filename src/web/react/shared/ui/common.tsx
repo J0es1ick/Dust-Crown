@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { useGame } from "../../app/state/GameContext";
 
 export function css(
   values: Record<string, string | number | undefined>,
@@ -27,6 +28,7 @@ export function PageHeading({
   title: string;
   children?: ReactNode;
 }) {
+  const { navigate } = useGame();
   return (
     <header className="page-heading">
       <div>
@@ -34,6 +36,15 @@ export function PageHeading({
         <h1>{title}</h1>
       </div>
       {children && <div className="page-heading-copy">{children}</div>}
+      <button
+        type="button"
+        className="window-close"
+        aria-label="Закрыть раздел и вернуться на карту"
+        title="На карту (Esc)"
+        onClick={() => navigate("map")}
+      >
+        ×
+      </button>
     </header>
   );
 }
