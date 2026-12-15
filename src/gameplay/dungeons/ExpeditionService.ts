@@ -78,7 +78,7 @@ interface ExpeditionHooks {
     heroOverride?: HeroProfile,
   ): PendingBattle;
   assertNoPendingBattle(): void;
-  advanceContract(objective: ContractObjective): void;
+  advanceContract(objective: ContractObjective, territoryId?: string): void;
   gainHeroExperience(amount: number, levelCap?: number): number;
   createDungeonEnemy(
     levels: [number, number],
@@ -798,7 +798,7 @@ export class ExpeditionService {
       this.save.hero.wins += 1;
       this.save.hero.dungeonWins += 1;
       this.save.dungeonClears[dungeon.id] = this.save.worldDay;
-      this.hooks.advanceContract("dungeon");
+      this.hooks.advanceContract("dungeon", dungeon.id);
       const preferred = FACTIONS.map((faction) => ({
         id: faction.id,
         reputation: this.save.hero.factionReputation[faction.id] ?? 0,

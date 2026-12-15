@@ -797,6 +797,7 @@ export interface BattleRewards {
 }
 
 export interface BattleReport {
+  contest?: { arenaId: string; factionId: string; influence: number };
   activity: ActivityDefinition;
   heroBefore: CombatantSnapshot;
   enemyBefore: CombatantSnapshot;

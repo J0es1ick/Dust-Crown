@@ -164,7 +164,10 @@ export class ContractService {
     });
   }
 
-  public advanceContract(objective: ContractObjective): void {
+  public advanceContract(
+    objective: ContractObjective,
+    territoryId?: string,
+  ): void {
     if (!this.hooks.isFeatureUnlocked("contracts")) return;
     if (
       objective === "tournament" ||
@@ -205,11 +208,13 @@ export class ContractService {
     ));
     if (contract.objective === "dungeon") {
       const supportedDungeon =
+        DUNGEONS.find((dungeon) => dungeon.id === territoryId) ??
         [...DUNGEONS]
           .reverse()
           .find(
             (dungeon) => dungeon.requiredArena <= this.save.hero.highestArena,
-          ) ?? DUNGEONS[0];
+          ) ??
+        DUNGEONS[0];
       this.save.factionControl = changeFactionInfluence(
         control,
         "dungeon",
@@ -218,7 +223,9 @@ export class ContractService {
         reputation,
       );
     } else {
-      const supportedArena = ARENAS[this.save.hero.highestArena];
+      const supportedArena =
+        ARENAS.find((arena) => arena.id === territoryId) ??
+        ARENAS[this.save.hero.highestArena];
       this.save.factionControl = changeFactionInfluence(
         control,
         "arena",

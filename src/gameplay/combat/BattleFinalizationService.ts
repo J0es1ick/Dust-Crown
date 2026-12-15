@@ -1,4 +1,6 @@
 import type { DungeonNodeKind } from "../dungeons/DungeonRoute";
+import { FACTIONS } from "../../catalogs/WorldExpansionCatalog";
+import { CONTEST_INFLUENCE } from "../world/ArenaContest";
 import {
   ARENAS,
   DUEL_BOSSES,
@@ -38,6 +40,7 @@ import {
 } from "../progression/NewGamePlus";
 import {
   applyFactionReputationChange,
+  changeFactionInfluence,
   factionDungeonReward,
 } from "../world/FactionEconomy";
 import { factionModifier } from "../world/FactionSystem";
@@ -65,7 +68,7 @@ interface BattleFinalizationServiceHooks {
     killed?: boolean,
   ): void;
   recordMutationVictory(enemy: EnemyProfile, heroWon: boolean): void;
-  advanceContract(objective: ContractObjective): void;
+  advanceContract(objective: ContractObjective, territoryId?: string): void;
   event(
     type: WorldEvent["type"],
     message: string,
@@ -174,10 +177,27 @@ export class BattleFinalizationService {
     const enemy = this.hooks.enemyById(pending.enemyId) ?? pending.enemy;
     const combat = session.resolution();
     const heroWon = combat.winnerId === "hero";
+    const arena = ARENAS.find((a) => a.id === pending.context?.contestArenaId);
+    const winner = FACTIONS.find(
+      (f) =>
+        f.id ===
+        (heroWon
+          ? pending.context?.contestFactionId
+          : pending.context?.contestOpponentId),
+    );
+    const contest =
+      arena && winner && this.save.factionControl
+        ? {
+            arenaId: arena.id,
+            factionId: winner.id,
+            influence: CONTEST_INFLUENCE,
+          }
+        : undefined;
+    const rewardLevel = contest ? combat.enemy.level : enemy.level;
     const baseExperience = heroWon
-      ? tier.rewardExperience + enemy.level * 4
+      ? tier.rewardExperience + rewardLevel * 4
       : Math.round(tier.rewardExperience * 0.28);
-    const baseGold = heroWon ? tier.rewardGold + enemy.level * 4 : 0;
+    const baseGold = heroWon ? tier.rewardGold + rewardLevel * 4 : 0;
     const { experience, gold } = this.hooks.epochRewards(
       baseExperience,
       baseGold,
@@ -195,10 +215,25 @@ export class BattleFinalizationService {
     this.hooks.recordNpcDuelWithHero(enemy, heroWon);
     this.hooks.recordHeroEncounter(enemy, heroWon, combat.turns);
     this.hooks.recordMutationVictory(enemy, heroWon);
-    if (heroWon) this.hooks.advanceContract("duel");
+    if (heroWon)
+      this.hooks.advanceContract(
+        "duel",
+        arena?.id ?? ARENAS[enemy.arenaIndex]?.id,
+      );
+    if (contest && arena && winner && this.save.factionControl) {
+      this.save.factionControl = changeFactionInfluence(
+        this.save.factionControl,
+        "arena",
+        arena.id,
+        winner.id,
+        contest.influence,
+      );
+    }
     this.hooks.event(
       "battle",
-      `${this.save.hero.name} ${heroWon ? "победил" : "проиграл"} ${enemy.name} в дуэли «${tier.name}».`,
+      contest && arena && winner
+        ? `Поединок за знамя · ${arena.place}. Победитель — ${heroWon ? this.save.hero.name : enemy.name}. ${winner.name} · +${contest.influence} влияния.`
+        : `${this.save.hero.name} ${heroWon ? "победил" : "проиграл"} ${enemy.name} в дуэли «${tier.name}».`,
       {
         kind: "battle",
         actorId: "hero",
@@ -209,7 +244,11 @@ export class BattleFinalizationService {
       },
     );
     const battle: BattleReport = {
-      activity: tier,
+      activity:
+        contest && arena
+          ? { ...tier, name: "Поединок за знамя", place: arena.place }
+          : tier,
+      contest,
       heroBefore: combat.hero,
       enemyBefore: combat.enemy,
       winnerId: combat.winnerId,
@@ -231,10 +270,13 @@ export class BattleFinalizationService {
     this.hooks.completeDay();
     const result: DailyActivityReport = {
       kind: "duel",
-      title: tier.name,
-      description: heroWon
-        ? "Победа в подобранном по силе поединке."
-        : "Поражение без риска для жизни.",
+      title: battle.activity.name,
+      description:
+        contest && winner
+          ? `${winner.name} · +${contest.influence} влияния · ${battle.activity.place}`
+          : heroWon
+            ? "Победа в подобранном по силе поединке."
+            : "Поражение без риска для жизни.",
       battle,
       experience,
       gold,
@@ -326,7 +368,7 @@ export class BattleFinalizationService {
         );
       }
       this.save.dungeonClears[activity.id] = this.save.worldDay;
-      this.hooks.advanceContract("dungeon");
+      this.hooks.advanceContract("dungeon", activity.id);
     }
     this.hooks.event(
       "dungeon",

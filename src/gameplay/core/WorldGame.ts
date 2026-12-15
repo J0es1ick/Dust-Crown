@@ -130,6 +130,7 @@ import {
   worldFeatureAvailability,
 } from "../world/WorldFeatureProgression";
 import { WorldPopulationService } from "../world/WorldPopulationService";
+import { arenaContest } from "../world/ArenaContest";
 import * as worldQueries from "../world/WorldQueries";
 import {
   byLeaderboardPosition,
@@ -1448,6 +1449,31 @@ export class WorldGame {
       throw new Error("Автоматический расчёт дуэли не вернул результат.");
     }
     return result;
+  }
+
+  public beginArenaContest(arenaId: string, sideId: string): PendingBattle {
+    this.assertNoPendingBattle();
+    const contest = arenaContest(this.save, arenaId, sideId);
+    if (!contest)
+      throw new Error(
+        "На этой арене сейчас нет подходящего соперника за влияние.",
+      );
+    if (this.save.pendingEliteChallengeId)
+      throw new Error("Сначала ответьте на вызов за титул.");
+    this.prepareDayActivity();
+    return this.createPendingBattle(
+      "duel",
+      DUEL_TIERS[0].id,
+      contest.opponent,
+      { heroLevelCap: contest.cap, enemyLevelCap: contest.cap },
+      "duel",
+      undefined,
+      {
+        contestArenaId: arenaId,
+        contestFactionId: sideId,
+        contestOpponentId: contest.defender.id,
+      },
+    );
   }
 
   public beginDuel(tierId = DUEL_TIERS[0].id): PendingBattle {
@@ -3300,8 +3326,11 @@ export class WorldGame {
     return this.contracts.refreshContracts(force);
   }
 
-  private advanceContract(objective: ContractObjective): void {
-    return this.contracts.advanceContract(objective);
+  private advanceContract(
+    objective: ContractObjective,
+    territoryId?: string,
+  ): void {
+    return this.contracts.advanceContract(objective, territoryId);
   }
 
   private cleanupVisualTestCatalog(): void {

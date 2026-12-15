@@ -121,7 +121,7 @@ interface TournamentServiceHooks {
     targetChanceBonus?: number,
   ): EquipmentItem;
   addItem(item: EquipmentItem): void;
-  advanceContract(objective: ContractObjective): void;
+  advanceContract(objective: ContractObjective, territoryId?: string): void;
   recordArenaChampionship(enemy: EnemyProfile, arenaIndex: number): void;
   maybeAwakenWorldRelic(enemy: EnemyProfile, force: boolean): void;
   recordEnemyHistory(enemy: EnemyProfile, message: string): void;
@@ -556,7 +556,7 @@ export class TournamentService {
         temperingMarks = arenaIndex === ARENAS.length - 1 ? 2 : 1;
         this.save.hero.temperingMarks += temperingMarks;
       }
-      this.hooks.advanceContract("tournament");
+      this.hooks.advanceContract("tournament", arena.id);
     } else {
       const npcChampion = champion as EnemyProfile;
       this.hooks.recordArenaChampionship(npcChampion, arenaIndex);
