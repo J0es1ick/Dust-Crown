@@ -868,6 +868,65 @@ test("inventory fitting and ranking search preserve the original hero", async ({
   await expect(row).toBeInViewport();
 });
 
+test("epoch hints, podium and a banner contest survive navigation and battle reload", async ({
+  page,
+}, testInfo) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true);
+  await page.locator('.realm-pin[data-place="endgame-section"]').click();
+  await page.getByText("Условия эпохи", { exact: true }).click();
+  await expect(page.locator(".epoch-notes")).toContainText(
+    "последней обычной арены",
+  );
+  const row = page.locator('[data-requirement="legend-defense"]');
+  if (testInfo.project.name === "mobile") await row.click();
+  else await row.hover();
+  await expect(page.locator(".epoch-notes")).toContainText("пятёрку элиты");
+  await noOverflow(page);
+  await accessible(page);
+  await page.locator("#new-chronicle-back").click();
+  await page.goto("./#/hero");
+  await page.locator("#class-change-panel button").click();
+  await page.locator("#hero-class-choice").selectOption("Monk");
+  await expect(
+    page.locator('.class-stand[data-class="Monk"] .hero-figure'),
+  ).toBeVisible();
+  await noOverflow(page);
+  await accessible(page);
+  await page
+    .locator("#class-change-layer")
+    .getByRole("button", { name: "Отмена" })
+    .click();
+  await page.goto("./#/leaders");
+  await page.locator('.rank-podium [data-rank="1"]').click();
+  await expect(page.locator("#leader-table tr").first()).toBeFocused();
+  await page.goto("./#/contracts");
+  await page
+    .getByRole("button", { name: "Поединок за знамя", exact: true })
+    .click();
+  const brief = page.locator("#banner-contest");
+  await brief.locator("select").selectOption(ARENAS[0].id);
+  await brief.locator('[role="group"] button').nth(1).click();
+  await expect(brief.locator(".standard-fighter")).toHaveCount(2);
+  await noOverflow(page);
+  await accessible(page);
+  await brief.locator(".react-modal-footer button").click();
+  await expect(
+    page.locator('.field-banner.west[data-banner="free-company"]'),
+  ).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator("#battle-overlay")).toContainText(
+    "Поединок за знамя",
+  );
+  await page.locator("#skip-battle").click();
+  await expect(page.locator(".flag-outcome")).toContainText("+6 влияния");
+  await expect(page.locator('[data-pose="winner"]')).toBeInViewport();
+  await expect(page.locator('[data-pose="kneeling"]')).toBeInViewport();
+  await noOverflow(page);
+  await page.locator("#close-battle").click();
+  await expect(brief).toHaveCount(0);
+});
+
 test("campaign navigation expands by arena without nemesis content", async ({
   page,
 }, testInfo) => {
