@@ -340,6 +340,56 @@ describe("interactive React battle screens", () => {
     expect(step).toHaveBeenCalledTimes(1);
   });
 
+  test("the bracket advances the actual draw at each round and retains the champion after the final", () => {
+    const game = WorldGame.create("Путь", "Knight", 10005);
+    game.save.worldDay = game.registerTournament(ARENAS[0].id);
+    const first = game.beginTournament(ARENAS[0].id);
+    const store = storeFor(game);
+    const ui = render(
+      <GameProvider store={store}>
+        <BattleDialog />
+      </GameProvider>,
+    );
+    const click = (name: string) =>
+      fireEvent.click(ui.getByRole("button", { name }));
+    for (let round = 1; round <= 3; round++) {
+      const pending = game.currentPendingBattle()!;
+      const key = `${round}-${pending.tournament!.pairIndex + 1}`;
+      click("Сетка");
+      const active = () => document.querySelector(".bracket-game.live-match");
+      expect(active()?.getAttribute("data-match")).toBe(key);
+      expect(active()?.textContent).toContain(pending.enemy.name);
+      click("Закрыть сведения");
+      pending.session.enemy.health = 0;
+      pending.session.winnerId = "hero";
+      click("Пропустить бой");
+      click("Сетка");
+      expect(
+        document.querySelector(`[data-match="${key}"] .won`)?.textContent,
+      ).toContain("Путь");
+      expect(document.querySelectorAll(".bracket-game")).toHaveLength(7);
+      if (round < 3) {
+        expect(
+          active()?.closest(".bracket-round")?.getAttribute("data-round"),
+        ).toBe(String(round + 1));
+        expect(active()?.textContent).toContain(
+          game.currentPendingBattle()!.enemy.name,
+        );
+        click("Закрыть сведения");
+        click("Следующий бой");
+      } else {
+        expect(active()).toBeNull();
+        expect(
+          document.querySelector(".bracket-champion")?.textContent,
+        ).toContain("Путь");
+        expect(document.querySelectorAll(".bracket-game .won")).toHaveLength(7);
+        expect(
+          document.querySelector('[data-round="1"]')?.textContent,
+        ).toContain(first.enemy.name);
+      }
+    }
+  });
+
   test("battle results and the next round scroll only the modal body", () => {
     const game = WorldGame.create("Прокрутка итогов", "Knight", 93205);
     game.save.hero.combatMode = "manual";

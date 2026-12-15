@@ -102,8 +102,7 @@ button:not(:disabled):active,
 .equipment-grid > .worn-item,
 .equipment-picker-grid > .picker-item,
 .collection-pieces > div,
-.history-list > article,
-.bracket-strip > article {
+.history-list > article {
   animation: ui-card-in 260ms var(--motion-ease) both;
 }
 

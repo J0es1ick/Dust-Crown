@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Bracket, type BracketResult } from "../../../../shared/ui/Bracket";
 import { ArenaScene } from "../../../../shared/ui/ArenaScene";
 import { Icon } from "../../../../shared/ui/Emblem";
 import type { Player } from "../../../../../../abstract/Player";
@@ -6,12 +8,41 @@ import type { PlayerClass } from "../../../../../../factories/PlayerFactory";
 import { BASIC_CLASS_LABELS } from "../BasicPlayerForm/BasicPlayerForm";
 import { BattleSpeedSelect } from "../../../settings/BattleSpeedSelect";
 
-export interface BasicMatchEntry {
-  round: number;
-  match: number;
-  first: string;
-  second: string;
-  winner: string;
+function BasicBracket({
+  game,
+  matches,
+}: {
+  game: Game;
+  matches: readonly BracketResult[];
+}) {
+  const [open, setOpen] = useState(false);
+  const seeds = game.tournamentSeeds;
+  return (
+    <details
+      className="basic-bracket"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary>Турнирная сетка · боёв {matches.length}</summary>
+      {open && (
+        <Bracket
+          opening={Array.from(
+            { length: Math.ceil(seeds.length / 2) },
+            (_, i) => {
+              const first = seeds[2 * i],
+                second = seeds[2 * i + 1];
+              return second ? [first, second] : [first];
+            },
+          )}
+          results={matches}
+          current={
+            game.battleActive
+              ? { round: game.round, match: game.match }
+              : undefined
+          }
+        />
+      )}
+    </details>
+  );
 }
 
 function Fighter({
@@ -67,7 +98,7 @@ export function BasicArenaBoard({
   arena: string;
   automatic: boolean;
   speed: number;
-  matches: readonly BasicMatchEntry[];
+  matches: readonly BracketResult[];
   onArenaChange: (value: string) => void;
   onStart: () => void;
   onStep: () => void;
@@ -186,24 +217,7 @@ export function BasicArenaBoard({
         )}
         <small>Автозапуск можно включить в настройках.</small>
       </div>
-      {matches.length > 0 && (
-        <details className="basic-bracket">
-          <summary>Турнирная сетка · боёв {matches.length}</summary>
-          <div className="bracket-strip">
-            {matches.map((match) => (
-              <article key={`${match.round}-${match.match}`}>
-                <small>
-                  РАУНД {match.round} · БОЙ {match.match}
-                </small>
-                <span>
-                  {match.first} × {match.second}
-                </span>
-                <strong>→ {match.winner}</strong>
-              </article>
-            ))}
-          </div>
-        </details>
-      )}
+      {game && <BasicBracket game={game} matches={matches} />}
     </section>
   );
 }

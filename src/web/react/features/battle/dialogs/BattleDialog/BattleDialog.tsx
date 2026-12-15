@@ -34,6 +34,18 @@ import { BattleSpeedSelect } from "../../../settings/BattleSpeedSelect";
 import "../../styles/components.css";
 import "../../styles/arena-hud.css";
 
+function resultTitle(heroWon: boolean, tournament?: TournamentReport) {
+  if (!tournament) return heroWon ? "Победа" : "Поражение";
+  if (tournament.heroWon) return "Вы — чемпион турнира";
+  const result =
+    tournament.eliteQualification === "passed"
+      ? "Вы вошли в элиту"
+      : tournament.eliteQualification === "missed"
+        ? "Вне первой пятнадцатки"
+        : "Турнир завершён";
+  return `${result} · место ${tournament.heroPlacement}`;
+}
+
 export function BattleDialog() {
   const active = useDialogActive();
   const {
@@ -149,21 +161,17 @@ export function BattleDialog() {
         finalized.result && "matches" in finalized.result
           ? finalized.result
           : undefined;
-      const title = completedTournament
-        ? completedTournament.heroWon
-          ? "Вы — чемпион турнира"
-          : `Турнир завершён · место ${completedTournament.heroPlacement}`
-        : finalized.battle.heroWon
-          ? "Победа"
-          : "Поражение";
+      const qualified = completedTournament?.eliteQualification === "passed";
+      const success = finalized.battle.heroWon || qualified;
+      const title = resultTitle(finalized.battle.heroWon, completedTournament);
       gameAudio.battleResult(finalized.battle.heroWon);
       notify({
         eyebrow: finalized.battle.activity.name,
-        variant: finalized.battle.heroWon ? "victory" : "defeat",
+        variant: success ? "victory" : "defeat",
         title,
         description: `${finalized.battle.enemyBefore.name} ${finalized.battle.heroWon ? "побеждён" : "оказался сильнее"}.`,
-        symbol: finalized.battle.heroWon ? "♛" : "×",
-        tone: finalized.battle.heroWon ? "positive" : "negative",
+        symbol: finalized.battle.heroWon ? "♛" : qualified ? "✦" : "×",
+        tone: success ? "positive" : "negative",
         duration: 2200,
       });
       playback.featureChanges.forEach((change) => {
@@ -334,14 +342,8 @@ export function BattleDialog() {
           (id === snapshot.enemy.id
             ? snapshot.enemy.name
             : "Участник турнира"));
-  const title = tournament
-    ? tournament.heroWon
-      ? "Вы — чемпион турнира"
-      : `Турнир завершён · место ${tournament.heroPlacement}`
-    : report.heroWon
-      ? "Победа"
-      : "Поражение";
-  const round = playback.tournament?.round;
+  const title = resultTitle(report.heroWon, tournament);
+  const round = playback.battleRound;
   const tool = (
     panel: NonNullable<typeof drawer>,
     label: string,
@@ -588,6 +590,7 @@ export function BattleDialog() {
       {drawer && (
         <aside
           className="battle-drawer"
+          data-panel={drawer}
           tabIndex={0}
           aria-label="Сведения о сражении"
         >
@@ -613,7 +616,7 @@ export function BattleDialog() {
           </header>
           {drawer === "bracket" && (
             <TournamentBracket
-              pending={!tournament ? playback.tournament : undefined}
+              pending={playback.tournament}
               completed={tournament}
               nameForId={nameForId}
             />
@@ -719,7 +722,7 @@ export function BattleDialog() {
       )}
       {completion && (
         <section
-          className={`battle-result ${report.heroWon ? "battle-victory" : "battle-defeat"}`}
+          className={`battle-result ${report.heroWon || tournament?.eliteQualification === "passed" ? "battle-victory" : "battle-defeat"}`}
           id="battle-result"
           inert={!!drawer}
           tabIndex={0}
@@ -728,10 +731,22 @@ export function BattleDialog() {
         >
           <div>
             <h3>{title}</h3>
+            {tournament?.eliteQualification === "passed" && (
+              <p>
+                Квалификация пройдена. Ваше место в элите — №
+                {game.heroEliteRank()}.
+              </p>
+            )}
+            {tournament?.eliteQualification === "missed" && (
+              <p>
+                Для входа в элиту нужно занять место с 1-го по 15-е. Можно
+                повторить попытку в следующей Лиге.
+              </p>
+            )}
             {playback.awaitingNextRound ? (
               <p>
-                Раунд пройден. Следующий соперник уже определён турнирной
-                сеткой.
+                Раунд {round} пройден. Следующий соперник —{" "}
+                {completion.pendingBattle?.enemy.name}
               </p>
             ) : (
               <dl className="battle-reward-strip">

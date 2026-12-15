@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Bracket } from "../../../../shared/ui/Bracket";
+import { pendingOpeningRound } from "../../../../../../gameplay/tournaments/TournamentBracket";
 import type {
   BattleActionOption,
   BattleRuntimeSnapshot,
@@ -238,92 +240,43 @@ export function TournamentBracket({
   completed?: TournamentReport;
   nameForId: (id: string | undefined) => string;
 }) {
-  if (!pending && !completed) return null;
-  const participants =
-    completed?.participantCount ?? pending!.participantIds.length;
-  const resolvedMatches =
-    pending?.matches.map((match) => ({
-      ...match,
-      firstName: nameForId(match.firstId),
-      secondName: match.bye ? "Свободный проход" : nameForId(match.secondId),
-      winnerName: nameForId(match.winnerId),
-      pending: false,
-      live: false,
-    })) ?? [];
-  const matches =
-    completed?.matches ??
-    (pending
-      ? [
-          ...resolvedMatches.filter((match) => match.round < pending.round),
-          ...pending.pairs.map(([firstId, secondId], index) => {
-            const resolved = resolvedMatches.find(
-              (match) =>
-                match.round === pending.round && match.match === index + 1,
-            );
-            return (
-              resolved ?? {
-                round: pending.round,
-                match: index + 1,
-                firstName: nameForId(firstId),
-                secondName: secondId ? nameForId(secondId) : "Свободный проход",
-                winnerName: "",
-                heroInvolved: firstId === "hero" || secondId === "hero",
-                bye: !secondId,
-                pending: true,
-                live: index === pending.pairIndex,
-              }
-            );
-          }),
-        ]
-      : []);
-  const completedCount =
-    completed?.matches.length ??
-    resolvedMatches.filter((match) => !match.bye).length;
+  if (!pending) return null;
+  const selection = pending.kind === "crown" && !pending.wasElite;
+  const summary = completed
+    ? `Место героя · ${completed.heroPlacement}`
+    : `Раунд ${pending.round} · Бой героя ${pending.heroBattles.length + 1}`;
+  const qualification = completed
+    ? completed.eliteQualification === "passed"
+      ? "В элите"
+      : "Вне топ-15"
+    : `Посев №${pending.initialSeeds.indexOf("hero") + 1} · Цель — топ-15`;
+  const entrant = (id: string) => ({
+    name: nameForId(id),
+    hero: id === "hero",
+  });
+  const opening =
+    pending.round === 1
+      ? pending.pairs
+      : pendingOpeningRound(pending.initialSeeds);
   return (
-    <section
-      className="tournament-panel"
-      id="tournament-panel"
-      aria-label="Турнирная сетка"
-    >
-      <header>
-        <span>
-          {participants} УЧАСТНИКОВ · {completedCount} ЗАВЕРШЕНО
-        </span>
-        <strong>
-          {completed
-            ? `МЕСТО ГЕРОЯ: ${completed.heroPlacement}`
-            : `РАУНД ${pending!.round} · БОЙ ГЕРОЯ ${pending!.heroBattles.length + 1}`}
-        </strong>
-      </header>
-      <div
-        className="bracket-strip"
-        tabIndex={0}
-        aria-label="Результаты матчей"
-      >
-        {matches.map((match) => (
-          <article
-            key={`${match.round}-${match.match}`}
-            className={`${match.heroInvolved ? "hero-match" : ""}${"live" in match && match.live ? " live-match" : ""}${"pending" in match && match.pending ? " pending-match" : ""}`}
-          >
-            <small>
-              РАУНД {match.round} · БОЙ {match.match}
-            </small>
-            <span>
-              {match.firstName} × {match.secondName}
-            </span>
-            <strong>
-              {"live" in match && match.live
-                ? "Идёт сейчас"
-                : "pending" in match && match.pending
-                  ? match.bye
-                    ? `→ ${match.firstName}`
-                    : "Схватка этого раунда"
-                  : `→ ${match.winnerName}`}
-            </strong>
-          </article>
-        ))}
-      </div>
-    </section>
+    <Bracket
+      opening={opening.map(([a, b]) =>
+        b ? [entrant(a), entrant(b)] : [entrant(a)],
+      )}
+      results={pending.matches
+        .filter((match) => !match.bye)
+        .map((match) => ({
+          round: match.round,
+          match: match.match,
+          winner: match.firstId === match.winnerId ? 0 : 1,
+        }))}
+      current={
+        completed
+          ? undefined
+          : { round: pending.round, match: pending.pairIndex + 1 }
+      }
+      summary={selection ? `${summary} · ${qualification}` : summary}
+    />
   );
 }
 

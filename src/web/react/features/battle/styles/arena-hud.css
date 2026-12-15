@@ -506,6 +506,22 @@
     -20px 0 50px #18192545;
   animation: show-scout 0.16s ease-out;
 }
+body.battle-open:has(.battle-drawer) .react-notice-stage {
+  visibility: hidden;
+}
+body.battle-open .react-notice-stage .react-event-notice {
+  pointer-events: none;
+}
+body.battle-open .react-notice-stage .notice-close {
+  pointer-events: auto;
+}
+#battle-overlay .battle-drawer[data-panel="bracket"] {
+  display: flex;
+  flex-direction: column;
+  width: min(1120px, 100%);
+  overflow: hidden;
+  background: #121b2b;
+}
 #battle-overlay .battle-drawer > header {
   display: flex;
   align-items: center;

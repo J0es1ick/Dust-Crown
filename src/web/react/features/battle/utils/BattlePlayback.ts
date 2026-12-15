@@ -33,6 +33,7 @@ export class BattlePlayback {
   private readonly inventoryBefore: Set<string>;
   private readonly equipmentBefore: EquipmentSet;
   private pending: PendingBattle;
+  private round?: number;
   private finalized?: PendingBattleFinalization;
   private changes: FighterFeatureChange[] = [];
   private lootTaken = false;
@@ -41,6 +42,7 @@ export class BattlePlayback {
     const pending = game.currentPendingBattle();
     if (!pending) throw new Error("Незавершённый бой не найден.");
     this.pending = pending;
+    this.round = pending.tournament?.round;
     this.inventoryBefore = new Set(
       game.save.hero.inventory.map((item) => item.id),
     );
@@ -56,8 +58,11 @@ export class BattlePlayback {
   public get enemy() {
     return this.pending.enemy;
   }
+  public get battleRound() {
+    return this.round;
+  }
   public get tournament() {
-    return this.pending.tournament;
+    return this.finalized?.pendingBattle?.tournament ?? this.pending.tournament;
   }
   public get kind() {
     return this.pending.kind;
@@ -105,6 +110,7 @@ export class BattlePlayback {
     const pending = this.game.currentPendingBattle();
     if (!pending) throw new Error("Следующий бой турнирной сетки не найден.");
     this.pending = pending;
+    this.round = pending.tournament?.round;
     this.finalized = undefined;
     this.changes = [];
   }

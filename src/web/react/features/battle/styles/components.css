@@ -208,29 +208,6 @@
   line-height: 1.4;
 }
 
-.react-battle-dialog .tournament-panel {
-  padding: 12px 24px;
-}
-
-.react-battle-dialog .tournament-panel > header {
-  flex-wrap: wrap;
-  font-size: 12px;
-}
-
-.react-battle-dialog .bracket-strip article {
-  flex: 0 0 210px;
-  padding: 10px;
-}
-
-.react-battle-dialog .bracket-strip small {
-  font-size: 11px;
-}
-
-.react-battle-dialog .bracket-strip span,
-.react-battle-dialog .bracket-strip strong {
-  font-size: 13px;
-}
-
 .react-battle-dialog .battle-rules {
   padding: 12px 24px;
 }
@@ -241,8 +218,7 @@
     height: calc(100dvh - 16px);
     max-height: calc(100dvh - 16px);
   }
-  .react-battle-dialog .battle-result,
-  .react-battle-dialog .tournament-panel {
+  .react-battle-dialog .battle-result {
     padding: 14px;
   }
 }

@@ -75,7 +75,12 @@ describe("React battle presentation", () => {
       participantIds: ["hero", "a", "b", "c", "d", "e", "f", "g"],
       initialSeeds: ["hero", "a", "b", "c", "d", "e", "f", "g"],
       round: 1,
-      pairs: [["hero", "a"], ["b", "c"], ["d", "e"], ["f", "g"]],
+      pairs: [
+        ["hero", "a"],
+        ["b", "c"],
+        ["d", "e"],
+        ["f", "g"],
+      ],
       pairIndex: 0,
       roundWinners: [],
       matches: [],
@@ -87,10 +92,13 @@ describe("React battle presentation", () => {
       <TournamentBracket pending={pending} nameForId={(id) => id ?? "—"} />,
     );
 
-    expect(markup.match(/РАУНД 1 · БОЙ [1-4]</g)).toHaveLength(4);
-    expect(markup).toContain("hero × a");
-    expect(markup).toContain("f × g");
-    expect(markup.match(/Схватка этого раунда/g)).toHaveLength(3);
+    expect(markup.match(/data-match="1-\d"/g)).toHaveLength(4);
+    expect(markup.match(/data-match="2-\d"/g)).toHaveLength(2);
+    expect(markup).toContain('data-match="3-1"');
+    expect(markup).toContain('aria-current="step"');
+    expect(markup).toContain('class="bracket-game hero-match live-match"');
+    for (const id of pending.participantIds)
+      expect(markup).toContain(`title="${id}"`);
   });
 
   test("explains feature effects and uses positive and negative stat colors", () => {

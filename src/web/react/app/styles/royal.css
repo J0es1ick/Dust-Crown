@@ -193,7 +193,6 @@ body .react-notice-panel {
     .new-chronicle-class,
     .new-chronicle-choice,
     .chronicle-requirement,
-    .bracket-strip > div,
     .gear-swatch
   ) {
   border-radius: var(--radius);

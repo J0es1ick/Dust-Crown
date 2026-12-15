@@ -23,6 +23,9 @@
 .react-basic-shell .basic-bracket {
   margin-top: 20px;
 }
+.react-basic-shell .basic-bracket .tournament-panel {
+  height: min(55dvh, 500px);
+}
 .react-basic-shell .basic-bracket > summary {
   margin-bottom: 10px;
   cursor: pointer;
@@ -228,6 +231,15 @@
   max-width: 90%;
   padding: 7px;
   box-shadow: var(--hud-shadow);
+}
+#basic-shell[data-running="true"] .basic-bracket[open] {
+  width: min(1050px, 96%);
+  top: 6px;
+  max-width: 98%;
+  z-index: 3;
+}
+#basic-shell[data-running="true"] .basic-bracket[open] .tournament-panel {
+  height: min(70dvh, calc(100dvh - 135px));
 }
 #basic-shell[data-running="true"] .basic-bracket summary {
   font-size: 12px;

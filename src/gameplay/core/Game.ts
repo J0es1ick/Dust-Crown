@@ -50,6 +50,7 @@ export class Game {
   private _lastTurnReport?: TurnReport;
   private _eliminated = new Set<Player>();
 
+  private seeds: Player[] = [];
   private roundPlayers: Player[] = [];
   private roundWinners: Player[] = [];
   private matchCursor = 0;
@@ -89,6 +90,9 @@ export class Game {
   }
   public get state(): TournamentState {
     return this._state;
+  }
+  public get tournamentSeeds(): readonly Player[] {
+    return this.seeds;
   }
   public get round(): number {
     return this._round;
@@ -131,7 +135,8 @@ export class Game {
     this.resetTournament();
     this._players = [...players];
     this._players.forEach((hero) => hero.reset());
-    this.roundPlayers = shuffleArray(this._players);
+    this.seeds = shuffleArray(this._players);
+    this.roundPlayers = this.seeds;
     this.tournamentMode = true;
     this._state = "battle";
     this.logger.messageLog(
@@ -152,6 +157,7 @@ export class Game {
     this._champion = undefined;
     this._lastTurnReport = undefined;
     this._eliminated.clear();
+    this.seeds = [];
     this.roundPlayers = [];
     this.roundWinners = [];
     this.matchCursor = 0;

@@ -1,0 +1,231 @@
+.tournament-panel {
+  --pair-height: 83px;
+  --bridge: 18px;
+  --wire: #526784;
+  --gold: #ffda8b;
+  color: #ebf1fa;
+  background: #121b2b;
+  display: grid;
+  grid-template-areas: "stats tools" "extra extra" "tree tree";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  container-type: inline-size;
+  font: 13px/1.35 var(--ui-font);
+}
+.bracket-summary {
+  grid-area: stats;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  align-items: center;
+  padding: 10px 16px;
+  color: #c5d2e7;
+}
+.bracket-summary strong {
+  color: var(--gold);
+}
+.bracket-champion {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.bracket-controls {
+  grid-area: tools;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+}
+.tournament-panel .bracket-controls button {
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid #53667f;
+  background: #22314a;
+  color: #fff3da;
+  font: 16px/1 var(--pixel);
+}
+.tournament-panel .bracket-controls button:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: #334666;
+}
+.bracket-scroll {
+  grid-area: tree;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #667995 #10192a;
+  border-top: 1px solid #3a4b64;
+  background: radial-gradient(circle, #33415765 1px, transparent 1px) 0 0/16px
+    16px;
+}
+.bracket-tree {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 100%;
+  width: max-content;
+  gap: calc(2 * var(--bridge));
+  padding: 0 16px 10px;
+}
+.bracket-round {
+  width: clamp(148px, 17.4cqw, 184px);
+  flex: none;
+  background: #24304930;
+}
+.bracket-title {
+  color: #ffdda4;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  height: 36px;
+  background: #202c41;
+  border-bottom: 2px solid #79644b;
+  font: 18px/1 var(--pixel);
+}
+.bracket-title span {
+  color: #b7c8e3;
+  font-size: 15px;
+  border-right: 1px solid #536783;
+  padding: 0 8px;
+}
+.bracket-branch {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.bracket-round:not(:last-child) .bracket-branch::after,
+.bracket-round:not(:first-child) .bracket-branch::before {
+  content: "";
+  position: absolute;
+  width: calc(var(--bridge) + 1px);
+  top: 50%;
+  box-sizing: border-box;
+  border-top: 2px solid var(--wire);
+}
+.bracket-round:not(:first-child) .bracket-branch::before {
+  right: 100%;
+}
+.bracket-round:not(:last-child) .bracket-branch::after {
+  left: 100%;
+  height: 50%;
+  border-right: 2px solid var(--wire);
+}
+.bracket-round:not(:last-child) .bracket-branch:nth-child(odd)::after {
+  top: 0;
+  height: calc(50% + 2px);
+  border-top: 0;
+  border-bottom: 2px solid var(--wire);
+}
+.bracket-branch[data-out="won"]::after {
+  --wire: #69928f;
+}
+.bracket-branch[data-out="hero"]::after,
+.bracket-branch[data-in="hero"]::before {
+  --wire: var(--gold);
+}
+.bracket-game {
+  position: relative;
+  width: 100%;
+  background: #223048;
+  border: 1px solid #546783;
+  box-shadow: 0 3px #0e1625;
+  padding-left: 22px;
+}
+.bracket-game.hero-match {
+  border-color: #d3a865;
+}
+.bracket-game.live-match {
+  outline: 2px solid var(--gold);
+  background: #3b3541;
+  box-shadow: 0 0 14px #f4ba4e32;
+}
+.bracket-number {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 22px;
+  display: grid;
+  place-items: center;
+  color: #c1cfe5;
+  background: #172338;
+  font: 14px/1 var(--pixel);
+}
+.live-match .bracket-number {
+  color: #261b22;
+  background: var(--gold);
+}
+.bracket-fighter {
+  height: 30px;
+  display: flex;
+  gap: 5px;
+  padding: 0 7px;
+  align-items: center;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.bracket-fighter + .bracket-fighter {
+  border-top: 1px solid #49607e;
+}
+.bracket-fighter span:first-of-type {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.bracket-fighter b {
+  color: var(--gold);
+  font: 14px/1 var(--pixel);
+}
+.bracket-fighter.won {
+  color: #a4f5d1;
+  background: #1d4046;
+}
+.bracket-fighter.vacant,
+.bracket-fighter.lost {
+  color: #b3c1d9;
+  font-weight: 400;
+  font-size: 12px;
+}
+.bracket-mark {
+  display: flex;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.bracket-round:last-child .won {
+  color: var(--gold);
+  background: #493944;
+}
+@container (max-width: 700px) {
+  .bracket-summary {
+    grid-column: 1/-1;
+    justify-content: center;
+    font-size: 12px;
+    gap: 2px 8px;
+    padding: 4px 6px;
+  }
+  .bracket-controls {
+    grid-column: 1/-1;
+    grid-row: 2;
+    padding: 0 5px 6px;
+  }
+  .bracket-scroll {
+    --bridge: 12px;
+    grid-row: 3;
+    min-height: 0;
+  }
+  .bracket-tree {
+    padding-inline: 8px;
+  }
+  .bracket-round {
+    width: clamp(136px, calc(50cqw - 23px), 172px);
+  }
+  .bracket-fighter {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+}

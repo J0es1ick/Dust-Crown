@@ -8,10 +8,8 @@ import {
 import type { Player } from "../../../../../../abstract/Player";
 import { gameAudio } from "../../../../app/audio/GameAudio";
 import { BASIC_CLASS_LABELS } from "../../components/BasicPlayerForm/BasicPlayerForm";
-import {
-  BasicArenaBoard,
-  type BasicMatchEntry,
-} from "../../components/BasicArenaBoard/BasicArenaBoard";
+import type { BracketResult } from "../../../../shared/ui/Bracket";
+import { BasicArenaBoard } from "../../components/BasicArenaBoard/BasicArenaBoard";
 import {
   BasicChronicle,
   BasicClassManual,
@@ -35,7 +33,7 @@ export function BasicTournament({ onExit }: { onExit: () => void }) {
   const [game, setGame] = useState<Game | null>(null);
   const [report, setReport] = useState<TurnReport | null>(null);
   const [logs, setLogs] = useState<BasicLogEntry[]>([]);
-  const [matches, setMatches] = useState<BasicMatchEntry[]>([]);
+  const [matches, setMatches] = useState<BracketResult[]>([]);
   const [count, setCount] = useState(4);
   const [arena, setArena] = useState("Учебный двор");
   const preferences = useUiPreferences();
@@ -81,7 +79,7 @@ export function BasicTournament({ onExit }: { onExit: () => void }) {
       }
       const round = game.round;
       const match = game.match;
-      const fighters = [...game.battleFighters];
+      const first = game.battleFighters[0];
       const next = game.doStep();
       if (!next) return;
       if (!silent)
@@ -92,9 +90,7 @@ export function BasicTournament({ onExit }: { onExit: () => void }) {
           {
             round,
             match,
-            first: fighters[0].name,
-            second: fighters[1].name,
-            winner: next.winner!.name,
+            winner: next.winner === first ? 0 : 1,
           },
         ]);
       if (next.tournamentFinished) {

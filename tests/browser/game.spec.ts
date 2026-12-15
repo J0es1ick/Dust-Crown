@@ -615,6 +615,15 @@ test("basic tournament supports manual turns and an optional technical breakdown
   await expect(page.locator(".basic-bracket summary")).toContainText(
     "Турнирная сетка",
   );
+  await page.locator(".basic-bracket summary").click();
+  await expect(page.locator(".basic-bracket .bracket-game")).toHaveCount(3);
+  await expect(
+    page.locator('.basic-bracket [data-match="1-1"] .won'),
+  ).toHaveCount(1);
+  await expect(
+    page.locator('.basic-bracket [data-match="1-2"]'),
+  ).toHaveAttribute("aria-current", "step");
+  await page.locator(".basic-bracket summary").click();
   await expect(page.locator("#basic-match")).toContainText("000");
   await page.locator(".basic-explanation summary").first().click();
   await expect(page.locator(".basic-inspector")).toBeVisible();
