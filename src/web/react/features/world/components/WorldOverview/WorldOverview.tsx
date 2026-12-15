@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { FighterArt } from "../../../equipment/components/Artwork/Artwork";
+import { Standard } from "../../../../shared/ui/Standards";
 import { ARENAS, DUNGEONS } from "../../../../../../catalogs/WorldCatalog";
 import { FACTIONS } from "../../../../../../catalogs/WorldExpansionCatalog";
 import { worldEliteSeasonStandings } from "../../../../../../gameplay/world/WorldSeason";
@@ -10,6 +12,14 @@ import { factionFor } from "../../utils/chronicle";
 export function WorldSeasonPanel() {
   const { game, openDialog } = useGame();
   const season = game.currentWorldSeason();
+  const standings = game.worldSeasonLeaderboard();
+  const champion = (id?: string) => {
+    const fighter =
+      id === "hero"
+        ? game.save.hero
+        : game.save.enemies.find((enemy) => enemy.id === id);
+    return fighter && <FighterArt fighter={fighter} view="visitor" />;
+  };
   const elite = worldEliteSeasonStandings(
     season,
     game.save.enemies,
@@ -46,9 +56,10 @@ export function WorldSeasonPanel() {
       </header>
       <div className="world-season-championships">
         {ARENAS.map((arena) => {
-          const leader = game.worldSeasonLeaderboard(arena.id)[0];
+          const leader = standings.find((row) => row.arenaId === arena.id);
           return (
             <article key={arena.id}>
+              {leader && champion(leader.fighterId)}
               <small>{arena.name}</small>
               <strong>{leader?.fighterName ?? "Сезон ещё не начат"}</strong>
               <span>
@@ -61,6 +72,7 @@ export function WorldSeasonPanel() {
         })}
         {game.isFeatureUnlocked("crown-league") && (
           <article>
+            {elite && champion(elite.fighterId)}
             <small>Элита · чемпионат сезона</small>
             <strong>{elite?.fighterName ?? "Лидер ещё не определён"}</strong>
             <span>
@@ -147,7 +159,9 @@ export function TerritoriesPanel() {
             key={territory.id}
             style={css({ "--faction-accent": territory.faction.accent })}
           >
-            <small>{territory.kind}</small>
+            <small>
+              <Standard id={territory.faction.id} /> {territory.kind}
+            </small>
             <strong>{territory.name}</strong>
             <span>{territory.faction.name}</span>
             <p>{territory.note}</p>

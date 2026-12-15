@@ -1,5 +1,8 @@
 import { FighterArt } from "../../../equipment/components/Artwork/Artwork";
 import { Portrait } from "../../../../shared/ui/Emblem";
+import { Courtyard } from "../../../../shared/ui/Courtyard";
+import { Standard } from "../../../../shared/ui/Standards";
+import "./podium.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ARENAS,
@@ -142,6 +145,46 @@ export function RankingsTable({
         ];
   return (
     <>
+      {trackMovement && entries.length >= 3 && (
+        <div className="rank-podium" role="group" aria-label="Тройка лидеров">
+          <Courtyard place={elite ? "palace" : "arena"} />
+          {[1, 0, 2].map((index) => {
+            const entry = entries[index];
+            const npc = fighters.get(entry.id);
+            return (
+              <button
+                type="button"
+                key={entry.id}
+                data-rank={index + 1}
+                aria-label={`Место ${index + 1}. Показать в рейтинге — ${entry.name}`}
+                onClick={() => {
+                  setQuery(entry.name);
+                  requestAnimationFrame(() => {
+                    const row = Array.from(body.current?.rows ?? []).find(
+                      (r) => r.dataset.fighter === entry.id,
+                    );
+                    row?.scrollIntoView({ block: "center", inline: "start" });
+                    row?.focus({ preventScroll: true });
+                  });
+                }}
+              >
+                <Standard
+                  id={index === 0 ? "crown" : (npc?.factionId ?? "crown")}
+                />
+                {npc || entry.isHero ? (
+                  <FighterArt fighter={npc ?? game.save.hero} view="visitor" />
+                ) : (
+                  <Portrait id={entry.classId} />
+                )}
+                <strong>
+                  <b>{index + 1}</b>
+                  {entry.name}
+                </strong>
+              </button>
+            );
+          })}
+        </div>
+      )}
       {trackMovement && (
         <div className="quick-search ranking-search">
           <input
@@ -214,7 +257,7 @@ export function RankingsTable({
                 <tr
                   key={entry.id}
                   data-fighter={entry.id}
-                  tabIndex={entry.isHero ? -1 : undefined}
+                  tabIndex={trackMovement || entry.isHero ? -1 : undefined}
                   className={`${entry.isHero ? "is-hero" : ""} ${elite && rank <= 5 ? "legend" : ""} ${movement}`}
                   style={css({
                     "--rank-offset": `${Math.max(-72, Math.min(72, delta * 11))}px`,

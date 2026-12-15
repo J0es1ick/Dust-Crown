@@ -1,0 +1,108 @@
+.rank-podium {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  isolation: isolate;
+  position: relative;
+  height: clamp(175px, 24vw, 260px);
+  container-type: size;
+  border: 3px solid #392832;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.rank-podium .courtyard {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.rank-podium button {
+  --medal: #e4ebf9;
+  width: min(32%, 100cqh);
+  height: 100%;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  min-width: 0;
+}
+.rank-podium button[data-rank="1"] {
+  --medal: #ffd16e;
+}
+.rank-podium button[data-rank="3"] {
+  --medal: #edac85;
+}
+.rank-podium .standard {
+  position: absolute;
+  top: -2%;
+  width: min(7cqw, 20cqh);
+  left: 1%;
+}
+.rank-podium [data-rank="3"] .standard {
+  left: auto;
+  right: 1%;
+}
+.rank-podium .place-sprite {
+  width: min(100%, 72cqh);
+  position: relative;
+}
+.rank-podium .place-sprite svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rank-podium button strong {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 20cqh;
+  padding: 6px 2px 0;
+  font: clamp(14px, 3cqw, 20px)/1 var(--pixel);
+  background: #332635;
+  color: var(--medal);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  border-top: 4px solid;
+  box-shadow:
+    inset 0 0 0 2px #171827,
+    inset 0 0 0 4px #695050;
+}
+.rank-podium button[data-rank="1"] strong {
+  min-height: 28cqh;
+}
+.rank-podium button[data-rank="3"] strong {
+  min-height: 17cqh;
+}
+.rank-podium button:is(:hover, :focus-visible) strong {
+  background: #634348;
+  text-decoration: underline;
+}
+.rank-podium button strong b {
+  background: var(--medal);
+  color: #322237;
+  padding: 0 4px;
+  margin-right: 5px;
+}
+@media (max-width: 560px) {
+  .rank-podium button strong {
+    padding: 7px 3px 4px;
+  }
+  .rank-podium button strong b {
+    padding: 0 2px;
+    margin-right: 2px;
+  }
+  .rank-podium .standard {
+    top: 0;
+    left: 40%;
+    width: min(8cqw, 20cqh);
+  }
+  .rank-podium [data-rank="3"] .standard {
+    right: 40%;
+  }
+}
