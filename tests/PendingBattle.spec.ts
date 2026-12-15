@@ -21,6 +21,38 @@ function finishPending(game: WorldGame, firstHeroSkill?: string) {
 }
 
 describe("persisted battle transaction", () => {
+  test.each([[8, 15], [1, 16]])("crown qualifier %i finishes at the admission boundary in place %i", (seed, placement) => {
+    const game = WorldGame.create("Север", "Knight", seed);
+    const hero = game.save.hero;
+    hero.level = 50;
+    hero.highestArena = ARENAS.length - 1;
+    hero.arenaWins[hero.highestArena] = 1;
+    hero.rating = 100_000;
+    game.save.worldDay = game.registerCrownLeague();
+    hero.rating = 2_500;
+    const opening = game.beginCrownLeague();
+    expect(opening.tournament?.round).toBe(1);
+    opening.session.enemy.health = 0;
+    opening.session.winnerId = "hero";
+    expect(game.finalizePendingBattle().status).toBe("next-battle");
+    const restored = WorldGame.restore(structuredClone(game.save));
+    const next = restored.currentPendingBattle()!;
+    expect(next.tournament?.round).toBe(2);
+    next.session.hero.health = 0;
+    next.session.winnerId = next.enemy.id;
+    const result = restored.finalizePendingBattle().result;
+    expect(result).toMatchObject({
+      heroPlacement: placement,
+      heroWon: false,
+      eliteQualification: placement === 15 ? "passed" : "missed",
+      rewards: { temperingMarks: 1 },
+    });
+    expect(restored.save.hero.crownLeagueWins).toBe(0);
+    expect(restored.heroEliteRank()).toBe(placement === 15 ? 30 : undefined);
+    expect(new Set(restored.save.eliteLeagueMemberIds).size).toBe(30);
+    expect(restored.currentPendingBattle()).toBeUndefined();
+  });
+
   test("updates generated names consistently when resuming an old duel", () => {
     const game = WorldGame.create("Хельга A.", "Knight", 10_001);
     game.beginDuel();

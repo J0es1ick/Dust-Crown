@@ -206,10 +206,12 @@ export function TournamentReminder() {
             <div>
               <strong>Лига короны</strong>
               <span className="notice-tournament-meta">
-                Редкое испытание · вход в элиту
+                {game.heroEliteRank() ? "Элитный турнир" : "Отбор в элиту"}
               </span>
               <small>
-                Поражение завершит попытку, победа откроет новый этап карьеры.
+                {game.heroEliteRank()
+                  ? "Победы приносят очки элитного рейтинга."
+                  : "Займите одно из первых 15 мест среди 30 участников."}
               </small>
             </div>
             <button

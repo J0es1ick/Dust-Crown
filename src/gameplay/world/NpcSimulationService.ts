@@ -33,6 +33,7 @@ import {
 } from "../equipment/WorldRelics";
 import { eraLawModifiers, RewardContext } from "../progression/NewGamePlus";
 import { enemyExperienceRequirement } from "../progression/ProgressionBalance";
+import { crownQualification } from "../tournaments/TournamentBracket";
 import { TournamentEngine } from "../tournaments/TournamentEngine";
 import {
   changeFactionInfluence,
@@ -1204,12 +1205,23 @@ export class NpcSimulationService {
     champion.tournamentWins += 1;
     this.save.eliteCrownWins[champion.id] =
       (this.save.eliteCrownWins[champion.id] ?? 0) + 1;
-    if (champion.id === candidate.id) this.hooks.promoteIntoElite(candidate.id);
+    const { placement, qualified } = crownQualification(
+      candidate.id,
+      bracket.initialSeeds.map((fighter) => fighter.id),
+      bracket.matches.map(({ first, second, winner, round, bye }) => ({
+        firstId: first.id,
+        secondId: second?.id,
+        winnerId: winner.id,
+        round,
+        bye,
+      })),
+    );
+    if (qualified) this.hooks.promoteIntoElite(candidate.id);
     else this.hooks.sortEliteByRating();
     this.save.lastCrownLeagueDay = this.save.worldDay;
     this.hooks.event(
       "tournament",
-      `Фоновую Лигу короны выиграл ${champion.name}. ${candidate.name} ${champion.id === candidate.id ? "вошёл в элиту" : "остался в обычном рейтинге"}.`,
+      `Фоновую Лигу короны выиграл ${champion.name}. ${candidate.name} занял ${placement}-е место и ${qualified ? "вошёл в элиту" : "остался в обычном рейтинге"}.`,
       {
         kind: "tournament",
         tournamentId: "crown-league",

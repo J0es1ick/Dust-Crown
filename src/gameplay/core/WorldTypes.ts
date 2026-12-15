@@ -831,6 +831,7 @@ export interface TournamentReport {
   championName: string;
   heroWon: boolean;
   heroPlacement: number;
+  eliteQualification?: "passed" | "missed";
   rewards: BattleRewards;
   worldEvents: WorldEvent[];
   ruleIds?: string[];

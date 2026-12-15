@@ -20,6 +20,7 @@ import { unlockedFactionPerks } from "../../gameplay/world/FactionSystem";
 import { WorldGame } from "../../gameplay/core/WorldGame";
 import {
   BattleReport,
+  TournamentReport,
   EquipmentItem,
   EquipmentSlot,
   ExpeditionStepReport,
@@ -85,6 +86,16 @@ function printStatus(game: WorldGame): void {
       `Контракт: ${contract.title} · ${contract.progress}/${contract.target} · до дня ${contract.expiresDay}`,
     );
   }
+}
+
+function printTournamentResult(report: TournamentReport) {
+  console.log(
+    `${report.activity.name} · место ${report.heroPlacement}/${report.participantCount}. Чемпион — ${report.championName}.`,
+  );
+  if (report.eliteQualification === "passed")
+    console.log("Вы вошли в элитную тридцатку.");
+  if (report.eliteQualification === "missed")
+    console.log("Для входа в элиту нужно занять одно из первых 15 мест.");
 }
 
 function printBattle(title: string, won: boolean, opponent?: string): void {
@@ -170,10 +181,7 @@ async function resolvePendingBattle(
         Boolean(result.battle?.heroWon),
         result.battle?.enemyBefore.name,
       );
-    if (result && "matches" in result)
-      console.log(
-        `${result.activity.name}: место ${result.heroPlacement}/${result.participantCount}; чемпион — ${result.championName}.`,
-      );
+    if (result && "matches" in result) printTournamentResult(result);
     if (result && "winnerId" in result) {
       const battle = result as BattleReport;
       printBattle(
@@ -230,9 +238,7 @@ async function resolvePendingBattle(
       final.result &&
       "matches" in final.result
     ) {
-      console.log(
-        `Итог: место ${final.result.heroPlacement}/${final.result.participantCount}; чемпион — ${final.result.championName}.`,
-      );
+      printTournamentResult(final.result);
     }
     if (
       final.status === "complete" &&
@@ -695,9 +701,7 @@ async function endgameMenu(
       await resolvePendingBattle(game, persist);
     } else {
       const report = game.playCrownLeague();
-      console.log(
-        `Чемпион — ${report.championName}; место героя ${report.heroPlacement}.`,
-      );
+      printTournamentResult(report);
     }
   }
   if (action === "3") {

@@ -123,6 +123,34 @@ describe("NPC world combat integration", () => {
     expect(JSON.stringify(game.save.worldSeason!.arenaPoints)).toBe(points);
   });
 
+  test("a background challenger can join the elite without taking the crown", () => {
+    const { game, simulation } = world();
+    game.save.worldDay = game.crownLeagueInterval();
+    const previous = new Set(game.save.eliteLeagueMemberIds);
+    const candidate = game.save.enemies.find((fighter) => fighter.alive && !previous.has(fighter.id))!;
+    candidate.arenaIndex = ARENAS.length - 1;
+    candidate.tournamentWins = 1;
+    candidate.rating = 100_000;
+    let attempts = 0;
+    jest.spyOn(NpcCombat, "resolveNpcCombat").mockImplementation((first, second) => {
+      let winner = first;
+      if (first === candidate || second === candidate) {
+        const rival = first === candidate ? second : first;
+        attempts++;
+        winner = attempts === 1 ? candidate : rival;
+      }
+      return { winner, loser: winner === first ? second : first, fullCombat: true, turns: [] };
+    });
+
+    simulation.simulateEliteDay();
+
+    expect(attempts).toBe(2);
+    expect(candidate.tournamentWins).toBe(1);
+    expect(game.save.eliteCrownWins[candidate.id]).toBe(0);
+    expect(game.save.eliteLeagueMemberIds).toHaveLength(30);
+    expect(game.save.eliteLeagueMemberIds[29]).toBe(candidate.id);
+  });
+
   test("a background Crown League contributes its actual results to the world season", () => {
     const { game, simulation } = world();
     game.save.worldDay = game.crownLeagueInterval();

@@ -1797,7 +1797,7 @@ export class WorldGame {
     const ordinaryRank = this.heroRank();
     return {
       unlocked: true,
-      reason: `Квалификация с места #${ordinaryRank}: только чемпион турнира войдёт в элиту.`,
+      reason: `Ваше место в обычном рейтинге — #${ordinaryRank}. Для входа в элиту займите одно из первых ${Math.floor(ELITE_SIZE / 2)} мест в Лиге.`,
     };
   }
 
@@ -2229,7 +2229,7 @@ export class WorldGame {
     this.save.eliteCrownWins[id] ??= 0;
     this.event(
       "promotion",
-      `${this.fighterById(id)?.name ?? "Претендент"} выиграл квалификацию и вошёл в элитную тридцатку.`,
+      `${this.fighterById(id)?.name ?? "Претендент"} прошёл квалификацию и вошёл в элитную тридцатку.`,
     );
   }
 

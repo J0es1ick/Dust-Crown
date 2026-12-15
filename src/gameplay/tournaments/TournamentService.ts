@@ -32,7 +32,7 @@ import {
 } from "../progression/NewGamePlus";
 import { StructuredWorldEventPayload } from "../world/WorldEvents";
 import { awardWorldSeasonPoints, worldSeasonRule } from "../world/WorldSeason";
-import { pendingOpeningRound } from "./TournamentBracket";
+import { crownQualification, pendingOpeningRound } from "./TournamentBracket";
 
 interface TournamentServiceHooks {
   runPendingBattleAutomatically():
@@ -405,8 +405,8 @@ export class TournamentService {
     });
     state.heroBattles.push(battle);
     state.roundWinners.push(winnerId);
-    if (!heroWon) {
-      const size = state.kind === "arena" ? arena!.participants : ELITE_SIZE;
+    if (!heroWon && arena) {
+      const size = arena.participants;
       state.heroPlacement = Math.max(
         2,
         Math.floor(size / 2 ** (state.round - 1)),
@@ -652,7 +652,12 @@ export class TournamentService {
     );
     this.hooks.awardCrownSeason(champion.id, "champion");
     const heroWon = championId === "hero";
-    if (heroWon) state.heroPlacement = 1;
+    const { placement, qualified } = crownQualification(
+      "hero",
+      state.initialSeeds,
+      state.matches,
+    );
+    state.heroPlacement = placement;
     if (!heroWon) {
       const npc = champion as EnemyProfile;
       npc.tournamentWins += 1;
@@ -686,8 +691,7 @@ export class TournamentService {
         minimumRarity: "mythic",
       });
       this.hooks.addItem(item);
-      if (!wasElite) this.hooks.promoteIntoElite("hero");
-      else this.hooks.adjustEliteRating("hero", 28);
+      if (wasElite) this.hooks.adjustEliteRating("hero", 28);
       this.hooks.advanceContract("tournament");
     } else if (wasElite) {
       this.save.hero.crownLeaguePoints += roundsWon * 3;
@@ -695,7 +699,8 @@ export class TournamentService {
     this.save.hero.temperingMarks += temperingMarks;
     this.save.lastCrownLeagueDay = this.save.worldDay;
     delete this.save.tournamentRegistrations["crown-league"];
-    if (wasElite || !heroWon) this.hooks.sortEliteByRating();
+    if (!wasElite && qualified) this.hooks.promoteIntoElite("hero");
+    else this.hooks.sortEliteByRating();
     this.hooks.syncCrownSet();
     this.hooks.event(
       "tournament",
@@ -731,6 +736,11 @@ export class TournamentService {
       heroBattles: state.heroBattles,
       championName: champion.name,
       heroWon,
+      eliteQualification: wasElite
+        ? undefined
+        : qualified
+          ? "passed"
+          : "missed",
       heroPlacement: state.heroPlacement,
       rewards,
       worldEvents: this.hooks.eventsSince(state.eventCursor),

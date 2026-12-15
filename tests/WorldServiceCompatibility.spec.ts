@@ -39,13 +39,13 @@ describe("world service determinism", () => {
     game.save.lastSimulatedAt = now - 14 * 600000;
     game.simulateElapsed(now);
     expect(hash()).toBe(
-      "0adb866d3d3e4f65bf89a4e43104244b705f20d22ef01ad4ba76bc62d9c69af4",
+      "b86dd785c79409dd163e414a06cb23c6bc653f1b6fa3a1f4ac135b5fda712091",
     );
     game.save.worldDay = game.save.worldSeason!.endsDay;
     game.save.lastSimulatedAt = now - 600000;
     game.simulateElapsed(now);
     expect(hash()).toBe(
-      "1737d7ba367c482cea06ba8a585446d2f936b1d2d98f99ca83e3958dfd6a049b",
+      "417d87f8739909234ee8f8a11228683a57cf354e1e9294c068c3f020321e45f5",
     );
     game.save.hero.highestArena = ARENAS.length - 1;
     game.save.hero.arenaWins[ARENAS.length - 1] = 1;
@@ -71,7 +71,7 @@ describe("world service determinism", () => {
     );
     expect(
       createHash("sha256").update(JSON.stringify(next.save)).digest("hex"),
-    ).toBe("0eb4a7b1a111e6f9c7d50774fd7257992d98f2bd045ba6bbc4dd31b3c125328e");
+    ).toBe("4210430fcfe9853afcbb24b255b46598a88962824dafa66d5a152f845918ae45");
   });
 
   test.each([

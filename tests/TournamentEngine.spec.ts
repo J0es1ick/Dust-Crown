@@ -1,3 +1,4 @@
+import { crownQualification } from "../src/gameplay/tournaments/TournamentBracket";
 import { SeededRandom } from "../src/gameplay/core/RandomSource";
 import { TournamentEngine } from "../src/gameplay/tournaments/TournamentEngine";
 
@@ -21,6 +22,23 @@ describe("TournamentEngine", () => {
       && new Set([match.first.id, match.second?.id]).has("f-2"));
     expect(topSeedMeeting?.round).toBe(report.rounds);
     expect(report.champion.id).toBe("f-1");
+  });
+
+  test("ranks every Crown entrant once, resolving ties by real wins and then seed", () => {
+    const seeds = fighters(30);
+    const report = TournamentEngine.run(seeds, (first, second, round, match) => ({
+      winner: round === 2 && match === 1 ? second : first,
+    }), { seeded: true });
+    const ids = seeds.map(({ id }) => id);
+    const matches = report.matches.map(({ first, second, winner, round, bye }) => ({
+      firstId: first.id, secondId: second?.id, winnerId: winner.id, round, bye,
+    }));
+    const standings = ids.map((id) => crownQualification(id, ids, matches));
+    expect(new Set(standings.map((row) => row.placement)).size).toBe(30);
+    expect(standings.filter((row) => row.qualified)).toHaveLength(15);
+    expect(standings[0]).toEqual({ placement: 15, qualified: true });
+    expect(standings[1]).toEqual({ placement: 16, qualified: false });
+    expect(standings[2].placement).toBe(1);
   });
 
   test("can reproducibly shuffle an unseeded tournament", () => {
