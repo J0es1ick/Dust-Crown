@@ -5,6 +5,7 @@ import {
 } from "../../catalogs/WorldExpansionCatalog";
 import { createItem, itemPower } from "../../factories/ItemFactory";
 import { resolveNpcCombat } from "../combat/NpcCombat";
+import { eliteLevelCap } from "../combat/CombatBalance";
 import {
   BACKGROUND_LETHALITY_SCALE,
   ELITE_SIZE,
@@ -105,8 +106,7 @@ interface NpcSimulationServiceHooks {
   enemyPower(enemy: EnemyProfile): number;
   fighterTournamentSeed(fighter: HeroProfile | EnemyProfile): number;
   adjustEliteRating(id: string, amount: number): void;
-  promoteIntoElite(id: string): void;
-  sortEliteByRating(): void;
+  settleCrownStandings(championId: string, qualifierId?: string): void;
   factionHunter(): EnemyProfile | undefined;
   heroPower(): number;
 }
@@ -712,6 +712,7 @@ export class NpcSimulationService {
     second: EnemyProfile,
     forceFull = false,
     ruleIds?: string[],
+    levelCap?: number,
   ) {
     const result = resolveNpcCombat(first, second, {
       worldRandom: this.random.world,
@@ -719,6 +720,7 @@ export class NpcSimulationService {
       eliteIds: this.save.eliteLeagueMemberIds,
       forceFull,
       ruleIds,
+      levelCap,
       lawIds: this.save.legacy.activeLawIds,
     });
     if (result.fullCombat) {
@@ -1113,7 +1115,13 @@ export class NpcSimulationService {
         const defender = this.hooks.enemyById(defenderId);
         const challenger = this.hooks.enemyById(challengerId);
         if (defender && challenger) {
-          const result = this.resolveNpcMatch(challenger, defender, true);
+          const result = this.resolveNpcMatch(
+            challenger,
+            defender,
+            true,
+            undefined,
+            eliteLevelCap(challenger.level, defender.level),
+          );
           result.winner.wins += 1;
           result.loser.losses += 1;
           recordNpcEncounter(this.save.npcLife!, result.winner, result.loser, {
@@ -1184,6 +1192,7 @@ export class NpcSimulationService {
           second,
           true,
           this.save.crownSeason.ruleIds,
+          eliteLevelCap(first.level, second.level),
         );
         winner.wins += 1;
         loser.losses += 1;
@@ -1216,8 +1225,10 @@ export class NpcSimulationService {
         bye,
       })),
     );
-    if (qualified) this.hooks.promoteIntoElite(candidate.id);
-    else this.hooks.sortEliteByRating();
+    this.hooks.settleCrownStandings(
+      champion.id,
+      qualified ? candidate.id : undefined,
+    );
     this.save.lastCrownLeagueDay = this.save.worldDay;
     this.hooks.event(
       "tournament",

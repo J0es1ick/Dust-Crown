@@ -13,6 +13,7 @@ export interface NpcCombatContext {
   combatRandom: RandomSource;
   eliteIds: readonly string[];
   forceFull?: boolean;
+  levelCap?: number;
   ruleIds?: string[];
   lawIds?: readonly EraLawId[];
 }
@@ -59,8 +60,8 @@ export function resolveNpcCombat(
     importantNpcBattle(first, second, context.eliteIds);
   const defenseMultiplier =
     1 + eraLawModifiers(context.lawIds ?? []).allFighterDefenseFlat / 100;
-  const firstSnapshot = combatantSnapshot(first);
-  const secondSnapshot = combatantSnapshot(second);
+  const firstSnapshot = combatantSnapshot(first, context.levelCap);
+  const secondSnapshot = combatantSnapshot(second, context.levelCap);
   firstSnapshot.defense = Math.round(firstSnapshot.defense * defenseMultiplier);
   secondSnapshot.defense = Math.round(
     secondSnapshot.defense * defenseMultiplier,

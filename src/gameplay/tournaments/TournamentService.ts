@@ -2,6 +2,7 @@ import { ARENAS, ENDGAME_ACTIVITIES } from "../../catalogs/WorldCatalog";
 import { TOURNAMENT_RULES } from "../../catalogs/WorldExpansionCatalog";
 import { ItemCreationOptions } from "../../factories/ItemFactory";
 import { BattleSession, CombatOptions } from "../combat/AdvancedBattle";
+import { eliteLevelCap } from "../combat/CombatBalance";
 import type { NpcCombatResult } from "../combat/NpcCombat";
 import { ELITE_SIZE } from "../core/WorldGameConfig";
 import { WorldRandomStreams } from "../core/WorldRandom";
@@ -64,6 +65,7 @@ interface TournamentServiceHooks {
     second: EnemyProfile,
     forceFull?: boolean,
     ruleIds?: string[],
+    levelCap?: number,
   ): NpcCombatResult;
   recordHeroEncounter(
     enemy: EnemyProfile,
@@ -133,8 +135,7 @@ interface TournamentServiceHooks {
   applyOfficialTournamentRecovery(): void;
   completeDay(skipTournamentArenaId?: string): void;
   eventsSince(cursor?: string): WorldEvent[];
-  promoteIntoElite(id: string): void;
-  sortEliteByRating(): void;
+  settleCrownStandings(championId: string, qualifierId?: string): void;
   syncCrownSet(): void;
   crownLeagueAvailability(): ActivityAvailability;
   ensureEliteLeague(): void;
@@ -297,6 +298,9 @@ export class TournamentService {
         second,
         state.kind === "crown" || state.pairs.length <= 2,
         state.ruleIds,
+        state.kind === "crown"
+          ? eliteLevelCap(first.level, second.level)
+          : undefined,
       );
       const winnerId = outcome.winner.id;
       state.roundWinners.push(winnerId);
@@ -699,8 +703,10 @@ export class TournamentService {
     this.save.hero.temperingMarks += temperingMarks;
     this.save.lastCrownLeagueDay = this.save.worldDay;
     delete this.save.tournamentRegistrations["crown-league"];
-    if (!wasElite && qualified) this.hooks.promoteIntoElite("hero");
-    else this.hooks.sortEliteByRating();
+    this.hooks.settleCrownStandings(
+      championId,
+      !wasElite && qualified ? "hero" : undefined,
+    );
     this.hooks.syncCrownSet();
     this.hooks.event(
       "tournament",

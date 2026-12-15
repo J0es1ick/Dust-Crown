@@ -1,4 +1,5 @@
 import { WorldGame } from "../src/gameplay/core/WorldGame";
+import { combatantSnapshot } from "../src/gameplay/combat/AdvancedBattle";
 import { ARENAS, DUNGEONS } from "../src/catalogs/WorldCatalog";
 import { createEraChallengeProgress, eraChallengeFor } from "../src/gameplay/world/EraChallenges";
 import type { DungeonRoute } from "../src/gameplay/dungeons/DungeonRoute";
@@ -21,6 +22,74 @@ function finishPending(game: WorldGame, firstHeroSkill?: string) {
 }
 
 describe("persisted battle transaction", () => {
+  test("elite bouts cap both profiles and equipment without changing the saved fighters", () => {
+    const game = WorldGame.create("Ивар", "Swordsman", 51061);
+    const { hero, enemies, eliteLeagueMemberIds, legacy } = game.save;
+    const leader = enemies.find((fighter) => fighter.id === eliteLeagueMemberIds[0])!;
+    eliteLeagueMemberIds[1] = "hero";
+    legacy.cycle = 3;
+    legacy.activeLawIds = ["crown-discord", "mercenary-age"];
+    hero.level = 51;
+    leader.level = 61;
+    const original = structuredClone(leader.equipment);
+    const hunt = game.beginLegendHunt();
+    const expected = combatantSnapshot(leader, 53);
+    expect(hunt.session.enemy).toMatchObject({
+      level: 53,
+      originalLevel: 61,
+      maxHealth: expected.maxHealth,
+      attack: expected.attack,
+      defense: expected.defense,
+    });
+    expect(hunt.session.hero.level).toBe(51);
+    expect(leader.level).toBe(61);
+    expect(leader.equipment).toEqual(original);
+    const resumed = WorldGame.restore(structuredClone(game.save));
+    expect(resumed.currentPendingBattle()!.session.enemyBefore).toEqual(hunt.session.enemyBefore);
+  });
+
+  test("a reigning elite member can reach the legend challenges by winning the league despite an old rating gap", () => {
+    const game = WorldGame.create("Ивар", "Swordsman", 1393);
+    const { hero, eliteLeagueMemberIds: roster, eliteRatings: ratings } = game.save;
+    hero.highestArena = ARENAS.length - 1;
+    hero.arenaWins[hero.highestArena] = 1;
+    hero.level = 51;
+    roster[28] = hero.id;
+    roster.forEach((id, i) => { ratings[id] = 11000 - 200 * i; });
+    game.save.worldDay = game.registerCrownLeague();
+    game.beginCrownLeague();
+    while (game.currentPendingBattle()) {
+      const { session } = game.currentPendingBattle()!;
+      session.enemy.health = 0;
+      session.winnerId = hero.id;
+      game.finalizePendingBattle();
+    }
+    expect(game.heroEliteRank()).toBe(6);
+    expect(game.legendHuntAvailability().unlocked).toBe(true);
+    expect(game.save.hero.crownLeagueWins).toBe(1);
+    expect(game.save.crownSetOwnerId).not.toBe(hero.id);
+    expect(WorldGame.restore(structuredClone(game.save)).heroEliteRank()).toBe(6);
+  });
+
+  test("losing a title puts the challenger ahead in both rank and rating", () => {
+    const game = WorldGame.create("Ивар", "Knight", 61051);
+    const { hero, eliteLeagueMemberIds: roster, eliteRatings: ratings } = game.save;
+    const challenger = roster[1];
+    roster[0] = hero.id;
+    ratings.hero = 10900;
+    game.save.pendingEliteChallengeId = challenger;
+    hero.level = 61;
+    game.save.enemies.find(({ id }) => id === challenger)!.level = 51;
+    const defense = game.beginLegendDefense(false);
+    expect(defense.session.hero).toMatchObject({ level: 53, originalLevel: 61 });
+    defense.session.hero.health = 0;
+    defense.session.winnerId = challenger;
+    game.finalizePendingBattle();
+    expect(game.heroEliteRank()).toBe(2);
+    expect(ratings[challenger]).toBeGreaterThan(ratings.hero);
+    expect(game.save.crownSetOwnerId).toBe(challenger);
+  });
+
   test.each([[8, 15], [1, 16]])("crown qualifier %i finishes at the admission boundary in place %i", (seed, placement) => {
     const game = WorldGame.create("Север", "Knight", seed);
     const hero = game.save.hero;

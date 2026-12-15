@@ -2,6 +2,10 @@ import type { SkillDefinition } from "../core/WorldTypes";
 
 export const MAX_DIRECT_DAMAGE_SHARE = 0.35;
 
+export function eliteLevelCap(firstLevel: number, secondLevel: number): number {
+  return Math.max(35, Math.min(firstLevel, secondLevel) + 2);
+}
+
 export function attackGrowth(
   startingAttack: number,
   completedLevels: number,

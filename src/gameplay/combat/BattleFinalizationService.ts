@@ -898,7 +898,7 @@ export class BattleFinalizationService {
       this.hooks.adjustEliteRating("hero", 10);
     } else {
       this.save.hero.losses += 1;
-      this.hooks.swapEliteMembers("hero", enemy.id);
+      this.hooks.swapEliteMembers(enemy.id, "hero");
     }
     this.hooks.recordHeroEncounter(enemy, heroWon, combat.turns);
     this.hooks.recordMutationVictory(enemy, heroWon);

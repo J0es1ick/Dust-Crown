@@ -31,6 +31,7 @@ import {
   unlockedSkills,
 } from "../combat/AdvancedBattle";
 import { BattleFinalizationService } from "../combat/BattleFinalizationService";
+import { eliteLevelCap } from "../combat/CombatBalance";
 import {
   countermeasureDefinition,
   createEnemyStyleMemory,
@@ -254,8 +255,7 @@ export class WorldGame {
       enemyPower: (...args) => this.enemyPower(...args),
       fighterTournamentSeed: (...args) => this.fighterTournamentSeed(...args),
       adjustEliteRating: (...args) => this.adjustEliteRating(...args),
-      promoteIntoElite: (...args) => this.promoteIntoElite(...args),
-      sortEliteByRating: (...args) => this.sortEliteByRating(...args),
+      settleCrownStandings: (...args) => this.settleCrownStandings(...args),
       factionHunter: (...args) => this.factionHunter(...args),
       heroPower: (...args) => this.heroPower(...args),
     });
@@ -303,8 +303,7 @@ export class WorldGame {
         this.applyOfficialTournamentRecovery(...args),
       completeDay: (...args) => this.completeDay(...args),
       eventsSince: (...args) => this.eventsSince(...args),
-      promoteIntoElite: (...args) => this.promoteIntoElite(...args),
-      sortEliteByRating: (...args) => this.sortEliteByRating(...args),
+      settleCrownStandings: (...args) => this.settleCrownStandings(...args),
       syncCrownSet: (...args) => this.syncCrownSet(...args),
       crownLeagueAvailability: (...args) =>
         this.crownLeagueAvailability(...args),
@@ -1816,7 +1815,7 @@ export class WorldGame {
     if (eliteRank > LEGEND_COUNT + 1)
       return {
         unlocked: false,
-        reason: `Поднимитесь до #${LEGEND_COUNT + 1} в элите. Сейчас: #${eliteRank}.`,
+        reason: `Поднимитесь до #${LEGEND_COUNT + 1} в элите. Сейчас: #${eliteRank}. Победа в Лиге гарантирует место в первой шестёрке.`,
       };
     if (eliteRank === 1)
       return {
@@ -2183,12 +2182,19 @@ export class WorldGame {
     );
   }
 
-  private sortEliteByRating(): void {
-    this.save.eliteLeagueMemberIds.sort(
-      (first, second) =>
-        (this.save.eliteRatings[second] ?? 0) -
-        (this.save.eliteRatings[first] ?? 0),
+  private settleCrownStandings(championId: string, qualifierId?: string): void {
+    const roster = this.save.eliteLeagueMemberIds;
+    const ratings = this.save.eliteRatings;
+    roster.sort(
+      (first, second) => (ratings[second] ?? 0) - (ratings[first] ?? 0),
     );
+    const index = roster.indexOf(championId);
+    if (index > LEGEND_COUNT) {
+      ratings[championId] = ratings[roster[LEGEND_COUNT]];
+      roster.splice(index, 1);
+      roster.splice(LEGEND_COUNT, 0, championId);
+    }
+    if (qualifierId) this.promoteIntoElite(qualifierId);
   }
 
   private swapEliteMembers(winnerId: string, loserId: string): void {
@@ -2683,12 +2689,16 @@ export class WorldGame {
       enemy.heroMemory ?? createEnemyStyleMemory(this.save.worldDay),
       this.save.worldDay,
     );
-    const epoch = epochDifficultyModifiers(this.save.legacy.cycle);
+    const elite = context === "crown-league" || context === "legend-hunt";
+    const cap = elite ? eliteLevelCap(hero.level, enemy.level) : undefined;
+    const epoch = epochDifficultyModifiers(elite ? 1 : this.save.legacy.cycle);
     const laws = eraLawModifiers(this.save.legacy.activeLawIds);
     const bossPower = context === "boss" ? laws.bossPowerMultiplier : 1;
     const heroDefense = 1 + laws.allFighterDefenseFlat / 100;
     const enemyDefense =
-      (1 + (laws.allFighterDefenseFlat + laws.enemyDefenseFlat) / 100) *
+      (1 +
+        (laws.allFighterDefenseFlat + (elite ? 0 : laws.enemyDefenseFlat)) /
+          100) *
       epoch.enemyDefenseMultiplier *
       bossPower;
     const bossCritBonus =
@@ -2722,6 +2732,8 @@ export class WorldGame {
         : hero;
     return new BattleSession(combatHero, enemy, {
       ...options,
+      heroLevelCap: cap ?? options.heroLevelCap,
+      enemyLevelCap: cap ?? options.enemyLevelCap,
       randomSource,
       heroStatMultipliers: {
         ...options.heroStatMultipliers,
@@ -2956,7 +2968,7 @@ export class WorldGame {
       );
       this.event(
         "battle",
-        `${enemy.name}: ${stage.name.toLowerCase()} стиль ${hero.name}.`,
+        `${enemy.name} изучает тактику бойца ${hero.name}. Уровень адаптации — «${stage.name}».`,
       );
     }
     observation.update.newCountermeasureIds.forEach((id) => {
@@ -3680,12 +3692,14 @@ export class WorldGame {
     second: EnemyProfile,
     forceFull = false,
     ruleIds?: string[],
+    levelCap?: number,
   ) {
     return this.npcSimulation.resolveNpcMatch(
       first,
       second,
       forceFull,
       ruleIds,
+      levelCap,
     );
   }
 

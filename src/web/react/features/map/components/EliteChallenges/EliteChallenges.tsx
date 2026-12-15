@@ -97,6 +97,12 @@ export function EndgameActivityCard({
       </div>
       <h3>{activity.name}</h3>
       <p>{activity.description}</p>
+      {crown && rank && rank > 6 && (
+        <p>
+          Победа в Лиге поднимет вас как минимум на шестое место и откроет охоту
+          на легенд.
+        </p>
+      )}
       <div className="activity-levels">
         {crown
           ? `${rank ? `место #${rank}` : "квалификация"} · ${hero.crownLeagueWins} побед в лиге`

@@ -626,6 +626,7 @@ export function BattleDialog() {
               <BattleBriefing
                 snapshot={snapshot}
                 kind={playback.kind}
+                wasElite={playback.tournament?.wasElite}
                 details
               />
               {rules.length > 0 && (
