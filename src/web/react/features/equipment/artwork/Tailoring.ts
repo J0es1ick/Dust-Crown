@@ -88,7 +88,7 @@ const details = {
 export type ArmorCut = keyof typeof details;
 export function shoulder(p: VisualProfile, tier: number) {
   const shape = details[p.cut];
-  const x = 15 - tier;
+  const x = 15 - Math.min(tier, 4);
   const y = 19 - Math.floor(tier / 2);
   const base = tile(x, y, tier === 0 ? shape.slice(2) : shape, "mantle");
   const piping =
@@ -149,6 +149,14 @@ export function shoulder(p: VisualProfile, tier: number) {
           ].slice(0, 2 * tier - 3),
         );
   return (
+    tile(18, 18, [
+      "......ddd",
+      "...dddllm",
+      ".ddllmmmd",
+      "dlmmmmd..",
+      "dmmmgd...",
+      "ddggd....",
+    ]) +
     layers +
     base +
     piping +

@@ -254,28 +254,29 @@ function boots(p: VisualProfile, tier: number) {
 }
 function undercoat() {
   return both(
-    tile(21, 18, [
-      "......aaaaa",
-      "....dddaaaa",
-      "..ddllmdddd",
-      ".dllmmmllmm",
-      "dllmmmmmlmm",
-      "dlmmmmmmmmm",
-      "dmmmmmmllmm",
-      "dmmmmmmlmmm",
-      ".dmmmmmmmmm",
-      ".dmmmmmmmmm",
-      "..dmmmmmmmm",
-      "..dmmmmmmmm",
-      "..dmmmmmmmm",
-      "..dmmmmmmmm",
-      "..dmmmmmmmm",
-      "..dmmmmmmmm",
-      "..dmmmmmmmm",
-      "..ddddddddd",
-      "..dhhhhhhhg",
-      "..dbbbbbbbg",
-      "..ddddddddd",
+    tile(18, 17, [
+      ".........ddaaa",
+      ".......ddlluaa",
+      ".....ddllmmddd",
+      "..dddllmmmmmll",
+      ".dllmmmmmmmmmm",
+      "dllmmllllmmmmm",
+      "dlmmmmmmmllmmm",
+      "dmmmmmmmmmmmmm",
+      "ddmmmmmmmmmmmm",
+      ".dmmmmmmmmmmmd",
+      "..ddmmmmmmmddm",
+      "..ddmddddddmmm",
+      "...ddmmmmmmmmm",
+      "...ddmlmmmmmmm",
+      "....dmmllmmmmm",
+      "....ddmmmmmmmm",
+      ".....dmmmmmmmm",
+      ".....ddmmmmmmm",
+      ".....ddddddddd",
+      ".....dhhhhhhhg",
+      ".....dbbbbbbbg",
+      ".....ddddddddd",
     ]),
   );
 }
@@ -415,28 +416,30 @@ function skirts(p: VisualProfile, tier: number) {
 function jacket(p: VisualProfile, tier: number) {
   const plate = p.chest === "plate" || p.chest === "brigandine";
   const lapel = p.collar === "high" || p.outerwear === "longcoat";
-  const body = tile(21, 19, [
-    ".....dddddd",
-    "..dddlmmmmg",
-    ".dlllmmlmmm",
-    "dllmmmmmlmm",
-    "dmmmmmmmlmm",
-    "dmlmmmmmmmm",
-    "dmlmmmmmlll",
-    "dmmllllmmlm",
-    ".dmmlmmmdmm",
-    ".dmmmmmddmm",
-    ".ddlmmmdmmm",
-    "..dlmmdmmmm",
-    "..dmmmdmmmm",
-    "..dmmmdmmmm",
-    "..dlmmddmmm",
-    "..dmmmmdmmm",
-    "..dmmmmdmmm",
-    ".dddddddddd",
-    ".dhhhhhhhgg",
-    ".dbbbbbbbgg",
-    ".dddddddddd",
+  const body = tile(18, 17, [
+    ".........ddddd",
+    "......dddllmmg",
+    "....ddllmmdddd",
+    "..ddllmmmlmmmg",
+    ".dllmmlllmmlmm",
+    "dllmmmmmmmmlmm",
+    "dlmmllllmmmlmm",
+    "dmlmmmlmmmmmmm",
+    "ddmmmlmmmmmmll",
+    ".dmmmllllmmlmm",
+    ".ddmmmlmmmmdmm",
+    "..dmmmmmmdmmmd",
+    "..ddlmmlmmdmmm",
+    "...ddlmmlmmmmm",
+    "....dlmmmdmmmm",
+    "....ddmmmdmmmm",
+    ".....dlmmddmmm",
+    ".....dmmmmdmmm",
+    ".....dmmmmdmmm",
+    "....dddddddddd",
+    "....dhhhhhhhgg",
+    "....dbbbbbbbgg",
+    "....dddddddddd",
   ]);
   const collar = lapel
     ? tile(
@@ -465,20 +468,20 @@ function jacket(p: VisualProfile, tier: number) {
         ".....ddmg",
         ".......dd",
       ]);
-  const mail = tile(22, 22, [
-    ".llllmmmmd",
-    "llwwlllmmm",
-    "llllmmmmmm",
-    "mlmmmmmmmd",
-    "dmmmmmdddl",
-    ".dddddlllm",
-    ".llmmmmmmd",
-    "..dddddlll",
-    "..lmmmmmmm",
-    "..dddddlll",
-    "..lmmmmmmm",
-    "..dddddlll",
-    "..lmmmmmmm",
+  const mail = tile(19, 22, [
+    "..glllllmmmmd",
+    ".glwwlllllmmm",
+    "dllwwllllmmmm",
+    "dllllllllmmmd",
+    ".dlmmmmmmdddl",
+    "..dmmddddlllm",
+    "..gddllmmmmmd",
+    "...gmmddddlll",
+    "....dllmmmmmm",
+    "....ddddddlll",
+    ".....lmmmmmmm",
+    ".....dddddlll",
+    ".....lmmmmmmm",
   ]);
   const suit =
     p.chest === "robe" || p.chest === "haori"
@@ -531,19 +534,19 @@ function arm(
   armed: boolean,
 ) {
   const { chest, hands } = slots;
-  const sleeve = tile(15, 21, [
-    ".....ddddd",
-    "...ddllllm",
-    "..dllmmmmm",
-    "..dlmmmmmd",
-    "..dlmmmmd.",
-    "..dmmllmd.",
-    ".dlmmmmd..",
-    ".dmmmmd...",
-    ".dlmmmd...",
-    "dlmmmd....",
-    "dmmmd.....",
-    "ddddd.....",
+  const sleeve = tile(15, 19, [
+    ".......ddd.",
+    "....dddllmm",
+    "..ddllllmmm",
+    ".dllmmmmmmd",
+    "dllmmmmmmdd",
+    "dlmmmmmmmd.",
+    "dmmmmmlmd..",
+    "dmmllmmd...",
+    ".dlmmmmmdd.",
+    ".dmmmmmmd..",
+    ".dllllmmd..",
+    ".ddddddd...",
   ]);
   const bare = tile(14, 29, [
     "..uaaaau.",
@@ -621,7 +624,7 @@ function arm(
   const piece = joint("arm", upper + forearm);
   return joint(
     secondary ? "rear-arm" : "lead-arm",
-    secondary ? reflect(piece) : piece,
+    secondary ? reflect(move(piece, -2, 0)) : move(piece, -2, 0),
   );
 }
 
