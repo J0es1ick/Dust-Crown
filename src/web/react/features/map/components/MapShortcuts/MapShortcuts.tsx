@@ -4,6 +4,11 @@ import { css, Modal } from "../../../../shared/ui/common";
 import { useState } from "react";
 import { places, lockedReason, isLocal, type PlaceId } from "./places";
 import { landmarks } from "./landscape";
+import {
+  Standard,
+  factionById,
+  localBanner,
+} from "../../../../shared/ui/Standards";
 import { campaignMapSectionAvailable } from "../../../../../../gameplay/progression/CampaignProgression";
 
 import {
@@ -118,6 +123,8 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
         const reason = lockedReason(game, id);
         const status = labels.find((s) => s.id === id)?.status;
         const title = places[id];
+        const banner = !reason ? localBanner(game.save, id) : undefined;
+        const owner = factionById(banner)?.name;
         return (
           <button
             type="button"
@@ -131,6 +138,7 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
               "--tall-x": mx + "%",
               "--tall-y": my + "%",
             })}
+            aria-description={owner}
             aria-label={[title, reason ? "Закрыто" : status]
               .filter(Boolean)
               .join(" ")}
@@ -138,7 +146,7 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
               reason ??
               (id === destination
                 ? ["Ближайшая цель", title, status].filter(Boolean).join(" · ")
-                : (status ?? title))
+                : [status ?? title, owner].filter(Boolean).join(" · "))
             }
             onClick={() =>
               reason
@@ -148,6 +156,7 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
                   : navigate(id)
             }
           >
+            {banner && <Standard id={banner} className="map-standard" />}
             {!reason && id === destination && (
               <div className="map-guide" aria-hidden="true">
                 <CharacterArt

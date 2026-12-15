@@ -3,6 +3,12 @@ import { useGame } from "../../../../app/state/GameContext";
 import { Courtyard } from "../../../../shared/ui/Courtyard";
 import { Icon } from "../../../../shared/ui/Emblem";
 import {
+  Standard,
+  factionById,
+  localBanner,
+  localDungeon,
+} from "../../../../shared/ui/Standards";
+import {
   ARENAS,
   CLASS_DEFINITIONS,
 } from "../../../../../../catalogs/WorldCatalog";
@@ -37,6 +43,8 @@ export function LocationScene({ place }: { place: PlaceId }) {
     () => presentFighters(game.save, place),
     [game, place, revision],
   );
+  const banner = localBanner(game.save, place);
+  const faction = factionById(banner);
   const offset = start >= visitors.length ? 0 : start;
   const visible = visitors.slice(offset, offset + 3);
   const focus = visible.find((f) => f.id === selected);
@@ -87,6 +95,19 @@ export function LocationScene({ place }: { place: PlaceId }) {
       </div>
       <div className="place-stage">
         <Courtyard place={backgrounds[place]} />
+        {banner && (
+          <div className="place-standards" data-owner={banner}>
+            <Standard id={banner} />
+            <Standard id={banner} />
+          </div>
+        )}
+        {place === "contracts" && !banner && (
+          <div className="guild-standards">
+            {["wardens", "free-company", "red-ledger"].map((id) => (
+              <Standard key={id} id={id} />
+            ))}
+          </div>
+        )}
         <div className="place-company">
           <button
             type="button"
@@ -100,7 +121,12 @@ export function LocationScene({ place }: { place: PlaceId }) {
               appearance={hero.appearance}
               items={equipmentIndex(hero).equipped}
             />
-            <span>Вы</span>
+            <span>
+              {game.save.eliteLeagueMemberIds[0] === "hero" && (
+                <Standard id="crown" />
+              )}
+              Вы
+            </span>
           </button>
           {visible.map((f) => (
             <button
@@ -112,11 +138,34 @@ export function LocationScene({ place }: { place: PlaceId }) {
               onClick={() => setSelected(focus === f ? undefined : f.id)}
             >
               <FighterArt view="visitor" fighter={f} />
-              <span>{f.name}</span>
+              <span>
+                {game.save.eliteLeagueMemberIds[0] === f.id ? (
+                  <Standard id="crown" />
+                ) : (
+                  f.factionId && <Standard id={f.factionId} />
+                )}
+                {f.name}
+              </span>
             </button>
           ))}
         </div>
       </div>
+      {faction && (
+        <div className="place-owner">
+          <Standard id={faction.id} />
+          <span>
+            {place === "shop"
+              ? "Поставки"
+              : place === "contracts"
+                ? "Ваш заказчик"
+                : place === "dungeons-section"
+                  ? localDungeon(game.save)?.name
+                  : ARENAS[hero.highestArena].place}{" "}
+            · <strong>{faction.name}</strong>
+          </span>
+          {place === "shop" && <span>{game.shopController().effect}</span>}
+        </div>
+      )}
       {focus && (
         <div className="visitor-info" role="status">
           <strong>
@@ -124,7 +173,8 @@ export function LocationScene({ place }: { place: PlaceId }) {
             {focus.level}
           </strong>
           <span>
-            {ARENAS[focus.arenaIndex]?.name} · {focus.wins} побед
+            {ARENAS[focus.arenaIndex]?.name} · {focus.wins} побед ·{" "}
+            {factionById(focus.factionId)?.name ?? "Без фракции"}
           </span>
           <span>
             {equipped.map((item) => item.name).join(" · ") || "Без снаряжения"}

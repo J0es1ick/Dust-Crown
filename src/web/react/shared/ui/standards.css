@@ -1,0 +1,166 @@
+.standard {
+  display: inline-block;
+  vertical-align: middle;
+  width: 20px;
+  height: auto;
+  flex: none;
+  pointer-events: none;
+}
+.standard-fabric {
+  transform-origin: 50% 18%;
+  animation: flag-billow 3.8s steps(4) infinite;
+}
+@keyframes flag-billow {
+  0%,
+  100% {
+    transform: skew(-2deg) scaleY(0.97);
+  }
+  38% {
+    transform: skew(4deg) scaleY(1);
+  }
+  73% {
+    transform: skew(-5deg) scaleY(0.94);
+  }
+}
+.realm-pin .map-standard {
+  position: absolute;
+  right: 12%;
+  bottom: 48%;
+  width: clamp(17px, 2.4vw, 36px);
+  filter: drop-shadow(1px 2px #1f1b295c);
+}
+.realm-pin:nth-child(odd) .standard-fabric,
+.place-standards .standard:first-child .standard-fabric {
+  animation-delay: -2.1s;
+}
+.place-standards,
+.guild-standards {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  padding: 54px 4% 0;
+  pointer-events: none;
+}
+.place-standards .standard {
+  width: min(8cqw, 20cqh);
+  filter: drop-shadow(3px 4px #2c172d55);
+}
+.guild-standards {
+  justify-content: center;
+  gap: 6cqw;
+  padding-top: 0;
+}
+.guild-standards .standard {
+  width: min(7cqw, 18cqh);
+}
+.place-stage:has([data-owner="red-ledger"]) {
+  --cloth: #b64045;
+}
+.place-stage:has([data-owner="wardens"]) {
+  --cloth: #247c70;
+}
+.place-stage:has([data-owner="free-company"]) {
+  --cloth: #d27830;
+}
+.place-stage:has([data-owner="crown"]) {
+  --cloth: #7251ab;
+}
+.place-stage:has([data-owner]) path.yard-flags {
+  fill: var(--cloth);
+}
+.flag-outcome {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+.flag-outcome .standard {
+  width: 34px;
+}
+.place-stage:has(.place-standards[data-owner="red-ledger"]) .scenery {
+  filter: sepia(0.26) saturate(1.25) hue-rotate(-19deg);
+}
+.place-stage:has(.place-standards[data-owner="free-company"]) .scenery {
+  filter: sepia(0.32) saturate(1.24);
+}
+.place-stage:has(.place-standards[data-owner="wardens"]) .scenery {
+  filter: hue-rotate(11deg) saturate(1.18);
+}
+.place-visitor .standard {
+  width: 15px;
+  margin-right: 4px;
+}
+.place-owner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--surface-base);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.place-owner span:last-child:not(:nth-child(2)) {
+  margin-left: auto;
+  color: var(--muted);
+}
+.territory-art {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(64px, 6.6vw, 104px);
+  border: 2px solid #342337;
+  background: #685c75;
+  box-shadow: 0 2px #39203150;
+}
+.territory-art > svg:first-child {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.territory-art .standard {
+  position: absolute;
+  top: -3%;
+  left: 6%;
+  width: auto;
+  height: 80%;
+  filter: drop-shadow(3px 3px #24172755);
+}
+.activity-banner {
+  position: relative;
+  min-width: 0;
+}
+.activity-banner > span {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  padding: 3px 8px 5px;
+  color: #fff1ca;
+  background: #251c2be8;
+  font: 17px/1 var(--pixel);
+}
+@media (max-width: 740px) {
+  .realm-pin .map-standard {
+    right: 4%;
+    bottom: 46%;
+  }
+  .place-visitor .standard {
+    width: 11px;
+    margin-right: 2px;
+  }
+  .place-standards,
+  .guild-standards {
+    padding: 46px 2% 0;
+  }
+  .place-owner {
+    flex-wrap: wrap;
+    font-size: 13px;
+    gap: 4px 8px;
+  }
+  .place-owner span:last-child:not(:nth-child(2)) {
+    margin: 0;
+    width: 100%;
+  }
+}

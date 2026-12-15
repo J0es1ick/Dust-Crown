@@ -6,6 +6,7 @@ import type {
 import { useGame } from "../../../../app/state/GameContext";
 import { useBeginBattle } from "../../../../app/state/useBeginBattle";
 import { css, Modal } from "../../../../shared/ui/common";
+import { TerritoryArt, factionById } from "../../../../shared/ui/Standards";
 
 interface ActivityCardProps {
   activity: ArenaDefinition | DungeonDefinition;
@@ -27,12 +28,28 @@ function ActivitySurface({
   action: ReactNode;
   meta?: ReactNode;
 }) {
+  const { game } = useGame();
+  const owner = factionById(
+    activity.kind === "arena"
+      ? game.save.factionControl?.arenaControllers[activity.id]
+      : game.save.factionControl?.dungeonControllers?.[activity.id],
+  );
   return (
     <article
       className={`activity-card ${activity.kind}${locked ? " locked" : ""}`}
       style={css({ "--activity-accent": activity.accent })}
       data-activity-id={activity.id}
     >
+      {owner && (
+        <div className="activity-banner">
+          <TerritoryArt
+            id={owner.id}
+            variant={index}
+            dungeon={activity.kind === "dungeon"}
+          />
+          <span>{owner.name}</span>
+        </div>
+      )}
       <div className="activity-head">
         <span className="activity-number">
           {String(index + 1).padStart(2, "0")}
