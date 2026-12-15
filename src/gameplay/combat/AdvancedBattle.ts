@@ -211,6 +211,7 @@ function applySetStats(stats: Stats, counts: Record<string, number>): Stats {
   const result = { ...stats };
   EQUIPMENT_SETS.forEach((set) => {
     const count = counts[set.id] ?? 0;
+    if (!count) return;
     set.bonuses
       .filter((bonus) => count >= bonus.pieces && bonus.stats)
       .forEach((bonus) => {

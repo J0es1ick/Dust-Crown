@@ -83,6 +83,7 @@ interface NpcSimulationServiceHooks {
     fighter: HeroProfile | EnemyProfile,
     opponentName: string,
     turns: BattleReport["turns"],
+    maxHealth?: number,
   ): void;
   ensureEliteLeague(): void;
   ensurePopulations(
@@ -724,6 +725,7 @@ export class NpcSimulationService {
         result.winner,
         result.loser.name,
         result.turns,
+        result.winnerMaxHealth,
       );
       if (
         this.save.eliteLeagueMemberIds

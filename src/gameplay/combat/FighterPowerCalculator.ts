@@ -62,6 +62,7 @@ export class FighterPowerCalculator {
     }, {});
     const setPower = EQUIPMENT_SETS.reduce((sum, set) => {
       const pieces = counts[set.id] ?? 0;
+      if (!pieces) return sum;
       return (
         sum +
         set.bonuses.reduce((bonusSum, bonus) => {

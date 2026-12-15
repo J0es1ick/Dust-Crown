@@ -2120,35 +2120,38 @@ export class WorldGame {
       )
       .slice(0, ELITE_SIZE);
 
-    const current = new Set(this.save.eliteLeagueMemberIds);
-    let eligible = this.save.enemies.filter(
-      (enemy) =>
-        enemy.alive &&
-        enemy.arenaIndex === finalArenaIndex &&
-        enemy.tournamentWins > 0 &&
-        !current.has(enemy.id),
-    );
-    while (
-      this.save.eliteLeagueMemberIds.length + eligible.length <
-      ELITE_SIZE
-    ) {
-      const recruit = this.createEnemy(finalArenaIndex);
-      recruit.tournamentWins = Math.max(1, recruit.tournamentWins);
-      recruit.rating = this.enemyWorldRating(recruit);
-      this.save.enemies.push(recruit);
-      eligible.push(recruit);
+    const vacancies = ELITE_SIZE - this.save.eliteLeagueMemberIds.length;
+    if (vacancies > 0) {
+      const current = new Set(this.save.eliteLeagueMemberIds);
+      const eligible = this.save.enemies.filter(
+        (enemy) =>
+          enemy.alive &&
+          enemy.arenaIndex === finalArenaIndex &&
+          enemy.tournamentWins > 0 &&
+          !current.has(enemy.id),
+      );
+      while (eligible.length < vacancies) {
+        const recruit = this.createEnemy(finalArenaIndex);
+        recruit.tournamentWins = Math.max(1, recruit.tournamentWins);
+        recruit.rating = this.enemyWorldRating(recruit);
+        this.save.enemies.push(recruit);
+        eligible.push(recruit);
+      }
+      const candidates = eligible
+        .map((enemy) => ({
+          id: enemy.id,
+          score: this.enemyPower(enemy) + enemy.rating,
+        }))
+        .sort((a, b) => b.score - a.score);
+      this.save.eliteLeagueMemberIds.push(
+        ...candidates.slice(0, vacancies).map(({ id }) => id),
+      );
     }
-    eligible.sort(
-      (a, b) => this.enemyPower(b) + b.rating - (this.enemyPower(a) + a.rating),
-    );
-    this.save.eliteLeagueMemberIds.push(
-      ...eligible
-        .slice(0, ELITE_SIZE - this.save.eliteLeagueMemberIds.length)
-        .map((enemy) => enemy.id),
-    );
     this.save.eliteLeagueMemberIds.forEach((id, index) => {
+      this.save.eliteCrownWins[id] ??= 0;
+      if (this.save.eliteRatings[id] != null) return;
       const fighter = this.fighterById(id);
-      this.save.eliteRatings[id] ??=
+      this.save.eliteRatings[id] =
         6200 -
         index * 45 +
         (fighter
@@ -2160,7 +2163,6 @@ export class WorldGame {
                 8,
             )
           : 0);
-      this.save.eliteCrownWins[id] ??= 0;
     });
   }
 
@@ -3228,13 +3230,14 @@ export class WorldGame {
     fighter: HeroProfile | EnemyProfile,
     opponentName: string,
     turns: BattleReport["turns"],
+    maxHealth?: number,
   ): void {
     const health = turns.map((turn) =>
       turn.actorId === fighter.id ? turn.actorHealth : turn.targetHealth,
     );
     const livingHealth = health.filter((value) => value > 0);
     if (livingHealth.length === 0) return;
-    const maximum = combatantSnapshot(fighter).maxHealth;
+    const maximum = maxHealth ?? combatantSnapshot(fighter).maxHealth;
     if (Math.min(...livingHealth) <= maximum * 0.1) {
       this.recordEquipmentDeeds(fighter, "survival", opponentName);
     }

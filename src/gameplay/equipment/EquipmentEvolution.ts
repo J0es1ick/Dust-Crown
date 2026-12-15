@@ -118,8 +118,14 @@ export function recordEquipmentDeed(
 export function equipmentResonance(
   items: readonly EquipmentItem[],
 ): EquipmentResonance | undefined {
+  if (
+    items.length < 4 ||
+    !items.some((item) => item.relicPath && (item.relicTier ?? 0) > 0)
+  )
+    return undefined;
   const sets = EQUIPMENT_SETS.map((set) => {
     const matching = items.filter((item) => item.setId === set.id);
+    if (matching.length < 4) return undefined;
     const paths = (["might", "guard", "tempo"] as const)
       .map((path) => ({
         path,
@@ -129,7 +135,7 @@ export function equipmentResonance(
       }))
       .sort((first, second) => second.items.length - first.items.length);
     const path = paths[0];
-    if (matching.length < 4 || path.items.length < 2) return undefined;
+    if (path.items.length < 2) return undefined;
     const tiers = path.items.reduce(
       (total, item) => total + (item.relicTier ?? 0),
       0,

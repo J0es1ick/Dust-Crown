@@ -21,6 +21,7 @@ export interface NpcCombatResult {
   winner: EnemyProfile;
   loser: EnemyProfile;
   fullCombat: boolean;
+  winnerMaxHealth?: number;
   turns: BattleTurn[];
   analysis?: BattleAnalytics;
 }
@@ -75,6 +76,8 @@ export function resolveNpcCombat(
       winner,
       loser: winner.id === first.id ? second : first,
       fullCombat,
+      winnerMaxHealth:
+        winner === first ? firstSnapshot.maxHealth : secondSnapshot.maxHealth,
       turns: result.turns,
       analysis: result.analysis,
     };
