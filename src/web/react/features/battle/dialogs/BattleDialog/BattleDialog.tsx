@@ -1,5 +1,10 @@
 import { Icon } from "../../../../shared/ui/Emblem";
 import { ArenaScene } from "../../../../shared/ui/ArenaScene";
+import {
+  Standard,
+  factionById,
+  arenaSetting,
+} from "../../../../shared/ui/Standards";
 import { FighterArt } from "../../../equipment/components/Artwork/Artwork";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TOURNAMENT_RULES } from "../../../../../../catalogs/WorldExpansionCatalog";
@@ -48,16 +53,8 @@ function resultTitle(heroWon: boolean, tournament?: TournamentReport) {
 
 export function BattleDialog() {
   const active = useDialogActive();
-  const {
-    game,
-    act,
-    checkpoint,
-    notify,
-    openDialog,
-    closeDialog,
-    queueLoot,
-    store,
-  } = useGame();
+  const { game, act, checkpoint, openDialog, closeDialog, queueLoot, store } =
+    useGame();
   const [playback] = useState(() => new BattlePlayback(game));
   const [tick, setTick] = useState(0);
   const initialTurn = useRef(playback.turn);
@@ -79,12 +76,50 @@ export function BattleDialog() {
   const alive = useRef(true);
   const busy = useRef(false);
   const controller = useRef<AbortController | null>(null);
-  const announced = useRef(new Set<string>());
   const stageElement = useRef<HTMLDivElement>(null);
-  const resultElement = useRef<HTMLElement>(null);
+  const [startedAsLeader] = useState(() => game.heroEliteRank() === 1);
+  const [schoolsAtStart, setSchoolsAtStart] = useState(() => {
+    const goal = game
+      .newGamePlusStatus()
+      .requirements.find((r) => r.id === "epoch-goal-many-schools");
+    return goal && !goal.met
+      ? game.save.eraChallengeProgress.masteredClassIds.length
+      : undefined;
+  });
+  const schoolsNow = game.save.eraChallengeProgress.masteredClassIds.length;
   const report = playback.report;
   const snapshot = playback.snapshot;
   const completion = playback.completion;
+  const crowned =
+    !!completion && !startedAsLeader && game.heroEliteRank() === 1;
+  const ending = !completion
+    ? undefined
+    : crowned
+      ? "coronation"
+      : !report.heroWon
+        ? "defeat"
+        : report.enemyDied
+          ? "death"
+          : "victory";
+  const home =
+    report.activity.kind === "arena"
+      ? game.save.factionControl?.arenaControllers[report.activity.id]
+      : report.activity.kind === "dungeon"
+        ? game.save.factionControl?.dungeonControllers?.[report.activity.id]
+        : undefined;
+  const leftBanner = playback.context?.contestFactionId ?? home;
+  const rightBanner = playback.context?.contestOpponentId ?? home;
+  const contestArena = playback.context?.contestArenaId;
+  const [contestOwner] = useState(() =>
+    typeof contestArena === "string"
+      ? game.save.factionControl?.arenaControllers[contestArena]
+      : undefined,
+  );
+  const owner =
+    report.contest &&
+    factionById(
+      game.save.factionControl?.arenaControllers[report.contest.arenaId],
+    );
   const result = completion?.result;
   const tournament =
     result && "matches" in result ? (result as TournamentReport) : undefined;
@@ -122,16 +157,7 @@ export function BattleDialog() {
     const viewport =
       stageElement.current?.closest<HTMLElement>(".react-modal-body");
     if (!viewport) return;
-    const result = resultElement.current;
-    viewport.scrollTo({
-      top:
-        completion && result
-          ? viewport.scrollTop +
-            result.getBoundingClientRect().top -
-            viewport.getBoundingClientRect().top
-          : 0,
-      behavior: "instant",
-    });
+    viewport.scrollTo({ top: 0, behavior: "instant" });
   }, [active, completion, playback.id, showRewards]);
 
   useEffect(() => {
@@ -155,49 +181,11 @@ export function BattleDialog() {
     setFinishing(false);
     const finalized = act(() => playback.finalize());
     if (!finalized) return;
-    if (!announced.current.has(playback.id)) {
-      announced.current.add(playback.id);
-      const completedTournament =
-        finalized.result && "matches" in finalized.result
-          ? finalized.result
-          : undefined;
-      const qualified = completedTournament?.eliteQualification === "passed";
-      const success = finalized.battle.heroWon || qualified;
-      const title = resultTitle(finalized.battle.heroWon, completedTournament);
-      gameAudio.battleResult(finalized.battle.heroWon);
-      notify({
-        eyebrow: finalized.battle.activity.name,
-        variant: success ? "victory" : "defeat",
-        title,
-        description: `${finalized.battle.enemyBefore.name} ${finalized.battle.heroWon ? "побеждён" : "оказался сильнее"}.`,
-        symbol: finalized.battle.heroWon ? "♛" : qualified ? "✦" : "×",
-        tone: success ? "positive" : "negative",
-        duration: 2200,
-      });
-      playback.featureChanges.forEach((change) => {
-        if (change.kind === "Адаптация") store.queueTutorial("adaptation");
-        notify({
-          eyebrow: `${change.fighterName} · ${change.kind}`,
-          title: change.name,
-          description: change.description,
-          stats: Object.entries(change.stats)
-            .filter(([, value]) => Boolean(value))
-            .map(
-              ([stat, value]) =>
-                `${Number(value) > 0 ? "+" : ""}${value} ${({ health: "HP", attack: "ATK", defense: "DEF", speed: "SPD", crit: "CRIT" } as Record<string, string>)[stat] ?? stat}`,
-            ),
-          symbol:
-            change.kind === "Травма" ? "✕" : change.kind === "Шрам" ? "⌁" : "✦",
-          tone:
-            change.kind === "Травма" || change.kind === "Адаптация"
-              ? "negative"
-              : "positive",
-          duration: 2500,
-        });
-      });
-    }
+    gameAudio.battleResult(finalized.battle.heroWon);
+    if (playback.featureChanges.some((change) => change.kind === "Адаптация"))
+      store.queueTutorial("adaptation");
     setTick((value) => value + 1);
-  }, [act, notify, playback, store]);
+  }, [act, playback, store]);
 
   const step = useCallback(
     (action?: BattleAction) => {
@@ -302,6 +290,7 @@ export function BattleDialog() {
     skipped.current = false;
     if (playback.awaitingNextRound) {
       playback.nextRound();
+      if (schoolsAtStart !== undefined) setSchoolsAtStart(schoolsNow);
       setPaused(!preferences.autoStartBattle);
       setTick((value) => value + 1);
       return;
@@ -342,7 +331,9 @@ export function BattleDialog() {
           (id === snapshot.enemy.id
             ? snapshot.enemy.name
             : "Участник турнира"));
-  const title = resultTitle(report.heroWon, tournament);
+  const title = crowned
+    ? "Вы заняли первое место в элите!"
+    : resultTitle(report.heroWon, tournament);
   const round = playback.battleRound;
   const tool = (
     panel: NonNullable<typeof drawer>,
@@ -542,18 +533,34 @@ export function BattleDialog() {
         />
         <ArenaScene
           left={snapshot.hero.classId}
+          ending={ending}
+          banners={
+            <>
+              {typeof leftBanner === "string" && (
+                <Standard id={leftBanner} className="field-banner west" />
+              )}
+              {typeof rightBanner === "string" && (
+                <Standard id={rightBanner} className="field-banner east" />
+              )}
+              {crowned && <div className="royal-sunrise" />}
+            </>
+          }
           right={snapshot.enemy.classId}
           speed={speed}
           place={
-            playback.kind === "expedition"
-              ? "caves"
-              : playback.kind === "crown-league"
-                ? "palace"
-                : report.activity.kind === "duel"
-                  ? "training"
-                  : "arena"
+            typeof contestArena === "string"
+              ? arenaSetting(contestArena)
+              : report.activity.kind === "dungeon"
+                ? "caves"
+                : playback.kind === "crown-league" ||
+                    playback.kind.startsWith("legend-")
+                  ? "palace"
+                  : report.activity.kind === "duel"
+                    ? "training"
+                    : "arena"
           }
           action={
+            !completion &&
             turn &&
             turn !== initialTurn.current &&
             !skipping &&
@@ -728,10 +735,33 @@ export function BattleDialog() {
           inert={!!drawer}
           tabIndex={0}
           aria-label="Итоги боя"
-          ref={resultElement}
         >
           <div>
-            <h3>{title}</h3>
+            <h3 aria-live="polite">{title}</h3>
+            {schoolsAtStart !== undefined && schoolsNow > schoolsAtStart && (
+              <p>
+                ✓ Множество школ · {schoolsNow}/3. Победа новым классом
+                засчитана.
+              </p>
+            )}
+            {report.contest && (
+              <div className="flag-outcome">
+                <Standard id={report.contest.factionId} />
+                <div>
+                  <strong>{factionById(report.contest.factionId)?.name}</strong>{" "}
+                  · +{report.contest.influence} влияния ·{" "}
+                  {report.activity.place}
+                  {owner && (
+                    <div>
+                      {owner.id === contestOwner
+                        ? "Контроль сохраняет"
+                        : "Новый владелец"}{" "}
+                      — {owner.name}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
             {tournament?.eliteQualification === "passed" && (
               <p>
                 Квалификация пройдена. Ваше место в элите — №

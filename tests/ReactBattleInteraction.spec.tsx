@@ -390,7 +390,70 @@ describe("interactive React battle screens", () => {
     }
   });
 
-  test("battle results and the next round scroll only the modal body", () => {
+  test("awards the crown on screen when the hunter takes first place", () => {
+    const game = WorldGame.create("Претендент", "Knight", 2014);
+    game.save.eliteLeagueMemberIds[1] = "hero";
+    const pending = game.beginLegendHunt();
+    pending.session.winnerId = "hero";
+    pending.session.enemy.health = 0;
+    render(
+      <GameProvider store={storeFor(game)}>
+        <BattleDialog />
+      </GameProvider>,
+    );
+    expect(game.heroEliteRank()).toBe(1);
+    expect(
+      document.querySelector('[data-ending="coronation"] .victory-crown'),
+    ).toBeTruthy();
+    expect(document.querySelector("#battle-result")?.textContent).toContain(
+      "первое место в элите",
+    );
+  });
+
+  test("a successful defence at rank one does not repeat the coronation", () => {
+    const game = WorldGame.create("Король", "Monk", 254);
+    game.save.eliteLeagueMemberIds[0] = "hero";
+    game.save.pendingEliteChallengeId = game.save.eliteLeagueMemberIds[1];
+    const pending = game.beginLegendDefense(false);
+    pending.session.winnerId = "hero";
+    pending.session.enemy.health = 0;
+    render(
+      <GameProvider store={storeFor(game)}>
+        <BattleDialog />
+      </GameProvider>,
+    );
+    expect(game.heroEliteRank()).toBe(1);
+    expect(document.querySelector('[data-ending="victory"]')).toBeTruthy();
+    expect(document.querySelector(".victory-crown")).toBeNull();
+  });
+
+  test("a lethal tournament result shows the fallen fighter instead of a kneeling opponent", () => {
+    const game = WorldGame.create("Победитель", "Monk", 324);
+    game.save.worldDay = game.registerTournament(ARENAS[0].id);
+    const pending = game.beginTournament(ARENAS[0].id);
+    pending.session.winnerId = "hero";
+    pending.session.enemy.health = 0;
+    const battle = { ...pendingBattleReport(pending), enemyDied: true };
+    jest
+      .spyOn(game, "finalizePendingBattle")
+      .mockReturnValue({ status: "complete", battle });
+    render(
+      <GameProvider store={storeFor(game)}>
+        <BattleDialog />
+      </GameProvider>,
+    );
+    expect(
+      document.querySelector(
+        '[data-ending="death"] .right [data-pose="fallen"]',
+      ),
+    ).toBeTruthy();
+    expect(document.querySelector('[data-pose="kneeling"]')).toBeNull();
+    expect(document.querySelector("#battle-result")?.textContent).toContain(
+      "Противник погиб",
+    );
+  });
+
+  test("the finish stays visible and the next round scrolls only the modal body", () => {
     const game = WorldGame.create("Прокрутка итогов", "Knight", 93205);
     game.save.hero.combatMode = "manual";
     game.save.worldDay = game.registerTournament(ARENAS[0].id);
@@ -405,28 +468,6 @@ describe("interactive React battle screens", () => {
       game.save.pendingBattle = next;
       return { status: "next-battle", battle, pendingBattle: next };
     });
-    const bounds = dom.window.HTMLElement.prototype.getBoundingClientRect;
-    jest
-      .spyOn(dom.window.HTMLElement.prototype, "getBoundingClientRect")
-      .mockImplementation(function (this: HTMLElement) {
-        if (this.classList.contains("react-modal-body"))
-          return {
-            ...bounds.call(this),
-            top: 100,
-            bottom: 600,
-            width: 800,
-            height: 500,
-          };
-        if (this.id === "battle-result")
-          return {
-            ...bounds.call(this),
-            top: 860,
-            bottom: 1010,
-            width: 800,
-            height: 150,
-          };
-        return bounds.call(this);
-      });
     const modalScroll = jest.spyOn(
       dom.window.HTMLElement.prototype,
       "scrollTo",
@@ -447,10 +488,14 @@ describe("interactive React battle screens", () => {
     const viewport = document.querySelector<HTMLElement>(".react-modal-body")!;
     expect(ui.getByRole("button", { name: "Следующий бой" })).toBeTruthy();
     expect(modalScroll).toHaveBeenLastCalledWith({
-      top: 760,
+      top: 0,
       behavior: "instant",
     });
-    expect(viewport.scrollTop).toBe(760);
+    expect(viewport.scrollTop).toBe(0);
+    expect(
+      document.querySelector(".arena-scene")?.getAttribute("data-ending"),
+    ).toBe("victory");
+    expect(document.querySelector('[data-pose="kneeling"]')).toBeTruthy();
     expect(
       modalScroll.mock.contexts.every((element) => element === viewport),
     ).toBe(true);

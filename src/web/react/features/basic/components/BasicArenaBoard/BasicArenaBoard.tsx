@@ -143,6 +143,15 @@ export function BasicArenaBoard({
           left={left.className as PlayerClass}
           right={right.className as PlayerClass}
           speed={speed}
+          ending={
+            report?.battleFinished &&
+            ((report.winner === left && report.defeated === right) ||
+              (report.winner === right && report.defeated === left))
+              ? report.winner === left
+                ? "victory"
+                : "defeat"
+              : undefined
+          }
           place={
             arena === "Учебный двор"
               ? "arena"

@@ -26,6 +26,8 @@ export function ArenaScene({
   opponent,
   action,
   speed,
+  ending,
+  banners,
   place = "arena",
 }: {
   left: HeroClass;
@@ -34,7 +36,17 @@ export function ArenaScene({
   opponent?: ReactNode;
   action?: SceneAction;
   speed: number;
-  place?: "arena" | "yard" | "caves" | "palace" | "ruins" | "training";
+  ending?: "victory" | "defeat" | "death" | "coronation";
+  banners?: ReactNode;
+  place?:
+    | "arena"
+    | "yard"
+    | "caves"
+    | "palace"
+    | "ruins"
+    | "training"
+    | "guild"
+    | "hall";
 }) {
   const scene = useRef<HTMLDivElement>(null);
 
@@ -46,12 +58,22 @@ export function ArenaScene({
     <div
       ref={scene}
       className="arena-scene courtyard"
+      data-ending={ending}
       aria-hidden="true"
       style={{ "--beat": Math.min(speed, 880) + "ms" } as CSSProperties}
     >
       <Scenery place={place} />
+      {banners}
       {(["left", "right"] as const).map((side) => {
         const id = side === "left" ? left : right;
+        const won = (side === "left") === (ending !== "defeat");
+        const pose = !ending
+          ? undefined
+          : won
+            ? "winner"
+            : ending === "death"
+              ? "fallen"
+              : "kneeling";
         const acts = action?.from === side;
         const skill = acts ? action.skillId : undefined;
         const volley =
@@ -86,7 +108,40 @@ export function ArenaScene({
                 "arena-actor " + kind + (action?.critical ? " critical" : "")
               }
               data-turn={action?.turn}
+              data-pose={pose}
             >
+              {pose === "winner" && <i className="victory-sparks" />}
+              {pose === "fallen" && <i className="last-flame" />}
+              {pose === "winner" && ending === "coronation" && (
+                <svg
+                  className="victory-crown"
+                  shapeRendering="crispEdges"
+                  viewBox="0 0 42 21"
+                >
+                  <path
+                    fill="#482735"
+                    d="M10 5h4v2h3V5h2V1h4v4h2v2h3V5h4v6h-2v7H12v-7h-2Z"
+                  />
+                  <path
+                    fill="#ffcd52"
+                    d="M11 6h2v2h4v1h1V6h2V2h2v4h2v3h1V8h4V6h2v4h-2v4H13v-4h-2Zm2 9h16v2H13Z"
+                  />
+                  <path
+                    fill="#fff7bc"
+                    d="M13 15h15v1H13Zm7-12h2v3h-2Zm-6 7h3v2h-3Zm11 0h3v2h-3Z"
+                  />
+                  <path fill="#ac3741" d="M20 9h2v1h1v2h-1v1h-2v-1h-1v-2h1Z" />
+                  <path
+                    fill="#ffda70"
+                    d="M0 5h2v2h1v5H1V9H0Zm4 4h2v3H5v2H4Zm-3 4h3v2h2v-2h2v4h2v2H7v-1H5v-2H3v-1H1Z"
+                  />
+                  <path
+                    fill="#ffda70"
+                    transform="translate(42) scale(-1 1)"
+                    d="M0 5h2v2h1v5H1V9H0Zm4 4h2v3H5v2H4Zm-3 4h3v2h2v-2h2v4h2v2H7v-1H5v-2H3v-1H1Z"
+                  />
+                </svg>
+              )}
               <div className="arena-motion">
                 <div className="arena-model">
                   {(side === "left" ? actor : opponent) ?? (

@@ -565,6 +565,20 @@ body.battle-open .react-notice-stage .notice-close {
 #battle-overlay.settled .battle-stage {
   height: clamp(200px, 43%, 520px);
 }
+#battle-overlay .field-banner {
+  position: absolute;
+  top: -2%;
+  width: min(8cqw, 27cqh);
+}
+.field-banner.west {
+  left: 4%;
+}
+.field-banner.east {
+  right: 4%;
+}
+#battle-overlay.settled .combatant {
+  display: none;
+}
 #battle-overlay.settled .battle-result {
   min-height: 57%;
   margin: 0;
