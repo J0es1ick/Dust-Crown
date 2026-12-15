@@ -58,27 +58,28 @@ export function RankingsTable({
       saveRankingSnapshot(storageKey, entries);
     } catch {}
   }, [entries, storageKey, trackMovement]);
+  const [visible, setVisible] = useState<Set<string> | null>(() =>
+    typeof IntersectionObserver === "undefined" ? null : new Set(),
+  );
   useEffect(() => {
-    const rows = Array.from(body.current?.rows ?? []);
-    if (
-      !trackMovement ||
-      !window.IntersectionObserver ||
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
+    if (!window.IntersectionObserver || !body.current) return;
+    const animate =
+      trackMovement &&
+      !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const observer = new IntersectionObserver(
-      (observations) =>
-        observations.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("leader-row-visible");
-            observer.unobserve(entry.target);
-          }
-        }),
-      { threshold: 0.08 },
+      (observations) => {
+        const entered = observations.filter((entry) => entry.isIntersecting);
+        if (!entered.length) return;
+        const ids = entered.map(({ target }) => {
+          if (animate) target.classList.add("leader-row-visible");
+          observer.unobserve(target);
+          return (target as HTMLTableRowElement).dataset.fighter!;
+        });
+        setVisible((previous) => previous && new Set([...previous, ...ids]));
+      },
+      { rootMargin: "160px" },
     );
-    rows.forEach((row) => {
-      observer.observe(row);
-    });
+    for (const row of Array.from(body.current.rows)) observer.observe(row);
     return () => observer.disconnect();
   }, [trackMovement, search, entries]);
   const columns = elite
@@ -212,6 +213,7 @@ export function RankingsTable({
               return (
                 <tr
                   key={entry.id}
+                  data-fighter={entry.id}
                   tabIndex={entry.isHero ? -1 : undefined}
                   className={`${entry.isHero ? "is-hero" : ""} ${elite && rank <= 5 ? "legend" : ""} ${movement}`}
                   style={css({
@@ -225,7 +227,9 @@ export function RankingsTable({
                     </td>
                   )}
                   <td className="leader-name-cell">
-                    {entry.isHero || fighter ? (
+                    {visible && !visible.has(entry.id) && !entry.isHero ? (
+                      <span className="class-art" aria-hidden="true" />
+                    ) : entry.isHero || fighter ? (
                       <FighterArt fighter={fighter ?? game.save.hero} />
                     ) : (
                       <Portrait id={entry.classId} />

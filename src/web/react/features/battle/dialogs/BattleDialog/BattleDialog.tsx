@@ -256,6 +256,9 @@ export function BattleDialog() {
     const abort = new AbortController();
     controller.current = abort;
     try {
+      if (!playback.finished) {
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 16));
+      }
       let turns = 0;
       while (!playback.finished && turns < 4000 && !abort.signal.aborted) {
         for (

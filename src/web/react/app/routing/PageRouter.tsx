@@ -1,3 +1,5 @@
+import { RankingsPage } from "../../features/rankings/pages/RankingsPage/RankingsPage";
+import { HeroPage } from "../../features/equipment/pages/HeroPage/HeroPage";
 import { lazy, memo, useEffect } from "react";
 import { useAppSelector, useGameStore } from "../state/GameContext";
 import type { WorldPageId } from "./WorldPageCatalog";
@@ -13,11 +15,7 @@ const MapPage = lazy(() =>
     default: module.MapPage,
   })),
 );
-const HeroPage = lazy(() =>
-  import("../../features/equipment/pages/HeroPage/HeroPage").then((module) => ({
-    default: module.HeroPage,
-  })),
-);
+
 const InventoryPage = lazy(() =>
   import("../../features/equipment/pages/InventoryPage/InventoryPage").then(
     (module) => ({
@@ -69,13 +67,6 @@ const ChroniclePage = lazy(() =>
   import("../../features/world/pages/ChroniclePage/ChroniclePage").then(
     (module) => ({
       default: module.ChroniclePage,
-    }),
-  ),
-);
-const RankingsPage = lazy(() =>
-  import("../../features/rankings/pages/RankingsPage/RankingsPage").then(
-    (module) => ({
-      default: module.RankingsPage,
     }),
   ),
 );

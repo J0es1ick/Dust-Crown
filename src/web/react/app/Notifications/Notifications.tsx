@@ -92,8 +92,10 @@ export function NotificationDeck() {
   const visible =
     mode === "world" &&
     !dialogs.some((dialog) => dialog.kind === "new-chronicle");
-  const banner = effects.find((entry) => effectChannel(entry) === "banner");
-  const corner = effects.find((entry) => effectChannel(entry) === "corner");
+  const fighting = dialogs.some((dialog) => dialog.kind === "battle");
+  const ready = effects.filter((effect) => !fighting || !effect.action);
+  const banner = ready.find((entry) => effectChannel(entry) === "banner");
+  const corner = ready.find((entry) => effectChannel(entry) === "corner");
   const bannerRef = useNoticeLayout<HTMLDivElement>(
     "banner",
     visible && Boolean(banner),

@@ -1,3 +1,4 @@
+import { BattleDialog } from "../../features/battle/dialogs/BattleDialog/BattleDialog";
 import { Suspense, lazy } from "react";
 import {
   NarrativeDialog,
@@ -12,13 +13,6 @@ const SettingsDialog = lazy(() =>
   })),
 );
 
-const BattleDialog = lazy(() =>
-  import("../../features/battle/dialogs/BattleDialog/BattleDialog").then(
-    (module) => ({
-      default: module.BattleDialog,
-    }),
-  ),
-);
 const DungeonDialog = lazy(() =>
   import("../../features/battle/dialogs/DungeonDialog/DungeonDialog").then(
     (module) => ({
