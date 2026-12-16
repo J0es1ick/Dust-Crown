@@ -1,3 +1,4 @@
+import { Armory } from "./Armory";
 import { HeroHistory } from "../../components/HeroHistory/HeroHistory";
 import { AppearanceEditor } from "../../components/Artwork/AppearanceEditor";
 import { Courtyard } from "../../../../shared/ui/Courtyard";
@@ -169,31 +170,17 @@ function ClassChangeDialog({ onClose }: { onClose: () => void }) {
 
 function HeroClassSummary({ onChange }: { onChange: () => void }) {
   const { game } = useGame();
-  const { hero, equipped } = useEquipment();
+  const { hero } = useEquipment();
   const definition = CLASS_DEFINITIONS[hero.classId];
   const availability = game.classChangeAvailability();
 
   return (
     <section className="hero-class-summary paper-panel" id="class-change-panel">
-      <div className="hero-class-emblem" aria-hidden="true">
-        <CharacterArt
-          view="portrait"
-          className="class-art"
-          classId={hero.classId}
-          items={equipped}
-          appearance={hero.appearance}
-        />
-      </div>
       <div className="hero-class-identity">
         <strong>{hero.name}</strong>
         <span>
           {definition.name} · уровень {hero.level}
         </span>
-      </div>
-      <div className="hero-specialization">
-        <small>СПЕЦИАЛИЗАЦИЯ</small>
-        <strong>{sentenceCase(definition.epithet)}</strong>
-        <p>{definition.passive}</p>
       </div>
       {campaignStage(game.save) >= 3 && (
         <div className="hero-class-action">
@@ -225,178 +212,179 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
         <HeroHistory />
       </section>
     );
-  const heading = {
-    eyebrow: "ОБЛИК И ХАРАКТЕР",
-    title: "Ваш герой",
-    copy: "Выберите ячейку снаряжения, чтобы примерить другой предмет.",
-  };
   return (
-    <section className="page active equipment-page" id="page-hero">
-      <PageHeading eyebrow={heading.eyebrow} title={heading.title}>
-        <p>{heading.copy}</p>
-        {section === "equipment" && (
-          <button
-            type="button"
-            className="plain-button page-jump"
-            onClick={() =>
-              document.getElementById("worn-designs")?.scrollIntoView()
-            }
-          >
-            К снаряжению ↓
-          </button>
-        )}
+    <section className="page active equipment-page armory" id="page-hero">
+      <PageHeading eyebrow="Оружейная" title="Ваш герой">
+        <button
+          type="button"
+          className="plain-button"
+          onClick={() =>
+            document.getElementById("worn-designs")?.scrollIntoView()
+          }
+        >
+          Снаряжение
+        </button>
+        <button
+          type="button"
+          className="plain-button"
+          onClick={() =>
+            document.getElementById("visual-stats")?.scrollIntoView()
+          }
+        >
+          В бою
+        </button>
+        <button
+          type="button"
+          className="plain-button"
+          onClick={() =>
+            document.getElementById("appearance")?.scrollIntoView()
+          }
+        >
+          Внешность
+        </button>
       </PageHeading>
-      {section === "equipment" && (
-        <>
-          {classChangeOpen && (
-            <ClassChangeDialog onClose={() => setClassChangeOpen(false)} />
-          )}
-          <div className="hero-visual-layout">
-            <section className="character-showcase">
-              <Courtyard place="woods" />
-              <label className="helmet-toggle">
-                <input
-                  type="checkbox"
-                  checked={hideHelmet}
-                  onChange={(event) =>
-                    update({ hideHelmet: event.target.checked })
-                  }
-                />
-                Скрыть шлем
-              </label>
+      {classChangeOpen && (
+        <ClassChangeDialog onClose={() => setClassChangeOpen(false)} />
+      )}
+      <div className="hero-visual-layout">
+        <section className="character-showcase">
+          <Armory />
+          <label className="helmet-toggle">
+            <input
+              type="checkbox"
+              checked={hideHelmet}
+              onChange={(event) => update({ hideHelmet: event.target.checked })}
+            />
+            Скрыть шлем
+          </label>
 
-              <CharacterArt
-                id="paper-doll"
-                classId={hero.classId}
-                items={equipped}
-                appearance={hero.appearance}
-              />
-            </section>
-            <HeroClassSummary onChange={() => setClassChangeOpen(true)} />
-            <section className="worn-designs" id="worn-designs">
-              <h2>Надетые предметы</h2>
-              {(
-                [
-                  "head",
-                  "chest",
-                  "hands",
-                  "feet",
-                  "weapon",
-                  "offhand",
-                ] as EquipmentSlot[]
-              ).map((slot) => {
-                const item = byId.get(hero.equipped[slot] ?? "");
-                const setName = item?.setId
-                  ? EQUIPMENT_SETS.find((set) => set.id === item.setId)?.name
-                  : undefined;
-                return (
-                  <article
-                    key={slot}
-                    data-slot={slot}
-                    className={`worn-item ${item?.rarity ?? "empty"}`}
+          <CharacterArt
+            id="paper-doll"
+            classId={hero.classId}
+            items={equipped}
+            appearance={hero.appearance}
+          />
+        </section>
+        <HeroClassSummary onChange={() => setClassChangeOpen(true)} />
+        <section className="worn-designs" id="worn-designs">
+          <h2>Надетые предметы</h2>
+          <p>Выберите ячейку, чтобы примерить другую вещь.</p>
+          {(
+            [
+              "head",
+              "chest",
+              "hands",
+              "feet",
+              "weapon",
+              "offhand",
+            ] as EquipmentSlot[]
+          ).map((slot) => {
+            const item = byId.get(hero.equipped[slot] ?? "");
+            const setName = item?.setId
+              ? EQUIPMENT_SETS.find((set) => set.id === item.setId)?.name
+              : undefined;
+            return (
+              <article
+                key={slot}
+                data-slot={slot}
+                className={`worn-item ${item?.rarity ?? "empty"}`}
+              >
+                <button
+                  type="button"
+                  className="worn-item-choice"
+                  aria-label={`Выбрать предмет: ${SLOT_LABELS[slot]}`}
+                  onClick={() => openDialog({ kind: "equipment", slot })}
+                >
+                  {item ? (
+                    <EquipmentArt
+                      item={item}
+                      slot={slot}
+                      classId={hero.classId}
+                      className="gear-swatch equipment-art"
+                    />
+                  ) : (
+                    <span className="gear-swatch empty-slot" />
+                  )}
+                  <span>
+                    <small>{SLOT_LABELS[slot]}</small>
+                    <strong>
+                      {item ? itemName(item) : "Ничего не надето"}
+                    </strong>
+                    <span className="worn-item-description">
+                      {item
+                        ? `${RARITY_LABELS[item.rarity]} · ${statsText(item.stats)}${setName ? ` · комплект ${setName}` : ""}`
+                        : "Слот не даёт характеристик."}
+                    </span>
+                  </span>
+                </button>
+                {item && (
+                  <button
+                    type="button"
+                    className="small-button unequip-inline"
+                    aria-label={`Снять: ${SLOT_LABELS[slot]}`}
+                    onClick={(event) => {
+                      act((world) => world.unequip(slot));
+                      event.currentTarget.parentElement
+                        ?.querySelector<HTMLButtonElement>(".worn-item-choice")
+                        ?.focus();
+                    }}
                   >
-                    <button
-                      type="button"
-                      className="worn-item-choice"
-                      aria-label={`Выбрать предмет: ${SLOT_LABELS[slot]}`}
-                      onClick={() => openDialog({ kind: "equipment", slot })}
-                    >
-                      {item ? (
-                        <EquipmentArt
-                          item={item}
-                          slot={slot}
-                          classId={hero.classId}
-                          className="gear-swatch equipment-art"
-                        />
-                      ) : (
-                        <span className="gear-swatch empty-slot" />
-                      )}
-                      <span>
-                        <small>{SLOT_LABELS[slot]}</small>
-                        <strong>
-                          {item ? itemName(item) : "Ничего не надето"}
-                        </strong>
-                        <span className="worn-item-description">
-                          {item
-                            ? `${RARITY_LABELS[item.rarity]} · ${statsText(item.stats)}${setName ? ` · комплект ${setName}` : ""}`
-                            : "Слот не даёт характеристик."}
-                        </span>
-                      </span>
-                    </button>
-                    {item && (
-                      <button
-                        type="button"
-                        className="small-button unequip-inline"
-                        aria-label={`Снять: ${SLOT_LABELS[slot]}`}
-                        onClick={(event) => {
-                          act((world) => world.unequip(slot));
-                          event.currentTarget.parentElement
-                            ?.querySelector<HTMLButtonElement>(
-                              ".worn-item-choice",
-                            )
-                            ?.focus();
-                        }}
-                      >
-                        Снять
-                      </button>
-                    )}
-                  </article>
-                );
-              })}
-            </section>
-            <aside className="paper-panel visual-stats" id="visual-stats">
-              <p className="eyebrow">ОБРАЗ В БОЮ</p>
-              <h2>{sentenceCase(CLASS_DEFINITIONS[hero.classId].epithet)}</h2>
-              <StatRow label="Сила вещей" value={snapshot.equipmentScore} />
-              <StatRow label="Крит. шанс" value={`${snapshot.crit}%`} />
-              <StatRow label="Скорость" value={snapshot.speed} />
-              <p className="passive">
-                {CLASS_DEFINITIONS[hero.classId].passive}
-              </p>
-              <div className="fighter-feature-list">
-                <strong>Черты и последствия</strong>
-                {features.map((feature) => (
-                  <div key={feature.id}>
-                    <small>{feature.kind}</small>
-                    <b>{feature.name}</b>
-                    <span>{feature.description}</span>
-                    {statsText(feature.stats) && (
-                      <em className="feature-stat-line">
-                        {statsText(feature.stats)}
-                      </em>
-                    )}
-                  </div>
-                ))}
-                {hero.injuries.map((injury) => (
-                  <div className="injury" key={injury.id}>
-                    <small>ТРАВМА · {injury.remainingDays} ДН.</small>
-                    <b>{injury.name}</b>
-                    <span>{injury.description}</span>
-                    <em className="feature-stat-line">
-                      {statsText(injury.stats)}
-                    </em>
-                  </div>
-                ))}
-                {!features.length && !hero.injuries.length && (
-                  <p>Постоянных черт и травм пока нет.</p>
+                    Снять
+                  </button>
+                )}
+              </article>
+            );
+          })}
+        </section>
+        <aside className="paper-panel visual-stats" id="visual-stats">
+          <div>
+            <p className="eyebrow">ОБРАЗ В БОЮ</p>
+            <h2>{sentenceCase(CLASS_DEFINITIONS[hero.classId].epithet)}</h2>
+            <StatRow label="Сила вещей" value={snapshot.equipmentScore} />
+            <StatRow label="Крит. шанс" value={`${snapshot.crit}%`} />
+            <StatRow label="Скорость" value={snapshot.speed} />
+            <p className="passive">{CLASS_DEFINITIONS[hero.classId].passive}</p>
+          </div>
+          <div className="fighter-feature-list">
+            <strong>Черты и последствия</strong>
+            {features.map((feature) => (
+              <div key={feature.id}>
+                <small>{feature.kind}</small>
+                <b>{feature.name}</b>
+                <span>{feature.description}</span>
+                {statsText(feature.stats) && (
+                  <em className="feature-stat-line">
+                    {statsText(feature.stats)}
+                  </em>
                 )}
               </div>
-              <div className="appearance-editor">
-                <strong>Внешность</strong>{" "}
-                <AppearanceEditor
-                  classId={hero.classId}
-                  appearance={hero.appearance}
-                  onChange={(appearance) =>
-                    act((world) => {
-                      world.save.hero.appearance = appearance;
-                    })
-                  }
-                />
+            ))}
+            {hero.injuries.map((injury) => (
+              <div className="injury" key={injury.id}>
+                <small>ТРАВМА · {injury.remainingDays} ДН.</small>
+                <b>{injury.name}</b>
+                <span>{injury.description}</span>
+                <em className="feature-stat-line">{statsText(injury.stats)}</em>
               </div>
-            </aside>
+            ))}
+            {!features.length && !hero.injuries.length && (
+              <p>Постоянных черт и травм пока нет.</p>
+            )}
           </div>
-        </>
-      )}
+          <div className="appearance-editor" id="appearance">
+            <strong>Внешность</strong>{" "}
+            <AppearanceEditor
+              classId={hero.classId}
+              appearance={hero.appearance}
+              onChange={(appearance) =>
+                act((world) => {
+                  world.save.hero.appearance = appearance;
+                })
+              }
+            />
+          </div>
+        </aside>
+      </div>
     </section>
   );
 }

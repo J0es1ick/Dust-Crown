@@ -1131,14 +1131,22 @@ function chestBack(profile: VisualProfile, tier: number) {
   return (
     `<g class="${cape ? "cape-back" : profile.outerwear === "longcoat" ? "longcoat-back" : "coat-back"}">` +
     pair(
-      box(11, 18, 7, 12, "d") +
-        box(10, 24, 2, 6, "m") +
-        box(10, 29, 5, 1, tier > 1 ? "g" : "l") +
-        (cape
-          ? box(8, 26, 3, 4, "m") +
-            box(8, 29, 3, 1, "g") +
-            box(7, 28, 2, 1, "l")
-          : ""),
+      tile(7, 18, [
+        "......ddmmm",
+        ".....ddmmmd",
+        "....ddmmmmd",
+        "....dmlmmdm",
+        "...ddmlmmdm",
+        "...dmlmmdmm",
+        "..ddmlmmdmm",
+        "..dmlmmdmmm",
+        ".ddmlmmdmmd",
+        ".dmlmmdmlmd",
+        cape ? "dglmmgdmlgd" : "..gllgdmgd.",
+        cape ? "dmgmgddmgd." : "...ggddgd..",
+        cape ? "ggdgd..dd.." : "....d......",
+        cape && tier > 1 ? "dd.d......." : "...........",
+      ]),
     ) +
     "</g>"
   );

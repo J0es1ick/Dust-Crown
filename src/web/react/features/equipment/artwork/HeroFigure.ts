@@ -314,61 +314,30 @@ function tails(p: VisualProfile, tier: number) {
   const cape =
     p.outerwear === "cape" || (tier >= 3 && !long && p.chest !== "haori");
   if (!long && !cape && p.chest !== "haori") return "";
-  const rows = (long || cape ? 12 : 7) + (p.variant % 4) + tier * 2;
-  const hem = tile(
-    11,
-    38,
-    Array.from({ length: rows }, (_, i) => {
-      const offset = Math.min(
-        13,
-        Math.floor((i + 1) / (cape ? (tier === 5 ? 1.65 : 2.1) : 2.6)),
-      );
-      const width =
-        10 +
-        offset -
-        (long
-          ? Math.floor(i * 0.38)
-          : p.chest === "haori"
-            ? Math.floor(i * 0.7)
-            : 0);
-      const cloth = i === rows - 2 || (tier >= 4 && i === rows - 5) ? "g" : "m";
-      return (
-        ".".repeat(Math.max(0, 11 - offset)) +
-        "d" +
-        cloth +
-        "ll" +
-        cloth.repeat(Math.max(0, width - 6)) +
-        "dd"
-      );
-    }),
-  );
-  const fabric =
-    cape || long
-      ? box(23, 37, 18, 17, "d") +
-        both(box(29, 45, 1, 7, "m") + box(27, 53, 5, 1, "m"))
-      : "";
-  const cloak = cape
-    ? both(
-        tile(14, 19, [
-          "........ddd",
-          "......dddmm",
-          "....ddmmmmd",
-          "...dmmmmd..",
-          "..dmmmmd...",
-          ".dmmmmm....",
-          ".dmmmd.....",
-          "dmmmmd.....",
-          "dmmmd......",
-        ]) + box(14, 27, 9, 15, "d"),
-      )
-    : "";
-  return (
-    cloak +
-    '<g class="coat-tail">' +
-    fabric +
-    both(hem + (tier > 1 ? box(20, 35 + rows, 2, 2, "g") : "")) +
-    "</g>"
-  );
+  const length = (cape ? 34 : long ? 29 : 19) + (p.variant % 4) + tier;
+  const pleats = cape ? 3 : 2;
+  const hem = Array.from({ length }, (_, y) => {
+    const t = y / length;
+    const width = Math.round((cape ? 11 : 8) + t * (cape ? 13 : 10));
+    return Array.from({ length: 26 }, (_, i) => {
+      const x = 26 - i;
+      if (x > width) return ".";
+      const fold = ((x * pleats) / width) % 1;
+      const edge =
+        length -
+        y -
+        Math.round(
+          Math.abs(fold - 0.5) * 5 + (x / width) * 2 + (x < 4 ? 4 - x : 0),
+        );
+      if (edge < 1) return ".";
+      if (edge === 1 || x === width) return "d";
+      if (edge === 2 || (tier >= 3 && (edge === 4 || x === width - 1)))
+        return "g";
+      if (fold < 0.29 || fold > 0.88) return "d";
+      return fold > 0.59 && fold < 0.78 && x > width / 2 ? "l" : "m";
+    }).join("");
+  });
+  return '<g class="coat-tail">' + both(tile(6, 21, hem)) + "</g>";
 }
 function skirts(p: VisualProfile, tier: number) {
   const long =
@@ -635,6 +604,7 @@ export function heroFigure(
   slots: DollSlots,
   appearance: HeroAppearance,
   view: FigureView = "preview",
+  costume?: { mask: string; mantle: string },
 ) {
   const armed = view === "arena";
   const [dark, main, light, gold] = looks[id];
@@ -643,19 +613,20 @@ export function heroFigure(
     helm && ["helmet", "hood", "mask", "hat"].includes(profileFor(helm).head);
   const face = joint(
     "fighter-head",
-    head(id, appearance, Boolean(covered)) +
-      (helm
-        ? dressed(
-            "head",
-            helm,
-            move(
-              headFront(profileFor(helm), rarityTier[helm.rarity]) +
-                engraving("head", helm),
-              14,
-              1,
-            ),
-          )
-        : ""),
+    costume?.mask ??
+      head(id, appearance, Boolean(covered)) +
+        (helm
+          ? dressed(
+              "head",
+              helm,
+              move(
+                headFront(profileFor(helm), rarityTier[helm.rarity]) +
+                  engraving("head", helm),
+                14,
+                1,
+              ),
+            )
+          : ""),
   );
   const frame =
     view === "portrait" ? "23 2 28 28" : armed ? "0 0 74 74" : "-10 0 94 74";
@@ -723,6 +694,7 @@ export function heroFigure(
     joint(
       "fighter-frame",
       cloak +
+        (costume?.mantle ?? "") +
         joint("sprite-legs", feet ? dressed("feet", feet, legs) : legs) +
         joint(
           "sprite-upper",
