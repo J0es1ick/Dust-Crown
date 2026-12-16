@@ -1,54 +1,9 @@
-.dungeon-layer {
-  position: fixed;
-  z-index: 132;
-  inset: 0;
-  display: grid;
-  padding: 28px;
-  overflow-y: auto;
-  background: rgba(26, 23, 18, 0.78);
-  place-items: center;
-}
-
-.dungeon-dialog {
-  width: min(1080px, 100%);
-  max-height: calc(100dvh - 56px);
-  overflow-y: auto;
-  border: 1px solid #6f6554;
-  border-top: 7px solid var(--green);
-  background: var(--paper-light);
-  box-shadow: 14px 16px 0 rgba(22, 18, 13, 0.36);
-}
-
-.dungeon-dialog-heading,
 .dungeon-reward-view > footer,
 .expedition-reward-loot > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-}
-
-.dungeon-dialog-heading {
-  position: sticky;
-  z-index: 3;
-  top: 0;
-  padding: 24px 26px 19px;
-  border-bottom: 1px solid var(--border-muted, #b8ae9b);
-  background: var(--paper-light);
-}
-
-.dungeon-dialog h2 {
-  margin: 3px 0 0;
-  font-size: clamp(31px, 5vw, 48px);
-}
-
-.dungeon-expedition-view {
-  padding: 24px 26px 28px;
-}
-
-.dungeon-dialog .expedition-board {
-  margin: 0;
-  padding-top: 18px;
 }
 
 .expedition-reward-copy {
@@ -317,12 +272,6 @@
 }
 
 @media (max-width: 760px) {
-  .dungeon-layer {
-    padding: 10px;
-  }
-  .dungeon-dialog {
-    max-height: calc(100dvh - 20px);
-  }
   .expedition-reward-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -356,12 +305,8 @@
   .tutorial-dialog > footer button {
     width: 100%;
   }
-  .dungeon-dialog-heading,
   .dungeon-reward-view > footer,
   .expedition-reward-loot {
-    padding-inline: 16px;
-  }
-  .dungeon-expedition-view {
     padding-inline: 16px;
   }
   .expedition-reward-stats {

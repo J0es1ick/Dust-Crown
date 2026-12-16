@@ -3,86 +3,6 @@
   width: min(1240px, calc(100vw - 32px));
 }
 
-.react-dungeon-dialog .expedition-board {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.react-dungeon-dialog .expedition-heading {
-  gap: 24px;
-  margin-bottom: 24px;
-}
-
-.react-dungeon-dialog .expedition-heading h3 {
-  font-size: 25px;
-}
-
-.react-dungeon-dialog .expedition-heading p:not(.eyebrow) {
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.react-dungeon-dialog .expedition-condition {
-  gap: 0 20px;
-  padding: 14px 18px;
-  background: var(--surface-base, #e5ddcc);
-}
-
-.react-dungeon-dialog .stat-row {
-  padding: 7px 0;
-  font-size: 14px;
-}
-
-.react-dungeon-dialog .stat-row strong {
-  font-size: 17px;
-}
-
-.react-dungeon-dialog .expedition-route-map {
-  padding: 0 4px 12px 0;
-}
-
-.react-dungeon-dialog .expedition-route-column {
-  min-width: 200px;
-}
-
-.react-dungeon-dialog .expedition-route-column > small,
-.react-dungeon-dialog .expedition-route-node small,
-.react-dungeon-dialog .expedition-choice small {
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.react-dungeon-dialog .expedition-route-node p,
-.react-dungeon-dialog .expedition-route-node > span,
-.react-dungeon-dialog .expedition-node-state,
-.react-dungeon-dialog .expedition-path,
-.react-dungeon-dialog .expedition-shrine-option :is(p, span),
-.react-dungeon-dialog .expedition-merchant-option :is(p, span) {
-  font:
-    14px/1.5 var(--ui-font),
-    sans-serif;
-}
-
-.react-dungeon-dialog .expedition-route-node {
-  padding: 15px;
-}
-
-.react-dungeon-dialog .expedition-route-node strong {
-  line-height: 1.25;
-}
-
-.react-dungeon-dialog .expedition-message {
-  padding: 12px 16px;
-  border-left: 3px solid var(--green);
-  background: var(--surface-raised, #e1e5d8);
-}
-
-.react-dungeon-dialog .expedition-retreat {
-  margin-top: 12px;
-}
-
 .react-dungeon-dialog .dungeon-reward-view {
   padding: 0;
 }
@@ -153,10 +73,6 @@
 @media (max-width: 700px) {
   .react-dungeon-dialog .react-modal-paper {
     width: calc(100vw - 16px);
-  }
-  .react-dungeon-dialog .expedition-heading {
-    grid-template-columns: 1fr;
-    gap: 18px;
   }
   .react-dungeon-dialog .react-modal-footer {
     flex-direction: column;

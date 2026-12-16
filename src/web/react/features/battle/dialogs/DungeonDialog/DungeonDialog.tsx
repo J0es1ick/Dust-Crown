@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { DUNGEONS } from "../../../../../../catalogs/WorldCatalog";
 import {
-  visibleDungeonNodes,
   type DungeonRouteNode,
+  visibleDungeonNodes,
 } from "../../../../../../gameplay/dungeons/DungeonRoute";
 import { normalizeExpeditionStamina } from "../../../../../../gameplay/dungeons/ExpeditionStamina";
 import type { WorldGame } from "../../../../../../gameplay/core/WorldGame";
@@ -12,7 +12,8 @@ import type {
   ExpeditionStepReport,
   PendingBattle,
 } from "../../../../../../gameplay/core/WorldTypes";
-import { Modal, StatRow } from "../../../../shared/ui/common";
+import { Cavern, CaveChart, type Passage } from "./Cavern";
+import { Modal } from "../../../../shared/ui/common";
 import { useGame } from "../../../../app/state/GameContext";
 import { ExpeditionRewards } from "../../components/ExpeditionRewards/ExpeditionRewards";
 import "../../styles/components.css";
@@ -40,79 +41,6 @@ function outcomeLabel(node: DungeonRouteNode): string {
     : "Развилка маршрута";
 }
 
-function RouteMap({ onAdvance }: { onAdvance: (id: string) => void }) {
-  const { game } = useGame();
-  const expedition = game.save.activeExpedition!;
-  const route = game.expeditionRoute();
-  if (!route) return null;
-  const nodes = visibleDungeonNodes(
-    route,
-    game.dungeonDiscovery(expedition.dungeonId),
-  );
-  const depths = [...new Set(nodes.map((node) => node.depth))].sort(
-    (a, b) => a - b,
-  );
-  const visited = new Set(expedition.visitedNodeIds ?? []);
-  const reachable = new Set(
-    game.reachableExpeditionNodes().map((node) => node.id),
-  );
-  return (
-    <div
-      className="expedition-route-map"
-      aria-label="Маршрут экспедиции"
-      tabIndex={0}
-    >
-      {depths.map((depth) => (
-        <section className="expedition-route-column" key={depth}>
-          <small>
-            {depth === depths[depths.length - 1]
-              ? "ФИНАЛ"
-              : `ГЛУБИНА ${depth + 1}`}
-          </small>
-          {nodes
-            .filter((node) => node.depth === depth)
-            .sort((a, b) => a.lane - b.lane)
-            .map((node) => {
-              const state = visited.has(node.id)
-                ? "visited"
-                : reachable.has(node.id)
-                  ? "reachable"
-                  : "locked";
-              return (
-                <article
-                  key={node.id}
-                  className={`expedition-route-node ${node.kind} ${state}${expedition.currentNodeId === node.id ? " current" : ""}`}
-                >
-                  <small>
-                    {nodeLabels[node.kind]} ·{" "}
-                    {node.danger ? `опасность ${node.danger}/5` : "без боя"}
-                  </small>
-                  <strong>{node.title}</strong>
-                  <p>{node.description}</p>
-                  <span>{outcomeLabel(node)}</span>
-                  {reachable.has(node.id) ? (
-                    <button
-                      className="button"
-                      type="button"
-                      title={`${node.description} ${outcomeLabel(node)}`}
-                      onClick={() => onAdvance(node.id)}
-                    >
-                      Идти сюда
-                    </button>
-                  ) : (
-                    <b className="expedition-node-state">
-                      {visited.has(node.id) ? "Пройдено" : "Путь ещё не открыт"}
-                    </b>
-                  )}
-                </article>
-              );
-            })}
-        </section>
-      ))}
-    </div>
-  );
-}
-
 export function DungeonDialog() {
   const { game, act, notify, closeDialog, openDialog, queueLoot } = useGame();
   const [result, setResult] = useState<ExpeditionStepReport | null>(null);
@@ -121,6 +49,8 @@ export function DungeonDialog() {
     equipped: EquipmentSet;
   } | null>(null);
   const [message, setMessage] = useState("");
+  const [chartOpen, setChartOpen] = useState(false);
+  const [chosen, select] = useState<string>();
   const expedition = game.save.activeExpedition;
   const dungeon = DUNGEONS.find((entry) => entry.id === expedition?.dungeonId);
 
@@ -137,6 +67,7 @@ export function DungeonDialog() {
       return { step, changes };
     });
     if (!applied) return;
+    select(undefined);
     const { step, changes } = applied;
     changes.forEach((change) =>
       notify({
@@ -199,170 +130,181 @@ export function DungeonDialog() {
         .map((id) => route.nodes.find((node) => node.id === id)?.title)
         .filter(Boolean)
     : expedition.path;
+  const paths: Passage[] = shrineChoices.length
+    ? shrineChoices.map((choice) => ({
+        id: choice.id,
+        kind: "shrine",
+        label: choice.name,
+        title: "Святилище · до конца похода",
+        detail: choice.description,
+        danger: "Цена: " + choice.cost,
+        effect: choice.benefit,
+        enter: () =>
+          advance((world) => world.resolveExpeditionShrine(choice.id)),
+      }))
+    : merchantOptions.length
+      ? merchantOptions.map((option) => ({
+          id: option.id,
+          kind: option.id,
+          label: option.name,
+          title:
+            "Торговец · " + expedition.accumulatedGold + " ¤ в кошеле похода",
+          detail: option.description,
+          danger: "",
+          effect: option.price
+            ? option.price + " найденных монет"
+            : "Бесплатно",
+          disabled: expedition.accumulatedGold < option.price,
+          enter: () =>
+            advance((world) => world.resolveExpeditionMerchant(option.id)),
+        }))
+      : route
+        ? game.reachableExpeditionNodes().map((node) => ({
+            id: node.id,
+            kind: node.kind,
+            label: nodeLabels[node.kind],
+            title: node.title,
+            detail: node.description,
+            danger: node.danger ? "Опасность " + node.danger + "/5" : "Без боя",
+            effect: outcomeLabel(node),
+            enter: () => advance((world) => world.beginExpeditionNode(node.id)),
+          }))
+        : game.expeditionChoices().map((choice) => ({
+            id: choice.id,
+            kind:
+              choice.id === "rest"
+                ? "camp"
+                : choice.id === "risk"
+                  ? "elite"
+                  : "battle",
+            label: choice.name,
+            title: choice.name,
+            detail: choice.description,
+            danger: "Риск: " + choice.danger,
+            effect: choice.reward,
+            enter: () =>
+              advance((world) => world.beginExpeditionChoice(choice.id)),
+          }));
   return (
     <Modal
       id="dungeon-layer"
-      className="react-dungeon-dialog"
+      className="cavern-dialog"
       dismissible={false}
       title={dungeon?.name ?? "Путь в глубину"}
-      eyebrow="ЭКСПЕДИЦИЯ ПРОДОЛЖАЕТСЯ"
       onClose={closeDialog}
     >
-      <section className="expedition-board" id="expedition-board">
-        <header className="expedition-heading">
-          <div>
-            <p className="eyebrow">СЛЕДУЮЩИЙ ШАГ</p>
-            <h3>
-              Этап {Math.min(expedition.stage + 1, expedition.maxStages)} из{" "}
-              {expedition.maxStages}
-            </h3>
-            <p>Выберите маршрут. От него зависят риск и объём добычи.</p>
-          </div>
-          <div className="expedition-condition">
-            <div
-              className={`expedition-stamina${stamina <= 25 ? " critical" : stamina <= 50 ? " low" : ""}`}
-              title="Запас сил уменьшается после боёв и ловушек. Лагерь и лечение восстанавливают его."
+      <section id="expedition-board" data-dungeon={expedition.dungeonId}>
+        <header className="cave-hud">
+          <div className="cave-stats">
+            <span>
+              Этап{" "}
+              <b>
+                {Math.min(expedition.stage + 1, expedition.maxStages)}/
+                {expedition.maxStages}
+              </b>
+            </span>
+            <span
+              className="cave-stamina"
+              title="Бои и ловушки отнимают силы. Лагерь и лечение их восстанавливают."
             >
-              <span>Запас сил</span>
-              <strong>{stamina}%</strong>
-              <div
-                className="expedition-stamina-meter"
-                role="progressbar"
+              Силы <b>{stamina}%</b>
+              <meter
                 aria-label="Оставшийся запас сил"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={stamina}
-              >
-                <i style={{ width: `${stamina}%` }} />
-              </div>
-            </div>
-            <StatRow label="Монеты" value={expedition.accumulatedGold} />
-            <StatRow label="Опыт" value={expedition.accumulatedExperience} />
-            <StatRow label="Трофеи" value={expedition.loot.length} />
-            <StatRow
-              label="Пройдено этапов"
-              value={`${Math.min(expedition.stage, expedition.maxStages)}/${expedition.maxStages}`}
-            />
-            {expedition.supplies !== undefined && (
-              <StatRow
-                label="Припасы"
-                value={`${expedition.supplies}/${expedition.maxSupplies ?? expedition.supplies}`}
+                min={0}
+                low={25}
+                high={50}
+                optimum={100}
+                max={100}
+                value={stamina}
               />
+            </span>
+            <span>
+              Монеты <b>{expedition.accumulatedGold}</b>
+            </span>
+            <span>
+              Опыт <b>{expedition.accumulatedExperience}</b>
+            </span>
+            <span>
+              Трофеи <b>{expedition.loot.length}</b>
+            </span>
+            {expedition.supplies !== undefined && (
+              <span>
+                Припасы{" "}
+                <b>
+                  {expedition.supplies}/
+                  {expedition.maxSupplies ?? expedition.supplies}
+                </b>
+              </span>
             )}
           </div>
         </header>
-        {message && (
-          <p className="expedition-message" role="status">
-            {message}
-          </p>
-        )}
-        {shrineChoices.length > 0 && (
-          <section className="expedition-shrine-choice">
-            <p className="eyebrow">КЛЯТВА У СВЯТИЛИЩА</p>
-            <h4>Сила всегда требует цены</h4>
-            <p>Решение действует до конца похода и не может быть отменено.</p>
-            <div>
-              {shrineChoices.map((choice) => (
-                <button
-                  className="expedition-shrine-option"
-                  key={choice.id}
-                  type="button"
-                  onClick={() =>
-                    advance((world) => world.resolveExpeditionShrine(choice.id))
-                  }
-                  title={`${choice.benefit}. Цена: ${choice.cost}`}
-                >
-                  <strong>{choice.name}</strong>
-                  <p>{choice.description}</p>
-                  <span className="positive">{choice.benefit}</span>
-                  <span className="negative">Цена: {choice.cost}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-        {merchantOptions.length > 0 && (
-          <section className="expedition-merchant-choice">
-            <p className="eyebrow">ТОРГОВЕЦ ПОД ЗЕМЛЁЙ</p>
-            <h4>Распорядитесь найденными монетами</h4>
-            <p>
-              В кошеле похода {expedition.accumulatedGold} ¤. Потраченные здесь
-              монеты не попадут в итоговую награду.
-            </p>
-            <div>
-              {merchantOptions.map((option) => (
-                <button
-                  className="expedition-merchant-option"
-                  key={option.id}
-                  type="button"
-                  disabled={expedition.accumulatedGold < option.price}
-                  onClick={() =>
-                    advance((world) =>
-                      world.resolveExpeditionMerchant(option.id),
-                    )
-                  }
-                >
-                  <strong>{option.name}</strong>
-                  <p>{option.description}</p>
-                  <span>
-                    {option.price
-                      ? `${option.price} найденных монет`
-                      : "Бесплатно"}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-        {route ? (
-          <RouteMap
-            onAdvance={(id) =>
-              advance((world) => world.beginExpeditionNode(id))
-            }
+        {route && chartOpen ? (
+          <CaveChart
+            chosen={chosen}
+            nodes={visibleDungeonNodes(
+              route,
+              game.dungeonDiscovery(route.dungeonId),
+            )}
+            visited={expedition.visitedNodeIds ?? []}
+            labels={nodeLabels}
+            effect={outcomeLabel}
+            reachable={game.reachableExpeditionNodes()}
           />
         ) : (
-          <div className="expedition-choices">
-            {game.expeditionChoices().map((choice) => (
-              <article
-                key={choice.id}
-                className={`expedition-choice ${choice.id}`}
-              >
-                <small>РИСК: {choice.danger.toUpperCase()}</small>
-                <h4>{choice.name}</h4>
-                <p>{choice.description}</p>
-                <span>Награда: {choice.reward}</span>
-                <button
-                  className="button"
-                  title={`${choice.description} Награда: ${choice.reward}. Риск: ${choice.danger}.`}
-                  onClick={() =>
-                    advance((world) => world.beginExpeditionChoice(choice.id))
-                  }
-                >
-                  Выбрать путь
-                </button>
-              </article>
-            ))}
-          </div>
+          <Cavern
+            chosen={chosen}
+            select={select}
+            key={paths.map((p) => p.id).join("/")}
+            paths={paths}
+            action={
+              shrineChoices.length
+                ? "Принять клятву"
+                : merchantOptions.length
+                  ? "Купить"
+                  : route
+                    ? "Идти сюда"
+                    : "Выбрать путь"
+            }
+          />
         )}
-        <p className="expedition-path">
-          {visitedTitles.length
-            ? `Пройденный путь: ${visitedTitles.join(" → ")}`
-            : "Поход только начался."}
-        </p>
-        <button
-          className="plain-button expedition-retreat"
-          type="button"
-          onClick={() => {
-            if (
-              window.confirm(
-                "Завершить поход сейчас? Герой сохранит 55% награды и половину найденных предметов.",
+        <footer className="cave-log">
+          {route && (
+            <button
+              type="button"
+              className="route-toggle"
+              aria-pressed={chartOpen}
+              onClick={() => setChartOpen(!chartOpen)}
+            >
+              {chartOpen ? "В пещеру" : "Схема"}
+            </button>
+          )}
+          <span role="status">
+            {chartOpen ? (
+              "Выберите знак на схеме, чтобы изучить проход."
+            ) : message ? (
+              <b>{message}</b>
+            ) : visitedTitles.length ? (
+              visitedTitles.join(" → ")
+            ) : (
+              "Выберите проход, чтобы узнать, что вас ждёт."
+            )}
+          </span>
+          <button
+            type="button"
+            className="expedition-retreat"
+            aria-label="Отступить и сохранить часть найденного"
+            onClick={() => {
+              if (
+                window.confirm(
+                  "Завершить поход сейчас? Герой сохранит 55% награды и половину найденных предметов.",
+                )
               )
-            )
-              advance((world) => world.retreatExpedition());
-          }}
-        >
-          Отступить и сохранить часть найденного
-        </button>
+                advance((world) => world.retreatExpedition());
+            }}
+          >
+            Отступить
+          </button>
+        </footer>
       </section>
     </Modal>
   );
