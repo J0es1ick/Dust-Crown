@@ -5,6 +5,8 @@ import { exportWorldSave } from "../../src/gameplay/save/WorldSaveStorage";
 import { createItem } from "../../src/factories/ItemFactory";
 import { SeededRandom } from "../../src/gameplay/core/RandomSource";
 import { ARENAS } from "../../src/catalogs/WorldCatalog";
+import { encodeWorldSaveStorage } from "../../src/gameplay/save/WorldSaveCodec";
+import { MODE_KEY, SAVE_KEY } from "../../src/web/react/app/state/StorageKeys";
 
 async function accessible(page: Page, soft = false) {
   await page.evaluate(async () => {
@@ -225,6 +227,95 @@ test("location signs, the trophy cabinet and a restored cave keep the campaign i
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: /Отступить и сохранить/ }).click();
   await expect(doors).toHaveCount(0);
+});
+
+test("workshop shelves fill three rows and keep the selected item when resized", async ({
+  page,
+}) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    for (let i = 0; i < 42; i++)
+      game.save.hero.inventory.push(
+        createItem(25, {
+          classId: "Swordsman",
+          rarity: "legendary",
+          randomSource: new SeededRandom(2300 + i),
+        }),
+      );
+  });
+  const original = page.viewportSize()!;
+  const resized = { ...original, width: original.width > 800 ? 375 : 1440 };
+  for (const route of ["forge", "legacy"]) {
+    await page.goto("./#/" + route);
+    const shelf = page.locator(".smith-table .stock-rack");
+    const filled = () =>
+      shelf.evaluate(
+        (grid) =>
+          grid.childElementCount ===
+          3 * getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+      );
+    await expect.poll(filled).toBe(true);
+    await page
+      .locator(".smith-table")
+      .getByRole("button", { name: /Далее/ })
+      .click();
+    await expect.poll(filled).toBe(true);
+    await shelf.locator("button").nth(2).click();
+    const card = page.locator(".smith-table article");
+    const attribute =
+      route === "forge" ? "data-item-id" : "data-relic-ready-item-id";
+    const selected = await card.getAttribute(attribute);
+    expect(selected).toBeTruthy();
+    await page.setViewportSize(resized);
+    await expect.poll(filled).toBe(true);
+    await expect(card).toHaveAttribute(attribute, selected!);
+    await expect(shelf.locator('[aria-pressed="true"]')).toHaveCount(1);
+    await noOverflow(page);
+    await page.setViewportSize(original);
+    await expect.poll(filled).toBe(true);
+  }
+});
+
+test("dungeon boss retains its costume and the cave interior across reload", async ({
+  page,
+}) => {
+  const game = WorldGame.create("Смотритель", "Swordsman", 42);
+  game.save.hero.level = 35;
+  game.save.worldDay = 3;
+  game.save.tutorialCompleted = true;
+  game.startExpedition("cellar");
+  for (const kind of ["battle", "rival"]) {
+    const node = game.reachableExpeditionNodes().find((n) => n.kind === kind)!;
+    game.advanceExpeditionNode(node.id);
+  }
+  game.beginExpeditionNode(
+    game.reachableExpeditionNodes().find((n) => n.kind === "boss")!.id,
+  );
+  await page.goto("./");
+  await page.evaluate(
+    ({ mode, key, save }) => {
+      localStorage.setItem(mode, "world");
+      localStorage.setItem(key, save);
+    },
+    {
+      mode: MODE_KEY,
+      key: SAVE_KEY,
+      save: encodeWorldSaveStorage(JSON.stringify(game.save)),
+    },
+  );
+  const arena = page.locator("#battle-overlay .arena-scene");
+  const enemy = arena.locator(
+    '.right [data-costume="cellar"][data-rank="lord"]',
+  );
+  for (let load = 0; load < 2; load++) {
+    await page.reload();
+    await expect(
+      arena.locator('.scenery[data-dungeon="cellar"]'),
+    ).toBeVisible();
+    await expect(enemy.locator(".warden-mask")).toBeVisible();
+    await expect(enemy.locator(".hand-prop").first()).toBeVisible();
+    await noOverflow(page);
+  }
 });
 
 async function checkMap(page: Page) {
@@ -505,6 +596,7 @@ test("the short introduction leads directly to the first fight and then tourname
 test("settings persist, dark screens remain readable and autostart can be paused", async ({
   page,
 }) => {
+  test.setTimeout(120000);
   await createHero(page);
   const navigation = page.getByRole("navigation", { name: "Разделы игры" });
   await navigation

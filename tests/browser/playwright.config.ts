@@ -12,7 +12,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : undefined,
   timeout: 60000,
-  globalTimeout: 360000,
+  globalTimeout: 720000,
   expect: { timeout: 10000 },
   outputDir: resolve("test-results"),
   reporter: [
