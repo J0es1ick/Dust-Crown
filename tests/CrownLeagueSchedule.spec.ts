@@ -62,6 +62,45 @@ describe("Crown League calendar", () => {
     }
   });
 
+  test("the background league cannot take a legend's place by rating or invalidate a queued defense", () => {
+    const game = qualifiedGame(10);
+    const {eliteLeagueMemberIds: roster, eliteRatings: ratings} = game.save;
+    [roster[4], roster[29]] = [roster[29], roster[4]];
+    ratings.hero = 1000;
+    ratings[roster[5]] = 1001;
+    ratings[roster[12]] = 50000;
+    game.save.pendingEliteChallengeId = roster[5];
+    const before = roster.slice(0, 6);
+    const simulation = game as unknown as CalendarSimulation;
+    jest.spyOn(simulation.random.world, "chance").mockReturnValue(false);
+    simulation.simulateEliteDay();
+    expect(crownTournaments(game)).toHaveLength(1);
+    expect(game.save.eliteLeagueMemberIds.slice(0, 6)).toEqual(before);
+    const loaded = restore(game);
+    expect(loaded.simulateElapsed(loaded.save.lastSimulatedAt + 600000)).toBe(0);
+    expect(loaded.pendingLegendChallenge()?.id).toBe(before[5]);
+  });
+
+  test("offline title defense runs the same fight as an explicit defense, once", () => {
+    const game = qualifiedGame(10);
+    const roster = game.save.eliteLeagueMemberIds;
+    [roster[0], roster[29]] = [roster[29], roster[0]];
+    game.save.pendingEliteChallengeId = roster[1];
+    game.save.eliteRatings.hero = 1000;
+    game.setAutoResolveLegendChallenges(true);
+    const direct = restore(game).defendLegendTitle();
+    const loaded = restore(game);
+    const now = loaded.save.lastSimulatedAt + 600000;
+    expect(loaded.simulateElapsed(now)).toBe(1);
+    const defense = loaded.consumeAutomaticLegendDefense()!;
+    expect(defense.turns.length).toBeGreaterThan(0);
+    expect(defense.turns).toEqual(direct.turns);
+    expect(loaded.heroEliteRank()).toBe(direct.heroWon ? 1 : 2);
+    expect(loaded.save.pendingEliteChallengeId).toBeUndefined();
+    expect(loaded.simulateElapsed(now)).toBe(0);
+    expect(loaded.consumeAutomaticLegendDefense()).toBeUndefined();
+  });
+
   test("still requires qualification and advance registration", () => {
     const unqualified = WorldGame.create("Новичок", "Knight", 1_001);
     expect(unqualified.crownLeagueRegistrationAvailability().unlocked).toBe(false);

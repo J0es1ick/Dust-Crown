@@ -559,6 +559,19 @@ export class WorldGame {
       enemy.rating = game.enemyWorldRating(enemy);
     });
     game.ensureEliteLeague();
+    if (game.save.pendingEliteChallengeId && !game.save.pendingBattle) {
+      const rank = game.heroEliteRank();
+      const challenger = game.save.eliteLeagueMemberIds.indexOf(
+        game.save.pendingEliteChallengeId,
+      );
+      if (!rank || rank > LEGEND_COUNT || challenger < rank) {
+        game.save.pendingEliteChallengeId = undefined;
+        game.event(
+          "battle",
+          "Прежний вызов отменён из-за изменения состава элиты. Места сохранены.",
+        );
+      }
+    }
     game.syncCrownSeason();
     game.syncCrownSet();
     game.ensurePopulations(false, false);
@@ -2211,14 +2224,21 @@ export class WorldGame {
   private settleCrownStandings(championId: string, qualifierId?: string): void {
     const roster = this.save.eliteLeagueMemberIds;
     const ratings = this.save.eliteRatings;
-    roster.sort(
-      (first, second) => (ratings[second] ?? 0) - (ratings[first] ?? 0),
-    );
+    const reserved =
+      LEGEND_COUNT +
+      Number(
+        !!this.save.pendingEliteChallengeId &&
+          roster[LEGEND_COUNT] === this.save.pendingEliteChallengeId,
+      );
+    const contenders = roster
+      .slice(reserved)
+      .sort((first, second) => (ratings[second] ?? 0) - (ratings[first] ?? 0));
+    roster.splice(reserved, contenders.length, ...contenders);
     const index = roster.indexOf(championId);
-    if (index > LEGEND_COUNT) {
-      ratings[championId] = ratings[roster[LEGEND_COUNT]];
+    if (index > reserved) {
+      ratings[championId] = ratings[roster[reserved]];
       roster.splice(index, 1);
-      roster.splice(LEGEND_COUNT, 0, championId);
+      roster.splice(reserved, 0, championId);
     }
     if (qualifierId) this.promoteIntoElite(qualifierId);
   }

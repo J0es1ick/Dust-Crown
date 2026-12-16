@@ -257,7 +257,12 @@ export class GameStore {
         return;
       }
       const game = WorldGame.restore(loaded.save);
+      const rank = game.heroEliteRank();
+      const { legendDefenses, losses } = game.save.hero;
       const elapsed = game.simulateElapsed();
+      const victories = game.save.hero.legendDefenses - legendDefenses;
+      const defeats = game.save.hero.losses - losses;
+      const place = game.heroEliteRank();
       this.attach(game);
       this.update({
         mode: "world",
@@ -278,8 +283,9 @@ export class GameStore {
         this.notify({
           eyebrow: "ПОКА ВАС НЕ БЫЛО",
           title: `Мир прожил ещё ${elapsed} дн.`,
-          description:
-            "Соперники участвовали в турнирах, дуэлях и вылазках. В обзоре мира собраны изменения сезона и владений фракций.",
+          description: rank
+            ? `Элита: №${rank} → ${place ? "№" + place : "вне тридцатки"}. ${victories + defeats ? `Автозащита: побед — ${victories}, поражений — ${defeats}.` : "Защит за это время не было."} ${game.pendingLegendChallenge() ? "Вас ждёт новый вызов." : rank > 5 ? "Ниже пятёрки места зависят от рейтинга Лиги." : ""}`
+            : "Соперники участвовали в турнирах, дуэлях и вылазках. В обзоре мира собраны изменения сезона и владений фракций.",
           tone: "neutral",
           symbol: "↻",
           variant: "season",

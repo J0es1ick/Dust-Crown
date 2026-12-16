@@ -187,7 +187,7 @@ function HeroSettings() {
       {game.isFeatureUnlocked("crown-league") && (
         <Toggle
           title="Автоматически рассчитывать защиту титула"
-          description="В пятёрке элиты: если в день вызова выбрать другое занятие, защита пройдёт в фоне. Поражение может стоить места."
+          description="В пятёрке элиты игра проводит бой за ваше место при смене дня, в том числе в ваше отсутствие. При выключенной автозащите время остановится на вызове."
           checked={hero.autoResolveLegendChallenges}
           onChange={(enabled) =>
             act((world) => world.setAutoResolveLegendChallenges(enabled))
