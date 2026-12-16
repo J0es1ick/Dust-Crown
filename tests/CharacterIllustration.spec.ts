@@ -1,5 +1,11 @@
 import {
+  bossFigure,
+  opponentCostume,
+} from "../src/web/react/features/equipment/components/Artwork/BossFigure";
+import {
   CLASS_DEFINITIONS,
+  DUEL_BOSSES,
+  DUNGEONS,
   EQUIPMENT_SETS,
   ITEM_TEMPLATES,
 } from "../src/catalogs/WorldCatalog";
@@ -306,6 +312,40 @@ describe("2D character illustration contracts", () => {
     expect(render({ chest: equipment("chest", "argent", "epic") })).toContain(
       "collar-ceremonial",
     );
+  });
+
+  it("keeps a unique mask for each challenge and dungeon without disguising real rivals", () => {
+    const masks = new Set<string>();
+    for (const target of [...DUEL_BOSSES, ...DUNGEONS]) {
+      const kind = target.kind === "boss" ? "boss" : "expedition";
+      const design = opponentCostume(kind, target.id, { nodeKind: "boss" })!;
+      const classId = target.kind === "boss" ? target.classId : "Knight";
+      const preview = bossFigure(design.costume, design.rank, classId, false);
+      const fight = bossFigure(design.costume, design.rank, classId, true);
+      const mask = preview.match(/class="warden-mask"[^>]+><g>(.*?)<\/g>/)![1];
+      expect(fight).toContain(mask);
+      expect(fight).toContain('class="warden-mantle"');
+      expect(fight).toContain('class="hand-prop"');
+      expect(preview).toContain('class="floating-gear"');
+      for (const slot of ["head", "chest", "hands", "feet"])
+        expect(fight).toContain('data-slot="' + slot + '"');
+      masks.add(mask);
+    }
+    expect(masks.size).toBe(DUEL_BOSSES.length + DUNGEONS.length);
+    expect(
+      opponentCostume("expedition", "cellar", { nodeKind: "alternate-boss" })
+        ?.rank,
+    ).toBe("hidden");
+    expect(
+      opponentCostume("expedition", "cellar", { nodeKind: "rival" })?.rank,
+    ).toBe("elite");
+    expect(
+      opponentCostume("expedition", "cellar", {
+        nodeKind: "rival",
+        persistentEnemyId: "npc",
+      }),
+    ).toBeUndefined();
+    expect(opponentCostume("legacy-champion", "archive", {})).toBeUndefined();
   });
 
   it("extends asymmetric shoulder pieces beyond the common sleeve silhouette", () => {

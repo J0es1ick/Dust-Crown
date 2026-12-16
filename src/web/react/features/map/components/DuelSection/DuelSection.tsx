@@ -1,3 +1,7 @@
+import {
+  BossFigure,
+  opponentCostume,
+} from "../../../equipment/components/Artwork/BossFigure";
 import { useEquipmentSessionState } from "../../../equipment/utils/sessionState";
 import "./duels.css";
 import {
@@ -45,6 +49,7 @@ function BossCard({ boss }: { boss: BossDefinition }) {
   const { game } = useGame();
   const begin = useBeginBattle();
   const availability = game.availability(boss);
+  const costume = opponentCostume("boss", boss.id, undefined);
   const defeated = game.save.defeatedBosses.includes(boss.id);
 
   return (
@@ -55,6 +60,7 @@ function BossCard({ boss }: { boss: BossDefinition }) {
       <div className="activity-head">
         {defeated ? "ПОБЕЖДЁН" : "УНИКАЛЬНАЯ ПОБЕДА"}
       </div>
+      {costume && <BossFigure {...costume} classId={boss.classId} />}
       <h3>{boss.name}</h3>
       <p>{boss.description}</p>
       <div className="activity-levels">

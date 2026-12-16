@@ -1,3 +1,4 @@
+import { CaveBackground } from "../DungeonDialog/CaveBackground";
 import { Icon } from "../../../../shared/ui/Emblem";
 import { ArenaScene } from "../../../../shared/ui/ArenaScene";
 import {
@@ -5,6 +6,10 @@ import {
   factionById,
   arenaSetting,
 } from "../../../../shared/ui/Standards";
+import {
+  BossFigure,
+  opponentCostume,
+} from "../../../equipment/components/Artwork/BossFigure";
 import { FighterArt } from "../../../equipment/components/Artwork/Artwork";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TOURNAMENT_RULES } from "../../../../../../catalogs/WorldExpansionCatalog";
@@ -88,6 +93,11 @@ export function BattleDialog() {
   });
   const schoolsNow = game.save.eraChallengeProgress.masteredClassIds.length;
   const report = playback.report;
+  const costume = opponentCostume(
+    playback.kind,
+    report.activity.id,
+    playback.context,
+  );
   const snapshot = playback.snapshot;
   const completion = playback.completion;
   const crowned =
@@ -532,6 +542,14 @@ export function BattleDialog() {
           }
         />
         <ArenaScene
+          backdrop={
+            report.activity.kind === "dungeon" ? (
+              <CaveBackground
+                dungeon={report.activity.id}
+                stage={game.save.activeExpedition?.stage ?? 0}
+              />
+            ) : undefined
+          }
           left={snapshot.hero.classId}
           ending={ending}
           banners={
@@ -550,14 +568,12 @@ export function BattleDialog() {
           place={
             typeof contestArena === "string"
               ? arenaSetting(contestArena)
-              : report.activity.kind === "dungeon"
-                ? "caves"
-                : playback.kind === "crown-league" ||
-                    playback.kind.startsWith("legend-")
-                  ? "palace"
-                  : report.activity.kind === "duel"
-                    ? "training"
-                    : "arena"
+              : playback.kind === "crown-league" ||
+                  playback.kind.startsWith("legend-")
+                ? "palace"
+                : report.activity.kind === "duel"
+                  ? "training"
+                  : "arena"
           }
           action={
             !completion &&
@@ -576,7 +592,13 @@ export function BattleDialog() {
               : undefined
           }
           actor={<FighterArt fighter={game.save.hero} view="arena" />}
-          opponent={<FighterArt fighter={playback.enemy} view="arena" />}
+          opponent={
+            costume ? (
+              <BossFigure {...costume} arena classId={snapshot.enemy.classId} />
+            ) : (
+              <FighterArt fighter={playback.enemy} view="arena" />
+            )
+          }
         />
         <CombatantCard
           side="enemy"

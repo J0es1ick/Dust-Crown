@@ -28,6 +28,7 @@ export function ArenaScene({
   speed,
   ending,
   banners,
+  backdrop,
   place = "arena",
 }: {
   left: HeroClass;
@@ -38,6 +39,7 @@ export function ArenaScene({
   speed: number;
   ending?: "victory" | "defeat" | "death" | "coronation";
   banners?: ReactNode;
+  backdrop?: ReactNode;
   place?:
     | "arena"
     | "yard"
@@ -62,7 +64,7 @@ export function ArenaScene({
       aria-hidden="true"
       style={{ "--beat": Math.min(speed, 880) + "ms" } as CSSProperties}
     >
-      <Scenery place={place} />
+      {backdrop ?? <Scenery place={place} />}
       {banners}
       {(["left", "right"] as const).map((side) => {
         const id = side === "left" ? left : right;

@@ -43,10 +43,13 @@ body #dungeon-layer.cavern-dialog .react-modal-body {
   background: none;
   max-height: none;
 }
+.cave-depth[data-dungeon],
 #dungeon-layer #expedition-board {
   --water: #244154;
   --crystal: #4ac0b9;
   --glow: #58d4c6;
+}
+#dungeon-layer #expedition-board {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -58,22 +61,26 @@ body #dungeon-layer.cavern-dialog .react-modal-body {
   box-shadow: none;
   border: 0;
 }
-#dungeon-layer #expedition-board[data-dungeon="forge"] {
+#dungeon-layer #expedition-board[data-dungeon="forge"],
+.cave-depth[data-dungeon="forge"] {
   --water: #863d30;
   --crystal: #ffab48;
   --glow: #fd823c;
 }
-#dungeon-layer #expedition-board[data-dungeon="archive"] {
+#dungeon-layer #expedition-board[data-dungeon="archive"],
+.cave-depth[data-dungeon="archive"] {
   --water: #403762;
   --crystal: #bca2fe;
   --glow: #c48bff;
 }
-#dungeon-layer #expedition-board[data-dungeon="catacombs"] {
+#dungeon-layer #expedition-board[data-dungeon="catacombs"],
+.cave-depth[data-dungeon="catacombs"] {
   --water: #394448;
   --crystal: #a7cd99;
   --glow: #9cda99;
 }
-#dungeon-layer #expedition-board[data-dungeon="vault"] {
+#dungeon-layer #expedition-board[data-dungeon="vault"],
+.cave-depth[data-dungeon="vault"] {
   --water: #6b4731;
   --crystal: #eab35d;
   --glow: #ffcf74;
