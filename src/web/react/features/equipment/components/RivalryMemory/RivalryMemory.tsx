@@ -139,11 +139,18 @@ function MemoryDetails({ enemy }: { enemy: EnemyProfile }) {
   );
 }
 
-export function RivalryMemory({ enemy }: { enemy: EnemyProfile }) {
+export function RivalryMemory({
+  enemy,
+  expanded = false,
+}: {
+  enemy: EnemyProfile;
+  expanded?: boolean;
+}) {
   const stage = memoryStageDefinition(enemy.heroMemory.stage);
   return (
     <LazyDetails
       className="rivalry-memory"
+      open={expanded}
       summary={
         <>
           <span className="rivalry-memory-mark" aria-hidden="true">
@@ -153,7 +160,7 @@ export function RivalryMemory({ enemy }: { enemy: EnemyProfile }) {
             <b>{stage.name}</b>
             <small>
               {enemy.heroMemory.familiarity > 0
-                ? `Изученность ${Math.round(enemy.heroMemory.familiarity)}% · открыть досье`
+                ? `Изученность ${Math.round(enemy.heroMemory.familiarity)}%${expanded ? "" : " · открыть досье"}`
                 : "Наблюдений пока нет"}
             </small>
           </span>

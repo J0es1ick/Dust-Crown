@@ -424,6 +424,45 @@ describe("React equipment updates", () => {
     expect(container.querySelector("#class-change-panel")).toBeNull();
   });
 
+  it("opens a specific rivalry from the room and restores the same portrait on return", () => {
+    const { hero, enemies } = mockContext.game.save;
+    for (const [index, fighter] of enemies.slice(0, 14).entries()) {
+      hero.rivalries[fighter.id] = {
+        enemyId: fighter.id,
+        name: fighter.name,
+        classId: fighter.classId,
+        wins: index,
+        losses: 1,
+        killed: false,
+        lastMetDay: 16 - index,
+      };
+    }
+    render(() => createElement(HeroPage, { section: "history" }));
+    click(container.querySelector(".room-camera #hero-rivalries")!);
+    changeSelect(".rivalry-toolbar select", "wins");
+    click(buttons(container, "Далее")[0]);
+    const opponent = enemies[1];
+    const selector = '.rival-print[data-rival-id="' + opponent.id + '"]';
+    const portrait = container.querySelector(selector)!;
+    expect(portrait.querySelector(".hero-figure")).not.toBeNull();
+    expect(portrait.querySelector("span")?.textContent).toBe(opponent.name);
+    expect(container.querySelector(".meeting-score")).toBeNull();
+    click(portrait);
+    expect(
+      container.querySelector(".opponent-portrait strong")?.textContent,
+    ).toBe(opponent.name);
+    expect(container.querySelector(".meeting-score")?.textContent).toContain(
+      "Победы · 1",
+    );
+    expect(container.querySelector(".rivalry-memory-body")).not.toBeNull();
+    click(container.querySelector(".roster-back")!);
+    expect(document.activeElement).toBe(container.querySelector(selector));
+    expect(container.querySelector(".rivalry-toolbar select")).toHaveProperty(
+      "value",
+      "wins",
+    );
+  });
+
   it("keeps historical graves and shows a recorded rank only when known", () => {
     const { hero } = mockContext.game.save;
     const record = {

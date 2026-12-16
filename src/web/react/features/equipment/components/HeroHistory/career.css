@@ -33,7 +33,9 @@
   padding: 8px;
   justify-self: start;
 }
-#page-hero .room-header button:last-child {
+#page-hero .room-header > span {
+  color: #edd4a7;
+  font: 400 clamp(14px, 2.1cqw, 20px)/1 var(--pixel);
   justify-self: end;
 }
 .room-stage {
@@ -55,7 +57,7 @@
   transition: transform 0.45s steps(9);
 }
 [data-view="board"] .room-camera {
-  transform-origin: 20% 39%;
+  transform-origin: 20% 25%;
   transform: scale(3.3);
 }
 [data-view="cups"] .room-camera {
@@ -93,7 +95,17 @@
   height: 100%;
 }
 .records-board {
-  inset: 22% 68% 37% 9%;
+  inset: 10% 68% 63% 9%;
+}
+.rivals-board {
+  inset: 45% 68% 28% 9%;
+}
+.room-object:is(.records-board, .rivals-board) > span {
+  top: calc(100% - 13px);
+}
+[data-view="rivals"] .room-camera {
+  transform-origin: 20% 60%;
+  transform: scale(3.3);
 }
 .lookout {
   inset: 17% 39% 39% 39%;
@@ -329,7 +341,10 @@
     font-size: clamp(13px, 3.8cqw, 16px);
   }
   .records-board {
-    inset: 27% 68% 41% 3%;
+    inset: 13% 68% 61% 3%;
+  }
+  .rivals-board {
+    inset: 47% 68% 27% 3%;
   }
   .trophies {
     inset: 18% 4% 29% 69%;
@@ -391,5 +406,161 @@
   }
   .room-focus {
     animation: none;
+  }
+}
+.opponent-wall {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: clamp(12px, 2cqw, 26px);
+  color: #fff0cc;
+  background: repeating-linear-gradient(
+    #512f2d 0 42px,
+    #42262b 42px 45px,
+    #2b1c28 45px 47px,
+    #784432 47px 49px
+  );
+  box-shadow:
+    inset 0 0 0 5px #875339,
+    inset 0 0 0 8px #2c1926;
+}
+#page-hero .opponent-wall .rivalry-toolbar,
+.opponent-wall .equipment-pagination {
+  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #281d2a;
+  color: #ffdea4;
+  padding: 6px 10px;
+  margin: 0;
+  font: 400 clamp(15px, 2cqw, 20px)/1.15 var(--pixel);
+}
+#page-hero .opponent-wall .rivalry-toolbar :is(select, input) {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  font-size: 14px;
+  height: 40px;
+  padding-left: 9px;
+}
+#page-hero .opponent-wall .rivalry-toolbar select {
+  max-width: 48%;
+}
+#page-hero
+  .opponent-notes
+  :is(
+    .rivalry-traits,
+    .rivalry-disposition,
+    .rivalry-world-intent,
+    .rivalry-last-activity
+  ) {
+  font-size: 15px;
+  line-height: 1.4;
+}
+#page-hero .opponent-wall .equipment-pagination span {
+  color: #ffebc7;
+}
+.rival-prints {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(8px, 1.4cqw, 16px);
+}
+#page-hero .rival-print,
+.opponent-portrait {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px 4px 6px;
+  border: 3px solid #ca975d;
+  box-shadow:
+    0 0 0 2px #321c29,
+    0 6px #23142188,
+    inset 0 0 0 2px #815030;
+  background: radial-gradient(ellipse at 50% 20%, #fff0bb, #cf995b);
+  color: #37212a;
+  font: 400 clamp(15px, 2cqw, 22px)/1.1 var(--pixel);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#page-hero .rival-print:is(:hover, :focus-visible) {
+  border-color: #ffeca7;
+  filter: brightness(1.1);
+  transform: translateY(-3px);
+}
+.opponent-wall .rival-figure,
+.opponent-wall .rival-figure svg {
+  width: 100%;
+  height: clamp(70px, min(12cqw, 13vh), 185px);
+  display: block;
+}
+.opponent-wall .opponent-portrait .rival-figure,
+.opponent-wall .opponent-portrait svg {
+  height: clamp(110px, 22cqw, 275px);
+}
+.opponent-portrait small {
+  font: 400 15px/1.2 var(--ui-font);
+}
+#page-hero .opponent-wall .roster-back {
+  justify-self: start;
+  background: #352331;
+  color: #ffe5b1;
+  border: 2px solid #c39259;
+  padding: 10px;
+  font: 400 18px/1 var(--pixel);
+}
+.opponent-sheet {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  align-items: start;
+  gap: 14px;
+}
+.opponent-notes {
+  display: grid;
+  gap: 10px;
+  padding: clamp(12px, 2cqw, 24px);
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: 2px solid #b58150;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.meeting-score {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 clamp(17px, 2.4cqw, 24px)/1.1 var(--pixel);
+}
+#page-hero .opponent-wall .empty-copy {
+  grid-column: 1/-1;
+  color: #ffe7bd;
+  background: #36202b;
+  padding: 16px;
+}
+@container (max-width:940px) {
+  .rival-prints {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (max-width:680px) {
+  .rival-prints {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .opponent-sheet {
+    grid-template-columns: 1fr;
+  }
+  .opponent-portrait {
+    grid-template-columns: 42% 1fr;
+    align-items: end;
+  }
+  .opponent-portrait small {
+    align-self: start;
+  }
+  .opponent-portrait .rival-figure {
+    grid-row: span 2;
   }
 }

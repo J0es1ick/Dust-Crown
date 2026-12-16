@@ -396,14 +396,7 @@ export function CareerRoom({
           ← {view ? "В комнату" : "На карту"}
         </button>
         <h1>{title}</h1>
-        <button
-          id="hero-rivalries"
-          type="button"
-          onClick={() => setView("rivals")}
-          aria-pressed={view === "rivals"}
-        >
-          Соперники
-        </button>
+        <span>День {game.save.worldDay}</span>
       </div>
       <div className="room-stage">
         <div className="room-camera" inert={!!view}>
@@ -442,6 +435,48 @@ export function CareerRoom({
             <span>Статистика</span>
           </button>
           <button
+            id="hero-rivalries"
+            type="button"
+            className="room-object rivals-board"
+            onClick={() => setView("rivals")}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 96 54"
+              preserveAspectRatio="none"
+              shapeRendering="crispEdges"
+            >
+              <path fill="#221928" d="M0 0h96v54H0z" />
+              <path fill="#b17140" d="M2 2h92v50H2z" />
+              <path fill="#5c3431" d="M4 5h88v44H4z" />
+              <path
+                fill="#7f4632"
+                d="M6 7h84v9H6zm0 10h84v9H6zm0 10h84v9H6zm0 10h84v9H6z"
+              />
+              <path fill="#f3b864" d="M3 2h90v1H3zm0 47h90v1H3z" />
+              {[12, 37, 62].map((x, i) => (
+                <g
+                  key={x}
+                  transform={"translate(" + x + " " + [11, 7, 10][i] + ")"}
+                >
+                  <path fill="#422433" d="M2 2h23v34H2z" />
+                  <path
+                    fill={i === 1 ? "#fbe2a9" : "#c9935e"}
+                    d="M0 0h22v33H0z"
+                  />
+                  <path fill="#693333" d="M3 26h16v1H3zm3 3h10v1H6z" />
+                  <path
+                    fill={["#5e3d39", "#42404a", "#874730"][i]}
+                    d="M3 23v-5h3v-2h3v-2H7V7h2V5h5v2h2v7h-3v2h3v2h3v5z"
+                  />
+                  <path fill="#a33725" d="M9 -1h5v4H9z" />
+                  <path fill="#ffd482" d="M9 -1h3v2H9z" />
+                </g>
+              ))}
+            </svg>
+            <span>Соперники</span>
+          </button>
+          <button
             type="button"
             className="room-object lookout"
             onClick={() => setView("graves")}
@@ -456,9 +491,7 @@ export function CareerRoom({
             <Cabinet />
             <span>Кубки · {total}</span>
           </button>
-          <div className="name-carving">
-            {game.save.hero.name} · День {game.save.worldDay}
-          </div>
+          <div className="name-carving">{game.save.hero.name}</div>
         </div>
         {view && (
           <div

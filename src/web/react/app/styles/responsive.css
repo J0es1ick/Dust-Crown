@@ -542,14 +542,11 @@
   .leader-summary {
     grid-template-columns: 1fr;
   }
-  .rivalry-list-head,
-  .rivalry-history-list article,
   .career-results-head,
   .career-results-row {
     grid-template-columns: minmax(0, 1fr) 54px 64px;
     gap: 7px;
   }
-  .rivalry-list-head,
   .career-results-head {
     font-size: 10px;
   }

@@ -1,5 +1,6 @@
 import { CareerRoom } from "./CareerRoom";
-import { useMemo, useState } from "react";
+import { FighterArt } from "../Artwork/Artwork";
+import { useMemo, useState, useLayoutEffect, useRef } from "react";
 import {
   ARENAS,
   CLASS_DEFINITIONS,
@@ -18,6 +19,23 @@ function Rivals() {
   const hero = game.save.hero;
   const [sort, setSort] = useState<"recent" | "wins" | "losses">("recent");
   const [page, setPage] = useState(0);
+  const [query, setQuery] = useState("");
+  const [selected, select] = useState<string>();
+  const root = useRef<HTMLElement>(null);
+  const previous = useRef<string>(undefined);
+  useLayoutEffect(() => {
+    const panel = root.current;
+    if (!panel) return;
+    const back = panel.querySelector<HTMLButtonElement>(".roster-back");
+    if (back) back.focus({ preventScroll: true });
+    else if (previous.current)
+      Array.from(panel.querySelectorAll<HTMLButtonElement>(".rival-print"))
+        .find((b) => b.dataset.rivalId === previous.current)
+        ?.focus();
+    if (panel.parentElement && (selected || !previous.current))
+      panel.parentElement.scrollTop = 0;
+    previous.current = selected;
+  }, [selected, page]);
   const history = useMemo(() => {
     const enemies = new Map(
       game.save.enemies.map((enemy) => [enemy.id, enemy]),
@@ -51,14 +69,117 @@ function Rivals() {
       elite,
     };
   }, [game, revision, sort]);
-  const shown = pageSlice(history.records, page, 20);
+  const search = query.trim().toLocaleLowerCase("ru");
+  const matches = history.records.filter((r) =>
+    r.name.toLocaleLowerCase("ru").includes(search),
+  );
+  const shown = pageSlice(matches, page, 12);
+  const record = history.records.find((r) => r.enemyId === selected);
+  if (record) {
+    const fighter = history.enemies.get(record.enemyId)!;
+    const ranked = history.leaders.get(record.enemyId);
+    const elite = history.elite.get(record.enemyId);
+    const relationship = rivalryStatus(record);
+    const faction = fighter.factionId
+      ? factions.get(fighter.factionId)
+      : undefined;
+    const features = game
+      .fighterFeatures(fighter)
+      .slice(0, 2)
+      .map((feature) => feature.name)
+      .join(" · ");
+    const position = elite
+      ? `Элита №${elite.rank} · ${game.legendTitle(elite.rank) ?? "участник Лиги короны"} · рейтинг ${elite.entry.rating}`
+      : ranked
+        ? `№${ranked.rank} в мире · рейтинг ${ranked.entry.rating} · ${ARENAS[ranked.entry.arenaIndex]?.name ?? "Арена не указана"}`
+        : fighter.alive
+          ? `Вне первой сотни · рейтинг ${fighter.rating} · ${ARENAS[fighter.arenaIndex]?.name ?? "Арена не указана"}`
+          : fighter.retiredDay
+            ? `Завершил карьеру в день ${fighter.retiredDay} · теперь наставник`
+            : "Погиб · исключён из мирового рейтинга";
+
+    return (
+      <article ref={root} className="opponent-wall">
+        <button
+          type="button"
+          className="roster-back"
+          onClick={() => select(undefined)}
+        >
+          ← Все соперники
+        </button>
+        <div className="opponent-sheet">
+          <div className="opponent-portrait">
+            <FighterArt view="dossier" fighter={fighter} />
+            <strong>{record.name}</strong>
+            <small>
+              {CLASS_DEFINITIONS[record.classId].name} · Ур. {fighter.level}
+            </small>
+          </div>
+          <section className="opponent-notes">
+            <div className="meeting-score">
+              <strong>Победы · {record.wins}</strong>
+              <strong>Поражения · {record.losses}</strong>
+            </div>
+            <small>
+              Встречи · {record.meetings ?? record.wins + record.losses} ·
+              Последняя встреча в день {record.lastMetDay}
+            </small>
+            {record.killed && (
+              <span>
+                Погиб в бою с вами
+                {record.deathRank &&
+                  " · " +
+                    (record.deathRank.league === "elite" ? "Элита" : "Мир") +
+                    " №" +
+                    record.deathRank.position}
+              </span>
+            )}
+            <span className={`rivalry-disposition ${relationship.id}`}>
+              {relationship.name} · {relationship.description}
+            </span>
+            <span
+              className={`rivalry-world-rank${elite ? " elite" : ranked ? " ranked" : ""}`}
+            >
+              {position}
+            </span>
+            {fighter.carriedFromCycle && (
+              <span className="fighter-era-badge">
+                Из эпохи {fighter.carriedFromCycle}
+              </span>
+            )}
+            {features && (
+              <span className="rivalry-traits">Характер: {features}</span>
+            )}
+            <span className="rivalry-world-intent">
+              {faction?.name ?? "Независимый боец"} ·{" "}
+              {game.npcGoal(fighter.goal).name}
+            </span>
+            {fighter.lastActivity && (
+              <span className="rivalry-last-activity">
+                {fighter.lastActivity.description}
+              </span>
+            )}
+            <RivalryMemory enemy={fighter} expanded />
+          </section>
+        </div>
+      </article>
+    );
+  }
   return (
-    <article className="paper-panel">
-      <p className="eyebrow">ЛИЧНЫЕ ВСТРЕЧИ</p>
-      <h2>Соперники</h2>
-      <label className="rivalry-toolbar">
-        <span>Сортировка</span>
+    <article ref={root} className="opponent-wall">
+      <div className="rivalry-toolbar">
+        <input
+          aria-label="Найти соперника"
+          type="search"
+          placeholder="Имя соперника"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setPage(0);
+          }}
+        />
         <select
+          aria-label="Сортировка"
           value={sort}
           onChange={(event) => {
             setSort(event.target.value as typeof sort);
@@ -69,87 +190,27 @@ function Rivals() {
           <option value="wins">Больше побед</option>
           <option value="losses">Больше проигрышей</option>
         </select>
-      </label>
-      {history.records.length > 0 && (
-        <div className="rivalry-list-head">
-          <span>Соперник</span>
-          <span>Победы</span>
-          <span>Проигрыши</span>
-        </div>
-      )}
-      <div className="history-list rivalry-history-list">
-        {shown.items.map((record) => {
-          const fighter = history.enemies.get(record.enemyId)!;
-          const ranked = history.leaders.get(record.enemyId);
-          const elite = history.elite.get(record.enemyId);
-          const relationship = rivalryStatus(record);
-          const faction = fighter.factionId
-            ? factions.get(fighter.factionId)
-            : undefined;
-          const features = game
-            .fighterFeatures(fighter)
-            .slice(0, 2)
-            .map((feature) => feature.name)
-            .join(" · ");
-          const position = elite
-            ? `Элита №${elite.rank} · ${game.legendTitle(elite.rank) ?? "участник Лиги короны"} · рейтинг ${elite.entry.rating}`
-            : ranked
-              ? `№${ranked.rank} в мире · рейтинг ${ranked.entry.rating} · ${ARENAS[ranked.entry.arenaIndex]?.name ?? "Арена не указана"}`
-              : fighter.alive
-                ? `Вне первой сотни · рейтинг ${fighter.rating} · ${ARENAS[fighter.arenaIndex]?.name ?? "Арена не указана"}`
-                : fighter.retiredDay
-                  ? `Завершил карьеру в день ${fighter.retiredDay} · теперь наставник`
-                  : "Погиб · исключён из мирового рейтинга";
-          return (
-            <article key={record.enemyId}>
-              <div>
-                <strong>{record.name}</strong>
-                <small>
-                  {CLASS_DEFINITIONS[record.classId].name} · последняя встреча:
-                  день {record.lastMetDay}
-                </small>
-                <span className={`rivalry-disposition ${relationship.id}`}>
-                  {relationship.name} · {relationship.description}
-                </span>
-                <span
-                  className={`rivalry-world-rank${elite ? " elite" : ranked ? " ranked" : ""}`}
-                >
-                  {position}
-                </span>
-                {fighter.carriedFromCycle && (
-                  <span className="fighter-era-badge">
-                    Из эпохи {fighter.carriedFromCycle}
-                  </span>
-                )}
-                {features && (
-                  <span className="rivalry-traits">Характер: {features}</span>
-                )}
-                <span className="rivalry-world-intent">
-                  {faction?.name ?? "Независимый боец"} ·{" "}
-                  {game.npcGoal(fighter.goal).name}
-                </span>
-                {fighter.lastActivity && (
-                  <span className="rivalry-last-activity">
-                    {fighter.lastActivity.description}
-                  </span>
-                )}
-                <RivalryMemory enemy={fighter} />
-              </div>
-              <b
-                className="rivalry-score"
-                aria-label={`Победы: ${record.wins}`}
-              >
-                {record.wins}
-              </b>
-              <b
-                className="rivalry-score"
-                aria-label={`Проигрыши: ${record.losses}`}
-              >
-                {record.losses}
-              </b>
-            </article>
-          );
-        })}
+      </div>
+      <div className="rival-prints">
+        {!!history.records.length && !matches.length && (
+          <p className="empty-copy">Соперников с таким именем нет.</p>
+        )}
+        {shown.items.map((r) => (
+          <button
+            type="button"
+            key={r.enemyId}
+            className="rival-print"
+            data-rival-id={r.enemyId}
+            aria-label={r.name}
+            onClick={() => select(r.enemyId)}
+          >
+            <FighterArt
+              view="dossier"
+              fighter={history.enemies.get(r.enemyId)!}
+            />
+            <span>{r.name}</span>
+          </button>
+        ))}
         {!history.records.length && (
           <p className="empty-copy">
             Здесь появятся участники турниров, с которыми герой уже встречался
