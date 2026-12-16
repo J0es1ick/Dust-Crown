@@ -1,6 +1,6 @@
-import { LocationScene } from "../../../map/components/MapShortcuts/LocationScene";
-import type { CSSProperties } from "react";
-import { PageHeading } from "../../../../shared/ui/common";
+import { Workshop, Rack } from "../../components/Interior/Workshop";
+import { useState } from "react";
+import { Standard } from "../../../../shared/ui/Standards";
 import { useGame } from "../../../../app/state/GameContext";
 import { ItemCard } from "../../components/ItemCard/ItemCard";
 import { number } from "../../utils/model";
@@ -34,19 +34,14 @@ function ShopSupplies() {
   };
   return (
     <section
-      className="shop-supplies paper-panel"
+      className="seal-case"
       id="shop-supplies"
       aria-labelledby="shop-supplies-title"
     >
       <div className="shop-supplies-copy">
-        <p className="eyebrow">ПОСТОЯННО В ПРОДАЖЕ</p>
         <h2 id="shop-supplies-title" data-term="marks" tabIndex={0}>
           Печати закалки
         </h2>
-        <p>
-          Для закалки и перековки снаряжения в кузнице. Можно купить в любой
-          день — время в мире не проходит.
-        </p>
       </div>
       <div className="shop-supplies-pricing">
         <dl className="shop-supplies-totals">
@@ -81,9 +76,6 @@ function ShopSupplies() {
             </button>
           ))}
         </div>
-        <p className="shop-supplies-note">
-          Цена учитывает репутацию у фракции лавки. Без наценки за количество.
-        </p>
       </div>
     </section>
   );
@@ -92,78 +84,57 @@ function ShopSupplies() {
 export function ShopPage() {
   const { game } = useGame();
   const controller = game.shopController();
+  const [picked, pick] = useState<string>();
+  const offers = game.save.shopOffers;
+  const index = Math.max(
+    0,
+    offers.findIndex((o) => o.item.id === picked),
+  );
+  const offer = offers[index];
   return (
     <section className="page active equipment-page" id="page-shop">
-      <PageHeading eyebrow="ТОРГОВЫЙ ДОМ НИЖНЕГО ГОРОДА" title="Лавка Ионы">
-        <p id="shop-description">
-          {game.isFeatureUnlocked("forge")
-            ? "Здесь можно подобрать снаряжение и купить печати закалки."
-            : "Здесь можно подобрать снаряжение под класс и уровень героя."}{" "}
-          Покупки не продвигают день мира.
-        </p>
-        <button
-          className="plain-button page-jump"
-          type="button"
-          onClick={() =>
-            document.getElementById("shop-stock-heading")?.scrollIntoView()
-          }
-        >
-          К товарам ↓
-        </button>
-      </PageHeading>
-      <LocationScene place="shop" />
-      <section className="shop-intro paper-panel" id="shop-intro">
-        <div className="shop-intro-copy">
-          <p className="eyebrow">ИОНА · ХОЗЯЙКА ЛАВКИ</p>
-          <h2>Сначала решите, какой бой хотите вести</h2>
-          <blockquote>
-            «Редкость не делает вещь полезной. Сравните характеристики, а уже
-            потом платите».
-          </blockquote>
-        </div>
-        <dl className="shop-cycle">
-          <div>
-            <dt>Текущий товар</dt>
-            <dd>с {game.save.shopDay}-го дня</dd>
+      <Workshop place="shop">
+        <div className="merchant-counter">
+          <aside>
+            <div id="shop-intro">
+              <strong>ИОНА · ХОЗЯЙКА ЛАВКИ</strong>
+              <span>
+                «Выкладка с {game.save.shopDay}-го дня. Сменю товар к дню{" "}
+                {game.save.shopDay + 2}»
+              </span>
+            </div>
+            <details id="shop-controller">
+              <summary>
+                <Standard id={controller.id} /> {controller.name} · цены{" "}
+                {Math.round(controller.priceModifier * 100)}%
+              </summary>
+              <p>{controller.effect} Цена печатей учитывает вашу репутацию.</p>
+            </details>
+            <ShopSupplies />
+          </aside>
+          <div className="wares-table">
+            <h2 id="shop-stock-heading">Снаряжение на прилавке</h2>
+            <div id="shop-grid">
+              <Rack
+                items={offers.map((o) => o.item)}
+                selected={offer?.item.id}
+                onSelect={pick}
+                shop
+              />
+              {offer ? (
+                <ItemCard
+                  key={offer.item.id}
+                  item={offer.item}
+                  shopIndex={index}
+                  sold={offer.sold}
+                />
+              ) : (
+                <p>Поставка ожидается.</p>
+              )}
+            </div>
           </div>
-          <div>
-            <dt>Следующая смена</dt>
-            <dd>не позднее дня {game.save.shopDay + 2}</dd>
-          </div>
-        </dl>
-      </section>
-      <section
-        className="shop-controller paper-panel"
-        id="shop-controller"
-        style={{ "--faction-accent": controller.accent } as CSSProperties}
-      >
-        <div>
-          <p className="eyebrow">ПОСТАВЩИК ТЕКУЩЕГО ЦИКЛА</p>
-          <h2>{controller.name}</h2>
         </div>
-        <p>{controller.effect}</p>
-        <strong className="shop-price-index">
-          Индекс цен: {Math.round(controller.priceModifier * 100)}%
-        </strong>
-      </section>
-      <ShopSupplies />
-      <header className="shop-stock-heading" id="shop-stock-heading">
-        <div>
-          <p className="eyebrow">СМЕННЫЙ АССОРТИМЕНТ</p>
-          <h2>Снаряжение на прилавке</h2>
-        </div>
-        <p>Сравнение покажет, как покупка изменит характеристики героя.</p>
-      </header>
-      <div className="item-grid shop-grid" id="shop-grid">
-        {game.save.shopOffers.map((offer, index) => (
-          <ItemCard
-            key={offer.item.id}
-            item={offer.item}
-            shopIndex={index}
-            sold={offer.sold}
-          />
-        ))}
-      </div>
+      </Workshop>
     </section>
   );
 }

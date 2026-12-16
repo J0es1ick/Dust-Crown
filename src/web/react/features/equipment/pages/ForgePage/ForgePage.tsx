@@ -1,4 +1,4 @@
-import { LocationScene } from "../../../map/components/MapShortcuts/LocationScene";
+import { Workshop, Rack } from "../../components/Interior/Workshop";
 import { useMemo, useState, type CSSProperties } from "react";
 import {
   RARITY_LABELS,
@@ -10,7 +10,7 @@ import type {
   EquipmentItem,
   Stats,
 } from "../../../../../../gameplay/core/WorldTypes";
-import { PageHeading, LazyDetails } from "../../../../shared/ui/common";
+import { LazyDetails } from "../../../../shared/ui/common";
 import { useGame } from "../../../../app/state/GameContext";
 import { EquipmentArt } from "../../components/Artwork/Artwork";
 import {
@@ -207,42 +207,40 @@ export function ForgePage() {
     byId.has(id) ? [byId.get(id)!] : [],
   );
   const shown = pageSlice(ordered, page, 18);
+  const [selected, select] = useEquipmentSessionState<string | undefined>(
+    game,
+    "forge.item",
+    undefined,
+  );
+  const item = shown.items.find((i) => i.id === selected) ?? shown.items[0];
   return (
     <section className="page active equipment-page" id="page-forge">
-      <PageHeading eyebrow="ЗАКАЛКА И ПЕРЕКОВКА" title="Кузница">
-        <p>
-          Закаляйте вещи печатями или заменяйте одно свойство за монеты и
-          печати. Оба улучшения навсегда меняют предмет.
-        </p>
-      </PageHeading>
-      <LocationScene place="forge" />
-      <div className="forge-summary paper-panel">
-        <div>
-          <small>ДОСТУПНЫЙ РЕСУРС</small>
+      <Workshop place="forge">
+        <div className="forge-summary">
           <strong id="forge-marks">
             {number.format(hero.temperingMarks)} печатей
           </strong>
+          <span>
+            Выберите вещь для закалки или перековки. Надетые вещи идут первыми.
+            Предел закалки +5.
+          </span>
         </div>
-        <p>
-          Каждый следующий уровень закалки дороже. Максимум — +5; характеристики
-          предмета растут при каждом улучшении. Надетые вещи расположены
-          первыми.
-        </p>
-      </div>
-      <Pagination {...shown} onChange={setPage} />
-      <div className="forge-grid" id="forge-grid">
-        {shown.items.map((item) => (
-          <ForgeCard
-            key={item.id}
-            item={item}
-            equipped={equippedIds.has(item.id)}
-          />
-        ))}
-        {!ordered.length && (
-          <p className="empty-copy">В инвентаре нет предметов для закалки.</p>
-        )}
-      </div>
-      <Pagination {...shown} onChange={setPage} />
+        <div className="smith-table" id="forge-grid">
+          <div>
+            <Rack items={shown.items} selected={item?.id} onSelect={select} />
+            <Pagination {...shown} onChange={setPage} />
+          </div>
+          {item ? (
+            <ForgeCard
+              key={item.id}
+              item={item}
+              equipped={equippedIds.has(item.id)}
+            />
+          ) : (
+            <p>В инвентаре нет предметов для закалки.</p>
+          )}
+        </div>
+      </Workshop>
     </section>
   );
 }
