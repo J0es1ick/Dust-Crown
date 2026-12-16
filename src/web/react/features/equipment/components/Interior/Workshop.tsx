@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from "react";
+import { memo, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Interior } from "./Interior";
 import { LocationScene } from "../../../map/components/MapShortcuts/LocationScene";
 import { Standard } from "../../../../shared/ui/Standards";
@@ -6,6 +6,9 @@ import { useGame } from "../../../../app/state/GameContext";
 import { EquipmentArt } from "../Artwork/Artwork";
 import type { EquipmentItem } from "../../../../../../gameplay/core/WorldTypes";
 import { itemName, rarityColors, number } from "../../utils/model";
+import { useEquipmentSessionState } from "../../utils/sessionState";
+import { Pagination } from "../EquipmentShared/EquipmentShared";
+import { pageSlice } from "../../utils/model";
 import "./workshop.css";
 
 type Station = "shop" | "forge" | "legacy";
@@ -262,15 +265,22 @@ export function Rack({
   selected,
   onSelect,
   shop = false,
+  rackRef,
 }: {
   items: EquipmentItem[];
   selected?: string;
   onSelect: (id: string) => void;
   shop?: boolean;
+  rackRef?: React.Ref<HTMLDivElement>;
 }) {
   const { game } = useGame();
   return (
-    <div className="stock-rack" aria-label="Выбор предмета" role="group">
+    <div
+      ref={rackRef}
+      className="stock-rack"
+      aria-label="Выбор предмета"
+      role="group"
+    >
       {items.map((item, index) => {
         const sold = shop && game.save.shopOffers[index].sold;
         const equipped = game.save.hero.equipped[item.slot] === item.id;
@@ -301,6 +311,64 @@ export function Rack({
           </button>
         );
       })}
+    </div>
+  );
+}
+
+export function WorkshopShelf({
+  station,
+  items,
+  children,
+}: {
+  station: "forge" | "legacy";
+  items: EquipmentItem[];
+  children: (item: EquipmentItem) => ReactNode;
+}) {
+  const { game } = useGame();
+  const [selected, select] = useEquipmentSessionState<string | undefined>(
+    game,
+    station + ".item",
+    undefined,
+  );
+  const rack = useRef<HTMLDivElement>(null);
+  const [columns, setColumns] = useState(6);
+  useLayoutEffect(() => {
+    const el = rack.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const tracks = getComputedStyle(el).gridTemplateColumns;
+      if (tracks && tracks !== "none") setColumns(tracks.split(" ").length);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const size = columns * 3;
+  const index = Math.max(
+    0,
+    items.findIndex((i) => i.id === selected),
+  );
+  const shown = pageSlice(items, Math.floor(index / size), size);
+  const item = items[index];
+  return (
+    <div
+      className="smith-table"
+      id={station === "forge" ? "forge-grid" : undefined}
+    >
+      <div>
+        <Rack
+          rackRef={rack}
+          items={shown.items}
+          selected={item.id}
+          onSelect={select}
+        />
+        <Pagination
+          {...shown}
+          onChange={(page) => select(items[page * size].id)}
+        />
+      </div>
+      {children(item)}
     </div>
   );
 }

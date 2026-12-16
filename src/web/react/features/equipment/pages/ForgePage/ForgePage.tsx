@@ -1,4 +1,4 @@
-import { Workshop, Rack } from "../../components/Interior/Workshop";
+import { Workshop, WorkshopShelf } from "../../components/Interior/Workshop";
 import { useMemo, useState, type CSSProperties } from "react";
 import {
   RARITY_LABELS,
@@ -16,17 +16,12 @@ import { EquipmentArt } from "../../components/Artwork/Artwork";
 import {
   itemName,
   number,
-  pageSlice,
   rarityColors,
   statKeys,
   statLabels,
   statsText,
 } from "../../utils/model";
-import {
-  Pagination,
-  useEquipment,
-} from "../../components/EquipmentShared/EquipmentShared";
-import { useEquipmentSessionState } from "../../utils/sessionState";
+import { useEquipment } from "../../components/EquipmentShared/EquipmentShared";
 
 function ReforgeForm({ item }: { item: EquipmentItem }) {
   const { game, act, notify } = useGame();
@@ -187,7 +182,6 @@ function ForgeCard({
 export function ForgePage() {
   const { game } = useGame();
   const { hero, byId, equippedIds } = useEquipment();
-  const [page, setPage] = useEquipmentSessionState(game, "forge.page", 0);
   const itemIds = hero.inventory.map((item) => item.id).join("|");
   const wornIds = [...equippedIds].sort().join("|");
   const orderedIds = useMemo(
@@ -206,13 +200,6 @@ export function ForgePage() {
   const ordered = orderedIds.flatMap((id) =>
     byId.has(id) ? [byId.get(id)!] : [],
   );
-  const shown = pageSlice(ordered, page, 18);
-  const [selected, select] = useEquipmentSessionState<string | undefined>(
-    game,
-    "forge.item",
-    undefined,
-  );
-  const item = shown.items.find((i) => i.id === selected) ?? shown.items[0];
   return (
     <section className="page active equipment-page" id="page-forge">
       <Workshop place="forge">
@@ -225,21 +212,19 @@ export function ForgePage() {
             Предел закалки +5.
           </span>
         </div>
-        <div className="smith-table" id="forge-grid">
-          <div>
-            <Rack items={shown.items} selected={item?.id} onSelect={select} />
-            <Pagination {...shown} onChange={setPage} />
-          </div>
-          {item ? (
-            <ForgeCard
-              key={item.id}
-              item={item}
-              equipped={equippedIds.has(item.id)}
-            />
-          ) : (
-            <p>В инвентаре нет предметов для закалки.</p>
-          )}
-        </div>
+        {ordered.length ? (
+          <WorkshopShelf station="forge" items={ordered}>
+            {(item) => (
+              <ForgeCard
+                key={item.id}
+                item={item}
+                equipped={equippedIds.has(item.id)}
+              />
+            )}
+          </WorkshopShelf>
+        ) : (
+          <p>В инвентаре нет предметов для закалки.</p>
+        )}
       </Workshop>
     </section>
   );

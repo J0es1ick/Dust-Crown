@@ -458,44 +458,14 @@
   gap: 12px 10px;
   padding-top: 10px;
 }
-.equipment-page .relic-ready-list {
-  gap: 12px;
-}
-.equipment-page .relic-ready-card {
-  padding: 16px;
-}
-.equipment-page .relic-ready-copy {
-  flex: 1;
-}
-.equipment-page .relic-ready-card > div:last-child {
-  display: grid;
-  flex: 0 1 430px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.equipment-page .relic-path-option,
-.equipment-page .relic-path-option button {
-  min-width: 0;
-  width: 100%;
-}
-.equipment-page .relic-path-option button.active {
-  border-color: #4b6651;
-  color: #f5f1e6;
-  background: var(--green);
-  opacity: 1;
-}
 .equipment-page
   :is(
     .relic-item-kicker,
-    .relic-progress-copy,
     .relic-salvage-stats,
     .relic-salvage-state small
   ) {
   font-size: 13px;
   line-height: 1.45;
-}
-.relic-workshop > .relic-gift-list {
-  grid-column: 1 / -1;
 }
 .equipment-page .legacy-workspace {
   min-width: 0;
@@ -556,12 +526,6 @@
 }
 .relic-history li {
   margin-bottom: 8px;
-}
-.relic-ready-card > div:last-child {
-  min-width: 0;
-}
-.relic-workshop > .equipment-pagination {
-  grid-column: 1 / -1;
 }
 .react-modal-layer.comparison-dialog,
 .react-modal-layer.equipment-picker-dialog,
@@ -727,16 +691,6 @@
   font-weight: 700;
 }
 
-@media (max-width: 900px) {
-  .equipment-page .relic-ready-card {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .equipment-page .relic-ready-card > div:last-child {
-    flex: auto;
-    width: 100%;
-  }
-}
 
 @media (max-width: 700px) {
   .react-modal-layer.comparison-dialog .comparison-columns {
@@ -810,9 +764,6 @@
   .equipment-page .relic-salvage-bulk {
     width: 100%;
     margin-left: 0;
-  }
-  .equipment-page .relic-ready-card > div:last-child {
-    grid-template-columns: minmax(0, 1fr);
   }
   .equipment-page .relic-salvage-card {
     grid-template-columns: 24px 44px minmax(0, 1fr);
