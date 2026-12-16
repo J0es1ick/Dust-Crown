@@ -93,6 +93,7 @@ async function importProgressedCampaign(
   stage = 5,
   worldTutorial = false,
   complete = false,
+  prepare?: (game: WorldGame) => void,
 ) {
   const game = WorldGame.create("Чемпион браузера", "Swordsman", Date.now());
   game.save.hero.highestArena = stage;
@@ -132,6 +133,7 @@ async function importProgressedCampaign(
     "adaptation",
   ];
   if (!worldTutorial) game.save.seenContextualTutorialIds.push("world");
+  prepare?.(game);
   game.consumeFeatureUnlocks();
   await page
     .getByRole("navigation", { name: "Разделы игры" })
@@ -154,6 +156,76 @@ async function importProgressedCampaign(
     .getByRole("button", { name: "Карта", exact: true })
     .click();
 }
+
+test("location signs, the trophy cabinet and a restored cave keep the campaign interactive", async ({
+  page,
+}) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    game.save.worldDay = 3;
+    game.save.hero.arenaWins[0] = 35;
+  });
+  for (const place of [
+    "duels-section",
+    "tournaments-section",
+    "endgame-section",
+  ]) {
+    await page.locator(`.realm-pin[data-place="${place}"]`).click();
+    await page.getByRole("button", { name: "Перейти · Тренировка" }).click();
+    await expect(
+      page.locator('.location-scene[data-room="daily-actions-section"]'),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "На карту", exact: true }).click();
+  }
+  await page.goto("./#/shop");
+  const shop = page.locator("#page-shop");
+  await expect(shop.locator(".place-company .place-visitor")).toHaveCount(1);
+  await expect(shop.locator(".place-me")).toBeVisible();
+  await expect(shop.locator(".location-pages")).toHaveCount(0);
+  await expect(shop.locator(".road-signs")).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  await expect(shop.locator(".road-signs")).toHaveCSS(
+    "background-image",
+    "none",
+  );
+  await page.goto("./#/career");
+  await page.locator(".trophies").click();
+  await expect(page.locator(".cup-shelf").first()).toContainText("35");
+  await expect(page.locator(".cup-shelf").first().locator("svg")).toHaveCount(
+    3,
+  );
+  await page.getByRole("button", { name: /В комнату/ }).click();
+  await page.locator(".lookout").click();
+  await expect(page.locator(".epitaph")).toContainText("ещё нет");
+  await page.goto("./#/map?place=dungeons-section");
+  await page.getByRole("button", { name: "Начать вылазку" }).first().click();
+  const doors = page.locator(".cave-passage");
+  await expect(doors).toHaveCount(2);
+  await doors.last().click();
+  await expect(doors.last()).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Схема", exact: true }).click();
+  await expect(doors.first()).toBeHidden();
+  const chart = page.locator(".cave-plan");
+  await expect(chart.locator("line").first()).toBeAttached();
+  await expect(chart.locator("button")).toHaveCount(5);
+  await chart.getByRole("button", { name: /Хранитель глубин/ }).click();
+  await expect(page.locator(".path-hud")).toContainText("Путь закрыт");
+  await page.getByRole("button", { name: "В пещеру", exact: true }).click();
+  await expect(doors.last()).toHaveAttribute("aria-pressed", "true");
+  const names = await doors.allTextContents();
+  await page.reload();
+  await expect(doors).toHaveText(names);
+  const viewport = page.viewportSize()!;
+  await expect
+    .poll(() => page.locator("#dungeon-layer .react-modal-paper").boundingBox())
+    .toEqual({ x: 0, y: 0, ...viewport });
+  await accessible(page);
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: /Отступить и сохранить/ }).click();
+  await expect(doors).toHaveCount(0);
+});
 
 async function checkMap(page: Page) {
   const points = page.locator(".realm-map .realm-pin");
