@@ -2983,6 +2983,16 @@ export class WorldGame {
     else record.losses += 1;
     if (killed && !record.killed) {
       record.killed = true;
+      const elite = this.save.eliteLeagueMemberIds.indexOf(enemy.id);
+      if (elite >= 0)
+        record.deathRank = { league: "elite", position: elite + 1 };
+      else {
+        const world = this.leaderboardAll().findIndex(
+          (entry) => entry.id === enemy.id,
+        );
+        if (world >= 0)
+          record.deathRank = { league: "world", position: world + 1 };
+      }
       hero.kills += 1;
     }
     const observation = recordEnemyStyleMemory(

@@ -232,6 +232,29 @@ describe("persisted battle transaction", () => {
     expect(restored.simulateElapsed(restored.save.lastSimulatedAt + 99_000_000)).toBe(0);
   });
 
+  test("a lethal tournament result retains the opponent's position before removing them from the leaderboard", () => {
+    const game = WorldGame.create("Ивар", "Swordsman", 113);
+    const arena = ARENAS[1];
+    game.save.hero.highestArena = 1;
+    game.save.hero.level = 20;
+    game.save.hero.arenaWins[0] = ARENAS[0].winsToAdvance;
+    game.save.worldDay = game.registerTournament(arena.id);
+    const pending = game.beginTournament(arena.id);
+    const rival = game.save.enemies.find(enemy => enemy.id === pending.enemyId)!;
+    rival.rating = 1_000_000;
+    expect(game.leaderboard()[0].id).toBe(rival.id);
+    const roll = jest.spyOn(game["random"].world, "chance").mockReturnValueOnce(true);
+    pending.session.enemy.health = 0;
+    pending.session.winnerId = "hero";
+    game.finalizePendingBattle();
+    roll.mockRestore();
+    const restored = WorldGame.restore(structuredClone(game.save));
+    expect(restored.save.hero.rivalries[pending.enemyId]).toMatchObject({
+      killed: true, lastMetDay: game.save.worldDay, deathRank: { league: "world", position: 1 },
+    });
+    expect(restored.leaderboard().some(entry => entry.id === pending.enemyId)).toBe(false);
+  });
+
   test("reload preserves the tournament bracket and resumes against the recorded opponent", () => {
     const game = WorldGame.create("Bracket", "Swordsman", 10_005);
     const arena = ARENAS[0];

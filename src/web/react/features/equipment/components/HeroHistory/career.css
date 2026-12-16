@@ -1,0 +1,395 @@
+.campaign-layout .game-shell #page-hero:has(.quarters) {
+  padding: 0;
+  border: 0;
+  background: #211d2b;
+}
+.quarters {
+  overflow: hidden;
+  container-type: inline-size;
+}
+.room-header {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px;
+  align-items: center;
+  padding: 12px;
+  background: #282135;
+  border-bottom: 3px solid #aa7347;
+}
+#page-hero .room-header h1 {
+  font: 400 clamp(18px, 3cqw, 30px)/1 var(--pixel);
+  color: #ffe0a6;
+  text-align: center;
+  margin: 0;
+}
+#page-hero .room-header button,
+.quarters .memorial .equipment-pagination button {
+  background: var(--hud-fill);
+  border: 2px solid var(--hud-gold);
+  box-shadow: var(--hud-shadow);
+  font: 400 clamp(14px, 2.1cqw, 19px)/1 var(--pixel);
+  color: var(--hud-ink);
+  padding: 8px;
+  justify-self: start;
+}
+#page-hero .room-header button:last-child {
+  justify-self: end;
+}
+.room-stage {
+  position: relative;
+  overflow: hidden;
+  height: clamp(
+    405px,
+    min(53cqw, calc(100dvh - var(--window-height) - var(--map-bottom) - 148px)),
+    680px
+  );
+}
+.room-camera,
+.room-focus {
+  position: absolute;
+  inset: 0;
+}
+.room-camera {
+  transform-origin: 50% 40%;
+  transition: transform 0.45s steps(9);
+}
+[data-view="board"] .room-camera {
+  transform-origin: 20% 39%;
+  transform: scale(3.3);
+}
+[data-view="cups"] .room-camera {
+  transform-origin: 80% 47%;
+  transform: scale(3);
+}
+[data-view="graves"] .room-camera {
+  transform: scale(6);
+}
+#page-hero .room-object,
+#page-hero .headstone {
+  border: 0;
+  box-shadow: none;
+  background: none;
+  display: block;
+  padding: 0;
+  color: #ffefc0;
+  transition: filter 0.15s;
+  cursor: pointer;
+}
+#page-hero .room-object {
+  position: absolute;
+}
+#page-hero
+  :is(.room-object, .headstone):is(
+    :hover,
+    :focus-visible,
+    [aria-pressed="true"]
+  ) {
+  filter: brightness(1.2) drop-shadow(0 0 6px #ffcf6790);
+}
+.room-object svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.records-board {
+  inset: 22% 68% 37% 9%;
+}
+.lookout {
+  inset: 17% 39% 39% 39%;
+}
+.trophies {
+  inset: 9% 8% 22% 68%;
+}
+.cabinet-art {
+  filter: drop-shadow(0 6px #281b2380);
+}
+.room-object > span,
+.name-carving {
+  position: absolute;
+  top: calc(100% + 15px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 2px solid #d5a462;
+  box-shadow:
+    0 0 0 3px #24182a,
+    0 6px 0 2px #19121e77;
+  background: #392231;
+  color: #ffebbe;
+  font: 400 clamp(16px, 2cqw, 22px)/1.15 var(--pixel);
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+.name-carving {
+  top: auto;
+  bottom: 4%;
+  font-size: clamp(15px, 2.1cqw, 21px);
+}
+.cupboard {
+  height: 100%;
+  display: grid;
+  grid-auto-rows: 1fr;
+  background: #482a2c;
+  box-shadow:
+    0 0 0 4px #a36137,
+    0 0 0 7px #3a202a,
+    0 -10px 0 4px #b7753e,
+    0 10px 0 5px #311b26;
+  border: 3px solid #d29354;
+}
+.cup-shelf {
+  display: grid;
+  min-height: 0;
+  border-bottom: 3px solid #ba7b43;
+  box-shadow: inset 0 6px 0 #21162880;
+  background: repeating-linear-gradient(90deg, #4c2930 0 12%, #42232a 12% 13%);
+}
+.cup-display {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 8%;
+  min-height: 0;
+}
+.cup-display svg {
+  height: 92%;
+  width: 21%;
+  display: block;
+}
+.cupboard.close-up {
+  width: min(870px, 92%);
+  height: 89%;
+  min-height: 310px;
+  margin: auto;
+  color: #ffe9af;
+}
+.close-up .cup-shelf {
+  grid-template-columns: 35% 1fr;
+  gap: 12px;
+  border-width: 5px;
+}
+.close-up .cup-shelf > div {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 400 clamp(14px, 2cqw, 21px)/1 var(--pixel);
+  padding: 0 10px;
+  gap: 5px;
+}
+.cup-shelf b {
+  color: #ffcb5b;
+  white-space: nowrap;
+}
+.room-focus {
+  overflow: auto;
+  display: grid;
+  animation: open-room 0.47s ease-out both;
+  background: #211b2bea;
+}
+@keyframes open-room {
+  0%,
+  55% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.room-focus.view-board {
+  padding: clamp(12px, 2cqw, 24px);
+}
+.chalk-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4cqw;
+  align-items: start;
+  align-content: center;
+  padding: clamp(13px, 3cqw, 42px);
+  border: 8px solid #995535;
+  box-shadow:
+    inset 0 0 0 3px #101f29,
+    0 0 0 3px #dea65a;
+  background: repeating-linear-gradient(#254143 0 35px, #2c484a 35px 36px);
+  color: #ebf1d8;
+  font: 400 clamp(16px, 1.9cqw, 23px)/1.14 var(--pixel);
+}
+#page-hero .chalk-panel h2 {
+  color: #ffd689;
+  font: 400 clamp(23px, 3cqw, 32px)/1 var(--pixel);
+  margin: 0 0 17px;
+}
+#page-hero
+  .chalk-panel
+  :is(.career-results-head, .career-results-row, .career-lethal-wins),
+.chalk-panel > div > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: clamp(4px, 0.75dvh, 8px) 0;
+  margin: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  border-bottom: 1px dashed #668082;
+}
+#page-hero .chalk-panel .career-results > div {
+  grid-template-columns: 1fr 25% 30%;
+}
+#page-hero .chalk-panel .career-results-head {
+  font-size: 0.83em;
+  color: #aedcc7;
+}
+#page-hero .chalk-panel :is(strong, b) {
+  text-align: right;
+  color: #ffe1a0;
+  font: inherit;
+}
+#page-hero .chalk-panel .career-results-head span:not(:first-child) {
+  text-align: right;
+}
+.memorial {
+  position: relative;
+  min-height: 398px;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  isolation: isolate;
+  color: #ffe7b0;
+  background: #1a2131;
+}
+.burial-ground {
+  position: relative;
+  align-self: stretch;
+  grid-column: 1/-1;
+}
+.plot-grid {
+  position: absolute;
+  inset: 0;
+}
+#page-hero .headstone {
+  position: absolute;
+  min-width: 0;
+  min-height: 44px;
+  transform: translateX(-50%);
+}
+#page-hero .headstone:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  filter: brightness(1.18);
+}
+.headstone svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.grave-candle {
+  filter: drop-shadow(0 0 4px #ffc067);
+}
+.epitaph {
+  justify-self: center;
+  text-align: center;
+  line-height: 1.3;
+  padding: 7px 14px;
+  min-width: 0;
+  min-height: 66px;
+  display: block;
+  border: 0;
+  background: none;
+  align-content: center;
+}
+.epitaph span {
+  display: block;
+  color: #cadadf;
+  font-size: 14px;
+}
+#page-hero .memorial .equipment-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 12px;
+  background: none;
+  gap: 12px;
+  color: #fff4db;
+}
+#page-hero .memorial .equipment-pagination span {
+  color: inherit;
+}
+@container (max-width:680px) {
+  .room-stage {
+    height: clamp(350px, 60dvh, 540px);
+  }
+  .room-stage:has(.room-focus) {
+    height: clamp(440px, 61dvh, 600px);
+  }
+  .room-object > span {
+    padding: 5px 3px;
+    font-size: clamp(13px, 3.8cqw, 16px);
+  }
+  .records-board {
+    inset: 27% 68% 41% 3%;
+  }
+  .trophies {
+    inset: 18% 4% 29% 69%;
+  }
+  .lookout {
+    inset: 18% 37% 39%;
+  }
+  .cup-display i {
+    width: 13%;
+  }
+  .name-carving {
+    bottom: 4%;
+    max-width: 96%;
+    white-space: normal;
+    text-align: center;
+    width: max-content;
+  }
+  .room-header {
+    padding: 9px 6px;
+  }
+  #page-hero .room-header h1 {
+    font-size: clamp(14px, 4cqw, 19px);
+  }
+  #page-hero .room-header button {
+    font-size: 13px;
+    padding: 8px 4px;
+  }
+  .chalk-panel {
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+  .memorial {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto auto;
+    padding: 0 0 10px;
+  }
+  .memorial .epitaph {
+    font-size: 14px;
+    min-height: 80px;
+    padding: 4px;
+  }
+  .memorial .epitaph span {
+    font-size: 13px;
+  }
+  #page-hero .headstone {
+    min-width: 16%;
+  }
+  .close-up .cup-shelf {
+    grid-template-columns: 46% 1fr;
+    gap: 0;
+  }
+  .close-up .cup-shelf > div {
+    padding-inline: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-camera {
+    transition: none;
+  }
+  .room-focus {
+    animation: none;
+  }
+}

@@ -203,6 +203,7 @@ export interface RivalryRecord {
   wins: number;
   losses: number;
   killed: boolean;
+  deathRank?: { league: "world" | "elite"; position: number };
   lastMetDay: number;
   meetings?: number;
   intensity?: number;

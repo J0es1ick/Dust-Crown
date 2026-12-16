@@ -1,3 +1,4 @@
+import { HeroHistory } from "../../components/HeroHistory/HeroHistory";
 import { AppearanceEditor } from "../../components/Artwork/AppearanceEditor";
 import { Courtyard } from "../../../../shared/ui/Courtyard";
 import { campaignStage } from "../../../../../../gameplay/progression/CampaignProgression";
@@ -28,7 +29,7 @@ import {
   findBestEquipmentLoadout,
 } from "../../../../../../gameplay/equipment/EquipmentLoadout";
 import { CharacterArt, EquipmentArt } from "../../components/Artwork/Artwork";
-import { HeroHistory } from "../../components/HeroHistory/HeroHistory";
+
 import { itemName, number, statsText } from "../../utils/model";
 import {
   StatRow,
@@ -218,18 +219,17 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
   const snapshot = useMemo(() => combatantSnapshot(hero), [game, revision]);
   const [classChangeOpen, setClassChangeOpen] = useState(false);
   const features = game.fighterFeatures(hero);
-  const heading =
-    section === "history"
-      ? {
-          eyebrow: "ПУТЬ ГЕРОЯ",
-          title: "Карьера и соперники",
-          copy: "Достижения, личные противостояния и последствия прожитых боёв.",
-        }
-      : {
-          eyebrow: "ОБЛИК И ХАРАКТЕР",
-          title: "Ваш герой",
-          copy: "Выберите ячейку снаряжения, чтобы примерить другой предмет.",
-        };
+  if (section === "history")
+    return (
+      <section className="page active equipment-page" id="page-hero">
+        <HeroHistory />
+      </section>
+    );
+  const heading = {
+    eyebrow: "ОБЛИК И ХАРАКТЕР",
+    title: "Ваш герой",
+    copy: "Выберите ячейку снаряжения, чтобы примерить другой предмет.",
+  };
   return (
     <section className="page active equipment-page" id="page-hero">
       <PageHeading eyebrow={heading.eyebrow} title={heading.title}>
@@ -397,7 +397,6 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
           </div>
         </>
       )}
-      {section === "history" && <HeroHistory />}
     </section>
   );
 }

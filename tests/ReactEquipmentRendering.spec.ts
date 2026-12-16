@@ -389,7 +389,7 @@ describe("React equipment updates", () => {
     const HistoryPage = () => createElement(HeroPage, { section: "history" });
     render(HeroPage);
     expect(container.querySelector("#paper-doll")).not.toBeNull();
-    expect(container.querySelector(".hero-history-grid")).toBeNull();
+    expect(container.querySelector(".quarters")).toBeNull();
     expect(container.querySelector("#class-change-panel")).not.toBeNull();
     expect(container.querySelector("#hero-gear-actions")).toBeNull();
     const hero = mockContext.game.save.hero;
@@ -417,8 +417,41 @@ describe("React equipment updates", () => {
 
     render(HistoryPage);
     expect(container.querySelector("#paper-doll")).toBeNull();
-    expect(container.querySelector(".hero-history-grid")).not.toBeNull();
+    expect(container.querySelector(".quarters")).not.toBeNull();
+    click(container.querySelector(".records-board")!);
+    expect(container.querySelector("#hero-career-stats")).not.toBeNull();
+    expect(container.textContent).toContain("Победы по турнирам");
     expect(container.querySelector("#class-change-panel")).toBeNull();
+  });
+
+  it("keeps historical graves and shows a recorded rank only when known", () => {
+    const { hero } = mockContext.game.save;
+    const record = {
+      enemyId: "old",
+      name: "Отис",
+      classId: hero.classId,
+      wins: 1,
+      losses: 0,
+      killed: true,
+      lastMetDay: 20,
+    };
+    hero.rivalries.old = record;
+    hero.rivalries.new = {
+      ...record,
+      enemyId: "new",
+      name: "Мартен",
+      lastMetDay: 32,
+      deathRank: { league: "elite", position: 4 },
+    };
+    render(() => createElement(HeroPage, { section: "history" }));
+    click(container.querySelector(".lookout")!);
+    expect(container.querySelectorAll(".headstone")).toHaveLength(2);
+    click(container.querySelector('.headstone[aria-label="Отис"]')!);
+    const epitaph = container.querySelector(".epitaph")!;
+    expect(epitaph.textContent).toContain("не записано");
+    click(container.querySelector('.headstone[aria-label="Мартен"]')!);
+    expect(epitaph.textContent).toContain("Мартен · день гибели 32");
+    expect(epitaph.textContent).toContain("Элита · №4");
   });
 
   it("does not carry filters from the previous world into a new game", () => {
