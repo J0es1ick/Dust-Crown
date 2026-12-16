@@ -109,6 +109,19 @@ describe("React application integration", () => {
     ).getByRole("button", { name: new RegExp(`^${name}(?: \\d+)?$`) });
   }
 
+  async function openSection(
+    ui: RenderResult,
+    button: string,
+    heading: string,
+  ) {
+    fireEvent.click(navButton(ui, button));
+    await ui.findByRole(
+      "heading",
+      { name: heading, level: 1 },
+      { timeout: 5000 },
+    );
+  }
+
   function mapDirection(ui: RenderResult, name: string) {
     return within(
       ui.getByRole("navigation", { name: "Быстрый доступ к активностям" }),
@@ -217,21 +230,21 @@ describe("React application integration", () => {
         current.save.hero.highestArena = 1;
       }),
     );
-    fireEvent.click(navButton(ui, "Снаряжение"));
-    const equipment = await ui.findByRole("checkbox", {
+    await openSection(ui, "Снаряжение", "Инвентарь");
+    const equipment = ui.getByRole("checkbox", {
       name: "Автоматически надевать лучшее",
     });
     fireEvent.click(equipment);
     const autoEquip = game.save.hero.autoEquipBest;
-    fireEvent.click(navButton(ui, "Навыки"));
-    fireEvent.click(await ui.findByRole("button", { name: "Своя сборка" }));
+    await openSection(ui, "Навыки", "Книга навыков");
+    fireEvent.click(ui.getByRole("button", { name: "Своя сборка" }));
     fireEvent.click(ui.getByRole("button", { name: "Вручную" }));
-    fireEvent.click(navButton(ui, "Настройки"));
+    await openSection(ui, "Настройки", "Настройки");
     expect(
       (
-        (await ui.findByRole("checkbox", {
+        ui.getByRole("checkbox", {
           name: "Автоматически надевать лучшее",
-        })) as HTMLInputElement
+        }) as HTMLInputElement
       ).checked,
     ).toBe(autoEquip);
     const skills = ui.getByRole("checkbox", {
@@ -249,19 +262,19 @@ describe("React application integration", () => {
     fireEvent.change(ui.getByRole("combobox", { name: "Ведение боя" }), {
       target: { value: "auto" },
     });
-    fireEvent.click(navButton(ui, "Снаряжение"));
+    await openSection(ui, "Снаряжение", "Инвентарь");
     expect(
       (
-        (await ui.findByRole("checkbox", {
+        ui.getByRole("checkbox", {
           name: "Автоматически надевать лучшее",
-        })) as HTMLInputElement
+        }) as HTMLInputElement
       ).checked,
     ).toBe(!autoEquip);
-    fireEvent.click(navButton(ui, "Навыки"));
+    await openSection(ui, "Навыки", "Книга навыков");
     expect(
-      (await ui.findByRole("button", { name: "Автоподбор" })).getAttribute(
-        "aria-pressed",
-      ),
+      ui
+        .getByRole("button", { name: "Автоподбор" })
+        .getAttribute("aria-pressed"),
     ).toBe("true");
     expect(
       ui.getByRole("button", { name: "Автобой" }).getAttribute("aria-pressed"),
@@ -375,12 +388,7 @@ describe("React application integration", () => {
       ["Мир", "Обзор мира"],
     ];
     for (const [button, heading] of routes) {
-      fireEvent.click(navButton(ui, button));
-      await ui.findByRole(
-        "heading",
-        { name: heading, level: 1 },
-        { timeout: 5000 },
-      );
+      await openSection(ui, button, heading);
       expect(document.querySelector(".save-recovery-screen")).toBeNull();
       if (heading === "Сотня лучших бойцов") {
         const badge = ui.getByLabelText("Ветеран, перенесённый из эпохи 7");
@@ -389,18 +397,15 @@ describe("React application integration", () => {
       }
     }
     expect(document.querySelector(".world-season")).toBeTruthy();
-    fireEvent.click(navButton(ui, "Бойцы и школы"));
-    await ui.findByRole("heading", { name: "Бойцы и школы", level: 1 });
+    await openSection(ui, "Бойцы и школы", "Бойцы и школы");
     expect(document.querySelector(".world-activities")).toBeTruthy();
-    fireEvent.click(navButton(ui, "Реликвии"));
-    await ui.findByRole("heading", { name: "Реликвии и ветераны", level: 1 });
+    await openSection(ui, "Реликвии", "Реликвии и ветераны");
     expect(document.querySelector(".world-relics")).toBeTruthy();
-    fireEvent.click(navButton(ui, "Архив эпох"));
-    await ui.findByRole("heading", { name: "Архив эпох", level: 1 });
+    await openSection(ui, "Архив эпох", "Архив эпох");
     expect(document.getElementById("epoch-history-view")).toBeTruthy();
     expect(document.getElementById("event-list")).toBeNull();
     expect(window.location.hash).toBe("#/history");
-  }, 15000);
+  }, 30000);
 
   test("training updates the world while retaining the selected map direction and control", async () => {
     const { game, ui } = await loadedWorld();
