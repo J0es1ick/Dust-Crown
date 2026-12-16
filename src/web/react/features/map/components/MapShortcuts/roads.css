@@ -1,0 +1,85 @@
+.campaign-layout .game-shell .page.active .road-signs {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  gap: 8px;
+  position: fixed;
+  inset: 50% 0 auto;
+  z-index: 8;
+  transform: translateY(-50%);
+  padding: 0;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+.campaign-layout #main-content .road-signs .road-arrow {
+  margin: 0 max(6px, calc((100vw - 1340px) / 4 - 84px));
+  width: clamp(128px, 11vw, 168px);
+  padding: 0;
+  box-shadow: none;
+  border: 0;
+  background: none;
+  position: relative;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  color: #fff6ce;
+  text-shadow: 1px 2px #4c231e;
+  font: 400 clamp(15px, 1.3vw, 20px)/1 var(--pixel);
+  transition:
+    translate 0.16s ease,
+    filter 0.16s;
+}
+.road-arrow svg {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 4px #12101c55);
+}
+.road-arrow:last-child svg {
+  transform: scaleX(-1);
+}
+.road-arrow span {
+  position: absolute;
+  inset: 50% 6% auto 26%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  text-align: center;
+}
+.road-arrow:last-child span {
+  inset-inline: 6% 26%;
+}
+.road-arrow:hover,
+.road-arrow:focus-visible {
+  translate: 0 -4px;
+  filter: brightness(1.2);
+}
+@media (min-width: 1120px) {
+  .campaign-layout .game-shell:has(.road-signs) {
+    padding-inline: max(150px, 12.5vw);
+  }
+}
+@media (max-width: 1119px) {
+  .campaign-layout .game-shell .page.active .road-signs {
+    position: relative;
+    inset: auto;
+    transform: none;
+    height: 48px;
+    margin-bottom: 8px;
+    z-index: 2;
+  }
+  .campaign-layout #main-content .road-signs .road-arrow {
+    margin: 0;
+    width: min(144px, 49%);
+    font-size: min(4vw, 16px);
+    height: 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .road-arrow:hover,
+  .road-arrow:focus-visible {
+    translate: none;
+  }
+}

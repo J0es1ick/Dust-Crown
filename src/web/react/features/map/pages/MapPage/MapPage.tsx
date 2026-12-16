@@ -88,9 +88,11 @@ export function MapPage() {
       {activeSection ? (
         <div key={activeSection} className="realm-visit">
           <h1 className="realm-heading">{places[activeSection]}</h1>
-          <LocationScene place={activeSection} />
+          <LocationScene place={activeSection}>
+            {activeSection === "duels-section" ? activity : null}
+          </LocationScene>
           <div id="map-activity-panel">
-            {activity}
+            {activeSection !== "duels-section" && activity}
             {activeSection !== "daily-actions-section" && (
               <details className="campaign-training">
                 <summary>Подготовка и ожидание турнира</summary>

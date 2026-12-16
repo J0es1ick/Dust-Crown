@@ -1,3 +1,5 @@
+import { useEquipmentSessionState } from "../../../equipment/utils/sessionState";
+import "./duels.css";
 import {
   DUEL_BOSSES,
   DUEL_TIERS,
@@ -82,6 +84,11 @@ export function DuelSection({
 }) {
   const { game } = useGame();
   const hero = game.save.hero;
+  const tiers = DUEL_TIERS.filter(
+    (duel) => duel.requiredArena <= hero.highestArena,
+  );
+  const [picked, pick] = useEquipmentSessionState(game, "duel.tier", 0);
+  const index = Math.min(picked, tiers.length - 1);
 
   if (view === "bosses")
     return (
@@ -108,13 +115,23 @@ export function DuelSection({
       copy={`Победы ${hero.duelWins} · поражения ${hero.duelLosses}. Мировой рейтинг от этих боёв не меняется.`}
       className="duel-section"
     >
+      {tiers.length > 1 && (
+        <nav aria-label="Ступень дуэли" className="duel-tiers">
+          {tiers.map((duel, i) => (
+            <button
+              type="button"
+              key={duel.id}
+              aria-pressed={i === index}
+              onClick={() => pick(i)}
+            >
+              <span>{["I", "II", "III", "IV"][i]}</span> {duel.name}
+              {!game.availability(duel).unlocked && " · закрыто"}
+            </button>
+          ))}
+        </nav>
+      )}
       <div className="activity-route duel-route" id="duel-route">
-        {DUEL_TIERS.map(
-          (duel, index) =>
-            duel.requiredArena <= hero.highestArena && (
-              <DuelCard key={duel.id} duel={duel} index={index} />
-            ),
-        )}
+        <DuelCard duel={tiers[index]} index={index} key={tiers[index].id} />
       </div>
       {view === "all" && (
         <>

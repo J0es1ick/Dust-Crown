@@ -63,7 +63,7 @@
 
 body .campaign-layout .game-shell .page.active:not(:has(.realm-map, .location-scene)),
 body .campaign-layout #map-activity-panel,
-body .campaign-layout .page.active:not(#page-map):has(.location-scene) > :not(.location-scene),
+body .campaign-layout .page.active:not(#page-map):has(.location-scene) > :not(.location-scene,.road-signs),
 body .campaign-layout .header-save-menu .header-save-popover,
 body .react-modal-layer:not(#battle-overlay) .react-modal-paper,
 body #tutorial-layer .react-tutorial-dialog,

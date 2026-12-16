@@ -456,7 +456,7 @@ body :is(.react-modal-paper, .dialog-paper) {
 .campaign-layout #map-activity-panel,
 .campaign-layout
   .page.active:not(#page-map):has(.location-scene)
-  > :not(.location-scene) {
+  > :not(.location-scene, .road-signs) {
   padding: clamp(14px, 1.6vw, 24px);
   background: var(--paper);
   box-shadow: var(--window-frame);
@@ -595,7 +595,7 @@ body :is(.react-modal-paper, .dialog-paper) {
   .campaign-layout #map-activity-panel,
   .campaign-layout
     .page.active:not(#page-map):has(.location-scene)
-    > :not(.location-scene) {
+    > :not(.location-scene, .road-signs) {
     padding: 11px;
   }
 }

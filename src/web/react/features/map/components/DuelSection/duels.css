@@ -1,0 +1,210 @@
+.campaign-layout #page-map .played-scene {
+  background: #332331;
+  isolation: isolate;
+  overflow: hidden;
+}
+.campaign-layout #page-map .played-scene .place-stage {
+  height: clamp(295px, 46dvh, 530px);
+}
+.campaign-layout #page-map .played-scene .place-company {
+  bottom: 8%;
+}
+#page-map .played-scene .place-visitor {
+  width: min(23.6cqw, 66cqh);
+}
+#page-map .played-scene #duels-section {
+  position: relative;
+  z-index: 1;
+  background: repeating-linear-gradient(#452932 0 30px, #2b1c2a 30px 32px);
+  border: 0;
+  border-top: 5px solid #aa6b43;
+  box-shadow: 0 -4px 0 #211729;
+  margin: 0;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(214px, 30%) 1fr;
+  gap: 12px;
+  color: #ffe8b5;
+}
+#page-map .played-scene #duels-section > header {
+  display: block;
+  grid-column: 1/-1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-align: center;
+}
+#page-map .played-scene #duels-section > header > span {
+  display: none;
+}
+#page-map .played-scene #duels-section > header h2 {
+  color: #ffd088;
+  font: 400 23px/1 var(--pixel);
+  margin: 0 0 4px;
+}
+#page-map .played-scene #duels-section > header p {
+  font-size: 14px;
+  color: #ffebc7;
+  margin: 0;
+}
+.duel-tiers {
+  display: grid;
+  gap: 4px;
+}
+#page-map .duel-tiers button {
+  background: #342333;
+  border: 1px solid #a47755;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fce5b1;
+  padding: 7px 10px;
+  font: 400 18px/1 var(--pixel);
+}
+#page-map .duel-tiers button span {
+  width: 24px;
+  color: #e5ad65;
+  text-align: center;
+}
+#page-map .duel-tiers button:is(:hover, [aria-pressed="true"]) {
+  background: #ffe0a2;
+  color: #3a2330;
+  border-color: #ffc35c;
+}
+#page-map .duel-tiers button:is(:hover, [aria-pressed="true"]) span {
+  color: #742e27;
+}
+#page-map .played-scene #duel-route {
+  display: block;
+  margin: 0;
+  align-self: stretch;
+}
+#page-map .played-scene header + #duel-route {
+  grid-column: 1/-1;
+}
+#page-map .played-scene #duel-route .duel {
+  background: #f9deb0;
+  border: 2px solid #aa7041;
+  box-shadow:
+    inset 0 0 0 3px #efbb73,
+    0 3px 0 #211525;
+  display: grid;
+  align-content: center;
+  grid-template-columns: 1fr auto;
+  gap: 4px 20px;
+  min-height: 0;
+  height: 100%;
+  padding: 16px 21px;
+  color: #382337;
+}
+#page-map .played-scene #duel-route .duel :is(p, h3, div) {
+  color: #392435;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  grid-column: 1;
+  font-size: 15px;
+}
+#page-map .played-scene #duel-route .duel h3 {
+  font: 400 24px/1.1 var(--pixel);
+}
+#page-map .played-scene #duel-route .duel .activity-head {
+  font-size: 12px;
+  color: #80462a;
+}
+#page-map .played-scene #duel-route .duel .activity-button {
+  grid-column: 2;
+  grid-row: 1/5;
+  align-self: center;
+  max-width: 230px;
+  padding: 14px 22px;
+  background: #643332;
+  color: #ffedc8;
+  box-shadow: 0 0 0 3px #351928;
+  border: 2px solid #d88e50;
+  margin: 0;
+}
+#page-map .played-scene #duel-route .duel .activity-button:hover {
+  background: #893930;
+}
+@media (min-width: 950px) {
+  #page-map .played-scene #duels-section > header {
+    position: absolute;
+    top: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #342333;
+    border: 2px solid #d6974d;
+    box-shadow: 0 0 0 3px #261c27;
+    padding: 6px 16px;
+  }
+  #page-map .played-scene #duels-section > header h2 {
+    font-size: 19px;
+    margin: 0;
+  }
+  #page-map .played-scene #duels-section > header p {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .campaign-layout #page-map .played-scene #duels-section {
+    padding-top: 32px;
+  }
+  .campaign-layout #page-map .played-scene .place-company {
+    bottom: 12%;
+  }
+}
+@media (max-width: 949px) {
+  .campaign-layout #page-map .played-scene .place-stage {
+    height: clamp(200px, 49vw, 305px);
+  }
+  .campaign-layout #page-map .played-scene #duels-section {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    padding: 10px;
+  }
+  #page-map .played-scene #duels-section > header p {
+    font-size: 12px;
+  }
+  #page-map .played-scene #duel-route .duel {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 13px;
+    gap: 6px;
+  }
+  #page-map .played-scene #duel-route .duel .activity-button {
+    width: 100%;
+    max-width: none;
+    padding: 9px 10px;
+    margin: 6px 0 1px;
+  }
+  .duel-tiers {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #page-map .duel-tiers button {
+    padding: 5px;
+    gap: 4px;
+    font-size: 15px;
+    min-height: 40px;
+  }
+  #page-map .played-scene #duel-route .duel p {
+    font-size: 13px;
+    line-height: 1.26;
+  }
+  #page-map .played-scene #duel-route .duel .activity-head {
+    display: none;
+  }
+  #page-map .played-scene #duel-route .duel h3 {
+    font-size: 20px;
+  }
+  #page-map .played-scene #duels-section > header h2 {
+    font-size: 19px;
+  }
+  #page-map .played-scene #duel-route .duel .activity-button {
+    order: -1;
+  }
+  #page-map .played-scene #duel-route .duel h3 {
+    order: -2;
+  }
+}
