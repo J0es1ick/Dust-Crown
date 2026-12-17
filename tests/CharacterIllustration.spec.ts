@@ -146,6 +146,12 @@ describe("2D character illustration contracts", () => {
         if (view === "back") {
           expect(art.match(/class="back-hem"/g)).toHaveLength(1);
           expect(art).toContain('class="back-collar"');
+          const nape = art.indexOf('class="nape"');
+          expect(nape).toBeGreaterThan(0);
+          expect(nape).toBeLessThan(art.indexOf('class="back-collar"'));
+          expect(art.indexOf('class="back-collar"')).toBeLessThan(
+            art.indexOf('class="fighter-head"'),
+          );
           expect(art).not.toMatch(/class="coat-(front|tail|skirt)"/);
         } else {
           expect(art).toContain('class="lapel"');

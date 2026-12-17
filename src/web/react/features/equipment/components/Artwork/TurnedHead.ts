@@ -94,9 +94,9 @@ function quarterBeard(style: number) {
   const shape = [
     ["..HH.HH......", ".HHHHHHHH....", "H.......HH..."],
     [
-      "...........HH",
-      "H.........HHH",
-      "HH.....HHHHH.",
+      "..HH.HH....HH",
+      "HHHHHHHH..HHH",
+      "HH....HHHHHH.",
       ".HHHHHHHHHH..",
       "..HHHHHHH....",
       "....HHH......",

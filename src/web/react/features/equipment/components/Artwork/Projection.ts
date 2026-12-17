@@ -55,9 +55,6 @@ function backHead(helmet: DollSlots["head"], hair: number) {
     ".uassssssssau.",
     ".uuaassssaauu.",
     "...uaaaaaau...",
-    "....uaaaau....",
-    "....uaaaau....",
-    "....uaaaau....",
   ]);
   if (!covered && hair !== 5) {
     const style =
@@ -103,7 +100,7 @@ function backHead(helmet: DollSlots["head"], hair: number) {
       "..HHHHHHHHHHHH.",
       "..HHHHHHHHHHHH.",
       "...HHHHHHHHHH..",
-      "....HHHH.HHH...",
+      "....HHHHHHHH...",
     ]);
     if (hair === 2)
       art += tile(
@@ -308,6 +305,7 @@ export function makeProjection(): Record<Direction, Projector | undefined> {
                   rear +
                   lead +
                   cape +
+                  tile(29, 16, ["uaaaau", "uaaaau", "uaaaau"], "nape") +
                   backCollar(slots) +
                   mounts.over +
                   wrap("fighter-head", backHead(slots.head, a.hairStyle)),
