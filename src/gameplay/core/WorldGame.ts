@@ -1,3 +1,4 @@
+import { recordDiscovery } from "../equipment/Collection";
 import {
   ARENAS,
   DUEL_BOSSES,
@@ -538,6 +539,7 @@ export class WorldGame {
       game.save.enemies,
       game.save.worldDay,
     );
+    starter.inventory.forEach((item) => recordDiscovery(game.save, item));
     game.syncCrownSeason();
     game.syncCrownSet();
     game.ensurePopulations(true);

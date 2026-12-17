@@ -688,6 +688,7 @@ export interface GameSave {
   dungeonDiscoveries?: Record<string, DungeonDiscovery>;
   pendingFactionHunterId?: string;
   discoveredItems: string[];
+  discoveredRarities?: Record<string, Rarity[]>;
   tournamentRegistrations: Record<string, number>;
   defeatedBosses: string[];
   huntedLegendIds: string[];

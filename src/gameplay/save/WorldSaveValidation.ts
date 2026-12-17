@@ -1107,6 +1107,12 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
     });
   }
 
+  const variants = value.discoveredRarities;
+  if (variants !== undefined && (!isRecord(variants)
+    || Object.values(variants).some((tiers) => !Array.isArray(tiers)
+      || tiers.length > RARITIES.size || !tiers.every((tier) => RARITIES.has(tier))))) {
+    issues.push({ path: "$.discoveredRarities", message: "Повреждена история редкости предметов." });
+  }
   const optionalArrays = [
     "shopOffers", "discoveredItems", "defeatedBosses", "huntedLegendIds", "eliteLeagueMemberIds",
     "defeatedLegacyCycles", "events", "contractOffers", "seenNarrativeEventIds", "migrations",

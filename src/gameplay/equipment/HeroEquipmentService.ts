@@ -1,3 +1,4 @@
+import { recordDiscovery } from "./Collection";
 import {
   ARENAS,
   CLASS_DEFINITIONS,
@@ -283,6 +284,7 @@ export class HeroEquipmentService {
       });
       this.save.worldRelics ??= [];
       this.save.worldRelics.push(record);
+      recordDiscovery(this.save, item);
     } else if (item.worldRelicId) {
       this.synchronizeOwnedWorldRelic(item);
     }
@@ -696,8 +698,7 @@ export class HeroEquipmentService {
 
   public addItem(item: EquipmentItem): void {
     this.save.hero.inventory.push(item);
-    if (!this.save.discoveredItems.includes(item.templateId))
-      this.save.discoveredItems.push(item.templateId);
+    recordDiscovery(this.save, item);
     if (
       item.grantedSkillId &&
       !this.save.legacy.discoveredSkillIds.includes(item.grantedSkillId)

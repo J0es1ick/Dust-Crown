@@ -1,5 +1,6 @@
 import { ERA_LAWS, LEGACY_BOONS } from "../src/catalogs/NewGamePlusCatalog";
 import { WorldGame } from "../src/gameplay/core/WorldGame";
+import { recordDiscovery } from "../src/gameplay/equipment/Collection";
 import {
   buildLegacyArchive,
   describeLegacyArchiveInfluence,
@@ -56,6 +57,23 @@ function makeEligibleForNextChronicle(game: WorldGame): void {
 }
 
 describe("Новая летопись", () => {
+  test("стенд хранит редкости после утраты вещи, загрузки и смены эпохи", () => {
+    const save = WorldGame.create("Кузнец", "Knight", 1212).save;
+    delete save.discoveredRarities;
+    const game = WorldGame.restore(save);
+    const item = game.save.hero.inventory[0];
+    const history = () => game.save.discoveredRarities![item.templateId];
+    expect(history()).toContain(item.rarity);
+    recordDiscovery(game.save, { ...item, rarity: "mythic" });
+    recordDiscovery(game.save, { ...item, rarity: "mythic" });
+    recordDiscovery(game.save, { ...item, rarity: "relic", isVisualTestItem: true });
+    expect(history()).toEqual([item.rarity, "mythic"]);
+    makeEligible(game);
+    const next = game.beginNewChronicle(transitionOptions(game, "Wizard"), 2345);
+    expect(WorldGame.restore(next.save).save.discoveredRarities![item.templateId]).toContain("mythic");
+    expect(history()).toEqual([item.rarity, "mythic"]);
+  });
+
   test("старое сохранение получает метапрогресс первой эпохи", () => {
     const current = WorldGame.create("Хронист", "Knight", 1_000).save;
     const legacySave = { ...current, version: 2, legacy: undefined, defeatedLegacyCycles: undefined } as unknown as GameSave;

@@ -1,3 +1,4 @@
+import { recordDiscovery } from "../equipment/Collection";
 import { normalizeAppearance } from "../core/HeroAppearance";
 import { removeRetiredCampaignEquipment } from "./RetiredEquipmentMigration";
 import {
@@ -985,5 +986,6 @@ export function normalizeWorldSave(save: GameSave): GameSave {
     };
   });
   reconcileSavedWorldRelics(save);
+  hero.inventory.forEach((item) => recordDiscovery(save, item));
   return save;
 }

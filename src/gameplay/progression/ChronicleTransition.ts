@@ -1,3 +1,4 @@
+import { mergeDiscoveries } from "../equipment/Collection";
 import { ERA_LAWS, LEGACY_BOONS } from "../../catalogs/NewGamePlusCatalog";
 import { CLASS_DEFINITIONS, SKILLS } from "../../catalogs/WorldCatalog";
 import { FACTIONS } from "../../catalogs/WorldExpansionCatalog";
@@ -131,6 +132,7 @@ export function beginNewChronicle<T>(
     new Set(archive.notableFighters.map((fighter) => fighter.name)),
   );
   nextSave.defeatedLegacyCycles = [...save.defeatedLegacyCycles];
+  mergeDiscoveries(save, nextSave);
   nextSave.discoveredItems = [
     ...new Set([...save.discoveredItems, ...nextSave.discoveredItems]),
   ];
