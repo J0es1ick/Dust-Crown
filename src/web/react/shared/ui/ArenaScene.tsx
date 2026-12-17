@@ -1,4 +1,5 @@
 import {
+  memo,
   useLayoutEffect,
   useRef,
   type CSSProperties,
@@ -7,9 +8,30 @@ import {
 import { playExchange } from "./DuelMotion";
 import type { HeroClass } from "../../../../gameplay/core/WorldTypes";
 import { Scenery } from "./Courtyard";
-import { Portrait } from "./Emblem";
+import { classOutfit } from "../../features/equipment/artwork/CharacterIllustration";
+import { heroFigure } from "../../features/equipment/artwork/HeroFigure";
+import { useProjection } from "../../features/equipment/components/Artwork/useProjection";
 import "./arena.css";
 
+const ArenaPortrait = memo(function ArenaPortrait({ id }: { id: HeroClass }) {
+  const project = useProjection("combat");
+  const { slots, appearance } = classOutfit(id);
+  const art = heroFigure(
+    id,
+    slots,
+    appearance,
+    "arena",
+    undefined,
+    [],
+    project?.(id, slots, appearance, []),
+  );
+  return (
+    <span
+      className="class-art full-body"
+      dangerouslySetInnerHTML={{ __html: art }}
+    />
+  );
+});
 export interface SceneAction {
   turn: number;
   from: "left" | "right";
@@ -53,9 +75,9 @@ export function ArenaScene({
   const scene = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    if (scene.current && action)
+    if (scene.current && action && !ending)
       return playExchange(scene.current, action, { left, right }, speed);
-  }, [left, right, action?.turn, action?.from]);
+  }, [left, right, action?.turn, action?.from, ending]);
   return (
     <div
       ref={scene}
@@ -147,7 +169,7 @@ export function ArenaScene({
               <div className="arena-motion">
                 <div className="arena-model">
                   {(side === "left" ? actor : opponent) ?? (
-                    <Portrait id={id} full arena />
+                    <ArenaPortrait id={id} />
                   )}
                 </div>
                 {kind === "strike" &&

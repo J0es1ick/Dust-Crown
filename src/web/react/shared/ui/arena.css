@@ -391,44 +391,119 @@
 [data-pose="winner"] .lead-arm .grip {
   transform: rotate(-105deg);
 }
-[data-pose="kneeling"] .arena-motion {
-  transform: translateY(17%) rotate(9deg);
-  animation: kneel 0.58s steps(6) both;
+.arena-model :is(.facing-profile, .facing-quarter) {
+  visibility: hidden;
 }
-[data-pose="kneeling"] .lead-leg .thigh {
-  transform: rotate(52deg);
-}
-[data-pose="kneeling"] .shin {
-  transform-origin: 23px 51px;
-  transform: rotate(-82deg);
-}
-[data-pose="kneeling"] .rear-leg .thigh {
-  transform: rotate(-8deg);
-}
-[data-pose="kneeling"] .rear-leg .shin {
-  transform: rotate(68deg);
-}
-[data-pose="kneeling"] .coat-hem {
-  transform-origin: 22px 51px;
-  transform: rotate(-59deg);
-}
-[data-pose="kneeling"] .rear-leg .coat-hem {
-  transform: rotate(49deg);
-}
-[data-pose="kneeling"] .arena-model :is(.coat-tail, .cape-back) {
+.arena-model .side-coat .coat-front {
   animation: none;
-  transform: scaleY(0.65);
 }
-[data-pose="kneeling"] .fighter-head {
-  transform-origin: 32px 18px;
-  transform: rotate(-22deg);
+:is([data-pose="kneeling"], [data-pose="fallen"])
+  .hip-depth
+  :is(.coat-front, .coat-skirt) {
+  visibility: hidden;
 }
+.arena-side[data-class="Knight"] [data-pose="winner"] .lead-arm .hand-prop,
+.arena-side[data-class="Swordsman"] [data-pose="winner"] .lead-arm .hand-prop {
+  transform: rotate(-12deg);
+}
+[data-pose="kneeling"] .arena-motion,
 [data-pose="fallen"] .arena-motion {
-  transform-origin: 50% 65%;
-  animation: fall-in-battle 1.15s steps(10) both;
+  transform-origin: 50% 50%;
+  transform: translate(0, 33%) rotate(-90deg);
+  animation: fall-in-battle 0.86s steps(11) both;
 }
-[data-pose="fallen"] .arena-model * {
+[data-pose="fallen"] .arena-model {
+  filter: grayscale(0.82) brightness(0.74);
+}
+[data-pose]:is([data-pose="fallen"], [data-pose="kneeling"]) .arena-model * {
   animation: none;
+}
+:is([data-pose="kneeling"], [data-pose="fallen"]) .ground-shadow,
+:is([data-pose="kneeling"], [data-pose="fallen"]) .facing-front {
+  visibility: hidden;
+}
+:is([data-pose="kneeling"], [data-pose="fallen"]) .facing-profile {
+  visibility: visible;
+}
+:is([data-pose="kneeling"], [data-pose="fallen"]) .fighter-head {
+  transform: translateX(5px) rotate(7deg);
+  transform-origin: 32px 18px;
+}
+:is([data-pose="kneeling"], [data-pose="fallen"]) .mantle-depth {
+  transform: translateX(5px) scaleX(0.44);
+  transform-origin: 32px 20px;
+}
+:is([data-pose="kneeling"], [data-pose="fallen"]) .side-coat {
+  transform-origin: 32px 39px;
+  transform: skewX(5deg) scaleX(0.8);
+}
+:is([data-pose="kneeling"], [data-pose="fallen"]) .lead-leg {
+  transform: translate(11px, -2px);
+}
+:is([data-pose="kneeling"], [data-pose="fallen"]) .rear-leg {
+  transform: translateX(1px);
+}
+:is([data-pose="kneeling"], [data-pose="fallen"]) .rear-leg .thigh {
+  transform: none;
+}
+:is([data-pose="kneeling"], [data-pose="fallen"]) .rear-leg .greave {
+  transform: scaleX(-1);
+  transform-origin: 23px 51px;
+}
+:is([data-pose="kneeling"], [data-pose="fallen"]) .far-joint {
+  display: none;
+}
+:is([data-pose="kneeling"], [data-pose="fallen"]) .near-joint {
+  transform: translate(-11px, 1px);
+}
+:is([data-pose="kneeling"], [data-pose="fallen"]) .lead-leg .thigh {
+  transform: rotate(7deg);
+  transform-origin: 27px 39px;
+}
+:is([data-pose="kneeling"], [data-pose="fallen"]) .lead-leg .shin {
+  transform: rotate(-22deg);
+  transform-origin: 23px 51px;
+}
+:is([data-pose="kneeling"], [data-pose="fallen"])
+  .rear-arm
+  :is(.arm, .forearm, .grip) {
+  transform: none;
+}
+.arena-side[data-class="Gunsmith"]
+  :is([data-pose="kneeling"], [data-pose="fallen"])
+  .rear-arm
+  .hand-prop {
+  transform: rotate(-94deg);
+}
+.arena-side[data-class="Knight"]
+  :is([data-pose="kneeling"], [data-pose="fallen"])
+  .rear-arm
+  .hand-prop {
+  transform: translate(1px, -2px) scale(0.93);
+}
+:is([data-pose="kneeling"], [data-pose="fallen"])
+  .rear-arm
+  .hand-prop:has(.blade-ridge) {
+  transform: rotate(-177deg) scale(0.8);
+}
+:is([data-pose="kneeling"], [data-pose="fallen"])::before {
+  position: absolute;
+  content: "";
+  bottom: 3%;
+  left: 4%;
+  width: 92%;
+  height: 4%;
+  background: #29193966;
+  animation: landing 0.85s both;
+}
+@keyframes landing {
+  from,
+  60% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .last-flame,
 .victory-sparks {
@@ -501,33 +576,24 @@
     transform: rotate(91deg);
   }
 }
-@keyframes kneel {
-  from {
-    transform: none;
-  }
-  75% {
-    transform: translateY(20%) rotate(13deg);
-  }
-  to {
-    transform: translateY(17%) rotate(9deg);
-  }
-}
 @keyframes fall-in-battle {
   0% {
     transform: none;
   }
-  33% {
-    transform: translateY(6%) rotate(-12deg);
+  26% {
+    transform: translateY(-1%) rotate(-18deg);
   }
-  65% {
-    transform: translate(6%, 16%) rotate(-92deg);
+  47% {
+    transform: translateY(7%) rotate(-46deg);
   }
-  80% {
-    transform: translate(6%, 12%) rotate(-82deg);
+  70% {
+    transform: translateY(33%) rotate(-90deg);
+  }
+  84% {
+    transform: translateY(31%) rotate(-87deg);
   }
   100% {
-    transform: translate(6%, 15%) rotate(-90deg);
-    filter: grayscale(0.85) brightness(0.66);
+    transform: translateY(33%) rotate(-90deg);
   }
 }
 @keyframes spark-salute {

@@ -26,16 +26,17 @@ export function playExchange(
     poses: [number, string][],
     origin?: string,
   ) {
-    const node = root.querySelector<HTMLElement>(
+    const nodes = root.querySelectorAll<HTMLElement>(
       `.arena-side.${side} ${selector}`,
     );
-    if (!node) return;
+    if (!nodes.length) return;
     const frames = poses.map(([offset, transform]) => ({
       offset,
       transform,
       ...(origin ? { transformOrigin: origin } : {}),
     }));
-    motions.push(node.animate(frames, { duration, easing: "linear" }));
+    for (const node of nodes)
+      motions.push(node.animate(frames, { duration, easing: "linear" }));
   }
   const rotate = (
     side: Side,
@@ -107,6 +108,172 @@ export function playExchange(
   };
   const travel = (fraction: number) => `translateX(${fraction * 100}%)`;
   const ranged = id === "Archer" || id === "Wizard" || id === "Gunsmith";
+  function pivot(side: Side, beats: [number, number][]) {
+    const actor = root.querySelector<SVGGElement>(
+      ".arena-side." + side + " .fighter-frame[data-turn]",
+    );
+    if (!actor) return;
+    const poses = actor.dataset
+      .turn!.split(";")
+      .map((line) => line.split(" ").map(Number));
+    const sequence = beats.map(([offset, index]) => ({
+      offset,
+      index,
+      pose: poses[index],
+    }));
+    const frames = (
+      selector: string,
+      draw: (index: number, pose: number[]) => Keyframe,
+    ) => {
+      for (const part of actor.querySelectorAll(selector))
+        motions.push(
+          part.animate(
+            sequence.map(({ offset, index, pose }) => ({
+              offset,
+              easing: "steps(1,end)",
+              ...draw(index, pose),
+            })),
+            { duration },
+          ),
+        );
+    };
+    ["front", "quarter", "profile"].forEach((view, j) =>
+      frames(".facing-" + view, (i) => ({
+        visibility: i === j ? "visible" : "hidden",
+      })),
+    );
+    for (const [j, key] of ["far", "near"].entries()) {
+      frames("." + key + "-joint", (i, pose) => ({
+        transform:
+          "translateX(" +
+          pose[j] +
+          "px) scaleX(" +
+          (j === 0 && i !== 0 ? 0.86 : 1) +
+          ")",
+        transformOrigin: (j === 0 ? 20 : 44) + "px 23px",
+      }));
+    }
+    frames(".lead-leg", (_, pose) => ({
+      transform: "translateX(" + pose[2] + "px)",
+    }));
+    frames(".rear-leg", (_, pose) => ({
+      transform: "translateX(" + -pose[2] + "px)",
+    }));
+    frames(".mantle-depth", (i, pose) => ({
+      transform:
+        "translateX(" + pose[3] + "px) scaleX(" + [1, 0.86, 0.61][i] + ")",
+      transformOrigin: "32px 21px",
+    }));
+    frames(".rear-leg .greave", (i) => ({
+      transform: i === 0 ? "none" : "scaleX(-1)",
+      transformOrigin: "23px 51px",
+    }));
+    frames(".hip-depth :is(.coat-front,.coat-skirt)", (i) => ({
+      visibility: i === 2 ? "hidden" : "visible",
+    }));
+    const drive = side === attacker && !ranged && action.damage > 0;
+    for (const [part, pivot, angle] of [
+      [".side-coat", "32px 39px", drive ? -13 : 3],
+      [".profile-hem", "32px 51px", drive ? -11 : 2],
+    ] as const) {
+      rotate(side, part, pivot, [
+        [0, 0],
+        [0.22, angle * 0.5],
+        [0.4, angle],
+        [0.55, angle * 0.65],
+        [0.72, -angle * 0.3],
+        [1, 0],
+      ]);
+    }
+  }
+  pivot(
+    attacker,
+    action.damage <= 0
+      ? [
+          [0, 0],
+          [0.25, 1],
+          [0.68, 1],
+          [0.85, 0],
+          [1, 0],
+        ]
+      : ranged
+        ? [
+            [0, 0],
+            [0.12, 1],
+            [0.23, 2],
+            [0.59, 1],
+            [0.81, 0],
+            [1, 0],
+          ]
+        : [
+            [0, 0],
+            [0.1, 1],
+            [0.24, 2],
+            [0.34, 1],
+            [0.46, 2],
+            [0.62, 1],
+            [0.83, 0],
+            [1, 0],
+          ],
+  );
+  if (action.damage > 0)
+    pivot(defender, [
+      [0, 0],
+      [0.32, 1],
+      [0.45, 2],
+      [0.57, 1],
+      [0.73, 0],
+      [1, 0],
+    ]);
+  function blades(side: Side, attack: boolean) {
+    const who = classes[side];
+    if (who !== "Knight" && who !== "Swordsman") return;
+    rotate(
+      side,
+      ".lead-arm .hand-prop",
+      "0 0",
+      attack
+        ? [
+            [0, -132],
+            [0.16, -70],
+            [0.3, -10],
+            [0.45, -8],
+            [0.57, -20],
+            [0.72, -81],
+            [1, -132],
+          ]
+        : [
+            [0, -132],
+            [0.32, -38],
+            [0.49, -18],
+            [0.6, -40],
+            [1, -132],
+          ],
+    );
+    if (who === "Swordsman")
+      rotate(
+        side,
+        ".rear-arm .hand-prop",
+        "0 0",
+        attack
+          ? [
+              [0, -132],
+              [0.24, -85],
+              [0.42, -20],
+              [0.56, -8],
+              [0.77, -78],
+              [1, -132],
+            ]
+          : [
+              [0, -132],
+              [0.39, -76],
+              [0.54, -42],
+              [1, -132],
+            ],
+      );
+  }
+  blades(attacker, action.damage > 0);
+  if (action.damage > 0) blades(defender, false);
   const bash =
     action.skillId === "shield-bash" || action.skillId === "relic-aegis";
   const advance = (progress: number) =>
