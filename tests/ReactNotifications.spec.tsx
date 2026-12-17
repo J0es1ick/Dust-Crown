@@ -89,6 +89,15 @@ describe("native React notifications", () => {
     return render(<GameProvider store={store}>{children}</GameProvider>);
   }
 
+  async function mountBattleNotices() {
+    store.openDialog({ kind: "battle" });
+    const ui = await act(async () => mount(<NativeNotices />));
+    expect(
+      document.querySelectorAll(".arena-scene .fighter-frame[data-turn]"),
+    ).toHaveLength(2);
+    return ui;
+  }
+
   function notify(
     title: string,
     options: Partial<WorldEffectPresentation> = {},
@@ -112,13 +121,12 @@ describe("native React notifications", () => {
 
   test.each(["victory", "defeat"] as const)(
     "shows %s separately from equipment progression without blocking the battle",
-    (variant) => {
+    async (variant) => {
       const game = enterWorld();
       game.save.hero.combatMode = "manual";
       const pending = game.beginDuel();
       pending.session.nextActorId = "hero";
-      store.openDialog({ kind: "battle" });
-      const ui = mount(<NativeNotices />);
+      const ui = await mountBattleNotices();
       notify("Наследие выросло", {
         duration: 3000,
         stats: ["+2 ATK"],
@@ -320,7 +328,7 @@ describe("native React notifications", () => {
     expect(ui.getByText("Новая ступень")).toBeTruthy();
   });
 
-  test("shows every dropped item after the battle and restores the tournament reminder after the loot queue", () => {
+  test("shows every dropped item after the battle and restores the tournament reminder after the loot queue", async () => {
     const game = enterWorld();
     const arena = ARENAS[0];
     game.save.worldDay = game.registerTournament(arena.id);
@@ -337,8 +345,7 @@ describe("native React notifications", () => {
     store.queueLoot([...items, items[0]]);
     store.queueLoot(items);
     expect(store.getSnapshot().loot).toHaveLength(6);
-    store.openDialog({ kind: "battle" });
-    const ui = mount(<NativeNotices />);
+    const ui = await mountBattleNotices();
     notify("Оружие помнит победу", { duration: 15_000 });
     expect(ui.getByText("Оружие помнит победу")).toBeTruthy();
     expect(document.getElementById("loot-reminder")).toBeNull();
