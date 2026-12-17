@@ -376,6 +376,41 @@ describe("2D character illustration contracts", () => {
     expect(classFigure("Wizard")).toContain('class="orb"');
     expect(classFigure("Knight")).toContain('class="shield"');
   });
+  it("keeps the coat lining and the cape independent of rarity and footwear", () => {
+    for (const [set, coat, cape] of [
+      ["wanderer", true, false],
+      ["ashen-court", true, false],
+      ["mist-watch", false, true],
+      ["north-ranger", true, true],
+      ["crown-sovereign", true, true],
+      ["bastion", false, false],
+    ] as const) {
+      for (const rarity of ["common", "relic"] as const) {
+        const chest = equipment("chest", set, rarity);
+        const slots = { chest, feet: equipment("feet", "argent") };
+        const appearance = { hairStyle: 0, faceStyle: 0 } as const;
+        const small = sprite("Knight", slots, appearance);
+        expect(small.includes('class="longcoat-back"')).toBe(coat);
+        expect(small.includes('class="cape-back"')).toBe(cape);
+        for (const view of ["preview", "arena"] as const) {
+          const art = heroFigure("Knight", slots, appearance, view);
+          expect(art.includes('class="cape-back"')).toBe(cape);
+          expect(art.includes('class="coat-tail"')).toBe(coat);
+          if (coat) {
+            expect(art.indexOf('class="coat-tail"')).toBeLessThan(
+              art.indexOf('class="sprite-legs"'),
+            );
+            expect(art.match(/class="coat-front"/g)).toHaveLength(2);
+            if (cape)
+              expect(art.indexOf('class="cape-back"')).toBeLessThan(
+                art.indexOf('class="coat-tail"'),
+              );
+          }
+        }
+      }
+    }
+  });
+
   it("uses mirrored paired accessories and a shared pixel grid", () => {
     const markup = render(
       {

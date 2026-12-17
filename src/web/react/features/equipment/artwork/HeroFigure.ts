@@ -308,21 +308,16 @@ function gauntlets(p: VisualProfile, tier: number) {
     bracer(p, tier, false)
   );
 }
-function tails(p: VisualProfile, tier: number) {
-  const long =
-    p.outerwear === "longcoat" || p.chest === "coat" || p.chest === "robe";
-  const cape =
-    p.outerwear === "cape" || (tier >= 3 && !long && p.chest !== "haori");
-  if (!long && !cape && p.chest !== "haori") return "";
-  const length = (cape ? 34 : long ? 29 : 19) + (p.variant % 4) + tier;
-  const pleats = cape ? 3 : 2;
+function capeBack(p: VisualProfile, tier: number) {
+  if (!p.cape) return "";
+  const length = (p.coat ? 38 : 34) + (p.variant % 4) + Math.min(tier, 4);
   const hem = Array.from({ length }, (_, y) => {
     const t = y / length;
-    const width = Math.round((cape ? 11 : 8) + t * (cape ? 13 : 10));
+    const width = Math.round(11 + (p.coat ? 15 * Math.sqrt(t) : 12 * t));
     return Array.from({ length: 26 }, (_, i) => {
       const x = 26 - i;
       if (x > width) return ".";
-      const fold = ((x * pleats) / width) % 1;
+      const fold = ((x * 3) / width) % 1;
       const edge =
         length -
         y -
@@ -337,54 +332,81 @@ function tails(p: VisualProfile, tier: number) {
       return fold > 0.59 && fold < 0.78 && x > width / 2 ? "l" : "m";
     }).join("");
   });
-  return '<g class="coat-tail">' + both(tile(6, 21, hem)) + "</g>";
+  return joint("cape-back", both(tile(6, 21, hem)));
 }
-function skirts(p: VisualProfile, tier: number) {
-  const long =
-    p.outerwear === "longcoat" || p.chest === "coat" || p.chest === "robe";
+
+function coatLength(p: VisualProfile, tier: number) {
+  if (p.coat === "floor") return 29;
+  const extra = (p.variant % 3) + Math.min(3, tier);
+  if (p.coat === "calf") return 19 + extra;
+  if (p.coat === "knee") return 14 + extra;
+  if (p.chest === "haori") return 10 + extra;
+  return 6 + extra;
+}
+
+function lining(p: VisualProfile, length: number, tier: number) {
+  if (!p.coat && p.chest !== "haori") return "";
+  const rows = Array.from({ length }, (_, y) => {
+    const width = 10 + Math.round(((p.coat ? 10 : 6) * y) / length);
+    const fold = 2 + Math.floor((4 * y) / length);
+    return Array.from({ length: 20 }, (_, i) => {
+      const x = 20 - i;
+      const edge = length - y - Math.max(0, 5 - x) - (x === fold ? 1 : 0);
+      if (x > width || edge < 1) return ".";
+      if (edge === 1 || x === width) return "d";
+      if (edge === 2 || (tier >= 3 && edge === 4 && x > 3)) return "g";
+      if (x === fold - 1 || x === width - 1) return "l";
+      return x === 1 || x === fold || x === fold + 1 || x > 10 ? "d" : "m";
+    }).join("");
+  });
+  return joint("coat-tail", both(tile(12, 38, rows)));
+}
+
+function frontPanel(p: VisualProfile, length: number, tier: number) {
   const plate = p.chest === "plate" || p.chest === "brigandine";
-  const rows =
-    (long ? 10 : p.chest === "haori" ? 7 : plate ? 4 : 5) +
-    (p.variant % 4) +
-    Math.round(1.7 * tier);
-  const side = tile(
-    15,
-    38,
-    Array.from({ length: rows }, (_, i) => {
-      const width = 10 - Math.floor(i / 4) + (p.variant % 2);
-      const trim = i === rows - 2 || (plate && i % 3 === 2);
-      const cloth = trim ? "l" : "m";
-      const strip = Array<string>(width).fill(cloth);
-      strip[0] = strip[width - 1] = "d";
-      strip[width - 2] = plate ? "l" : "g";
-      if (i % 6 < 4) strip[2] = "l";
-      if (tier >= 2 && i === rows - 3) strip.fill("g", 2, width - 2);
-      return ".".repeat(Math.max(0, 7 - Math.floor(i / 2.5))) + strip.join("");
-    }),
-  );
-  return (
-    (long || p.chest === "haori"
-      ? '<g class="coat-front">'
-      : '<g class="coat-skirt">') +
-    both(side) +
-    (p.chest === "haori"
-      ? tile(28, 39, [
-          "..gg.",
-          "..mg.",
-          "..mg.",
-          ".gm..",
-          ".mg..",
-          "gg...",
-          ".g...",
-        ])
-      : "") +
-    "</g>"
-  );
+  const cloth = p.coat || p.chest === "haori";
+  const flare =
+    p.coat === "floor" ? 13 : p.coat === "calf" ? 11 : p.coat ? 8 : 5;
+  const opening = flare + (p.coat === "floor" ? 3 : p.coat ? 2 : 1);
+  const rows = Array.from({ length }, (_, y) => {
+    const t = y / (length - 1);
+    const outer = 22 - Math.round(flare * (t * 0.6 + t * t * 0.4));
+    const inner = 31 - Math.round(opening * t);
+    const edge = length - y;
+    const band = plate && y < (p.coat ? 7 : length);
+    const strip = Array<string>(inner - outer + 1).fill("m");
+    if (band && y % 3 === 2) strip.fill("l");
+    if (edge === 2 || (tier >= 3 && edge === 4)) strip.fill("g");
+    if (edge === 1) strip.fill("d");
+    strip[0] = strip[strip.length - 1] = "d";
+    if (edge > 2) {
+      strip[1] = "l";
+      strip[strip.length - 2] = band ? "l" : "g";
+      if (band || p.cut === "chain") strip[3] = y % 3 === 1 ? "g" : "m";
+      else if (p.cut === "fur" && edge <= 5)
+        strip.fill(y % 2 ? "w" : "l", 1, -1);
+      else if (y % 7 < 5) strip[3] = "d";
+      if (tier >= 2 && (edge === 5 || edge === 7)) strip[4] = "g";
+      if (tier >= 2 && edge === 6) strip[4] = tier >= 4 ? "r" : "l";
+    }
+    if (p.coat && edge < 4) {
+      const point = p.cut === "wing" || p.cut === "spire";
+      const notch = (4 - edge) * (point ? 2 : 1);
+      const end = Math.max(2, strip.length - notch);
+      strip.fill(".", end);
+      strip[end - 1] = "d";
+    }
+    return ".".repeat(outer - 9) + strip.join("");
+  });
+  const upper = tile(9, 38, rows.slice(0, 13));
+  const lower =
+    length > 13 ? joint("coat-hem", tile(9, 50, rows.slice(12))) : "";
+  return joint(cloth ? "coat-front" : "coat-skirt", upper + lower);
 }
 
 function jacket(p: VisualProfile, tier: number) {
   const plate = p.chest === "plate" || p.chest === "brigandine";
-  const lapel = p.collar === "high" || p.outerwear === "longcoat";
+  const lapel = p.collar === "high" || p.coat;
   const body = tile(18, 17, [
     ".........ddddd",
     "......dddllmmg",
@@ -646,8 +668,20 @@ export function heroFigure(
       : undercoat();
     return opening + shoulders + face + "</g></svg>";
   }
-  const cloak = chest
-    ? `<g style="${itemStyle(chest)}" data-slot="chest">${tails(profileFor(chest), rarityTier[chest.rarity])}</g>`
+  const profile = chest && profileFor(chest);
+  const tier = chest ? rarityTier[chest.rarity] : 0;
+  const length = profile ? coatLength(profile, tier) : 0;
+  const layer = (slot: "chest" | "feet", art: string) => {
+    const item = slots[slot];
+    return item && art
+      ? `<g style="${itemStyle(item)}" data-slot="${slot}">${art}</g>`
+      : "";
+  };
+  const cloak = profile
+    ? layer("chest", capeBack(profile, tier) + lining(profile, length, tier))
+    : "";
+  const panel = profile
+    ? layer("chest", frontPanel(profile, length, tier))
     : "";
   const archer = (offhand?.visualClassId ?? id) === "Archer";
   const quiver =
@@ -658,28 +692,25 @@ export function heroFigure(
           move(carried("offhand", "Archer", offhand).art, 43, 26),
         )
       : "";
-  const leg =
-    thigh() +
-    joint(
-      "shin",
-      shin() +
-        (feet
-          ? boots(profileFor(feet), rarityTier[feet.rarity]) +
-            engraving("feet", feet, 7, 23, false)
-          : ""),
-    );
+  const footwear = feet
+    ? boots(profileFor(feet), rarityTier[feet.rarity]) +
+      engraving("feet", feet, 7, 23, false)
+    : "";
+  const upperLeg = thigh();
+  const lowerLeg = shin();
+  const leg = (boot: string) =>
+    joint("thigh", upperLeg + joint("shin", lowerLeg + boot) + panel);
   const legs =
-    joint("lead-leg", joint("thigh", leg)) +
-    joint("rear-leg", reflect(joint("thigh", leg)));
-  const suit = chest
-    ? dressed(
-        "chest",
-        chest,
-        skirts(profileFor(chest), rarityTier[chest.rarity]) +
-          jacket(profileFor(chest), rarityTier[chest.rarity]) +
-          engraving("chest", chest, 14, 5),
-      )
-    : undercoat();
+    joint("lead-leg", leg(feet ? dressed("feet", feet, footwear) : "")) +
+    joint("rear-leg", reflect(leg(layer("feet", footwear))));
+  const suit =
+    chest && profile
+      ? dressed(
+          "chest",
+          chest,
+          jacket(profile, tier) + engraving("chest", chest, 14, 5),
+        )
+      : undercoat();
   const arms = arm(slots, id, true, armed) + arm(slots, id, false, armed);
   const display = (slot: "weapon" | "offhand") => {
     const item = slots[slot];
@@ -695,7 +726,7 @@ export function heroFigure(
       "fighter-frame",
       cloak +
         (costume?.mantle ?? "") +
-        joint("sprite-legs", feet ? dressed("feet", feet, legs) : legs) +
+        joint("sprite-legs", legs) +
         joint(
           "sprite-upper",
           quiver + suit + face + (hands ? dressed("hands", hands, arms) : arms),

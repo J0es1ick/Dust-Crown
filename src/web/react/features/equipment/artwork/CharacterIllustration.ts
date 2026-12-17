@@ -54,7 +54,8 @@ export interface VisualProfile {
   motif: Motif;
   variant: number;
   cut: ArmorCut;
-  outerwear?: "longcoat" | "cape";
+  coat?: "knee" | "calf" | "floor";
+  cape?: boolean;
   collar?: CollarCut;
 }
 
@@ -376,7 +377,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "cross",
     variant: 60,
     cut: "bastion",
-    outerwear: "cape",
+    cape: true,
     collar: "high",
   },
   "faction-company": {
@@ -387,7 +388,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "knot",
     variant: 61,
     cut: "fur",
-    outerwear: "longcoat",
+    coat: "knee",
     collar: "classic",
   },
   "faction-ledger": {
@@ -398,7 +399,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "clock",
     variant: 62,
     cut: "wing",
-    outerwear: "longcoat",
+    coat: "calf",
     collar: "ceremonial",
   },
   wanderer: {
@@ -409,7 +410,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "road",
     variant: 0,
     cut: "mantle",
-    outerwear: "longcoat",
+    coat: "calf",
     collar: "high",
   },
   pilgrim: {
@@ -429,7 +430,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "wing",
     variant: 2,
     cut: "fur",
-    outerwear: "longcoat",
+    coat: "knee",
   },
   argent: {
     palette: 3,
@@ -449,6 +450,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "sun",
     variant: 4,
     cut: "fan",
+    cape: true,
     collar: "ceremonial",
   },
   moth: {
@@ -459,7 +461,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "wing",
     variant: 5,
     cut: "wing",
-    outerwear: "cape",
+    cape: true,
   },
   thorn: {
     palette: 6,
@@ -478,6 +480,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "star",
     variant: 7,
     cut: "silk",
+    coat: "calf",
   },
   oracle: {
     palette: 8,
@@ -487,6 +490,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "clock",
     variant: 8,
     cut: "chain",
+    coat: "floor",
   },
   "stone-bell": {
     palette: 9,
@@ -514,7 +518,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "gear",
     variant: 11,
     cut: "bastion",
-    outerwear: "longcoat",
+    coat: "calf",
     collar: "ceremonial",
   },
   "silent-machine": {
@@ -525,7 +529,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "gear",
     variant: 12,
     cut: "spire",
-    outerwear: "longcoat",
+    coat: "knee",
     collar: "high",
   },
   "moon-scar": {
@@ -536,7 +540,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "moon",
     variant: 13,
     cut: "chain",
-    outerwear: "longcoat",
+    coat: "calf",
     collar: "ceremonial",
   },
   ronin: {
@@ -574,6 +578,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "star",
     variant: 17,
     cut: "fan",
+    coat: "calf",
   },
   crane: {
     palette: 18,
@@ -592,7 +597,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "gear",
     variant: 19,
     cut: "chain",
-    outerwear: "longcoat",
+    coat: "calf",
   },
   dusk: {
     palette: 20,
@@ -629,6 +634,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "star",
     variant: 27,
     cut: "spire",
+    coat: "calf",
   },
   saffron: {
     palette: 24,
@@ -647,7 +653,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "gear",
     variant: 32,
     cut: "mantle",
-    outerwear: "longcoat",
+    coat: "calf",
     collar: "high",
   },
   "jade-viper": {
@@ -667,7 +673,8 @@ const profiles: Record<string, VisualProfile> = {
     motif: "cross",
     variant: 35,
     cut: "chain",
-    outerwear: "longcoat",
+    coat: "calf",
+    cape: true,
     collar: "ceremonial",
   },
   "north-ranger": {
@@ -678,7 +685,8 @@ const profiles: Record<string, VisualProfile> = {
     motif: "wing",
     variant: 36,
     cut: "fur",
-    outerwear: "longcoat",
+    coat: "calf",
+    cape: true,
     collar: "high",
   },
   "ink-marshal": {
@@ -689,7 +697,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "gear",
     variant: 37,
     cut: "wing",
-    outerwear: "longcoat",
+    coat: "floor",
     collar: "ceremonial",
   },
   "white-squall": {
@@ -700,7 +708,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "moon",
     variant: 38,
     cut: "fur",
-    outerwear: "longcoat",
+    coat: "calf",
     collar: "high",
   },
   "free-company": {
@@ -711,7 +719,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "road",
     variant: 41,
     cut: "silk",
-    outerwear: "longcoat",
+    coat: "knee",
     collar: "classic",
   },
   "storm-courier": {
@@ -722,7 +730,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "wing",
     variant: 42,
     cut: "wing",
-    outerwear: "cape",
+    cape: true,
   },
   "duelist-oath": {
     palette: 33,
@@ -742,6 +750,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "knot",
     variant: 44,
     cut: "silk",
+    coat: "calf",
     collar: "high",
   },
   "border-watch": {
@@ -762,7 +771,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "gear",
     variant: 46,
     cut: "chain",
-    outerwear: "longcoat",
+    coat: "calf",
     collar: "high",
   },
   "marsh-lanterns": {
@@ -773,7 +782,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "bell",
     variant: 48,
     cut: "chain",
-    outerwear: "cape",
+    cape: true,
     collar: "high",
   },
   "ivory-choir": {
@@ -784,7 +793,8 @@ const profiles: Record<string, VisualProfile> = {
     motif: "knot",
     variant: 49,
     cut: "fan",
-    outerwear: "cape",
+    coat: "floor",
+    cape: true,
     collar: "ceremonial",
   },
   "coal-dragoons": {
@@ -795,7 +805,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "gear",
     variant: 50,
     cut: "bastion",
-    outerwear: "longcoat",
+    coat: "knee",
     collar: "ceremonial",
   },
   "black-tide": {
@@ -806,7 +816,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "moon",
     variant: 51,
     cut: "wing",
-    outerwear: "cape",
+    cape: true,
     collar: "high",
   },
   "salt-road": {
@@ -817,7 +827,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "road",
     variant: 52,
     cut: "fur",
-    outerwear: "longcoat",
+    coat: "calf",
     collar: "high",
   },
   "scarlet-archive": {
@@ -828,7 +838,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "knot",
     variant: 53,
     cut: "silk",
-    outerwear: "cape",
+    cape: true,
     collar: "ceremonial",
   },
   "blue-caravan": {
@@ -849,7 +859,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "cross",
     variant: 55,
     cut: "fan",
-    outerwear: "longcoat",
+    coat: "floor",
     collar: "ceremonial",
   },
   "mist-watch": {
@@ -860,7 +870,7 @@ const profiles: Record<string, VisualProfile> = {
     motif: "wing",
     variant: 56,
     cut: "spire",
-    outerwear: "cape",
+    cape: true,
     collar: "high",
   },
   "moon-cloister": {
@@ -881,7 +891,8 @@ const profiles: Record<string, VisualProfile> = {
     motif: "sun",
     variant: 47,
     cut: "spire",
-    outerwear: "longcoat",
+    coat: "floor",
+    cape: true,
     collar: "ceremonial",
   },
 };
@@ -919,7 +930,7 @@ export function profileFor(state: DollEquipmentState): VisualProfile {
       motif: "moon",
       variant: 31,
       cut: "silk",
-      outerwear: "cape",
+      cape: true,
     };
   const known =
     state.setId && Object.prototype.hasOwnProperty.call(profiles, state.setId)
@@ -965,9 +976,11 @@ export function profileFor(state: DollEquipmentState): VisualProfile {
     "moon",
     "knot",
   ];
+  const chest = chests[hash % chests.length];
   return {
     palette: hash % itemPalettes.length,
-    chest: chests[hash % chests.length],
+    chest,
+    coat: chest === "coat" || chest === "robe" ? "calf" : undefined,
     head: heads[(hash >>> 3) % heads.length],
     shoulders: shoulders[(hash >>> 5) % shoulders.length],
     motif: motifs[(hash >>> 7) % motifs.length],
@@ -1124,30 +1137,47 @@ function face(id: HeroClass, appearance: HeroAppearance, covered: boolean) {
     "</g>"
   );
 }
-function chestBack(profile: VisualProfile, tier: number) {
-  if (!profile.outerwear && !["robe", "haori", "coat"].includes(profile.chest))
-    return "";
-  const cape = profile.outerwear === "cape";
+function chestBack(p: VisualProfile, tier: number) {
+  const cape = p.cape
+    ? '<g class="cape-back">' +
+      pair(
+        tile(7, 18, [
+          "......ddmmm",
+          ".....ddmmmd",
+          "....ddmmmmd",
+          "....dmlmmdm",
+          "...ddmlmmdm",
+          "...dmlmmdmm",
+          "..ddmlmmdmm",
+          "..dmlmmdmmm",
+          ".ddmlmmdmmd",
+          ".dmlmmdmlmd",
+          "dglmmgdmlgd",
+          "dmgmgddmgd.",
+          "ggdgd..dd..",
+          tier > 1 ? "dd.d......." : "...........",
+        ]),
+      ) +
+      "</g>"
+    : "";
+  if (!p.coat && p.chest !== "haori") return cape;
+  const lining = [
+    "....dmmmd",
+    "...dmlmmd",
+    "..ddmlmmd",
+    "..dmlmmdm",
+    ".ddmlmmdm",
+    ".dmlmmdmm",
+    "ddmlmmdmm",
+    "dmlmmddmm",
+    "dglmmgdmg",
+    ".ddggddd.",
+  ];
+  const rows = p.coat === "floor" ? 10 : p.coat === "calf" ? 8 : p.coat ? 6 : 5;
   return (
-    `<g class="${cape ? "cape-back" : profile.outerwear === "longcoat" ? "longcoat-back" : "coat-back"}">` +
-    pair(
-      tile(7, 18, [
-        "......ddmmm",
-        ".....ddmmmd",
-        "....ddmmmmd",
-        "....dmlmmdm",
-        "...ddmlmmdm",
-        "...dmlmmdmm",
-        "..ddmlmmdmm",
-        "..dmlmmdmmm",
-        ".ddmlmmdmmd",
-        ".dmlmmdmlmd",
-        cape ? "dglmmgdmlgd" : "..gllgdmgd.",
-        cape ? "dmgmgddmgd." : "...ggddgd..",
-        cape ? "ggdgd..dd.." : "....d......",
-        cape && tier > 1 ? "dd.d......." : "...........",
-      ]),
-    ) +
+    cape +
+    `<g class="${p.coat ? "longcoat-back" : "coat-back"}">` +
+    pair(tile(9, 23, [...lining.slice(0, rows - 2), ...lining.slice(-2)])) +
     "</g>"
   );
 }
@@ -1187,15 +1217,33 @@ function chestFront(p: VisualProfile, tier: number) {
               p.shoulders + "-shoulders",
             ),
           );
-  const coat =
-    p.outerwear === "longcoat"
-      ? '<g class="longcoat-front-left">' +
-        tile(11, 25, ["..lmm", "..lmm", ".lmmd", ".mmd.", "lgd.."]) +
-        '</g><g class="longcoat-front-right">' +
-        mirror(tile(11, 25, ["..gmm", "..gmd", ".gmdd", ".mdd.", "ggd.."])) +
-        "</g>" +
-        pair(box(14, 18, 1, 5, "l", "longcoat-lapel"))
-      : "";
+  const tail =
+    p.coat === "floor"
+      ? [
+          "...dlmmm",
+          "..dlmmg.",
+          "..dlmmg.",
+          ".dlmmg..",
+          ".dlmmg..",
+          "dlmmg...",
+          "dggg....",
+          "ddd.....",
+        ]
+      : p.coat === "calf"
+        ? [
+            "...dlmmm",
+            "..dlmmg.",
+            "..dlmmg.",
+            ".dlmmg..",
+            ".dlmg...",
+            "dggg....",
+          ]
+        : ["...dlmmm", "..dlmmg.", "..dlmg..", ".dggg..."];
+  const coat = p.coat
+    ? tile(10, 25, tail, "longcoat-front-left") +
+      mirror(tile(10, 25, tail, "longcoat-front-right")) +
+      pair(box(14, 18, 1, 5, "l", "longcoat-lapel"))
+    : "";
   const cuts: Record<ChestCut, string> = {
     plate:
       pair(tile(14, 19, ["llmm", "lmmd", "mmdm", "ddmm", "lllm"])) +
@@ -1664,7 +1712,11 @@ export function equipmentIconMarkup(
     slot === "chest"
       ? chestBack(profileFor(item), rarityTier[item.rarity])
       : "";
-  return `<svg class="equipment-illustration" viewBox="${iconFrames[slot]}" shape-rendering="crispEdges" aria-hidden="true" style="${itemStyle(item)}">${back}${itemArtwork(slot, item, id)}</svg>`;
+  const frame =
+    slot === "chest" && profileFor(item).coat === "floor"
+      ? "6 13 24 21"
+      : iconFrames[slot];
+  return `<svg class="equipment-illustration" viewBox="${frame}" shape-rendering="crispEdges" aria-hidden="true" style="${itemStyle(item)}">${back}${itemArtwork(slot, item, id)}</svg>`;
 }
 export function createEquipmentIcon(
   slot: EquipmentSlot,

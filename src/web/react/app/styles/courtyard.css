@@ -565,27 +565,36 @@
   }
 }
 
+.hero-figure .cape-back,
 .hero-figure .coat-tail,
 .hero-figure .coat-front {
   transform-origin: 32px 38px;
   animation: coat-drift 4.8s ease-in-out infinite;
 }
+.hero-figure .cape-back {
+  transform-origin: 32px 21px;
+  animation-duration: 5.6s;
+}
 .hero-figure .coat-front {
   animation-delay: -0.22s;
+}
+.hero-figure .rear-leg .coat-front {
+  --wind: -1;
+  animation-delay: -0.46s;
 }
 @keyframes coat-drift {
   0%,
   100% {
-    transform: skewX(-1deg);
+    transform: skewX(calc(-1deg * var(--wind, 1)));
   }
   28% {
-    transform: skewX(-5deg);
+    transform: skewX(calc(-5deg * var(--wind, 1)));
   }
   60% {
-    transform: skewX(1deg);
+    transform: skewX(calc(1deg * var(--wind, 1)));
   }
   78% {
-    transform: skewX(-2deg);
+    transform: skewX(calc(-2deg * var(--wind, 1)));
   }
 }
 
