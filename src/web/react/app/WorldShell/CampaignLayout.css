@@ -17,6 +17,12 @@
   margin: 0;
   background: transparent;
 }
+body:is(.battle-open, :has(> .cavern-dialog:not([hidden]))) .campaign-layout {
+  content-visibility: hidden;
+}
+body:is(.battle-open, :has(> .cavern-dialog:not([hidden]))) .campaign-layout * {
+  animation-play-state: paused;
+}
 html:has(.campaign-layout) {
   scrollbar-gutter: auto;
 }

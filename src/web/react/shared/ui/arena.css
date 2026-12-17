@@ -7,7 +7,9 @@
   position: relative;
   border-radius: 12px;
 }
-.arena-scene .scenery {
+.arena-scene .scenery,
+.arena-side .arena-motion,
+.arena-side .arena-model .hero-figure {
   will-change: transform;
 }
 @container (min-width: 1300px) and (min-height: 580px) {
