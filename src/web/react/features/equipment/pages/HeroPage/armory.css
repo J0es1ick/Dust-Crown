@@ -304,7 +304,7 @@ body #page-hero.armory #paper-doll {
   display: flex;
   position: absolute;
   inset: auto 0 2px;
-  gap: 3px;
+  gap: 5px;
   justify-content: center;
   z-index: 2;
 }
@@ -341,12 +341,6 @@ body #page-hero.armory #paper-doll {
   width: 26px;
   height: 26px;
 }
-@media (max-width: 500px) {
-  #page-hero .turntable button {
-    padding: 9px 3px;
-    font-size: 13px;
-  }
-}
 #page-hero .helmet-toggle label {
   background-color: #211e30;
   color: #fff3da;
@@ -356,20 +350,31 @@ body #page-hero.armory #paper-doll {
   cursor: pointer;
 }
 #page-hero .turntable button {
-  min-width: 34px;
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 6px 10px;
 }
-#page-hero
-  .turntable
-  button:where(:nth-child(1), :nth-child(2), :nth-child(4), :nth-child(5)) {
-  font: 700 19px/1 sans-serif;
-  padding: 4px;
+#page-hero .turn-arrow {
+  width: 21px;
+  height: 15px;
+  background: currentColor;
+  clip-path: polygon(0 40%, 14% 40%, 14% 20%, 28% 20%, 28% 0, 43% 0, 43% 20%, 29% 20%, 29% 40%, 100% 40%, 100% 60%, 29% 60%, 29% 80%, 43% 80%, 43% 100%, 28% 100%, 28% 80%, 14% 80%, 14% 60%, 0 60%);
 }
-@media (max-width: 400px) {
-  #page-hero .turntable button {
-    min-width: 29px;
-    padding-inline: 3px;
-  }
+#page-hero .turntable button:last-of-type .turn-arrow {
+  transform: scaleX(-1);
+}
+#page-hero .turntable button:active {
+  translate: 0 2px;
+  box-shadow: none;
+}
+#page-hero .turn-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 #page-hero .hide-weapons {
   padding: 3px 6px;

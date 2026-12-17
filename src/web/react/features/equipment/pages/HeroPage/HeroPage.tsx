@@ -201,13 +201,25 @@ function HeroClassSummary({ onChange }: { onChange: () => void }) {
   );
 }
 
+const bearings: readonly [Facing, string][] = [
+  ["front", "Спереди"],
+  ["quarterRight", "Три четверти вправо"],
+  ["right", "Профиль вправо"],
+  ["back", "Сзади"],
+  ["side", "Профиль влево"],
+  ["diagonal", "Три четверти влево"],
+];
+
 export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
   const { hideHelmet } = useUiPreferences();
   const update = useUpdatePreferences();
   const { game, revision, act, openDialog } = useGame();
   const { hero, equipped, byId } = useEquipment();
   const snapshot = useMemo(() => combatantSnapshot(hero), [game, revision]);
-  const [facing, turn] = useState<Facing>("front");
+  const [angle, setAngle] = useState(0);
+  const [facing, viewName] = bearings[angle];
+  const turn = (step: -1 | 1) =>
+    setAngle((current) => (current + step + bearings.length) % bearings.length);
   const [inspect, inspectMarks] = useState(false);
   const [hideWeapons, setHideWeapons] = useState(false);
   const mountName =
@@ -314,36 +326,32 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
             appearance={hero.appearance}
           />
           <div className="turntable" role="group" aria-label="Ракурс героя">
-            {(
-              [
-                ["side", "Профиль влево"],
-                ["diagonal", "Три четверти влево"],
-                ["front", "Спереди"],
-                ["quarterRight", "Три четверти вправо"],
-                ["right", "Профиль вправо"],
-                ["back", "Сзади"],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                type="button"
-                key={id}
-                title={label}
-                aria-label={label}
-                aria-pressed={facing === id}
-                onClick={() => turn(id)}
-              >
-                {
-                  {
-                    side: "←",
-                    diagonal: "↙",
-                    front: "Спереди",
-                    quarterRight: "↘",
-                    right: "→",
-                    back: "Сзади",
-                  }[id]
-                }
-              </button>
-            ))}
+            <button
+              type="button"
+              aria-label="Повернуть влево"
+              title="Повернуть влево"
+              onClick={() => turn(-1)}
+            >
+              <span className="turn-arrow" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-pressed={facing === "front"}
+              onClick={() => setAngle(0)}
+            >
+              Спереди
+            </button>
+            <button
+              type="button"
+              aria-label="Повернуть вправо"
+              title="Повернуть вправо"
+              onClick={() => turn(1)}
+            >
+              <span className="turn-arrow" aria-hidden="true" />
+            </button>
+            <span className="turn-status" role="status">
+              {viewName}
+            </span>
           </div>
         </section>
         <HeroClassSummary onChange={() => setClassChangeOpen(true)} />
