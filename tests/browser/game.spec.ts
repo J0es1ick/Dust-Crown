@@ -1248,9 +1248,25 @@ test("places open from the map, appearance persists across visits", async ({
   await page.getByLabel("Скрыть шлем").check();
   await page.reload();
   await expect(page.getByLabel("Скрыть шлем")).toBeChecked();
-  await expect(
-    page.locator("#paper-doll .floating-gear").first(),
-  ).toBeVisible();
+  const mounts = page.locator("#paper-doll .weapon-mount");
+  await expect(mounts).toHaveCount(2);
+  await expect(page.locator("#paper-doll .floating-gear")).toHaveCount(0);
+  await page.getByRole("button", { name: "Скрыть ножны" }).click();
+  await expect(mounts).toHaveCount(0);
+  await page.getByRole("button", { name: "Показать ножны" }).click();
+  await expect(mounts).toHaveCount(2);
+  for (const [label, view, count] of [
+    ["Профиль влево", "side", 1],
+    ["Три четверти влево", "diagonal", 2],
+    ["Три четверти вправо", "quarterRight", 2],
+    ["Профиль вправо", "right", 1],
+    ["Сзади", "back", 2],
+    ["Спереди", "front", 2],
+  ] as const) {
+    await page.locator(".turntable").getByRole("button", { name: label }).click();
+    await expect(page.locator("#paper-doll")).toHaveAttribute("data-facing", view);
+    await expect(mounts).toHaveCount(count);
+  }
   await expect(page.locator("#paper-doll .hand-prop")).toHaveCount(0);
   const movement = await page.locator(".character-showcase").evaluate((scene) =>
     (

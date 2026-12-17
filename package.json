@@ -24,7 +24,8 @@
   "dependencies": {
     "fflate": "^0.8.3",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
@@ -36,6 +37,7 @@
     "@types/node": "^26.1.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.1.1",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
@@ -46,6 +48,12 @@
   },
   "jest": {
     "preset": "ts-jest",
+    "transform": {
+      "^.+\\.js$": ["ts-jest", { "tsconfig": { "allowJs": true, "isolatedModules": true } }]
+    },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!three/src/)"
+    ],
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/tests/browser/"

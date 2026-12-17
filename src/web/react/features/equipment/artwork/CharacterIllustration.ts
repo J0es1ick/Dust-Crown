@@ -1,12 +1,6 @@
 import { armament } from "./Armory";
-import {
-  type ArmorCut,
-  headTrim,
-  tailoring,
-  shoulder,
-  bracer,
-} from "./Tailoring";
-import { box, tile, sigils } from "./Pixels";
+import { type ArmorCut, headTrim } from "./Tailoring";
+import { box, tile } from "./Pixels";
 import type {
   EquipmentSlot,
   HeroAppearance,
@@ -1011,10 +1005,10 @@ export function itemStyle(state: DollEquipmentState): string {
   ].join(";");
 }
 
-function mirror(shape: string) {
+export function mirror(shape: string) {
   return `<g transform="translate(36 0) scale(-1 1)">${shape}</g>`;
 }
-function pair(shape: string) {
+export function pair(shape: string) {
   return shape + mirror(shape);
 }
 export const looks: Record<
@@ -1053,273 +1047,6 @@ export function baseStyle(id: HeroClass, appearance: HeroAppearance) {
     : hairColors[appearance.hairColor]) ?? [base, shine];
   const iris = eyeColors[appearance.eyeColor ?? 0] ?? eyeColors[0];
   return "--hair:" + hair + ";--glint:" + glint + ";--iris:" + iris;
-}
-function miniBeard(id: HeroClass, appearance: HeroAppearance) {
-  const kind = appearance.beardStyle ?? (id === "Gunsmith" ? 2 : 0);
-  if (!kind) return "";
-  return tile(
-    13,
-    14,
-    kind === 1
-      ? ["..HH..HH..", ".H......H."]
-      : kind === 2
-        ? ["H........H", ".HHHHHHHH.", "...HHHH..."]
-        : kind === 3
-          ? ["..HHHHHH..", "...H..H...", "...HHHH...", "....HH...."]
-          : [
-              "HH.HHHH.HH",
-              "HHH....HHH",
-              ".HHHHHHHH.",
-              "..HHGGHH..",
-              "...HHHH...",
-            ],
-  );
-}
-function face(id: HeroClass, appearance: HeroAppearance, covered: boolean) {
-  const hair = "var(--hair)",
-    shine = "var(--glint)";
-  const long = appearance.hairStyle === 2;
-  const swept = appearance.hairStyle === 1;
-  const top =
-    covered || appearance.hairStyle === 5
-      ? ""
-      : appearance.hairStyle === 3
-        ? box(14, 3, 7, 3, hair) +
-          box(12, 6, 12, 3, hair) +
-          box(15, 4, 4, 1, shine) +
-          box(12, 9, 2, 2, hair)
-        : appearance.hairStyle === 4
-          ? box(12, 5, 12, 4, hair) +
-            box(14, 4, 8, 2, hair) +
-            box(11, 7, 3, 4, hair) +
-            box(21, 8, 4, 3, hair) +
-            box(14, 5, 4, 1, shine) +
-            box(18, 9, 3, 2, hair)
-          : box(11, 5, 14, 4, hair) +
-            box(13, 4, 10, 1, hair) +
-            box(12, 9, 3, 1, hair) +
-            box(20, 9, 4, 1, hair) +
-            box(12, 6, 6, 1, shine) +
-            box(18, 5, 3, 1, shine) +
-            (swept
-              ? box(11, 3, 9, 3, hair) +
-                box(9, 3, 4, 1, hair) +
-                box(12, 4, 5, 1, shine) +
-                box(13, 8, 7, 1, "s")
-              : long
-                ? box(10, 6, 2, 12, hair) +
-                  box(24, 6, 2, 12, hair) +
-                  box(11, 7, 1, 8, shine) +
-                  box(15, 9, 1, 2, hair)
-                : box(16, 8, 3, 2, hair) + box(16, 10, 1, 1, hair));
-  return (
-    '<g class="sprite-face">' +
-    box(12, 7, 12, 8, "s") +
-    box(14, 15, 8, 1, "s") +
-    box(15, 16, 6, 1, "a") +
-    pair(
-      box(11, 12, 1, 2, "a") +
-        (appearance.hairStyle === 5 ? "" : box(11, 8, 2, 4, hair)) +
-        box(13, 13, 2, 1, "p"),
-    ) +
-    box(22, 9, 1, 3, "a") +
-    box(17, 14, 2, 1, "a") +
-    '<g class="sprite-eyes">' +
-    pair(box(14, 11, 1, 2, "var(--iris)")) +
-    "</g>" +
-    (appearance.faceStyle === 1
-      ? box(13, 10, 3, 1, hair) + box(20, 10, 3, 1, hair)
-      : appearance.faceStyle === 2
-        ? box(15, 12, 1, 2, "a") + box(16, 11, 1, 1, "a")
-        : "") +
-    miniBeard(id, appearance) +
-    top +
-    "</g>"
-  );
-}
-function chestBack(p: VisualProfile, tier: number) {
-  const cape = p.cape
-    ? '<g class="cape-back">' +
-      pair(
-        tile(7, 18, [
-          "......ddmmm",
-          ".....ddmmmd",
-          "....ddmmmmd",
-          "....dmlmmdm",
-          "...ddmlmmdm",
-          "...dmlmmdmm",
-          "..ddmlmmdmm",
-          "..dmlmmdmmm",
-          ".ddmlmmdmmd",
-          ".dmlmmdmlmd",
-          "dglmmgdmlgd",
-          "dmgmgddmgd.",
-          "ggdgd..dd..",
-          tier > 1 ? "dd.d......." : "...........",
-        ]),
-      ) +
-      "</g>"
-    : "";
-  if (!p.coat && p.chest !== "haori") return cape;
-  const lining = [
-    "....dmmmd",
-    "...dmlmmd",
-    "..ddmlmmd",
-    "..dmlmmdm",
-    ".ddmlmmdm",
-    ".dmlmmdmm",
-    "ddmlmmdmm",
-    "dmlmmddmm",
-    "dglmmgdmg",
-    ".ddggddd.",
-  ];
-  const rows = p.coat === "floor" ? 10 : p.coat === "calf" ? 8 : p.coat ? 6 : 5;
-  return (
-    cape +
-    `<g class="${p.coat ? "longcoat-back" : "coat-back"}">` +
-    pair(tile(9, 23, [...lining.slice(0, rows - 2), ...lining.slice(-2)])) +
-    "</g>"
-  );
-}
-function chestFront(p: VisualProfile, tier: number) {
-  const collar =
-    p.collar ??
-    (p.chest === "plate"
-      ? "ceremonial"
-      : p.chest === "robe"
-        ? "high"
-        : "classic");
-  const sleeves = tile(
-    10,
-    18,
-    [".lll", "lmmm", "mmmd", "mmdd", "llld"],
-    "fitted-sleeve",
-  );
-  const shoulders =
-    p.shoulders === "soft"
-      ? ""
-      : p.shoulders === "asymmetric"
-        ? tile(
-            9,
-            17,
-            ["..ggg", ".lllm", "llmmd", "mmmdd", "ggggg"],
-            "asymmetric-shoulder",
-          ) + box(22, 18, 4, 2, "m")
-        : pair(
-            tile(
-              9,
-              17,
-              p.shoulders === "layered"
-                ? ["..lll", ".llmm", ".mmmd", "lllmd", "mmmdd", "ggggg"]
-                : p.shoulders === "pauldron"
-                  ? [".gggg", "llmmm", "lmmmd", "mmmdd", "ggggg"]
-                  : ["..lll", ".lmmm", ".mmdd"],
-              p.shoulders + "-shoulders",
-            ),
-          );
-  const tail =
-    p.coat === "floor"
-      ? [
-          "...dlmmm",
-          "..dlmmg.",
-          "..dlmmg.",
-          ".dlmmg..",
-          ".dlmmg..",
-          "dlmmg...",
-          "dggg....",
-          "ddd.....",
-        ]
-      : p.coat === "calf"
-        ? [
-            "...dlmmm",
-            "..dlmmg.",
-            "..dlmmg.",
-            ".dlmmg..",
-            ".dlmg...",
-            "dggg....",
-          ]
-        : ["...dlmmm", "..dlmmg.", "..dlmg..", ".dggg..."];
-  const coat = p.coat
-    ? tile(10, 25, tail, "longcoat-front-left") +
-      mirror(tile(10, 25, tail, "longcoat-front-right")) +
-      pair(box(14, 18, 1, 5, "l", "longcoat-lapel"))
-    : "";
-  const cuts: Record<ChestCut, string> = {
-    plate:
-      pair(tile(14, 19, ["llmm", "lmmd", "mmdm", "ddmm", "lllm"])) +
-      pair(box(13, 25, 4, 2, "l")),
-    tunic: box(14, 24, 8, 3, "m") + box(14, 26, 8, 1, "l"),
-    brigandine:
-      pair(tile(14, 19, ["lmlm", "mmmm", "mlml", "mmmm", "lmlm"])) +
-      box(14, 25, 8, 2, "d"),
-    haori:
-      tile(
-        14,
-        18,
-        [
-          "lg....gl",
-          ".lg..gl.",
-          "..lggl..",
-          "...gl...",
-          "..gl....",
-          "..g.....",
-        ],
-        "haori-left",
-      ) + pair(box(13, 25, 4, 3, "m") + box(13, 25, 1, 3, "g")),
-    coat: pair(box(14, 19, 1, 6, "d") + box(15, 20, 1, 4, "l")),
-    robe:
-      tile(
-        14,
-        18,
-        [
-          "l......g",
-          ".l....g.",
-          "..l..g..",
-          "...gg...",
-          "..g..l..",
-          ".g....l.",
-        ],
-        "robe-cross",
-      ) +
-      box(13, 24, 10, 5, "m") +
-      box(13, 28, 10, 1, "g") +
-      box(17, 25, 2, 4, "l"),
-  };
-  return (
-    pair(sleeves) +
-    box(13, 17, 10, 9, "d") +
-    box(14, 17, 8, 7, "m") +
-    box(14, 18, 2, 5, "l") +
-    cuts[p.chest] +
-    '<g transform="translate(2 8) scale(.5)">' +
-    tailoring(p, tier) +
-    "</g>" +
-    coat +
-    shoulders +
-    '<g transform="translate(2 7) scale(.5)">' +
-    shoulder(p, tier) +
-    (p.shoulders === "asymmetric"
-      ? ""
-      : '<g transform="translate(64 0) scale(-1 1)">' +
-        shoulder(p, tier) +
-        "</g>") +
-    "</g>" +
-    '<g class="armor-collar">' +
-    pair(
-      box(13, 17, 5, 1, "d", "collar-panel") +
-        (collar === "high"
-          ? box(13, 16, 3, 2, "l", "collar-high")
-          : collar === "ceremonial"
-            ? tile(12, 15, ["g..", "lg.", "mlg"], "collar-ceremonial")
-            : ""),
-    ) +
-    "</g>" +
-    box(13, 24, 10, 1, "b", "longcoat-waist") +
-    box(17, 24, 2, 1, "g") +
-    tile(16, 20, sigils[p.motif], "armor-sigil") +
-    (tier ? pair(box(10, 19, 1, 1, "r")) : "") +
-    (tier >= 3 ? pair(box(13, 17, 3, 1, "g") + box(14, 23, 2, 1, "g")) : "")
-  );
 }
 export function headFront(p: VisualProfile, tier: number) {
   return headBase(p, tier) + headTrim(p, tier);
@@ -1446,85 +1173,198 @@ export function carried(
   };
 }
 
-export function floatingGear(
-  slot: "weapon" | "offhand",
-  id: HeroClass,
-  state: DollEquipmentState,
-  small = false,
-) {
-  const owner = state.visualClassId ?? id;
-  const {
-    art,
-    frame: [x, y, width, height],
-  } = carried(slot, owner, state);
-  const flip =
-    owner === "Gunsmith" || (owner === "Archer" && slot === "weapon");
-  const scale = small
-    ? Math.min(0.42, 5.5 / width, 29 / height)
-    : Math.min(1, 18 / width, 64 / height);
-  const cx = (small ? 5.75 : 5) - (width * scale) / 2;
-  const prop = `<g class="floating-gear"><g transform="translate(${cx} ${small ? 19 : 33}) scale(${flip ? -scale : scale} ${scale}) translate(${-x - width / 2} ${-y - height / 2})">${art}</g></g>`;
-  if (slot === "weapon") return prop;
-  return small
-    ? mirror(prop)
-    : `<g transform="translate(64 0) scale(-1 1)">${prop}</g>`;
+export type Bearing =
+  "front" | "back" | "diagonal" | "side" | "quarterRight" | "right";
+function strap(art: string, x: number, y: number, angle = 0, sx = 1, sy = sx) {
+  return (
+    '<g transform="translate(' +
+    x +
+    " " +
+    y +
+    ") rotate(" +
+    angle +
+    ") scale(" +
+    sx +
+    " " +
+    sy +
+    ')">' +
+    art +
+    "</g>"
+  );
 }
 
-function itemArtwork(
-  slot: EquipmentSlot,
-  state: DollEquipmentState,
-  classId: HeroClass,
-) {
+function scabbard(state: DollEquipmentState, short: boolean, drawn: boolean) {
   const p = profileFor(state),
     tier = rarityTier[state.rarity];
-  let shape: string;
-  switch (slot) {
-    case "head":
-      shape = headFront(p, tier);
-      break;
-    case "chest":
-      shape = chestFront(p, tier);
-      break;
-    case "hands": {
-      const cuffs = [
-        [".gggg", ".lmmd", "llmmd", "lmmdd", ".ddd."],
-        ["dgggd", "gllmg", ".mmmd", "lmlmd", ".ddmd"],
-        [".llld", ".lggd", "lmmdg", "llmd.", ".ddd."],
-        ["..gm.", ".gggg", ".lmmd", "lmmd.", ".dda."],
-      ];
-      shape = pair(
-        tile(9, 22, cuffs[p.variant % 4], "glove") +
-          box(10 + (p.variant % 3), 23, 1, 1, tier > 1 ? "r" : "l"),
-      );
-      break;
-    }
-    case "feet": {
-      const boots = [
-        [".ggggg", ".lmmm.", ".lmmd.", ".lmmm.", "llmmm.", "ddddd."],
-        ["..llm.", ".llmd.", ".lggd.", ".lmmd.", "glmmm.", "ddddd."],
-        [".lmmg.", "llmgd.", ".lgmd.", ".lmmd.", "llmmd.", "ggddd."],
-        [".l..g.", ".llgd.", ".mmmd.", ".gggg.", "lmmmd.", "ddddd."],
-      ];
-      const boot =
-        tile(12, 28, boots[p.variant % 4], "boot") +
-        box(14, 29 + (p.variant % 3), 2, 1, tier > 1 ? "g" : "l");
-      shape =
-        '<g class="front-leg">' +
-        boot +
-        '</g><g class="back-leg">' +
-        mirror(boot) +
+  const length = (short ? 16 : 18) + Math.min(tier, 4) + (p.variant % 3);
+  const hilt = drawn
+    ? ""
+    : tile(-4, -10, [
+        "...ggg...",
+        "...grg...",
+        "...dbd...",
+        "...ghd...",
+        "...dbd...",
+        "...ghd...",
+        "...dbd...",
+        "...dhd...",
+        "ggglllggg",
+        ".ddgggdd.",
+      ]);
+  const caseRows = Array.from({ length }, (_, i) => {
+    if (i === 0 || i === length - 2) return "dgggd";
+    if (i === length - 1) return ".ddd.";
+    if (i === 2 || i === length - 4) return "dhlgd";
+    return tier > 2 && i % 5 === 1 ? "dmgmd" : "dlmmd";
+  });
+  return tile(-2, 0, caseRows, "scabbard") + hilt;
+}
+
+function holster(state: DollEquipmentState, drawn: boolean) {
+  return (
+    (drawn
+      ? ""
+      : tile(
+          -4,
+          -7,
+          [
+            "......dddd.",
+            ".....dgglgd",
+            "..g.dhhbbgd",
+            ".dgghhbddd.",
+            ".dlmgmd....",
+            ".dmmddg....",
+            "..dgdg.....",
+          ],
+          "sidearm",
+        )) +
+    tile(
+      -4,
+      0,
+      [
+        "ddggggdd",
+        "dohhhhbd",
+        "dhbggbbd",
+        "dhbglbbd",
+        "dbbbbbbd",
+        ".dhmmmd.",
+        ".dhmmmd.",
+        ".dhmmmd.",
+        ".dhmmmd.",
+        ".dhmmmd.",
+      ]
+        .slice(0, 8 + (profileFor(state).variant % 3))
+        .concat([".dmmmd.", ".dgggd.", "..ddd.."]),
+      "holster",
+    )
+  );
+}
+
+export function stowed(
+  id: HeroClass,
+  slots: DollSlots,
+  bearing: Bearing,
+  drawn = false,
+) {
+  const side = bearing === "side" || bearing === "right";
+  const right = bearing === "right" || bearing === "quarterRight";
+  const back = bearing === "back",
+    front = bearing === "front";
+  const angle = !front && !back;
+  const belt = id === "Swordsman" || id === "Gunsmith";
+  let behind = "",
+    over = "",
+    far = "",
+    beltLayer = "";
+  for (const slot of ["weapon", "offhand"] as const) {
+    const state = slots[slot];
+    if (!state) continue;
+    const second = slot === "offhand";
+    const near = right !== second;
+    const wrapMount = (art: string) => {
+      const mount =
+        '<g class="weapon-mount" data-mount="' +
+        (belt ? "belt" : "back") +
+        '">' +
+        art +
         "</g>";
-      break;
+      return drawn
+        ? '<g style="' + itemStyle(state) + '">' + mount + "</g>"
+        : dressed(slot, state, mount);
+    };
+    if (belt) {
+      if (side && !near) continue;
+      const gun = id === "Gunsmith";
+      const part = gun ? holster(state, drawn) : scabbard(state, second, drawn);
+      let mount: string;
+      if (angle) {
+        const x = side ? 35 : near ? 38 : 22;
+        mount = strap(part, x, 39, gun ? -12 : side ? -36 : near ? -27 : -9);
+        if (!near && !drawn) {
+          far += wrapMount(mount);
+          continue;
+        }
+      } else {
+        mount = strap(part, 21, 39, gun ? 9 : 18);
+        if (second !== back)
+          mount =
+            '<g transform="translate(64 0) scale(-1 1)">' + mount + "</g>";
+      }
+      if (back || drawn) beltLayer += wrapMount(mount);
+      else over += wrapMount(mount);
+      continue;
     }
-    default:
-      return floatingGear(slot, classId, state, true);
+    if (drawn) continue;
+    const load = carried(slot, id, state);
+    const [x, y, w, h] = load.frame;
+    const shield = second && id === "Knight";
+    const compact = second && !shield && id !== "Archer";
+    const span = shield ? 29 : compact ? 13 : second ? 30 : 57;
+    const size = Math.min(span / h, (shield ? 29 : 18) / w);
+    const gear =
+      id === "Knight" && !second
+        ? strap(scabbard(state, false, false), 0, -12, 0, 1.25, 1.58)
+        : strap(load.art, -size * (x + w / 2), -size * (y + h / 2), 0, size);
+    const tx = side ? 42 : angle ? 39 : 32;
+    const extra = second
+      ? side
+        ? 2
+        : angle
+          ? 1
+          : compact
+            ? 6
+            : id === "Archer"
+              ? 5
+              : 0
+      : 0;
+    const ty = compact ? 33 : second && !shield ? 24 : 31;
+    const rotation = side ? -10 : shield ? 0 : second ? -26 : 37;
+    const anchor =
+      (back || side) && compact
+        ? tile(-5, -4, [
+            ".dhb.....dhb",
+            "..dhb...dhb.",
+            "...dhb.dhb..",
+            "....dgggd...",
+            "...dhb.dhb..",
+            "..dhb...dhb.",
+            ".dhb.....dhb",
+          ])
+        : "";
+    const piece = wrapMount(
+      strap(
+        gear + anchor,
+        tx + extra,
+        ty,
+        rotation,
+        side && shield ? 0.31 : 1,
+        1,
+      ),
+    );
+    if (back) over += piece;
+    else behind += piece;
   }
-  if (slot === "hands" || slot === "feet") {
-    const foot = slot === "feet";
-    const detail = `<g transform="translate(${foot ? 3 : 2} ${foot ? 4 : 8}) scale(.5)">${bracer(p, tier, foot)}</g>`;
-    shape += pair(detail);
-  }
-  return shape + engraving(slot, state);
+  return { behind, over, far, beltLayer };
 }
 export function engraving(
   slot: EquipmentSlot,
@@ -1586,62 +1426,9 @@ export function dressed(
     .replace(/>/g, "&gt;");
   return `<g class="doll-slot" data-slot="${slot}" style="${itemStyle(state)}"><title>${title}</title>${art}</g>`;
 }
-function slotGroup(slot: EquipmentSlot, slots: DollSlots, id: HeroClass) {
-  const state = slots[slot];
-  if (!state) return "";
-  const owner = state.visualClassId ?? id;
-  return dressed(slot, state, itemArtwork(slot, state, owner));
-}
 export function spriteImage(art: string) {
   const xml = art.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
   return "data:image/svg+xml," + encodeURIComponent(xml);
-}
-export function sprite(
-  id: HeroClass,
-  slots: DollSlots,
-  appearance: HeroAppearance = { hairStyle: 0, faceStyle: 0 },
-) {
-  const chest = slots.chest;
-  const cover =
-    slots.head &&
-    ["helmet", "hood", "mask", "hat"].includes(profileFor(slots.head).head);
-  const [dark, main, light, gold] = looks[id];
-  const upper =
-    box(13, 17, 10, 9, main) +
-    box(15, 17, 6, 1, "s") +
-    box(13, 24, 10, 1, dark) +
-    box(17, 24, 2, 1, gold) +
-    pair(
-      box(10, 18, 4, 5, main) +
-        box(10, 18, 3, 1, light) +
-        box(10, 22, 3, 2, "a") +
-        box(10, 23, 3, 3, "s") +
-        box(13, 23, 1, 2, "a"),
-    );
-  const foot =
-    box(13, 26, 4, 7, "t") + box(13, 31, 4, 3, "k") + box(12, 32, 1, 2, "k");
-  const feet =
-    '<g class="front-leg">' +
-    foot +
-    '</g><g class="back-leg">' +
-    mirror(foot) +
-    "</g>";
-  const part = (slot: EquipmentSlot) => slotGroup(slot, slots, id);
-  return `<svg class="character-illustration hair-style-${appearance.hairStyle} face-style-${appearance.faceStyle}${slots.chest ? " has-chest" : ""}${slots.hands ? " has-hands" : ""}" viewBox="0 0 36 36" shape-rendering="crispEdges" role="img" aria-label="Персонаж и надетое снаряжение" style="${baseStyle(id, appearance)}">
- ${box(10, 33, 16, 2, "#22253b38")}
- ${chest ? `<g style="${itemStyle(chest)}">${chestBack(profileFor(chest), rarityTier[chest.rarity])}</g>` : ""}
- <g class="sprite-legs">${feet}${part("feet")}</g>
- <g class="sprite-upper">${upper}${part("chest")}${part("hands")}${face(id, appearance, Boolean(cover))}${part("head")}
- </g>${part("weapon")}${part("offhand")}</svg>`;
-}
-export function renderCharacterIllustration(
-  container: HTMLElement,
-  id: HeroClass,
-  slots: DollSlots,
-  appearance?: HeroAppearance,
-) {
-  container.dataset.class = id;
-  container.innerHTML = sprite(id, slots, appearance);
 }
 export function classOutfit(
   id: HeroClass,
@@ -1685,48 +1472,4 @@ export function classOutfit(
       faceStyle: 0,
     } as HeroAppearance,
   };
-}
-const iconFrames = {
-  head: "6 -1 24 21",
-  chest: "6 13 24 19",
-  hands: "7 20 9 10",
-  feet: "10 26 10 10",
-};
-export function equipmentIconMarkup(
-  slot: EquipmentSlot,
-  classId: HeroClass,
-  state?: DollEquipmentState,
-) {
-  const id = state?.visualClassId ?? classId;
-  const item = state ?? {
-    name: "",
-    templateId: slot,
-    rarity: "common",
-    rarityColor: "#96a4a8",
-  };
-  if (slot === "weapon" || slot === "offhand") {
-    const { art, frame } = carried(slot, id, item);
-    return `<svg class="equipment-illustration" viewBox="${frame.join(" ")}" shape-rendering="crispEdges" aria-hidden="true" style="${itemStyle(item)}">${art}</svg>`;
-  }
-  const back =
-    slot === "chest"
-      ? chestBack(profileFor(item), rarityTier[item.rarity])
-      : "";
-  const frame =
-    slot === "chest" && profileFor(item).coat === "floor"
-      ? "6 13 24 21"
-      : iconFrames[slot];
-  return `<svg class="equipment-illustration" viewBox="${frame}" shape-rendering="crispEdges" aria-hidden="true" style="${itemStyle(item)}">${back}${itemArtwork(slot, item, id)}</svg>`;
-}
-export function createEquipmentIcon(
-  slot: EquipmentSlot,
-  classId: HeroClass,
-  className = "equipment-art",
-  state?: DollEquipmentState,
-): HTMLSpanElement {
-  const icon = document.createElement("span");
-  icon.className = className;
-  icon.dataset.slot = slot;
-  icon.innerHTML = equipmentIconMarkup(slot, classId, state);
-  return icon;
 }

@@ -107,7 +107,8 @@ body .campaign-layout #page-hero.armory .hero-visual-layout {
   top: 9px;
   padding: 7px 10px;
   font-size: 16px;
-  background: var(--panel);
+  color: #fff3da;
+  background: #211e30;
 }
 #page-hero.armory #class-change-panel {
   grid-area: identity;
@@ -294,4 +295,113 @@ body .campaign-layout #page-hero.armory .hero-visual-layout {
   #page-hero.armory .hero-class-identity strong {
     font-size: 21px;
   }
+}
+body #page-hero.armory #paper-doll {
+  height: calc(100% - 85px);
+  bottom: 42px;
+}
+#page-hero .turntable {
+  display: flex;
+  position: absolute;
+  inset: auto 0 2px;
+  gap: 3px;
+  justify-content: center;
+  z-index: 2;
+}
+#page-hero .turntable button,
+#page-hero .inspect-scars {
+  padding: 7px 8px;
+  font: 400 clamp(14px, 1.3vw, 17px)/1 var(--pixel);
+  color: #ffeac4;
+  background: #211e30;
+  border: 2px solid #bb8452;
+  box-shadow: 0 2px #211e30;
+}
+#page-hero .inspect-scars {
+  padding: 2px 6px;
+}
+#page-hero .turntable button[aria-pressed="true"],
+#page-hero .inspect-scars[aria-pressed="true"] {
+  color: #2f2023;
+  background: #f6cb83;
+}
+#page-hero .scar-register {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+#page-hero .scar-register div {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font: 400 16px/1.1 var(--pixel);
+}
+#page-hero .scar-register svg {
+  width: 26px;
+  height: 26px;
+}
+@media (max-width: 500px) {
+  #page-hero .turntable button {
+    padding: 9px 3px;
+    font-size: 13px;
+  }
+}
+#page-hero .helmet-toggle label {
+  background-color: #211e30;
+  color: #fff3da;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+#page-hero .turntable button {
+  min-width: 34px;
+  min-height: 36px;
+}
+#page-hero
+  .turntable
+  button:where(:nth-child(1), :nth-child(2), :nth-child(4), :nth-child(5)) {
+  font: 700 19px/1 sans-serif;
+  padding: 4px;
+}
+@media (max-width: 400px) {
+  #page-hero .turntable button {
+    min-width: 29px;
+    padding-inline: 3px;
+  }
+}
+#page-hero .hide-weapons {
+  padding: 3px 6px;
+  font: 400 16px/1 var(--pixel);
+  color: #fff3ce;
+  background: #211e30;
+  border: 2px solid #bb8452;
+  box-shadow: 0 2px #211e30;
+}
+#page-hero .hide-weapons[aria-pressed="true"] {
+  color: #2f2023;
+  background: #f6cb83;
+}
+#page-hero .character-showcase {
+  container-type: inline-size;
+}
+@container (max-width:400px) {
+  #page-hero.armory .helmet-toggle {
+    padding: 4px;
+    gap: 4px;
+    font-size: clamp(11px, 4cqw, 15px);
+  }
+  #page-hero .helmet-toggle :is(.hide-weapons, .inspect-scars) {
+    padding: 4px 3px;
+    font-size: inherit;
+  }
+  #page-hero .helmet-toggle label {
+    gap: 3px;
+  }
+}
+#paper-doll .turned-cloth :is(.cape-back, .coat-front) {
+  transform-origin: 32px 38px;
+  animation-delay: 0s;
+  animation-duration: 5.6s;
 }

@@ -257,6 +257,7 @@ export function EquipmentComparisonDialog({
                 <CharacterArt
                   className="fit-model"
                   classId={hero.classId}
+                  marks={hero.scarIds}
                   appearance={hero.appearance}
                   items={worn}
                 />
@@ -267,6 +268,7 @@ export function EquipmentComparisonDialog({
                 <CharacterArt
                   className="fit-model"
                   classId={hero.classId}
+                  marks={hero.scarIds}
                   appearance={hero.appearance}
                   items={[
                     ...worn.filter((piece) => piece.slot !== item.slot),

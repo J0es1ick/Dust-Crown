@@ -1,3 +1,5 @@
+import type { Facing } from "../../components/Artwork/useProjection";
+import { FIGHTER_SCARS } from "../../../../../../catalogs/WorldExpansionCatalog";
 import { Armory } from "./Armory";
 import { HeroHistory } from "../../components/HeroHistory/HeroHistory";
 import { AppearanceEditor } from "../../components/Artwork/AppearanceEditor";
@@ -144,6 +146,7 @@ function ClassChangeDialog({ onClose }: { onClose: () => void }) {
             className="class-stand"
             classId={choice}
             items={preview}
+            marks={hero.scarIds}
             appearance={hero.appearance}
           />
           <span>Из вашего инвентаря · {preview.length} из 6</span>
@@ -204,6 +207,15 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
   const { game, revision, act, openDialog } = useGame();
   const { hero, equipped, byId } = useEquipment();
   const snapshot = useMemo(() => combatantSnapshot(hero), [game, revision]);
+  const [facing, turn] = useState<Facing>("front");
+  const [inspect, inspectMarks] = useState(false);
+  const [hideWeapons, setHideWeapons] = useState(false);
+  const mountName =
+    hero.classId === "Swordsman"
+      ? "ножны"
+      : hero.classId === "Gunsmith"
+        ? "кобуры"
+        : "оружие";
   const [classChangeOpen, setClassChangeOpen] = useState(false);
   const features = game.fighterFeatures(hero);
   if (section === "history")
@@ -249,21 +261,90 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
       <div className="hero-visual-layout">
         <section className="character-showcase">
           <Armory />
-          <label className="helmet-toggle">
-            <input
-              type="checkbox"
-              checked={hideHelmet}
-              onChange={(event) => update({ hideHelmet: event.target.checked })}
-            />
-            Скрыть шлем
-          </label>
-
+          <div className="helmet-toggle">
+            {hero.scarIds.length > 0 && (
+              <button
+                className="inspect-scars"
+                type="button"
+                aria-pressed={inspect}
+                onClick={() => inspectMarks(!inspect)}
+              >
+                {inspect ? "В броне" : "Осмотр"}
+              </button>
+            )}
+            <label>
+              <input
+                type="checkbox"
+                checked={hideHelmet}
+                onChange={(event) =>
+                  update({ hideHelmet: event.target.checked })
+                }
+              />
+              Скрыть шлем
+            </label>
+            {!inspect &&
+              equipped.some(
+                (item) => item.slot === "weapon" || item.slot === "offhand",
+              ) && (
+                <button
+                  type="button"
+                  className="hide-weapons"
+                  aria-pressed={hideWeapons}
+                  onClick={() => setHideWeapons(!hideWeapons)}
+                >
+                  {hideWeapons ? "Показать" : "Скрыть"} {mountName}
+                </button>
+              )}
+          </div>
           <CharacterArt
             id="paper-doll"
+            facing={facing}
             classId={hero.classId}
-            items={equipped}
+            items={
+              inspect
+                ? []
+                : hideWeapons
+                  ? equipped.filter(
+                      (item) =>
+                        item.slot !== "weapon" && item.slot !== "offhand",
+                    )
+                  : equipped
+            }
+            marks={hero.scarIds}
             appearance={hero.appearance}
           />
+          <div className="turntable" role="group" aria-label="Ракурс героя">
+            {(
+              [
+                ["side", "Профиль влево"],
+                ["diagonal", "Три четверти влево"],
+                ["front", "Спереди"],
+                ["quarterRight", "Три четверти вправо"],
+                ["right", "Профиль вправо"],
+                ["back", "Сзади"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                type="button"
+                key={id}
+                title={label}
+                aria-label={label}
+                aria-pressed={facing === id}
+                onClick={() => turn(id)}
+              >
+                {
+                  {
+                    side: "←",
+                    diagonal: "↙",
+                    front: "Спереди",
+                    quarterRight: "↘",
+                    right: "→",
+                    back: "Сзади",
+                  }[id]
+                }
+              </button>
+            ))}
+          </div>
         </section>
         <HeroClassSummary onChange={() => setClassChangeOpen(true)} />
         <section className="worn-designs" id="worn-designs">
@@ -373,8 +454,43 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
           </div>
           <div className="appearance-editor" id="appearance">
             <strong>Внешность</strong>{" "}
+            {hero.scarIds.length > 0 && (
+              <div className="scar-register">
+                {FIGHTER_SCARS.filter((s) => hero.scarIds.includes(s.id)).map(
+                  (s) => (
+                    <div key={s.id}>
+                      <svg
+                        viewBox="0 0 16 16"
+                        shapeRendering="crispEdges"
+                        aria-hidden="true"
+                      >
+                        <path
+                          fill="#d58c60"
+                          d="M4 1h8v2h2v3h1v7h-3v2H3v-2H1V6h1V3h2z"
+                        />
+                        <path fill="#ffcca0" d="M4 3h7v2h2v7H3V5h1z" />
+                        <path
+                          fill="#903d37"
+                          d={
+                            s.id === "scar-brow"
+                              ? "M3 7h9v2H3zm6-4h2v3H9v2H7v4H5V9h2V6h2z"
+                              : s.id === "scar-ribs"
+                                ? "M3 5h8v1H3zm1 3h7v1H4zm2 3h5v1H6z"
+                                : s.id === "scar-shoulder"
+                                  ? "M4 4h3v2h3V4h2v2h-2v3h2v2h-2V9H7v3H5V9h2V6H4z"
+                                  : "M4 11V9h2V7h2V5h3v2H9v2H7v2z"
+                          }
+                        />
+                      </svg>
+                      {s.name}
+                    </div>
+                  ),
+                )}
+              </div>
+            )}
             <AppearanceEditor
               classId={hero.classId}
+              marks={hero.scarIds}
               appearance={hero.appearance}
               onChange={(appearance) =>
                 act((world) => {

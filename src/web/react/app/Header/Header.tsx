@@ -170,6 +170,7 @@ export function Header() {
               className="class-art"
               view="portrait"
               classId={hero.classId}
+              marks={hero.scarIds}
               appearance={hero.appearance}
               items={equipmentIndex(hero).equipped}
             />

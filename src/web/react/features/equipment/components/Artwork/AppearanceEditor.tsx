@@ -53,12 +53,21 @@ export function AppearanceEditor({
   appearance,
   classId,
   onChange,
+  marks,
 }: {
   appearance: HeroAppearance;
   classId: HeroClass;
+  marks?: readonly string[];
   onChange: (next: HeroAppearance) => void;
 }) {
-  const portrait = heroFigure(classId, {}, appearance, "portrait");
+  const portrait = heroFigure(
+    classId,
+    {},
+    appearance,
+    "portrait",
+    undefined,
+    marks,
+  );
   const [, , , , hair] = looks[classId];
   return (
     <div className="look-editor">

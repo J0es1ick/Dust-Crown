@@ -1,10 +1,10 @@
+import { useProjection, type Facing } from "./useProjection";
+import { equipmentIconMarkup, sprite } from "./SmallArt";
 import { heroFigure } from "../../artwork/HeroFigure";
 import { useMemo, type ComponentProps } from "react";
 import { useUiPreferences } from "../../../../app/state/GameContext";
 import {
-  equipmentIconMarkup,
   fighterAppearance,
-  sprite,
   spriteImage,
   type DollEquipmentState,
 } from "../../artwork/CharacterIllustration";
@@ -30,7 +30,7 @@ export type EquipmentVisual = Pick<
   | "appearanceVariant"
 >;
 
-function dollState(
+export function dollState(
   item: EquipmentVisual,
   classId: HeroClass,
 ): DollEquipmentState {
@@ -73,12 +73,14 @@ export function EquipmentArt({
   );
 }
 
-function CharacterModel({
+export function CharacterModel({
   classId,
   items,
   appearance,
   className = "paper-doll",
   view = "preview",
+  marks = [],
+  facing = "front",
   id,
 }: {
   classId: HeroClass;
@@ -86,8 +88,11 @@ function CharacterModel({
   appearance: HeroAppearance;
   className?: string;
   id?: string;
+  marks?: readonly string[];
+  facing?: Facing;
   view?: "preview" | "portrait" | "map" | "arena";
 }) {
+  const project = useProjection(view === "arena" ? "combat" : facing);
   const portrait = view === "portrait";
   const slots = Object.fromEntries(
     items
@@ -100,8 +105,16 @@ function CharacterModel({
   const art = useMemo(() => {
     const markup =
       view === "map"
-        ? sprite(classId, slots, appearance)
-        : heroFigure(classId, slots, appearance, view);
+        ? sprite(classId, slots, appearance, marks)
+        : heroFigure(
+            classId,
+            slots,
+            appearance,
+            view,
+            undefined,
+            marks,
+            project?.(classId, slots, appearance, marks),
+          );
     return view === "portrait" || view === "map"
       ? {
           children: (
@@ -118,6 +131,8 @@ function CharacterModel({
     view,
     classId,
     signature,
+    project,
+    marks.join(),
     appearance.hairStyle,
     appearance.faceStyle,
     appearance.hairColor,
@@ -131,6 +146,7 @@ function CharacterModel({
       id={id}
       className={className}
       data-class={classId}
+      data-facing={project ? facing : "front"}
       data-portrait={portrait ? classId : undefined}
       {...art}
     />
@@ -174,6 +190,7 @@ export function FighterArt({
       className={classes[view]}
       classId={fighter.classId}
       appearance={appearance}
+      marks={fighter.scarIds}
       items={equipmentIndex(fighter).equipped}
       view={view === "visitor" || view === "dossier" ? "preview" : view}
     />

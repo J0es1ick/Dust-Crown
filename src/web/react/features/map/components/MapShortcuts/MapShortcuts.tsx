@@ -164,6 +164,7 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
                   view="map"
                   classId={hero.classId}
                   appearance={hero.appearance}
+                  marks={hero.scarIds}
                   items={equipmentIndex(hero).equipped}
                 />
               </div>

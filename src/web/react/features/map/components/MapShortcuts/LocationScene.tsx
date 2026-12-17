@@ -138,6 +138,7 @@ export function LocationScene({
               <CharacterArt
                 className="place-sprite"
                 classId={hero.classId}
+                marks={hero.scarIds}
                 appearance={hero.appearance}
                 items={equipmentIndex(hero).equipped}
               />

@@ -6,8 +6,8 @@ import type {
   Rarity,
   Stats,
 } from "../src/gameplay/core/WorldTypes";
+import { renderCharacterIllustration } from "../src/web/react/features/equipment/components/Artwork/SmallArt";
 import {
-  renderCharacterIllustration,
   type DollEquipmentState,
 } from "../src/web/react/features/equipment/artwork/CharacterIllustration";
 

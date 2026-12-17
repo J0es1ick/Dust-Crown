@@ -1,3 +1,4 @@
+import { useProjection } from "./useProjection";
 import { memo, useMemo } from "react";
 import type {
   HeroClass,
@@ -283,6 +284,7 @@ export function bossFigure(
   rank: Rank,
   classId: HeroClass,
   arena: boolean,
+  project?: ReturnType<typeof useProjection>,
 ) {
   const { armor, trim, gem, mask } = costumes[costume];
   const hidden = rank === "hidden";
@@ -416,6 +418,8 @@ export function bossFigure(
         mantle +
         "</g>",
     },
+    [],
+    project?.(classId, slots, appearance, []),
   );
   return art;
 }
@@ -431,9 +435,10 @@ export const BossFigure = memo(function BossFigure({
   classId: HeroClass;
   arena?: boolean;
 }) {
+  const project = useProjection(arena ? "combat" : "front");
   const markup = useMemo(
-    () => ({ __html: bossFigure(costume, rank, classId, arena) }),
-    [costume, rank, classId, arena],
+    () => ({ __html: bossFigure(costume, rank, classId, arena, project) }),
+    [costume, rank, classId, arena, project],
   );
   return (
     <div

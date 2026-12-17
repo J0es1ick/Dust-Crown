@@ -2,6 +2,8 @@ import {
   bossFigure,
   opponentCostume,
 } from "../src/web/react/features/equipment/components/Artwork/BossFigure";
+import { makeProjection } from "../src/web/react/features/equipment/components/Artwork/Projection";
+import { hemLayers } from "../src/web/react/features/equipment/components/Artwork/TurnedBody";
 import {
   CLASS_DEFINITIONS,
   DUEL_BOSSES,
@@ -16,12 +18,14 @@ import {
 import {
   createEquipmentIcon,
   equipmentIconMarkup,
+  sprite,
+  renderCharacterIllustration,
+} from "../src/web/react/features/equipment/components/Artwork/SmallArt";
+import {
   rarityTier,
   itemStyle,
   profileFor,
-  sprite,
   type DollEquipmentState,
-  renderCharacterIllustration,
 } from "../src/web/react/features/equipment/artwork/CharacterIllustration";
 import type {
   EquipmentSlot,
@@ -89,6 +93,131 @@ function fittedSleevePaths(markup: string): string[] {
 }
 
 describe("2D character illustration contracts", () => {
+  it("keeps all hairstyles and beards distinct in both three-quarter views", () => {
+    const projections = makeProjection();
+    for (const view of ["diagonal", "quarterRight"] as const) {
+      const drawings = new Set<string>();
+      for (const hairStyle of [0, 1, 2, 3, 4, 5] as const) {
+        for (const beardStyle of [0, 1, 2, 3, 4] as const) {
+          const appearance = { hairStyle, beardStyle, faceStyle: 0 } as const;
+          const projection = projections[view]!("Knight", {}, appearance, []);
+          const art = heroFigure(
+            "Knight",
+            {},
+            appearance,
+            "preview",
+            undefined,
+            [],
+            projection,
+          );
+          expect(art.includes('class="quarter-beard"')).toBe(beardStyle !== 0);
+          drawings.add(art);
+        }
+      }
+      expect(drawings.size).toBe(30);
+    }
+  });
+
+  it("uses a single back hem and keeps the collar and engravings when turning", () => {
+    const projections = makeProjection();
+    const appearance = { hairStyle: 0, faceStyle: 0 } as const;
+    for (const setId of ["wanderer", "ink-marshal", "crown-sovereign"]) {
+      const slots = {
+        chest: { ...equipment("chest", setId, "legendary"), relicTier: 2 },
+      };
+      for (const view of [
+        "side",
+        "right",
+        "diagonal",
+        "quarterRight",
+        "back",
+      ] as const) {
+        const art = heroFigure(
+          "Knight",
+          slots,
+          appearance,
+          "preview",
+          undefined,
+          [],
+          projections[view]!("Knight", slots, appearance, []),
+        );
+        expect(art).toContain('class="relic-engraving"');
+        expect(art).not.toMatch(/undefined|NaN/);
+        if (view === "back") {
+          expect(art.match(/class="back-hem"/g)).toHaveLength(1);
+          expect(art).toContain('class="back-collar"');
+          expect(art).not.toMatch(/class="coat-(front|tail|skirt)"/);
+        } else {
+          expect(art).toContain('class="lapel"');
+          expect(art).toContain('class="mantle"');
+        }
+      }
+    }
+  });
+
+  it("keeps a continuous hem in profile for every coat length and rarity", () => {
+    for (const set of EQUIPMENT_SETS) {
+      for (const rarity of Object.keys(rarityTier) as Rarity[]) {
+        const chest = equipment("chest", set.id, rarity);
+        if (!profileFor(chest).coat) continue;
+        const { front } = hemLayers({ chest }, true);
+        const rows = new Map<number, Set<number>>();
+        for (const [, left, top, width] of front.matchAll(
+          /M(\d+) (\d+)h(\d+)v1/g,
+        )) {
+          const row = rows.get(+top) ?? new Set<number>();
+          for (let x = +left; x < +left + +width; x++) row.add(x);
+          rows.set(+top, row);
+        }
+        expect(rows.size).toBeGreaterThan(0);
+        for (const row of rows.values()) {
+          expect(row.size).toBe(Math.max(...row) - Math.min(...row) + 1);
+        }
+      }
+    }
+  });
+
+  it("draws belt mounts below a cape and legs, and back mounts over the cape", () => {
+    const projections = makeProjection();
+    const appearance = { hairStyle: 0, faceStyle: 0 } as const;
+    const slots = {
+      chest: equipment("chest", "crown-sovereign"),
+      weapon: equipment("weapon", "wanderer"),
+      offhand: equipment("offhand", "wanderer"),
+    };
+    for (const id of Object.keys(CLASS_DEFINITIONS) as HeroClass[]) {
+      const renderAngle = (angle: "back" | "combat" | "side" | "right") =>
+        heroFigure(
+          id,
+          slots,
+          appearance,
+          angle === "combat" ? "arena" : "preview",
+          undefined,
+          [],
+          projections[angle]!(id, slots, appearance, []),
+        );
+      const rear = renderAngle("back");
+      const cape = rear.indexOf('class="cape-back"');
+      expect(cape).toBeGreaterThan(0);
+      if (id === "Gunsmith" || id === "Swordsman") {
+        expect(rear.match(/data-mount="belt"/g)).toHaveLength(2);
+        expect(rear.lastIndexOf('data-mount="belt"')).toBeLessThan(cape);
+        const combat = renderAngle("combat");
+        expect(combat).toContain('data-mount="belt"');
+        expect(combat.lastIndexOf('data-mount="belt"')).toBeLessThan(
+          combat.indexOf('class="lead-leg"'),
+        );
+        expect(renderAngle("right")).toContain('data-slot="weapon"');
+        expect(renderAngle("right")).not.toContain('data-slot="offhand"');
+        expect(renderAngle("side")).toContain('data-slot="offhand"');
+        expect(renderAngle("side")).not.toContain('data-slot="weapon"');
+      } else {
+        expect(rear.match(/data-mount="back"/g)).toHaveLength(2);
+        expect(rear.indexOf('data-mount="back"')).toBeGreaterThan(cape);
+      }
+    }
+  });
+
   it("shows individual choices on the full figure and the map sprite", () => {
     for (const draw of [heroFigure, sprite]) {
       for (const [field, count] of [
@@ -143,7 +272,8 @@ describe("2D character illustration contracts", () => {
           heroFigure(id, slots, { hairStyle: 0, faceStyle: 0 }, "arena"),
         ];
         for (const preview of art.slice(0, 2)) {
-          expect(preview.match(/class="floating-gear"/g)).toHaveLength(2);
+          expect(preview.match(/class="weapon-mount"/g)).toHaveLength(2);
+          expect(preview).not.toContain("floating-gear");
           expect(preview).not.toContain("hand-prop");
         }
         expect(art[2]).toContain("hand-prop");
@@ -326,7 +456,7 @@ describe("2D character illustration contracts", () => {
       expect(fight).toContain(mask);
       expect(fight).toContain('class="warden-mantle"');
       expect(fight).toContain('class="hand-prop"');
-      expect(preview).toContain('class="floating-gear"');
+      expect(preview).toContain('class="weapon-mount"');
       for (const slot of ["head", "chest", "hands", "feet"])
         expect(fight).toContain('data-slot="' + slot + '"');
       masks.add(mask);
@@ -517,7 +647,7 @@ describe("2D character illustration contracts", () => {
         { weapon: equipment("weapon", "marsh-lanterns", "rare") },
         "Knight",
       ),
-    ).toContain("blade-ridge");
+    ).toContain("scabbard");
     expect(
       render(
         { weapon: equipment("weapon", "marsh-lanterns", "rare") },

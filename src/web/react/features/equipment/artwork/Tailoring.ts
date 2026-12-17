@@ -194,7 +194,7 @@ export function shoulder(p: VisualProfile, tier: number) {
   );
 }
 
-export function tailoring(p: VisualProfile, tier: number) {
+export function tailoring(p: VisualProfile, tier: number, back = false) {
   const band = Array.from({ length: 13 }, (_, i) => ".".repeat(i) + "gmdg");
   const mirror = (s: string) =>
     s + '<g transform="translate(64 0) scale(-1 1)">' + s + "</g>";
@@ -301,7 +301,7 @@ export function tailoring(p: VisualProfile, tier: number) {
     ),
   );
   const flap =
-    tier < 2
+    back || tier < 2
       ? ""
       : tile(
           28,
@@ -340,11 +340,15 @@ export function tailoring(p: VisualProfile, tier: number) {
     flap +
     chain +
     crest +
-    (tier === 5 ? tile(30, 40, [".gg.", "gwwg", "grrg", ".gg.", "..g."]) : "")
+    (!back && tier === 5 ? tile(30, 40, [".gg.", "gwwg", "grrg", ".gg.", "..g."]) : "")
   );
 }
 
-export function headTrim(p: VisualProfile, tier: number) {
+export function headTrim(
+  p: VisualProfile,
+  tier: number,
+  view: "front" | "back" | "side" | "diagonal" = "front",
+) {
   const style = p.cut;
   const metal = p.head === "helmet" || p.head === "mask";
   const side = tile(
@@ -361,8 +365,10 @@ export function headTrim(p: VisualProfile, tier: number) {
       silk: ["..lg.", "..gm.", ".gll.", ".gm..", ".g...", "g...."],
     }[style],
   );
-  const pair = (s: string) =>
-    s + '<g transform="translate(36 0) scale(-1 1)">' + s + "</g>";
+  const pair = (s: string) => {
+    const reflected = '<g transform="translate(36 0) scale(-1 1)">' + s + "</g>";
+    return view === "side" ? reflected : s + reflected;
+  };
   const trim = p.shoulders === "asymmetric" ? side : pair(side);
   const crest = metal
     ? tile(
@@ -425,6 +431,11 @@ export function headTrim(p: VisualProfile, tier: number) {
                 : ["....g.", "..g.gl", "g.lglg", "lgllml", ".glmml", "..dgmd"],
           ),
         );
+  if (view !== "front") {
+    const band = view === "back" ? trim : pair(side);
+    return (tier >= 2 ? band : "") + tassel + horns +
+      (tier === 5 ? pair(tile(9, 0, ["g..g.", "lg.gl", ".grlg", "..gg."])) : "");
+  }
   const clasp = tile(11, 6 + (Math.floor(p.variant / 6) % 3), sigils[p.motif]);
   return (
     (tier >= 2 ? trim : p.variant % 2 ? side : "") +
