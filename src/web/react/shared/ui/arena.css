@@ -408,6 +408,17 @@
 [data-pose="kneeling"] .rear-leg .shin {
   transform: rotate(68deg);
 }
+[data-pose="kneeling"] .coat-hem {
+  transform-origin: 22px 51px;
+  transform: rotate(-59deg);
+}
+[data-pose="kneeling"] .rear-leg .coat-hem {
+  transform: rotate(49deg);
+}
+[data-pose="kneeling"] .arena-model :is(.coat-tail, .cape-back) {
+  animation: none;
+  transform: scaleY(0.65);
+}
 [data-pose="kneeling"] .fighter-head {
   transform-origin: 32px 18px;
   transform: rotate(-22deg);

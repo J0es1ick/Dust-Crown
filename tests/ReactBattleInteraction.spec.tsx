@@ -1,4 +1,6 @@
 import { FighterArt } from "../src/web/react/features/equipment/components/Artwork/Artwork";
+import { heroFigure } from "../src/web/react/features/equipment/artwork/HeroFigure";
+import { playExchange } from "../src/web/react/shared/ui/DuelMotion";
 import { act, cleanup, fireEvent, render } from "@testing-library/react/pure";
 import { WorldGame } from "../src/gameplay/core/WorldGame";
 import { ARENAS } from "../src/catalogs/WorldCatalog";
@@ -98,6 +100,65 @@ describe("interactive React battle screens", () => {
     jest.spyOn(store, "checkpoint").mockImplementation(() => undefined);
     return store;
   }
+
+  test("floor-length panels follow each leg and bend on the same beats as its knee", () => {
+    const root = document.createElement("div");
+    const chest = {
+      templateId: "crown-sovereign-chest",
+      setId: "crown-sovereign",
+      name: "Royal coat",
+      rarity: "mythic" as const,
+      rarityColor: "#fff",
+    };
+    const model = heroFigure(
+      "Knight",
+      { chest },
+      { hairStyle: 0, faceStyle: 0 },
+      "arena",
+    );
+    root.innerHTML = `<div class="arena-side right">${model}</div>`;
+    const frames = new Map<Element, Keyframe[]>();
+    const cancel = jest.fn();
+    Object.defineProperty(dom.window.Element.prototype, "animate", {
+      value(this: Element, keyframes: Keyframe[]) {
+        frames.set(this, keyframes);
+        return { cancel };
+      },
+    });
+    const strike = () =>
+      playExchange(
+        root,
+        { from: "right", turn: 1, damage: 15 },
+        { left: "Archer", right: "Knight" },
+        880,
+      );
+    const stop = strike();
+    for (const side of ["lead", "rear"]) {
+      const thigh = root.querySelector(`.${side}-leg .thigh`)!;
+      const shin = thigh.querySelector(".shin")!;
+      const hem = thigh.querySelector(".coat-front .coat-hem")!;
+      expect(
+        shin.compareDocumentPosition(hem) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        hem.querySelector("path")?.closest('[data-slot="chest"]'),
+      ).toBeTruthy();
+      expect(hem.innerHTML).toMatch(/M\d+ 66h/);
+      const knee = frames.get(shin)!;
+      const cloth = frames.get(hem)!;
+      expect(cloth.map((f) => f.offset)).toEqual(knee.map((f) => f.offset));
+      expect(new Set(cloth.map((f) => f.transform)).size).toBeGreaterThan(2);
+      expect(frames.has(thigh)).toBe(true);
+    }
+    expect(frames.has(root.querySelector(".cape-back")!)).toBe(true);
+    expect(frames.has(root.querySelector(".coat-tail")!)).toBe(true);
+    stop!();
+    expect(cancel).toHaveBeenCalledTimes(frames.size);
+    frames.clear();
+    document.documentElement.dataset.motion = "reduced";
+    strike();
+    expect(frames.size).toBe(0);
+  });
 
   test("rival portraits and arena models follow equipped slots even for mixed sets", () => {
     const game = WorldGame.create("Duel", "Knight", 93201);

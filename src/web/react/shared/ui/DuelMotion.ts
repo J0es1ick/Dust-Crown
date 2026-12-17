@@ -49,6 +49,19 @@ export function playExchange(
       angles.map(([t, a]) => [t, `rotate(${a}deg)`]),
       origin,
     );
+  const bendKnee = (leg: "lead" | "rear", angles: [number, number][]) => {
+    const prefix = "." + leg + "-leg ";
+    rotate(attacker, prefix + ".shin", "23px 51px", angles);
+    move(
+      attacker,
+      prefix + ".coat-hem",
+      angles.map(([t, angle]) => [
+        t,
+        `rotate(${angle * 0.72}deg) scaleY(${1 - Math.abs(angle) * 0.003})`,
+      ]),
+      "22px 51px",
+    );
+  };
   const reach = (
     side: Side,
     arm: "lead" | "rear",
@@ -74,8 +87,24 @@ export function playExchange(
       poses.map(([t, , , c]) => [t, c]),
     );
   };
-  const lean = (side: Side, poses: [number, number][]) =>
+  const lean = (side: Side, poses: [number, number][]) => {
     rotate(side, ".fighter-frame", "32px 57px", poses);
+    for (const [layer, amount, pivot] of [
+      [".cape-back", 1.15, "32px 21px"],
+      [".coat-tail", 0.64, "32px 38px"],
+      [".tabard", 0.9, "32px 39px"],
+    ] as const) {
+      move(
+        side,
+        layer,
+        poses.map(([t, angle]) => [
+          t,
+          `skewX(${angle * amount}deg) scaleY(${1 - Math.abs(angle) * 0.006})`,
+        ]),
+        pivot,
+      );
+    }
+  };
   const travel = (fraction: number) => `translateX(${fraction * 100}%)`;
   const ranged = id === "Archer" || id === "Wizard" || id === "Gunsmith";
   const bash =
@@ -136,7 +165,7 @@ export function playExchange(
       [0.82, 23],
       [1, 5],
     ]);
-    rotate(attacker, ".lead-leg .shin", "23px 51px", [
+    bendKnee("lead", [
       [0, 0],
       [0.14, -50],
       [0.23, 1],
@@ -156,7 +185,7 @@ export function playExchange(
       [0.88, 27],
       [1, 4],
     ]);
-    rotate(attacker, ".rear-leg .shin", "23px 51px", [
+    bendKnee("rear", [
       [0, 0],
       [0.18, 7],
       [0.27, 45],
