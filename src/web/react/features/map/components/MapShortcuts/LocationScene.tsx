@@ -56,8 +56,9 @@ export function LocationScene({
   );
   const banner = localBanner(game.save, place);
   const faction = factionById(banner);
+  const groupSize = place === "forge" || place === "legacy" ? 1 : 3;
   const offset = start >= visitors.length ? 0 : start;
-  const visible = visitors.slice(offset, offset + 3);
+  const visible = visitors.slice(offset, offset + groupSize);
   const focus = visible.find((f) => f.id === selected);
   const hero = game.save.hero;
   const equipped = focus ? equipmentIndex(focus).equipped : [];
@@ -89,24 +90,26 @@ export function LocationScene({
                 : "Пока здесь только вы"}
             </span>
           )}
-          {visitors.length > 3 && (
+          {visitors.length > groupSize && (
             <div className="location-pages">
               <button
                 type="button"
                 aria-label="Предыдущие бойцы"
                 disabled={!offset}
-                onClick={() => setStart(offset - 3)}
+                onClick={() => setStart(offset - groupSize)}
               >
                 ‹
               </button>
               <small>
-                {offset + 1}–{offset + visible.length}
+                {groupSize === 1
+                  ? `${offset + 1}/${visitors.length}`
+                  : `${offset + 1}–${offset + visible.length}`}
               </small>
               <button
                 type="button"
                 aria-label="Следующие бойцы"
-                disabled={offset + 3 >= visitors.length}
-                onClick={() => setStart(offset + 3)}
+                disabled={offset + groupSize >= visitors.length}
+                onClick={() => setStart(offset + groupSize)}
               >
                 ›
               </button>

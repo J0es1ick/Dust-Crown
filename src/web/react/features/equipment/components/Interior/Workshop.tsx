@@ -186,37 +186,41 @@ const Backdrop = memo(function Backdrop({
   return (
     <>
       <Interior variant={place} />
-      <div className="back-stall" aria-hidden="true">
-        <svg
-          viewBox="0 0 144 66"
-          preserveAspectRatio="none"
-          shapeRendering="crispEdges"
-        >
-          <path fill="#29192a" d="M0 0h144v66H0z" />
-          {[0, 1, 2].map((r) => (
-            <g key={r} transform={"translate(0 " + r * 21 + ")"}>
-              <path fill="#583731" d="M4 3h136v16H4z" />
-              {Array.from({ length: 16 }, (_, i) => (
-                <g
-                  key={i}
-                  transform={"translate(" + (5 + i * 8.5) + " " + (i % 3) + ")"}
-                >
-                  <path
-                    fill={
-                      ["#9f5639", "#637177", "#915042", "#6d615b", "#44635d"][
-                        (r + i) % 5
-                      ]
+      {place === "shop" && (
+        <div className="back-stall" aria-hidden="true">
+          <svg
+            viewBox="0 0 144 66"
+            preserveAspectRatio="none"
+            shapeRendering="crispEdges"
+          >
+            <path fill="#29192a" d="M0 0h144v66H0z" />
+            {[0, 1, 2].map((r) => (
+              <g key={r} transform={"translate(0 " + r * 21 + ")"}>
+                <path fill="#583731" d="M4 3h136v16H4z" />
+                {Array.from({ length: 16 }, (_, i) => (
+                  <g
+                    key={i}
+                    transform={
+                      "translate(" + (5 + i * 8.5) + " " + (i % 3) + ")"
                     }
-                    d="M1 6h2V3h3v3h1v12H1z"
-                  />
-                  <path fill="#d0a866" d="M2 9h5v2H2zm0 6h5v1H2z" />
-                </g>
-              ))}
-              <path fill="#aa683f" d="M0 18h144v3H0z" />
-            </g>
-          ))}
-        </svg>
-      </div>
+                  >
+                    <path
+                      fill={
+                        ["#9f5639", "#637177", "#915042", "#6d615b", "#44635d"][
+                          (r + i) % 5
+                        ]
+                      }
+                      d="M1 6h2V3h3v3h1v12H1z"
+                    />
+                    <path fill="#d0a866" d="M2 9h5v2H2zm0 6h5v1H2z" />
+                  </g>
+                ))}
+                <path fill="#aa683f" d="M0 18h144v3H0z" />
+              </g>
+            ))}
+          </svg>
+        </div>
+      )}
       <svg
         className="station-art"
         viewBox="0 0 150 84"

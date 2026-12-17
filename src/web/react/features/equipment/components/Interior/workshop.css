@@ -5,19 +5,41 @@
   background: #291c29;
 }
 .campaign-layout #main-content .equipment-page .played-scene .place-stage {
-  height: clamp(240px, 34dvh, 380px);
+  --room-height: clamp(240px, 34dvh, 380px);
+  height: var(--room-height);
 }
 .campaign-layout #main-content .equipment-page .played-scene .place-company {
-  left: 49%;
-  bottom: 4%;
+  --figure-size: min(42cqw, var(--room-height) * 0.97);
+  left: 54%;
+  right: 2%;
+  bottom: 2%;
   gap: 0;
   justify-content: center;
 }
-#main-content .played-scene .place-company .place-visitor {
+@media (min-width: 760px) {
+  .campaign-layout
+    #main-content
+    .equipment-page
+    .played-scene:not([data-room="shop"])
+    .place-stage {
+    height: calc(var(--room-height) + 32px);
+  }
+}
+#main-content
+  .equipment-page
+  .played-scene
+  .place-company:has(.place-visitor + .place-visitor) {
+  left: 38%;
+  right: 0;
+}
+#main-content .equipment-page .played-scene .place-company .place-visitor {
+  width: min(100%, var(--figure-size));
   min-width: 0;
 }
-.equipment-page .played-scene .place-visitor {
-  width: min(13cqw, 56cqh);
+#main-content .equipment-page .played-scene .place-visitor .place-sprite {
+  width: var(--figure-size);
+  justify-self: center;
+  max-width: none;
 }
 .equipment-page .played-scene .station-art {
   position: absolute;
@@ -38,23 +60,8 @@
   width: 100%;
   display: block;
 }
-.played-scene:not([data-room="shop"]) .back-stall {
-  display: none;
-}
 #page-shop .played-scene .location-bar {
   justify-content: flex-start;
-}
-.campaign-layout #main-content #page-shop .played-scene .place-company {
-  left: 54%;
-  right: 2%;
-  bottom: 2%;
-}
-.campaign-layout
-  #main-content
-  #page-shop
-  .played-scene
-  .place-visitor.place-me {
-  width: min(42cqw, 97cqh);
 }
 #page-shop .played-scene .station-art {
   height: 68%;
@@ -586,7 +593,7 @@
     grid-template-columns: 1fr;
   }
   .campaign-layout #main-content .equipment-page .played-scene .place-stage {
-    height: 230px;
+    --room-height: 230px;
   }
   .equipment-page .played-scene .station-art {
     height: 74%;
@@ -594,38 +601,30 @@
 }
 @media (max-width: 759px) {
   .campaign-layout #main-content .equipment-page .played-scene .place-stage {
-    height: clamp(240px, 72vw, 325px);
+    --room-height: clamp(195px, 57vw, 260px);
   }
   .campaign-layout #main-content .equipment-page .played-scene .place-company {
-    left: 0;
-    bottom: 2%;
+    --figure-size: min(46cqw, 87cqh);
+    left: 55%;
+    right: 0;
+    bottom: 4%;
   }
   .equipment-page .played-scene .station-art {
-    height: 58%;
-    width: 80%;
-    bottom: 22%;
-    left: 8%;
+    height: 65%;
+    width: 59%;
+    bottom: 12%;
+    left: 0;
   }
-  .campaign-layout #main-content #page-shop .played-scene .place-stage {
-    height: clamp(195px, 57vw, 260px);
+  .equipment-page
+    .played-scene:has(.place-visitor + .place-visitor)
+    .station-art {
+    width: 47%;
   }
   #page-shop .played-scene .station-art {
     left: 1%;
     width: 58%;
     height: 65%;
     bottom: 19%;
-  }
-  .campaign-layout #main-content #page-shop .played-scene .place-company {
-    left: 55%;
-    right: 0;
-    bottom: 4%;
-  }
-  .campaign-layout
-    #main-content
-    #page-shop
-    .played-scene
-    .place-visitor.place-me {
-    width: min(46cqw, 87cqh);
   }
   #page-shop .played-scene .back-stall {
     inset: 26% 47% 27% 7%;
@@ -635,9 +634,6 @@
     left: 81%;
     height: 26%;
     width: 12%;
-  }
-  #main-content .equipment-page .played-scene .place-visitor {
-    width: min(23cqw, 31cqh);
   }
   #main-content .equipment-page .played-scene .place-visitor > span {
     padding: 2px;
