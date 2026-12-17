@@ -192,6 +192,19 @@ test("location signs, the trophy cabinet and a restored cave keep the campaign i
     "background-image",
     "none",
   );
+  const hero = page.locator(".place-me .hero-figure");
+  const shopHeight = (await hero.boundingBox())!.height;
+  for (const room of ["forge", "legacy"]) {
+    await page.goto("./#/" + room);
+    await expect(page.locator("#page-" + room)).toBeVisible();
+    const sizes = await page
+      .locator(".place-company .hero-figure")
+      .evaluateAll((figures) =>
+        figures.map((figure) => figure.getBoundingClientRect().height),
+      );
+    expect(sizes.length).toBeGreaterThan(0);
+    for (const height of sizes) expect(height).toBeCloseTo(shopHeight, 0);
+  }
   await page.goto("./#/career");
   await page.locator(".trophies").click();
   await expect(page.locator(".cup-shelf").first()).toContainText("35");
@@ -908,6 +921,15 @@ test("battle preparation, pause and reload preserve the fight until the player c
     battle.locator(".arena-scene .character-illustration"),
   ).toHaveCount(2);
   await expect(battle.locator(".arena-scene .hero-figure")).toHaveCount(2);
+  const world = page.locator(".campaign-layout");
+  await expect(world).toHaveCSS("content-visibility", "hidden");
+  expect(
+    await world.evaluate((layout) =>
+      layout
+        .getAnimations({ subtree: true })
+        .some((a) => a.playState === "running"),
+    ),
+  ).toBe(false);
   await expect(battle.locator(".arena-scene .forearm")).toHaveCount(4);
   await expect(battle.locator(".arena-scene .floating-gear")).toHaveCount(0);
   await expect(
@@ -971,6 +993,10 @@ test("battle preparation, pause and reload preserve the fight until the player c
     .getByRole("button", { name: "Продолжить игру", exact: true })
     .click();
   await expect(battle).toBeHidden();
+  await expect(
+    page.locator("#battle-overlay, .arena-scene .arena-actor"),
+  ).toHaveCount(0);
+  await expect(world).toHaveCSS("content-visibility", "visible");
   const day = page
     .getByText("День мира", { exact: true })
     .locator("..")
@@ -1231,6 +1257,55 @@ for (const theme of ["light", "dark"] as const) {
     expect(errors).toEqual([]);
   });
 }
+
+test("the skill book keeps its frame and scrolls inside the pages", async ({
+  page,
+}) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true);
+  await page.goto("./#/skills");
+  const panel = page.locator("#page-skills");
+  const book = panel.locator(".grimoire");
+  await expect(book).toBeVisible();
+  await panel.evaluate(async (frame) => {
+    await document.fonts.ready;
+    await Promise.all(frame.getAnimations().map((a) => a.finished));
+  });
+  const original = page.viewportSize()!;
+  for (const size of [
+    original,
+    original.width < 500
+      ? { width: 320, height: 568 }
+      : { width: 812, height: 375 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect(panel).toBeInViewport({ ratio: 1 });
+    const bounds = await panel.boundingBox();
+    const cover = await book.boundingBox();
+    const tabs = panel.locator(".book-switch button");
+    if (await tabs.last().isVisible()) await tabs.last().click();
+    await expect(book.locator(".skill-node").first()).toBeInViewport();
+    await book.locator(".bookmarks button").last().click();
+    await expect(book.locator("#equipment-skill-book")).toBeVisible();
+    await book.locator(".bookmarks button").first().click();
+    await book.locator(".equipment-pagination button").last().click();
+    await expect(book.locator(".skill-node").first()).toBeInViewport();
+    await book.locator(".equipment-pagination button").first().click();
+    if (await tabs.first().isVisible()) await tabs.first().click();
+    await panel.locator(".skill-tactics").evaluate((leaf) => {
+      leaf.scrollTop = leaf.scrollHeight;
+    });
+    expect(await panel.boundingBox()).toEqual(bounds);
+    expect(await book.boundingBox()).toEqual(cover);
+    expect(
+      await page.evaluate(() => [
+        scrollY,
+        document.querySelector("#main-content")!.scrollTop,
+      ]),
+    ).toEqual([0, 0]);
+    await panel.locator(".window-close").click({ trial: true });
+  }
+});
 
 test("places open from the map, appearance persists across visits", async ({
   page,
