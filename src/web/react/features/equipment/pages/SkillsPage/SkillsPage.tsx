@@ -1,5 +1,5 @@
 import "./book.css";
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   MAX_ACTIVE_SKILLS,
   unlockedSkills,
@@ -94,6 +94,7 @@ function SkillCard({
 
 export function SkillsPage() {
   const { game, revision, act } = useGame();
+  const [leaf, setLeaf] = useState<"tactics" | "skills">("tactics");
   const { hero, equipped } = useEquipment();
   const [classPage, setClassPage] = useEquipmentSessionState(
     game,
@@ -176,6 +177,11 @@ export function SkillsPage() {
   const classShown = pageSlice(relevant, classPage, 4);
   const gearShown = pageSlice(equipmentSkills, gearPage, 4);
   const gear = chapter === "gear";
+  const folio = useRef<HTMLElement>(null);
+  const pageKey = chapter + (gear ? gearPage : classPage);
+  useLayoutEffect(() => {
+    if (folio.current) folio.current.scrollTop = 0;
+  }, [pageKey]);
   return (
     <section className="page active equipment-page" id="page-skills">
       <PageHeading eyebrow="ТАКТИКА И ПРИЁМЫ" title="Книга навыков">
@@ -183,18 +189,30 @@ export function SkillsPage() {
           Выберите до четырёх активных приёмов или доверьте сборку герою.
           Реликтовые навыки доступны с подходящей экипировкой.
         </p>
-        <button
-          className="plain-button page-jump"
-          type="button"
-          onClick={() =>
-            document.getElementById("book-index")?.scrollIntoView()
-          }
-        >
-          К приёмам ↓
-        </button>
       </PageHeading>
-      <div className="grimoire">
-        <section className="skill-tactics" id="skill-tactics">
+      <div className="book-switch" role="group" aria-label="Страницы книги">
+        <button
+          type="button"
+          aria-pressed={leaf === "tactics"}
+          onClick={() => setLeaf("tactics")}
+        >
+          Тактика
+        </button>
+        <button
+          type="button"
+          aria-pressed={leaf === "skills"}
+          onClick={() => setLeaf("skills")}
+        >
+          Приёмы
+        </button>
+      </div>
+      <div className="grimoire" data-leaf={leaf}>
+        <section
+          className="skill-tactics"
+          id="skill-tactics"
+          aria-label="Тактика и сборка"
+          tabIndex={0}
+        >
           <header className="skill-build-overview">
             <p className="eyebrow">АКТИВНАЯ СБОРКА</p>
             <h2>
@@ -319,7 +337,7 @@ export function SkillsPage() {
             </div>
           </div>
         </section>
-        <section className="folio">
+        <section className="folio" ref={folio}>
           <div className="bookmarks" id="book-index">
             <button
               type="button"
@@ -336,7 +354,15 @@ export function SkillsPage() {
               Реликтовые
             </button>
           </div>
-          <div className="leaf" key={chapter + (gear ? gearPage : classPage)}>
+          <div
+            className="leaf"
+            key={pageKey}
+            role="region"
+            aria-label={
+              gear ? "Список реликтовых приёмов" : "Список приёмов класса"
+            }
+            tabIndex={0}
+          >
             {!gear ? (
               <div className="skill-road" id="skill-road">
                 {classShown.items.map((skill) => (

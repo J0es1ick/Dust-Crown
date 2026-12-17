@@ -96,7 +96,8 @@ function NavigationScroll({ page }: { page: WorldPageId }) {
         window.scrollTo({ top: 0, behavior: "instant" });
         const panel = document.getElementById("main-content");
         if (panel) {
-          panel.scrollTop = 0;
+          const viewport = panel.querySelector(".page.active") ?? panel;
+          viewport.scrollTop = 0;
           panel.focus({ preventScroll: true });
         }
       }

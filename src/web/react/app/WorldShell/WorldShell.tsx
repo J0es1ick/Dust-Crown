@@ -65,7 +65,7 @@ export function WorldShell() {
         pageFromHash(location.hash, WORLD_PAGE_IDS, "map"),
         mapPlaceFromHash(location.hash),
       );
-      const panel = document.getElementById("main-content");
+      const panel = document.querySelector("#main-content > .page.active");
       if (panel) panel.scrollTop = 0;
     };
     window.addEventListener("hashchange", fromLocation);

@@ -599,25 +599,57 @@ body :is(.react-modal-paper, .dialog-paper) {
     padding: 11px;
   }
 }
+.campaign-layout[data-window] .game-shell {
+  position: absolute;
+  inset: var(--content-offset) 0
+    calc(var(--tools-height) + var(--hud-floor) + 10px);
+  overflow: clip;
+  max-height: none;
+  min-height: 0;
+  padding-block: 10px 15px;
+}
+.campaign-layout[data-window] #main-content > .page.active {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: #f0bb70 #192438;
+  scrollbar-width: thin;
+}
+.campaign-layout[data-window] #main-content > .page.active:has(.location-scene) {
+  background: var(--grain), var(--paper);
+  border: 2px solid var(--wood);
+  border-image: var(--binding);
+  box-shadow: var(--page-edge), 0 8px 0 3px #160f1b66;
+}
+.campaign-layout[data-window] #main-content .page.active .location-scene {
+  border: 0;
+  box-shadow: none;
+  margin-bottom: 0;
+}
+.campaign-layout[data-window] #main-content .page.active #map-activity-panel {
+  margin: 0;
+  border: 0;
+  border-top: 2px solid var(--wood);
+  box-shadow: none;
+}
 @media (max-height: 500px) {
-  .campaign-layout .game-shell {
-    padding-top: var(--map-top);
+  .campaign-layout[data-window] .game-shell {
+    top: var(--map-top);
+    padding-block: 7px 12px;
+  }
+  .campaign-layout[data-window]:has(.nav-secondary:not([hidden])) .game-shell {
+    top: 57px;
   }
 }
-
-@media (min-height: 501px) {
-  .campaign-layout:not(:has(.realm-map)) .game-shell {
-    position: absolute;
-    inset: var(--content-offset) 0
-      calc(var(--tools-height) + var(--hud-floor) + 10px);
-    overflow: auto;
-    overscroll-behavior: contain;
-    max-height: none;
-    min-height: 0;
-    padding-block: 12px 23px;
-    scrollbar-color: #f0bb70 #192438;
-    scrollbar-width: thin;
+@media (max-height: 500px) and (max-width: 800px) {
+  .campaign-layout[data-window]:has(.nav-secondary:not([hidden]) button:nth-child(4)) .game-shell {
+    top: 84px;
   }
+}
+@media (min-height: 501px) {
   .campaign-layout
     .game-shell
     :is(.visual-stats, .inventory-filters, .shop-filters) {

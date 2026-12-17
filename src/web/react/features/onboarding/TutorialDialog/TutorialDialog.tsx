@@ -34,7 +34,7 @@ export function TutorialDialog({
     page: app.page,
     mapPlace: app.mapPlace,
     scroll: window.scrollY,
-    panelScroll: document.getElementById("main-content")?.scrollTop ?? 0,
+    panelScroll: document.querySelector("#main-content > .page.active")?.scrollTop ?? 0,
     url: window.location.href,
     focus: document.activeElement as HTMLElement | null,
   }));
@@ -122,7 +122,7 @@ export function TutorialDialog({
     });
     window.history.replaceState(null, "", origin.url);
     window.scrollTo({ top: origin.scroll, behavior: "auto" });
-    const content = document.getElementById("main-content");
+    const content = document.querySelector("#main-content > .page.active");
     if (content) content.scrollTop = origin.panelScroll;
     if (origin.focus?.isConnected) origin.focus.focus({ preventScroll: true });
   }, [act, closeDialog, game, id, origin, store]);

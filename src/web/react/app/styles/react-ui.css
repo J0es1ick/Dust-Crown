@@ -94,6 +94,29 @@
   overscroll-behavior: contain;
   padding: 24px 26px;
 }
+.react-modal-layer:is(
+  #equipment-picker, #equipment-comparison, #class-change-layer,
+  #new-chronicle-layer, #settings-dialog, #basic-settings,
+  #fighter-dossier-dialog, #banner-contest
+) > .react-modal-paper {
+  height: min(840px, 100dvh - 32px);
+  --body-flex: 1 1 auto;
+  --body-gutter: stable;
+}
+.react-modal-paper > .react-modal-body {
+  flex: var(--body-flex, 0 1 auto);
+  scrollbar-gutter: var(--body-gutter, auto);
+}
+@media (max-height: 500px) {
+  .react-modal-layer:not(#battle-overlay, #dungeon-layer) .react-modal-paper {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .react-modal-layer:not(#battle-overlay, #dungeon-layer) .react-modal-body {
+    flex: none;
+    overflow: visible;
+  }
+}
 .react-modal-paper :is(.button, .plain-button, select, input, textarea) {
   font-family: var(--ui-font), sans-serif;
   font-size: 14px;
