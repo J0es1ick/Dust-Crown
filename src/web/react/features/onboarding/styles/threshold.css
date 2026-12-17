@@ -1,0 +1,303 @@
+:root body #creation-screen .creation-paper.guild-register,
+:root body #new-chronicle-layer .react-modal-paper {
+  --ink: #ffefcd;
+  --muted: #e4cca9;
+  --text-soft: #eadabb;
+  --paper-light: #302331;
+  --paper: #2b1f2c;
+  --wood: #c58a51;
+  --text-warm: #ffcd80;
+  --text-positive: #9fe2c0;
+  --text-danger: #ffb095;
+  --text-info: #b9e3ff;
+  --text-strong: #fff1d2;
+  --line: #996446;
+  --tab: #582f2c;
+  color: #f9e3be;
+  background:
+    var(--grain),
+    repeating-linear-gradient(
+      #452c2e 0 32px,
+      #331e28 32px 35px,
+      #553331 35px 37px
+    );
+  border: 4px solid #38202a;
+  border-radius: 0;
+  box-shadow:
+    0 0 0 3px #bf864b,
+    0 6px #211722,
+    inset 0 0 0 3px #9f613d;
+}
+body #creation-screen .creation-paper.guild-register {
+  column-gap: 3%;
+  row-gap: 14px;
+  padding: clamp(16px, 2.4vw, 36px);
+}
+body
+  #creation-screen
+  .creation-paper.guild-register
+  :is(h1, h2, .name-field, button) {
+  font-family: var(--pixel);
+  font-weight: 400;
+  letter-spacing: normal;
+  color: var(--ink);
+}
+body #creation-screen .creation-paper.guild-register h1 {
+  font-size: clamp(25px, 3vw, 40px);
+  margin: 0;
+}
+body #creation-screen .guild-register .name-field {
+  font-size: 18px;
+}
+body #creation-screen .creation-paper.guild-register .class-option,
+#new-chronicle-layer .new-chronicle-class {
+  border: 2px solid #ac7048;
+  box-shadow:
+    inset 0 0 0 2px #191824,
+    0 3px #231729;
+  background:
+    radial-gradient(ellipse at 50% 30%, #715662, transparent 58%),
+    linear-gradient(#2c2332 64%, #583733 64% 67%, #9a6549 67% 71%, #291d29 71%);
+  border-radius: 0;
+  color: #ffefcc;
+}
+body #creation-screen .creation-paper.guild-register .class-option.selected,
+#new-chronicle-layer .new-chronicle-class.selected {
+  border-color: #ffd56e;
+  background: radial-gradient(ellipse at 50% 38%, #497564, #1d343c 68%);
+  box-shadow:
+    inset 0 0 0 2px #a6723f,
+    0 3px #241722;
+}
+body #creation-screen .guild-register .class-dossier {
+  background: #211c2c;
+  border: 3px solid #aa7246;
+  box-shadow: 0 0 0 3px #251726;
+  padding: 12px;
+}
+body #creation-screen .guild-register .dossier-picture {
+  border-radius: 0;
+}
+body #creation-screen .guild-register .class-dossier :is(dt, dd) {
+  color: #ffe1a4;
+}
+body
+  #creation-screen
+  .creation-paper.guild-register
+  .creation-footer
+  .plain-button {
+  color: #fff3d3;
+  background: #49252a;
+}
+body #creation-screen .creation-paper.guild-register .creation-footer .primary {
+  color: #301e25;
+  background: #f1c072;
+}
+body
+  #creation-screen
+  .guild-register
+  .identity-fields
+  :is(input, select, button) {
+  border-radius: 0;
+  color: #fff4d6;
+  background: #302331;
+}
+body #creation-screen .guild-register .identity-fields .look-editor {
+  background: #211c2c;
+  padding: 8px;
+  color: #ffe4b3;
+}
+#new-chronicle-layer .react-modal-body {
+  --text-positive: #99e3c0;
+  --text-danger: #ffb095;
+  --text-warm: #ffcd80;
+  background: #211b2c;
+  color: #ffebc5;
+  --ink: #ffedc9;
+  --muted: #e0d1bf;
+  --paper-light: #33273a;
+  --surface-base: #302638;
+  --border-muted: #805636;
+  --text-strong: #fff1d7;
+  --text-soft: #e9d8bd;
+  --surface-raised: #423448;
+}
+#new-chronicle-layer
+  .react-modal-paper
+  :is(h2, h3, .eyebrow, .new-chronicle-steps li b) {
+  font-family: var(--pixel);
+  font-weight: 400;
+  color: #ffe1a0;
+}
+#new-chronicle-layer .new-chronicle-class .class-art {
+  width: 100%;
+  height: 84px;
+  display: block;
+}
+#new-chronicle-layer .new-chronicle-class {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 3px;
+  font: 400 17px/1.1 var(--pixel);
+  padding: 6px;
+  min-width: 0;
+}
+#new-chronicle-layer .new-chronicle-class-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#new-chronicle-layer .new-chronicle-choice {
+  background: #362837;
+  color: #ffedcd;
+  border: 2px solid #825938;
+  box-shadow: inset 0 0 0 3px #261d28;
+  border-radius: 0;
+}
+#new-chronicle-layer .new-chronicle-choice.selected {
+  background: #25433e;
+  border-color: #ffc777;
+}
+#new-chronicle-layer .new-chronicle-choice :is(strong, small, p, span) {
+  color: inherit;
+}
+.threshold.courtyard {
+  display: grid;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  place-items: center;
+  container-type: size;
+  height: 126px;
+  border: 3px solid #b67a46;
+  background: #73989f;
+  margin-bottom: 12px;
+}
+.threshold .scenery {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.threshold .traveller {
+  position: absolute;
+  left: 5%;
+  height: 86%;
+  width: 26%;
+  bottom: 4%;
+}
+.threshold .traveller.heir {
+  left: auto;
+  right: 5%;
+}
+.threshold .traveller :is(.class-art, .place-sprite, .hero-figure) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: none;
+}
+.gate-inscription {
+  text-align: center;
+  background: #201b2df5;
+  color: #ffd392;
+  padding: 8px 14px;
+  max-width: 48%;
+  overflow-wrap: anywhere;
+  box-shadow:
+    0 0 0 2px #dca161,
+    0 0 0 5px #231723;
+  font: 400 16px/1.1 var(--pixel);
+}
+.gate-inscription strong {
+  display: block;
+  color: #ffedc4;
+  font: 400 clamp(18px, 2.6cqw, 26px)/1.1 var(--pixel);
+  margin-top: 5px;
+}
+dialog.first-arrival {
+  margin: 0;
+  padding: 0;
+  border: none;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  background: #171421;
+  z-index: 100;
+  pointer-events: auto;
+  animation: open-gate 2.7s both;
+}
+.first-arrival .threshold {
+  height: 100%;
+  margin: 0;
+  border: 0;
+}
+.first-arrival .threshold .traveller {
+  height: min(53cqh, 65cqw);
+  width: 100%;
+  left: 0;
+  bottom: 6%;
+  animation: arrive 1.15s steps(14) both;
+}
+.first-arrival .gate-inscription {
+  align-self: start;
+  margin-top: 12dvh;
+  max-width: 90%;
+  font-size: clamp(18px, 2vw, 28px);
+  padding: 14px 22px;
+}
+.first-arrival .gate-inscription strong {
+  font-size: clamp(26px, 4vw, 56px);
+}
+.first-arrival button {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  border: 2px solid #dcac62;
+  background: #221c2d;
+  color: #ffe6ac;
+  font: 400 19px var(--pixel);
+  padding: 12px;
+}
+@keyframes open-gate {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    transform: translateY(4%) scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (max-width: 740px) {
+  #new-chronicle-layer .new-chronicle-class-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #new-chronicle-layer .gate-inscription {
+    font-size: 14px;
+    padding: 6px;
+  }
+  #new-chronicle-layer .threshold {
+    height: 102px;
+  }
+  body #creation-screen .creation-paper.guild-register {
+    width: min(510px, calc(100% - 10px));
+    padding: 12px;
+    gap: 10px;
+  }
+  body #creation-screen .guild-register .class-dossier {
+    padding: 9px;
+  }
+}

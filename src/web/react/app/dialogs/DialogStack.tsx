@@ -71,7 +71,7 @@ export function DialogStack() {
             ) : dialog.kind === "new-chronicle" ? (
               <NewChronicleDialog />
             ) : dialog.kind === "tutorial" ? (
-              <TutorialDialog id={dialog.id} firstVisit={dialog.firstVisit} />
+              <TutorialDialog id={dialog.id} firstVisit={dialog.firstVisit} welcome={dialog.welcome} />
             ) : dialog.kind === "season" ? (
               <SeasonDialog notice={dialog.notice} />
             ) : (

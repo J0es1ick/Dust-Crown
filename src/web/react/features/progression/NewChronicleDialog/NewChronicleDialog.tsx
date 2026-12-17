@@ -1,3 +1,4 @@
+import { ArrivalScene } from "../../onboarding/Arrival";
 import {
   useLayoutEffect,
   useMemo,
@@ -364,6 +365,16 @@ export function NewChronicleDialog() {
         </div>
       }
     >
+      <ArrivalScene
+        hero={game.save.hero}
+        heir={status.unlocked && step > 0 ? classId : undefined}
+        title={"Эпоха " + game.save.legacy.cycle + " · " + game.save.hero.name}
+        subtitle={
+          status.unlocked
+            ? "Наследие переходит в эпоху " + status.targetCycle
+            : "Путь к новой эпохе"
+        }
+      />
       {status.unlocked && (
         <>
           <p id="new-chronicle-progress" role="status">
@@ -477,7 +488,7 @@ export function NewChronicleDialog() {
                         style={css({ "--choice-accent": definition.accent })}
                         onClick={() => changeClass(definition.id)}
                       >
-                        <Portrait id={definition.id} /> {definition.name}
+                        <Portrait id={definition.id} full /> {definition.name}
                       </button>
                     ))}
                   </div>

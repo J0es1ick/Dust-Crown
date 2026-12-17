@@ -1,3 +1,4 @@
+import "../styles/threshold.css";
 import { AppearanceEditor } from "../../equipment/components/Artwork/AppearanceEditor";
 import { Scenery, Courtyard } from "../../../shared/ui/Courtyard";
 import { useRef, useState } from "react";
@@ -42,7 +43,7 @@ export function CreationScreen() {
     <main className="creation-screen" id="creation-screen">
       <Courtyard place="academy" />
       <form
-        className="creation-paper"
+        className="creation-paper guild-register"
         onSubmit={(event) => {
           event.preventDefault();
           store.createHero(name, classId, appearance);
@@ -146,7 +147,7 @@ export function CreationScreen() {
           aria-label="Особенности класса"
         >
           <div className="dossier-picture" key={classId}>
-            <Scenery />
+            <Scenery place="academy" />
             <Portrait id={classId} full appearance={appearance} />
           </div>
           <div className="dossier-heading">

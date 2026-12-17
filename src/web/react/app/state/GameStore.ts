@@ -46,6 +46,7 @@ export type GameDialog =
       kind: "tutorial";
       id?: ContextualTutorialId | "base";
       firstVisit?: boolean;
+      welcome?: boolean;
     }
   | { kind: "season"; notice: SeasonNotice }
   | { kind: "narrative" };
@@ -344,7 +345,7 @@ export class GameStore {
       });
       this.rememberMode("world");
       this.persist();
-      this.openDialog({ kind: "tutorial", firstVisit: true });
+      this.openDialog({ kind: "tutorial", firstVisit: true, welcome: true });
     } catch (error) {
       this.fail(error);
     }
