@@ -1,3 +1,4 @@
+import "./pack.css";
 import { useMemo } from "react";
 import { describeSetProgress } from "../../../../../../gameplay/combat/AdvancedBattle";
 import {
@@ -33,6 +34,63 @@ const initialFilters: InventoryFilters = {
   order: "newest",
 };
 
+function SatchelFlap() {
+  return (
+    <div className="satchel-flap" aria-hidden="true">
+      <svg
+        viewBox="0 0 180 43"
+        shapeRendering="crispEdges"
+        preserveAspectRatio="none"
+      >
+        <path
+          fill="#281923"
+          d="M66 18V7h4V3h5V1h30v2h5v4h4v11h-7V9h-5V7H78v2h-5v9Z"
+        />
+        <path
+          fill="#a56439"
+          d="M68 16V8h4V4h4V3h28v1h4v4h4v8h-3V8h-5V5H76v3h-5v8Z"
+        />
+        <path fill="#2c1923" d="M0 39V20h4v-5h7v-4h158v4h7v5h4v19z" />
+        <path fill="#734132" d="M2 42V21h4v-4h6v-4h156v4h6v4h4v21z" />
+        <path
+          fill="#40242a"
+          d="M4 23h172v6h-6v5h-22v3h-32v3H64v-3H32v-3H10v-5H4z"
+        />
+        <path
+          fill="#9d5632"
+          d="M5 22h3v-4h5v-4h154v4h5v4h3v5h-7v4h-22v3h-31v3H65v-3H34v-3H12v-4H5z"
+        />
+        <path fill="#d58c49" d="M8 21h5v-4h154v4H13v3H8z" />
+        <path
+          stroke="#f2bc6c"
+          strokeDasharray="2 2"
+          fill="none"
+          d="M9 25h6v4h22v3h30v3h46v-3h30v-3h22v-4h6"
+        />
+        {[28, 140].map((x) => (
+          <g key={x} transform={"translate(" + x + " 11)"}>
+            <path fill="#301b21" d="M0 0h12v28H9v3H3v-3H0z" />
+            <path fill="#673225" d="M2 1h8v26H8v2H4v-2H2z" />
+            <path
+              fill="#eab451"
+              fillRule="evenodd"
+              d="M-1 9h14v11H-1zM1 11v7h10v-7zM5 14h2v4H5zM5 23h2v2H5z"
+            />
+            <path fill="#ffdc8a" d="M-1 9h14v2H-1z" />
+          </g>
+        ))}
+        <path
+          fill="#4a2824"
+          d="M80 24h6v-3h8v3h6v7h-4v3h-3v2h-6v-2h-3v-3h-4z"
+        />
+        <path
+          fill="#f3bd61"
+          d="M82 25h4v2h2v-4h4v4h2v-2h4v4h-2v2H84v-2h-2zm5 7h6v2h-6z"
+        />
+      </svg>
+    </div>
+  );
+}
 export function InventoryPage() {
   const { game, revision, act, openDialog, navigate } = useGame();
   const { hero, byId, equipped } = useEquipment();
@@ -131,10 +189,11 @@ export function InventoryPage() {
             )}
           </div>
         </section>
-        <section className="paper-panel inventory-panel" id="inventory-items">
+        <section className="inventory-panel satchel" id="inventory-items">
+          <SatchelFlap />
           <header className="inventory-heading">
             <div className="inventory-title">
-              <p className="eyebrow">СОДЕРЖИМОЕ РЮКЗАКА</p>
+              <p className="eyebrow">ПОХОДНЫЙ РЮКЗАК</p>
               <h2>Предметы</h2>
               <small id="inventory-result-count" aria-live="polite">
                 {shown.total
@@ -254,7 +313,7 @@ export function InventoryPage() {
           <Pagination {...shown} onChange={setPage} />
           <div className="item-grid" id="inventory-grid">
             {shown.items.map((item) => (
-              <ItemCard key={item.id} item={item} />
+              <ItemCard key={item.id} item={item} pocket />
             ))}
             {!items.length && (
               <p className="empty-copy">По выбранным фильтрам предметов нет.</p>

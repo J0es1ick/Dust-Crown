@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { EquipmentItem } from "../../../../../../gameplay/core/WorldTypes";
 import {
   RARITY_LABELS,
@@ -19,13 +20,16 @@ export function ItemCard({
   shopIndex,
   sold = false,
   picker = false,
+  pocket = false,
 }: {
   item: EquipmentItem;
   shopIndex?: number;
   sold?: boolean;
   picker?: boolean;
+  pocket?: boolean;
 }) {
   const { game, act, openDialog, notify } = useGame();
+  const [expanded, expand] = useState(false);
   const hero = game.save.hero;
   const equipped = hero.equipped[item.slot] === item.id;
   const compatible = isCompatible(item, hero.classId);
@@ -52,51 +56,82 @@ export function ItemCard({
       className={`item-card ${item.rarity}${sold ? " sold" : ""}${equipped ? " equipped" : ""}`}
       data-item-id={item.id}
     >
-      <div className="item-head">
-        <span className="item-slot">
-          {SLOT_LABELS[item.slot]}
-          {equipped ? " · НАДЕТО" : ""}
-        </span>
-        <span className="rarity-label" data-term="rarity">
-          {RARITY_LABELS[item.rarity]}
-        </span>
-      </div>
-      <EquipmentArt item={item} slot={item.slot} classId={hero.classId} />
-      <h3>{itemName(item)}</h3>
-      <small
-        data-term={
-          legacy ? "relic" : item.enhancement ? "enhancement" : "level"
-        }
-      >
-        Предмет {item.level} уровня
-        {item.enhancement ? ` · закалка +${item.enhancement}` : ""}
-        {legacy ? ` · наследие ${item.relicTier ?? 0}/3` : ""}
-      </small>
-      <p className="item-stats">{statsText(item.stats)}</p>
-      {item.worldRelicId && (
-        <p className="world-relic-mark">
-          Высшая редкость · история, имя и сила сохраняются при смене владельца
-        </p>
-      )}
-      {item.affix && (
-        <p className="item-affix">
-          {item.affix.name}: +{item.affix.value} · {item.affix.description}
-        </p>
-      )}
-      {item.grantedSkillId && (
-        <p className="item-skill">
-          Навык: {skillById(item.grantedSkillId)?.name ?? "Неизвестный навык"}
-        </p>
-      )}
-      {item.relicProperties?.map((property) => (
-        <p
-          className="item-relic-property"
-          key={`${property.name}-${property.stat}`}
+      {pocket && (
+        <button
+          className="open-pocket"
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => expand(!expanded)}
+          aria-label={"Свойства: " + itemName(item)}
         >
-          {property.name}: +{property.value} {statShortLabels[property.stat]} ·{" "}
-          {property.description}
-        </p>
-      ))}
+          <EquipmentArt item={item} slot={item.slot} classId={hero.classId} />
+          <span>{itemName(item)}</span>
+          <small>
+            {RARITY_LABELS[item.rarity]} · {equipped ? "Надето · " : ""}
+            {item.level} ур. {item.enhancement ? "+" + item.enhancement : ""}{" "}
+            {expanded ? "▴" : "▾"}
+          </small>
+        </button>
+      )}
+      {(!pocket || expanded) && (
+        <>
+          <div className="item-head">
+            <span className="item-slot">
+              {SLOT_LABELS[item.slot]}
+              {equipped ? " · НАДЕТО" : ""}
+            </span>
+            <span className="rarity-label" data-term="rarity">
+              {RARITY_LABELS[item.rarity]}
+            </span>
+          </div>
+          {!pocket && (
+            <>
+              <EquipmentArt
+                item={item}
+                slot={item.slot}
+                classId={hero.classId}
+              />
+              <h3>{itemName(item)}</h3>
+            </>
+          )}
+          <small
+            data-term={
+              legacy ? "relic" : item.enhancement ? "enhancement" : "level"
+            }
+          >
+            Предмет {item.level} уровня
+            {item.enhancement ? ` · закалка +${item.enhancement}` : ""}
+            {legacy ? ` · наследие ${item.relicTier ?? 0}/3` : ""}
+          </small>
+          <p className="item-stats">{statsText(item.stats)}</p>
+          {item.worldRelicId && (
+            <p className="world-relic-mark">
+              Высшая редкость · история, имя и сила сохраняются при смене
+              владельца
+            </p>
+          )}
+          {item.affix && (
+            <p className="item-affix">
+              {item.affix.name}: +{item.affix.value} · {item.affix.description}
+            </p>
+          )}
+          {item.grantedSkillId && (
+            <p className="item-skill">
+              Навык:{" "}
+              {skillById(item.grantedSkillId)?.name ?? "Неизвестный навык"}
+            </p>
+          )}
+          {item.relicProperties?.map((property) => (
+            <p
+              className="item-relic-property"
+              key={`${property.name}-${property.stat}`}
+            >
+              {property.name}: +{property.value}{" "}
+              {statShortLabels[property.stat]} · {property.description}
+            </p>
+          ))}
+        </>
+      )}
       <div className="item-controls">
         <button
           className="small-button muted"
