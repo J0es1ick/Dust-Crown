@@ -1,0 +1,202 @@
+#collection-overview {
+  display: grid;
+  gap: 6px;
+  max-width: 100%;
+  font: 400 18px var(--pixel);
+}
+#collection-overview progress {
+  accent-color: #b88843;
+  max-width: 100%;
+  height: 10px;
+}
+#page-collections .collection-filters {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+#page-collections .collection-filters label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#page-collections .collection-filters input {
+  min-width: 0;
+  max-width: 100%;
+}
+#sets-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 8px;
+}
+#page-collections .museum-bay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  border: 3px solid #865537;
+  box-shadow:
+    inset 0 0 0 3px #372332,
+    inset 0 8px #bc844d,
+    0 4px #36202c;
+  background:
+    radial-gradient(ellipse at 50% 30%, #71504785, transparent 58%),
+    repeating-linear-gradient(90deg, #2c2029 0 3px, #3b2932 3px 22px);
+  color: #ffe2ae;
+  padding: 6px 6px 10px;
+  min-width: 0;
+  font: 400 18px/1.1 var(--pixel);
+}
+#page-collections button.museum-bay:hover {
+  border-color: #e4ac5d;
+}
+#page-collections .museum-bay strong {
+  padding: 5px;
+  background: #282030;
+  box-shadow: 0 0 0 2px #aa7348;
+  color: #ffe1a3;
+  font: inherit;
+  width: 94%;
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+#page-collections .museum-bay > span:last-child {
+  color: #ffd7a3;
+  font-size: 16px;
+}
+.armour-stand {
+  display: block;
+  position: relative;
+  width: min(100%, 210px);
+  aspect-ratio: 96/94;
+}
+.armour-stand svg,
+.armour-stand img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  object-fit: contain;
+}
+.armour-stand img[data-slot="head"] {
+  width: 28%;
+  height: 25%;
+  left: 36%;
+  top: 8%;
+  z-index: 2;
+}
+.armour-stand img[data-slot="chest"] {
+  width: 46%;
+  height: 40%;
+  left: 27%;
+  top: 27%;
+}
+.armour-stand img[data-slot="hands"] {
+  width: 38%;
+  height: 18%;
+  left: 31%;
+  top: 49%;
+}
+.armour-stand img[data-slot="feet"] {
+  width: 32%;
+  height: 22%;
+  left: 34%;
+  top: 65%;
+}
+.armour-stand img[data-slot="weapon"] {
+  width: 19%;
+  height: 57%;
+  left: 10%;
+  top: 23%;
+}
+.armour-stand img[data-slot="offhand"] {
+  width: 22%;
+  height: 52%;
+  left: 69%;
+  top: 27%;
+}
+#page-collections img.absent {
+  filter: brightness(0.12) sepia(1);
+  opacity: 0.56;
+}
+#page-collections img.unknown {
+  filter: grayscale(1);
+}
+.museum-detail {
+  display: grid;
+  grid-template-columns: minmax(230px, 2fr) minmax(0, 3fr);
+  gap: 22px;
+}
+#page-collections .museum-detail .museum-bay {
+  margin: 12px auto;
+}
+.museum-detail .armour-stand {
+  width: min(100%, 340px);
+}
+#page-collections .museum-detail :is(p, h2, h3) {
+  margin: 6px 0;
+}
+.museum-part {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line, #806045);
+}
+.museum-part img {
+  width: 100%;
+  height: 78px;
+  background: radial-gradient(ellipse, #604a48, #282333);
+  border: 2px solid #a87c50;
+}
+.gem-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#page-collections .gem-row button {
+  font: 400 16px var(--pixel);
+  background: #262334;
+  color: #fceacc;
+  border: 2px solid #836549;
+  padding: 6px;
+}
+#page-collections .gem-row button[aria-pressed="true"] {
+  background: #553c32;
+  border-color: #ffc674;
+  box-shadow: inset 0 -3px #db995b;
+}
+.gem-row i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  margin-right: 7px;
+  box-shadow: inset 2px 2px #ffffff66;
+}
+@media (max-width: 850px) {
+  #sets-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .museum-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .museum-detail .armour-stand {
+    max-width: 210px;
+  }
+  #page-collections .museum-bay {
+    font-size: 16px;
+  }
+  .museum-part {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+}

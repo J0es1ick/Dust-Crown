@@ -10,6 +10,7 @@ import { ShopPage } from "../src/web/react/features/equipment/pages/ShopPage/Sho
 import { LegacySalvage } from "../src/web/react/features/equipment/components/LegacySalvage/LegacySalvage";
 import { LegacyPage } from "../src/web/react/features/equipment/pages/LegacyPage/LegacyPage";
 import { HeroPage } from "../src/web/react/features/equipment/pages/HeroPage/HeroPage";
+import { CollectionsPage } from "../src/web/react/features/equipment/pages/CollectionsPage/CollectionsPage";
 
 jest.mock(
   "../src/web/react/features/equipment/styles/components.css",
@@ -120,6 +121,27 @@ describe("React equipment updates", () => {
     mockContext.game.save.hero.inventory.push(item);
     return item;
   };
+
+  it("previews only discovered variants on a stand without touching equipment", () => {
+    const { save } = mockContext.game;
+    const template = EQUIPMENT_SETS[0].pieces[0];
+    save.discoveredItems = [template];
+    save.discoveredRarities = { [template]: ["rare", "mythic"] };
+    const before = JSON.stringify(save);
+    render(CollectionsPage);
+    click(container.querySelector(".museum-bay")!);
+    const variants = container.querySelectorAll(".museum-part .gem-row button");
+    expect(variants).toHaveLength(2);
+    expect(variants[1].getAttribute("aria-pressed")).toBe("true");
+    const image = container.querySelector<HTMLImageElement>(".museum-part img")!;
+    const first = image.src;
+    click(variants[0]);
+    expect(variants[0].getAttribute("aria-pressed")).toBe("true");
+    expect(image.src).not.toEqual(first);
+    click(container.querySelector("#gallery-return")!);
+    expect(container.querySelector(".museum-detail")).toBeNull();
+    expect(JSON.stringify(save)).toBe(before);
+  });
 
   it("keeps inventory cards, art and focus mounted when taking equipment off", () => {
     render(InventoryPage);
