@@ -36,7 +36,7 @@ export default defineConfig({
             },
             {
               name: "character-art",
-              test: /[\\/]CharacterIllustration\.ts$/,
+              test: /[\\/]equipment[\\/]artwork[\\/][^\\/]+\.ts$/,
               includeDependenciesRecursively: false,
             },
             {
