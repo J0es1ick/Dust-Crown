@@ -474,48 +474,6 @@
   margin: 0;
   border-left: 6px solid #8a5b93;
 }
-.equipment-page .legacy-tool-panel > :first-child {
-  margin-top: 0;
-}
-.equipment-page .legacy-tool-panel > :last-child {
-  margin-bottom: 0;
-}
-.equipment-page .relic-salvage-heading {
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-.equipment-page .relic-salvage-bulk {
-  min-width: 0;
-  flex-wrap: wrap;
-  margin-left: auto;
-}
-.equipment-page .relic-salvage-title {
-  margin-bottom: 4px;
-}
-.equipment-page .relic-salvage-list {
-  gap: 12px;
-}
-.equipment-page .relic-salvage-card {
-  grid-template-columns: 24px 54px minmax(0, 1fr);
-  gap: 8px 12px;
-  padding: 14px;
-}
-.equipment-page :is(.relic-salvage-selector, .relic-salvage-art) {
-  grid-row: 1 / 3;
-}
-.equipment-page .relic-salvage-state {
-  min-width: 0;
-  grid-column: 3;
-  justify-items: start;
-  text-align: left;
-}
-.equipment-page .relic-salvage-card:hover {
-  transform: none;
-}
-.relic-gift-details .relic-gift-row {
-  margin-top: 12px;
-}
 .relic-history {
   margin-top: 10px;
 }
@@ -760,26 +718,6 @@
   }
   .react-modal-layer.comparison-dialog .comparison-stat-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .equipment-page .relic-salvage-bulk {
-    width: 100%;
-    margin-left: 0;
-  }
-  .equipment-page .relic-salvage-card {
-    grid-template-columns: 24px 44px minmax(0, 1fr);
-    gap: 8px;
-    padding: 12px;
-  }
-  .equipment-page .relic-salvage-art {
-    width: 44px;
-    height: 60px;
-  }
-  .equipment-page :is(.relic-salvage-selector, .relic-salvage-art) {
-    grid-row: auto;
-  }
-  .equipment-page .relic-salvage-state {
-    grid-column: 1 / -1;
-    justify-items: stretch;
   }
   .equipment-page .reforge-control-body {
     grid-template-columns: minmax(0, 1fr);

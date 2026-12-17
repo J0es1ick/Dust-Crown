@@ -266,11 +266,13 @@ export function Rack({
   onSelect,
   shop = false,
   rackRef,
+  mark,
 }: {
   items: EquipmentItem[];
   selected?: string;
   onSelect: (id: string) => void;
   shop?: boolean;
+  mark?: (item: EquipmentItem, choice: ReactNode) => ReactNode;
   rackRef?: React.Ref<HTMLDivElement>;
 }) {
   const { game } = useGame();
@@ -289,7 +291,7 @@ export function Rack({
             ? "Продано"
             : number.format(item.price) + " ¤"
           : (equipped ? "Надето " : "") + "+" + (item.enhancement ?? 0);
-        return (
+        const choice = (
           <button
             type="button"
             key={item.id}
@@ -310,6 +312,7 @@ export function Rack({
             </span>
           </button>
         );
+        return mark ? mark(item, choice) : choice;
       })}
     </div>
   );
@@ -317,10 +320,12 @@ export function Rack({
 
 export function WorkshopShelf({
   station,
+  mark,
   items,
   children,
 }: {
-  station: "forge" | "legacy";
+  station: "forge" | "legacy" | "salvage" | "gifts";
+  mark?: (item: EquipmentItem, choice: ReactNode) => ReactNode;
   items: EquipmentItem[];
   children: (item: EquipmentItem) => ReactNode;
 }) {
@@ -344,7 +349,7 @@ export function WorkshopShelf({
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  const size = columns * 3;
+  const size = columns * (station === "salvage" ? 4 : 3);
   const index = Math.max(
     0,
     items.findIndex((i) => i.id === selected),
@@ -359,6 +364,7 @@ export function WorkshopShelf({
       <div>
         <Rack
           rackRef={rack}
+          mark={mark}
           items={shown.items}
           selected={item.id}
           onSelect={select}

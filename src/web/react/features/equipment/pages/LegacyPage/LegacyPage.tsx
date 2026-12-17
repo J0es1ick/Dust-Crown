@@ -206,16 +206,8 @@ export function LegacyPage() {
               )}
             </>
           )}
-          {section === "salvage" && (
-            <section className="legacy-tool-panel paper-panel">
-              <LegacySalvage />
-            </section>
-          )}
-          {section === "gifts" && (
-            <section className="legacy-tool-panel paper-panel">
-              <RelicGifts />
-            </section>
-          )}
+          {section === "salvage" && <LegacySalvage />}
+          {section === "gifts" && <RelicGifts />}
         </section>
         <LootTarget />
       </Workshop>

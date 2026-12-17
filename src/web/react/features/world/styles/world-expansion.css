@@ -1262,174 +1262,6 @@
   color: var(--text-danger, #77564f);
   background: var(--surface-base, #eee0db);
 }
-.relic-salvage {
-  grid-column: 1 / -1;
-  padding-top: 18px;
-  border-top: 1px solid var(--border-muted, #a99e8b);
-}
-.relic-salvage-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 12px;
-  color: var(--text-strong, #453c31);
-}
-.relic-salvage-heading-copy {
-  display: grid;
-  gap: 3px;
-}
-.relic-salvage-title {
-  font-size: 19px;
-  font-weight: 800;
-}
-.relic-salvage-heading small {
-  color: var(--text-soft, #716858);
-  font:
-    12px/1.4 var(--ui-font),
-    monospace;
-}
-.relic-salvage-bulk {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-}
-.relic-salvage-selection {
-  max-width: 260px;
-  text-align: right;
-}
-.relic-salvage-bulk-button {
-  min-width: 210px;
-  min-height: 44px;
-}
-.relic-salvage-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-}
-.relic-salvage-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: 28px 58px minmax(0, 1fr) auto;
-  min-width: 0;
-  min-height: 108px;
-  align-items: center;
-  gap: 11px;
-  padding: 12px;
-  border: 1px solid var(--border-muted, #a79d8a);
-  border-left: 5px solid var(--rarity-accent, var(--border-muted, #898478));
-  color: var(--text-strong, #332f29);
-  background: var(--surface-raised, #eee8dc);
-  content-visibility: auto;
-  contain-intrinsic-size: 108px;
-  transition:
-    border-color 140ms ease,
-    background 140ms ease,
-    box-shadow 140ms ease,
-    transform 140ms ease;
-}
-.relic-salvage-card:hover {
-  border-color: var(--border-muted, #766d5e);
-  background: var(--surface-raised, #f3ede2);
-  transform: translateY(-1px);
-}
-.relic-salvage-card.selected {
-  border-color: #8a5b3f;
-  background: var(--surface-raised, #f3e7d5);
-  box-shadow: inset 0 0 0 1px rgba(138, 91, 63, 0.24);
-}
-.relic-salvage-card.status-equipped {
-  border-color: var(--border-muted, #748975);
-  border-left-color: var(--border-muted, #536f59);
-  background: var(--surface-base, #dce3d6);
-  cursor: default;
-}
-.relic-salvage-card.status-protected {
-  border-color: var(--border-muted, #a89089);
-  background: var(--surface-base, #e8ddd8);
-  cursor: default;
-}
-.relic-salvage-card.status-equipped:hover,
-.relic-salvage-card.status-protected:hover {
-  transform: none;
-}
-.relic-salvage-selector {
-  display: grid;
-  width: 28px;
-  height: 38px;
-  place-items: center;
-  cursor: pointer;
-}
-.relic-salvage-selector input {
-  width: 19px;
-  height: 19px;
-  margin: 0;
-  accent-color: #8a4c3c;
-  cursor: pointer;
-}
-.relic-salvage-selector input:disabled {
-  cursor: not-allowed;
-  opacity: 0.42;
-}
-.relic-salvage-selector span {
-  display: none;
-}
-.relic-salvage-art {
-  width: 54px;
-  height: 68px;
-}
-.relic-salvage-copy {
-  display: grid;
-  min-width: 0;
-  gap: 5px;
-}
-.relic-salvage-copy strong {
-  overflow-wrap: anywhere;
-  font-size: 14px;
-  line-height: 1.25;
-}
-.relic-salvage-stats {
-  color: var(--text-soft, #5e574d);
-  font:
-    12px/1.35 var(--ui-font),
-    monospace;
-}
-.relic-salvage-state {
-  display: grid;
-  min-width: 116px;
-  justify-items: end;
-  gap: 7px;
-  text-align: right;
-}
-.relic-salvage-state small {
-  color: var(--text-soft, #6f6657);
-  font-size: 11px;
-  line-height: 1.3;
-}
-.relic-dust-yield {
-  color: var(--text-warm, #715a28);
-  font:
-    800 14px/1.2 var(--ui-font),
-    monospace;
-}
-.relic-salvage-button {
-  min-width: 148px;
-  min-height: 40px;
-  color: var(--text-strong, #3b342a);
-  background: var(--surface-base, #e9e2d5);
-  white-space: normal;
-}
-.relic-salvage-button:hover {
-  color: #f4eddf;
-  background: #4b4439;
-}
-.relic-salvage-list .empty-copy {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 16px;
-  border: 1px solid var(--border-muted, #aaa08e);
-}
 .forge-card-actions {
   display: grid;
   grid-column: 1 / -1;
@@ -1497,9 +1329,6 @@
   .world-control-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .relic-salvage-list {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 620px) {
@@ -1515,36 +1344,6 @@
   .loot-target-actions {
     grid-column: auto;
     grid-template-columns: 1fr;
-  }
-  .relic-salvage-heading {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .relic-salvage-bulk {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .relic-salvage-selection {
-    max-width: none;
-    text-align: left;
-  }
-  .relic-salvage-bulk-button {
-    width: 100%;
-  }
-  .relic-salvage-card {
-    grid-template-columns: 28px 48px minmax(0, 1fr);
-  }
-  .relic-salvage-art {
-    width: 48px;
-    height: 62px;
-  }
-  .relic-salvage-state {
-    grid-column: 1 / -1;
-    justify-items: stretch;
-    text-align: left;
-  }
-  .relic-salvage-button {
-    width: 100%;
   }
   .loot-target-workshop,
   .crown-season-overview {
@@ -1586,30 +1385,6 @@
     grid-template-columns: 1fr;
   }
 }
-.relic-gift-list {
-  margin-block: 2rem;
-  border-top: 1px solid var(--line, var(--border-muted, #aaa28f));
-  padding-top: 1.5rem;
-}
-
-.relic-gift-row {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) minmax(180px, 1fr) auto;
-  gap: 1rem;
-  align-items: center;
-  padding-block: 1rem;
-  border-bottom: 1px solid var(--line, var(--border-muted, #aaa28f));
-}
-
-.relic-gift-row select {
-  width: 100%;
-  min-width: 0;
-  font: inherit;
-}
-
-.relic-gift-row .equipment-art {
-  height: 76px;
-}
 .epoch-final-goal {
   margin-top: 1.5rem;
   padding-top: 1.5rem;
@@ -1623,17 +1398,6 @@
   color: var(--text-positive, #426343);
 }
 
-@media (max-width: 700px) {
-  .relic-gift-row {
-    grid-template-columns: 54px minmax(0, 1fr);
-  }
-  .relic-gift-row select {
-    grid-column: 1 / -1;
-  }
-  .relic-gift-row button {
-    grid-column: 1 / -1;
-  }
-}
 .faction-campaign {
   display: grid;
   gap: 0.75rem;

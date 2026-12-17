@@ -467,6 +467,105 @@
     filter: brightness(1.28);
   }
 }
+.relic-salvage-card {
+  position: relative;
+  min-width: 0;
+}
+.relic-salvage-card button {
+  width: 100%;
+}
+.relic-salvage-card input {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: #208b78;
+  cursor: pointer;
+}
+.relic-salvage-card input:disabled {
+  visibility: hidden;
+}
+.relic-salvage-card.selected:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 3px #69c5aa;
+  pointer-events: none;
+}
+#page-legacy .relic-ready-card {
+  grid-template-columns: minmax(0, 1fr);
+}
+#page-legacy .ritual-action,
+.dust-basin button {
+  background: #315c59;
+  color: #e7fff3;
+  font: 400 18px/1.1 var(--pixel);
+  padding: 10px;
+  border: 2px solid #85bda8;
+  box-shadow: 0 3px #1c182a;
+}
+#page-legacy .ritual-action:disabled,
+.dust-basin button:disabled {
+  background: #40384d;
+  border-color: #675878;
+  color: #dbd1e4;
+}
+#page-legacy .ritual-action:hover:enabled,
+.dust-basin button:hover:enabled {
+  filter: brightness(1.2);
+}
+.dust-basin,
+.gift-recipient,
+.empty-votive {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: radial-gradient(ellipse at 15% 50%, #3e385b, #211b34);
+  border: 2px solid #6f6089;
+  padding: 12px;
+  color: #c2f9ed;
+}
+.dust-basin {
+  flex-wrap: wrap;
+  font: 400 18px/1.2 var(--pixel);
+}
+.dust-basin svg {
+  width: 50px;
+}
+.dust-basin button {
+  font-size: 16px;
+  margin-left: auto;
+}
+.gift-recipient .rival-figure,
+.gift-recipient svg {
+  width: 104px;
+  height: 98px;
+}
+.gift-recipient .rival-figure {
+  display: block;
+}
+#page-legacy .relic-ready-card select {
+  width: 100%;
+  min-width: 0;
+  background: #221b33;
+  color: #fee8ac;
+  border: 2px solid #89719e;
+  padding: 10px;
+}
+.empty-votive svg {
+  width: clamp(72px, 14%, 160px);
+  flex: none;
+}
+.empty-votive strong {
+  font: 400 22px/1 var(--pixel);
+  color: #ffd994;
+}
+#page-legacy .empty-votive p {
+  margin: 6px 0;
+  color: #e4defa;
+}
 @keyframes altar-glow {
   to {
     transform: translateY(-5px);

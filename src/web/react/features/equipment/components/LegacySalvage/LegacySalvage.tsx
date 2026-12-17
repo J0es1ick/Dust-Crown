@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from "react";
+import { useMemo } from "react";
 import { buildLegacySalvageEntries } from "../../../../../../gameplay/equipment/EquipmentLegacy";
 import {
   RARITY_LABELS,
@@ -6,13 +6,9 @@ import {
 } from "../../../../../../catalogs/WorldCatalog";
 import { useGame } from "../../../../app/state/GameContext";
 import { EquipmentArt } from "../Artwork/Artwork";
-import {
-  itemName,
-  pageSlice,
-  rarityColors,
-  statsText,
-} from "../../utils/model";
-import { Pagination, useEquipment } from "../EquipmentShared/EquipmentShared";
+import { itemName, statsText } from "../../utils/model";
+import { WorkshopShelf } from "../Interior/Workshop";
+import { useEquipment } from "../EquipmentShared/EquipmentShared";
 import { useEquipmentSessionState } from "../../utils/sessionState";
 
 export function LegacySalvage() {
@@ -23,11 +19,7 @@ export function LegacySalvage() {
     "legacy.salvageSelection",
     () => new Set(),
   );
-  const [page, setPage] = useEquipmentSessionState(
-    game,
-    "legacy.salvagePage",
-    0,
-  );
+
   const entries = useMemo(
     () =>
       buildLegacySalvageEntries(hero.inventory, equippedIds, (id) => {
@@ -44,7 +36,7 @@ export function LegacySalvage() {
     (total, entry) => total + entry.dust,
     0,
   );
-  const shown = pageSlice(entries, page, 24);
+  const indexed = new Map(entries.map((entry) => [entry.item.id, entry]));
   const select = (id: string, checked: boolean) =>
     setSelected((previous) => {
       const next = new Set(previous);
@@ -83,110 +75,137 @@ export function LegacySalvage() {
   };
   return (
     <section className="relic-salvage" id="legacy-salvage">
-      <div className="relic-salvage-heading">
-        <div className="relic-salvage-heading-copy">
-          <h3 className="relic-salvage-title">Разобрать предметы в пыль</h3>
-          <small>
-            Доступно для разбора: {available.length} из {entries.length}
-          </small>
-        </div>
-        <div className="relic-salvage-bulk">
-          <small className="relic-salvage-selection">
-            {selectedEntries.length
-              ? `Выбрано: ${selectedEntries.length} · будет получено ${totalDust} пыли`
-              : "Ничего не выбрано"}
-          </small>
-          <button
-            className="button relic-salvage-bulk-button"
-            type="button"
-            disabled={!selectedEntries.length}
-            onClick={() =>
-              salvage(
-                selectedEntries.map((entry) => entry.item.id),
-                totalDust,
-              )
-            }
-          >
-            Разобрать выбранное
-            {selectedEntries.length ? ` · ${selectedEntries.length}` : ""}
-          </button>
-        </div>
+      <div className="altar-heading">
+        <h2>Разобрать предметы в пыль</h2>
+        <strong>Реликтовая пыль · {hero.relicDust}</strong>
+        <span>
+          Доступно {available.length} из {entries.length}. Нажмите на вещь для
+          осмотра или отметьте несколько для разбора.
+        </span>
       </div>
-      <Pagination {...shown} onChange={setPage} />
-      <div className="relic-salvage-list">
-        {shown.items.map((entry) => {
-          const item = entry.item;
-          const checked = entry.status === "available" && selected.has(item.id);
-          return (
-            <article
-              key={item.id}
-              className={`relic-salvage-card rarity-${item.rarity} status-${entry.status}${checked ? " selected" : ""}`}
-              style={
-                {
-                  "--rarity-accent": rarityColors[item.rarity],
-                } as CSSProperties
-              }
-            >
-              <label className="relic-salvage-selector">
+      {entries.length ? (
+        <WorkshopShelf
+          station="salvage"
+          items={entries.map((entry) => entry.item)}
+          mark={(item, choice) => {
+            const { status } = indexed.get(item.id)!;
+            const checked = status === "available" && selected.has(item.id);
+            return (
+              <div
+                key={item.id}
+                className={
+                  "relic-salvage-card status-" +
+                  status +
+                  (checked ? " selected" : "")
+                }
+              >
+                {choice}
                 <input
                   type="checkbox"
                   checked={checked}
-                  disabled={entry.status !== "available"}
-                  aria-label={`Выбрать для разбора: ${itemName(item)}`}
+                  disabled={status !== "available"}
+                  aria-label={"Выбрать для разбора: " + itemName(item)}
                   onChange={(event) => select(item.id, event.target.checked)}
                 />
-                <span>
-                  {entry.status === "available" ? "Выбрать" : "Недоступно"}
-                </span>
-              </label>
-              <EquipmentArt
-                item={item}
-                slot={item.slot}
-                classId={hero.classId}
-                className="equipment-art relic-salvage-art"
-              />
-              <div className="relic-salvage-copy">
-                <small className="relic-item-kicker">
-                  {SLOT_LABELS[item.slot]} · {RARITY_LABELS[item.rarity]} ·{" "}
-                  {item.level} ур.
-                  {item.enhancement ? ` · закалка +${item.enhancement}` : ""}
-                </small>
-                <strong>{itemName(item)}</strong>
-                <span className="relic-salvage-stats">
-                  {statsText(item.stats) || "Без базовых характеристик"}
-                </span>
               </div>
-              <div className="relic-salvage-state">
-                {entry.status === "equipped" ? (
-                  <>
-                    <span className="relic-item-status equipped">Надето</span>
-                    <small>После снятия: {entry.dust} пыли</small>
-                  </>
-                ) : entry.status === "protected" ? (
-                  <>
-                    <span className="relic-item-status protected">
-                      Не разбирается
-                    </span>
-                    <small>Регалия элиты защищена</small>
-                  </>
-                ) : (
+            );
+          }}
+        >
+          {(item) => {
+            const { dust, status } = indexed.get(item.id)!;
+            return (
+              <article className="relic-ready-card">
+                <header>
+                  <EquipmentArt
+                    item={item}
+                    slot={item.slot}
+                    classId={hero.classId}
+                    className="shrine-icon"
+                  />
+                  <div>
+                    <small>
+                      {SLOT_LABELS[item.slot]} · {RARITY_LABELS[item.rarity]} ·{" "}
+                      {item.level} ур.
+                    </small>
+                    <h2>{itemName(item)}</h2>
+                  </div>
+                </header>
+                <p>{statsText(item.stats) || "Без базовых характеристик"}</p>
+                {status === "available" ? (
                   <button
-                    className="plain-button relic-salvage-button"
+                    className="ritual-action"
                     type="button"
-                    onClick={() => salvage([item.id], entry.dust)}
+                    onClick={() => salvage([item.id], dust)}
                   >
-                    Разобрать · +{entry.dust} пыли
+                    Разобрать · +{dust} пыли
                   </button>
+                ) : (
+                  <p>
+                    {status === "equipped"
+                      ? "Надето. Снимите для разбора · " + dust + " пыли"
+                      : "Регалия элиты защищена"}
+                  </p>
                 )}
-              </div>
-            </article>
-          );
-        })}
-        {!entries.length && (
-          <p className="empty-copy">В инвентаре пока нет предметов.</p>
-        )}
-      </div>
-      <Pagination {...shown} onChange={setPage} />
+                <div className="dust-basin">
+                  <svg
+                    viewBox="0 0 42 32"
+                    shapeRendering="crispEdges"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="#181530"
+                      d="M1 14h40v6h-4v4h-5v3h-7v2h7v3H10v-3h7v-2h-7v-3H5v-4H1z"
+                    />
+                    <path
+                      fill="#a089bb"
+                      d="M3 16h36v2H3zm4 4h28v2H7zm5 3h18v2H12zm7 2h4v5h-4z"
+                    />
+                    <path
+                      fill="#3ba89b"
+                      d="M6 16v-2h5v-2h6v-2h9v3h6v1h4v2zM18 5l4-5 4 5-4 4z"
+                    />
+                    <path
+                      fill="#a0ffe0"
+                      d="M12 14h12v2H12zm0-8h2v3h-2zm9-4v5l-2-2zm8 7h3v2h-3z"
+                    />
+                  </svg>
+                  <span role="status">
+                    {selectedEntries.length
+                      ? "Выбрано: " +
+                        selectedEntries.length +
+                        " · +" +
+                        totalDust +
+                        " пыли"
+                      : "Ничего не выбрано"}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={!selectedEntries.length}
+                    onClick={() => setSelected(new Set())}
+                  >
+                    Сбросить
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="ritual-action"
+                  disabled={!selectedEntries.length}
+                  onClick={() =>
+                    salvage(
+                      selectedEntries.map((entry) => entry.item.id),
+                      totalDust,
+                    )
+                  }
+                >
+                  Разобрать выбранное
+                </button>
+              </article>
+            );
+          }}
+        </WorkshopShelf>
+      ) : (
+        <p>В инвентаре пока нет предметов.</p>
+      )}
     </section>
   );
 }
