@@ -32,7 +32,15 @@ describe("persisted battle transaction", () => {
     hero.level = 51;
     leader.level = 61;
     const original = structuredClone(leader.equipment);
+    const saved = JSON.stringify(game.save);
+    const preview = game.previewLegendBattle(leader);
+    expect(JSON.stringify(game.save)).toBe(saved);
     const hunt = game.beginLegendHunt();
+    expect(preview).toEqual({
+      heroBefore: hunt.session.heroBefore,
+      enemyBefore: hunt.session.enemyBefore,
+      memory: hunt.session.enemy.memoryRead,
+    });
     const expected = combatantSnapshot(leader, 53);
     expect(hunt.session.enemy).toMatchObject({
       level: 53,
@@ -46,6 +54,25 @@ describe("persisted battle transaction", () => {
     expect(leader.equipment).toEqual(original);
     const resumed = WorldGame.restore(structuredClone(game.save));
     expect(resumed.currentPendingBattle()!.session.enemyBefore).toEqual(hunt.session.enemyBefore);
+  });
+
+  test("losses against a rival survive reload and reset on victory", () => {
+    let game = WorldGame.create("Ивар", "Swordsman", 51061);
+    const leaderId = game.save.eliteLeagueMemberIds[0];
+    game.save.hero.level = 52;
+    for (const streak of [1, 2, 3, 0]) {
+      game.save.eliteLeagueMemberIds[1] = "hero";
+      game.save.lastLegendHuntDay = undefined;
+      const { session } = game.beginLegendHunt();
+      expect(session.enemy.id).toBe(leaderId);
+      const [winner, loser] = streak ? [session.enemy, session.hero] : [session.hero, session.enemy];
+      session.winnerId = winner.id;
+      loser.health = 0;
+      game.finalizePendingBattle();
+      game = WorldGame.restore(structuredClone(game.save));
+      expect(game.save.hero.rivalries[leaderId].consecutiveLosses).toBe(streak);
+    }
+    expect(game.save.hero.rivalries[leaderId]).toMatchObject({ wins: 1, losses: 3 });
   });
 
   test("a reigning elite member can reach the legend challenges by winning the league despite an old rating gap", () => {

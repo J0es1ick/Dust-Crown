@@ -1918,6 +1918,18 @@ export class WorldGame {
     return this.enemyById(this.save.eliteLeagueMemberIds[rank - 2]);
   }
 
+  public previewLegendBattle(enemy: EnemyProfile) {
+    const { heroBefore, enemyBefore, enemy: opponent } =
+      this.createWorldBattleSession(
+        { ...enemy },
+        {},
+        "legend-hunt",
+        this.save.hero,
+        new SeededRandom("legend-preview"),
+      ).snapshot();
+    return { heroBefore, enemyBefore, memory: opponent.memoryRead };
+  }
+
   public pendingLegendChallenge(): EnemyProfile | undefined {
     return this.save.pendingEliteChallengeId
       ? this.enemyById(this.save.pendingEliteChallengeId)
@@ -2983,6 +2995,7 @@ export class WorldGame {
     record.intensity = Math.min(5, 1 + Math.floor(record.meetings / 2));
     if (heroWon) record.wins += 1;
     else record.losses += 1;
+    record.consecutiveLosses = heroWon ? 0 : (record.consecutiveLosses ?? 0) + 1;
     if (killed && !record.killed) {
       record.killed = true;
       const elite = this.save.eliteLeagueMemberIds.indexOf(enemy.id);

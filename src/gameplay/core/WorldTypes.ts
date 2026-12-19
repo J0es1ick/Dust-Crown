@@ -202,6 +202,7 @@ export interface RivalryRecord {
   classId: HeroClass;
   wins: number;
   losses: number;
+  consecutiveLosses?: number;
   killed: boolean;
   deathRank?: { league: "world" | "elite"; position: number };
   lastMetDay: number;

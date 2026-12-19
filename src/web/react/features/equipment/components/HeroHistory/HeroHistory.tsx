@@ -123,6 +123,8 @@ function Rivals() {
             <small>
               Встречи · {record.meetings ?? record.wins + record.losses} ·
               Последняя встреча в день {record.lastMetDay}
+              {(record.consecutiveLosses ?? 0) >= 2 &&
+                ` · Поражений подряд — ${record.consecutiveLosses}`}
             </small>
             {record.killed && (
               <span>
