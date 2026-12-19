@@ -139,6 +139,7 @@ export function LocationScene({
               onClick={() => navigate("hero")}
             >
               <CharacterArt
+                key={place}
                 className="place-sprite"
                 classId={hero.classId}
                 marks={hero.scarIds}

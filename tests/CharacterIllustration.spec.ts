@@ -130,6 +130,8 @@ describe("2D character illustration contracts", () => {
         "right",
         "diagonal",
         "quarterRight",
+        "rearRight",
+        "rearLeft",
         "back",
       ] as const) {
         const art = heroFigure(
@@ -143,7 +145,7 @@ describe("2D character illustration contracts", () => {
         );
         expect(art).toContain('class="relic-engraving"');
         expect(art).not.toMatch(/undefined|NaN/);
-        if (view === "back") {
+        if (view === "back" || view === "rearLeft" || view === "rearRight") {
           expect(art.match(/class="back-hem"/g)).toHaveLength(1);
           expect(art).toContain('class="back-collar"');
           const nape = art.indexOf('class="nape"');

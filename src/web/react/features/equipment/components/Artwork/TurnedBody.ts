@@ -154,7 +154,7 @@ export function doublet({ chest }: DollSlots, side: boolean) {
   return dressed("chest", chest, art);
 }
 
-function arm(
+export function arm(
   { chest, hands }: DollSlots,
   side: boolean,
   near: boolean,
@@ -263,9 +263,9 @@ function arm(
   return shift(x, near ? 19 : 18, upper + wrist);
 }
 
-function trousers(side: boolean) {
-  return side
-    ? tile(20, 37, [
+export function angledLegs(slots: DollSlots, side: boolean) {
+  const rows = side
+    ? [
         "....nnnnnnnnnnnnn....",
         "....nkkekeeeeeeen....",
         "....neekneefffeen....",
@@ -282,8 +282,8 @@ function trousers(side: boolean) {
         ".nkeeeeen..neeeeffen.",
         "..nkeeekn..nneeeeeen.",
         "..nnnnnnn...nnnnnnn..",
-      ])
-    : tile(17, 37, [
+      ]
+    : [
         ".....nnnnnnnnnnnnnnnn....",
         ".....neeeeeeeeekeeeen....",
         ".....neefeeekneeffeeen...",
@@ -300,7 +300,26 @@ function trousers(side: boolean) {
         ".nneeeeeeen......nfeeeen.",
         "..neeeeeeen......neeeeen.",
         "..nnnnnnnn.......nnnnnnn.",
-      ]);
+      ];
+  const split = side ? 10 : 13;
+  const x = side ? 20 : 17;
+  const leg = (near: boolean) => {
+    const thigh = tile(
+      x + (near ? split : 0),
+      37,
+      rows.map((row) => (near ? row.slice(split) : row.slice(0, split))),
+    );
+    return (
+      '<g class="' +
+      (near ? "rear-leg" : "lead-leg") +
+      '">' +
+      thigh +
+      '<g class="shin">' +
+      shoe(slots, near, side) +
+      "</g></g>"
+    );
+  };
+  return box(x + split - 4, 38, 8, 6, "k") + leg(false) + leg(true);
 }
 
 function shoe({ feet }: DollSlots, near: boolean, side: boolean) {
@@ -460,15 +479,13 @@ export function previewBody(
   marks: readonly string[],
   mounts: ReturnType<typeof stowed>,
 ) {
-  const near = arm(slots, side, true, right, marks);
-  const far = side ? "" : arm(slots, false, false, !right, marks);
+  const near =
+    '<g class="rear-arm">' + arm(slots, side, true, right, marks) + "</g>";
+  const far = side
+    ? ""
+    : '<g class="lead-arm">' + arm(slots, false, false, !right, marks) + "</g>";
   const cloth = hemLayers(slots, side);
-  const lower =
-    cloth.back +
-    trousers(side) +
-    shoe(slots, false, side) +
-    shoe(slots, true, side) +
-    cloth.front;
+  const lower = cloth.back + angledLegs(slots, side) + cloth.front;
   const upper = far + doublet(slots, side) + head + mounts.over + near;
   return (
     mounts.behind +

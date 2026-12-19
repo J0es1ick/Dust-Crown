@@ -18,7 +18,7 @@ import { headTrim, tailoring } from "../../artwork/Tailoring";
 import type { Direction, Facing } from "./useProjection";
 
 import { turnedHead } from "./TurnedHead";
-import { doublet, previewBody, hemLayers } from "./TurnedBody";
+import { arm, angledLegs, doublet, previewBody, hemLayers } from "./TurnedBody";
 
 function turn(degrees: number) {
   const matrix = new Matrix4().makeRotationY((-degrees * Math.PI) / 180);
@@ -38,7 +38,12 @@ function paint(item: DollSlots["head"], art: string) {
   return item ? '<g style="' + itemStyle(item) + '">' + art + "</g>" : art;
 }
 
-function backHead(helmet: DollSlots["head"], hair: number) {
+function backHead(
+  helmet: DollSlots["head"],
+  hair: number,
+  turned = false,
+  beard = 0,
+) {
   const profile = helmet && profileFor(helmet);
   const type = profile?.head;
   const covered =
@@ -112,6 +117,26 @@ function backHead(helmet: DollSlots["head"], hair: number) {
         ),
       );
   }
+  if (turned && !covered) {
+    art += tile(23, 8, [
+      "..uuHHH",
+      ".ussHHH",
+      ".ussHau",
+      ".uvvsau",
+      "uvvHsau",
+      ".svsHHH",
+      ".assuHH",
+      "..auuHH",
+      "..uuu..",
+    ]);
+    if (beard)
+      art += tile(24, 13, [
+        "..HH",
+        ".HHH",
+        "HHHH",
+        beard > 1 ? ".HHH" : ".HH.",
+      ]);
+  }
   if (helmet && profile) {
     const tier = rarityTier[helmet.rarity];
     const band = tile(24, 7, [
@@ -151,7 +176,18 @@ function backHead(helmet: DollSlots["head"], hair: number) {
         "mlmmdd",
         "gggggd",
       ]);
-    gear += tile(30, 8, sigils[profile.motif]);
+    if (turned && covered)
+      gear += tile(23, 7, [
+        "..dll",
+        ".dlmm",
+        "dgggg",
+        ".dddd",
+        ".dlmm",
+        ".dlgm",
+        "..dgm",
+        "..ddg",
+      ]);
+    gear += tile(turned ? 32 : 30, 8, sigils[profile.motif]);
     if (tier >= 2) gear += tile(30, 3, [".gg.", "grrg", ".gg."]);
     if (tier >= 3 && covered)
       gear += tile(31, 0, ["....ggggg", "..ggllmm.", "gglllmd..", "gggddd..."]);
@@ -164,7 +200,7 @@ function backHead(helmet: DollSlots["head"], hair: number) {
   return art;
 }
 
-function backHem(chest: NonNullable<DollSlots["chest"]>) {
+function backHem(chest: NonNullable<DollSlots["chest"]>, turned = false) {
   const p = profileFor(chest);
   const tier = rarityTier[chest.rarity];
   const length = coatLength(p, tier);
@@ -188,6 +224,18 @@ function backHem(chest: NonNullable<DollSlots["chest"]>) {
       if (tier >= 2 && x === crease - 2 && bottom < 7) return "g";
       return "m";
     });
+    if (turned) {
+      const near = half.slice();
+      near.splice(3, 1);
+      const far = half.filter(
+        (_, i) => i <= 1 || i === width - 1 || i % 4 !== 2,
+      );
+      return (
+        ".".repeat(22 - near.length + Math.round(2 * t)) +
+        near.reverse().join("") +
+        far.join("")
+      );
+    }
     return (
       ".".repeat(21 - width) + [...half].reverse().join("") + half.join("")
     );
@@ -275,6 +323,98 @@ function backPlate(slots: DollSlots) {
   return paint(chest, art);
 }
 
+function quarterCloak(chest: NonNullable<DollSlots["chest"]>) {
+  const pattern = profileFor(chest);
+  if (!pattern.cape) return "";
+  const tier = rarityTier[chest.rarity];
+  const length =
+    (pattern.coat ? 38 : 34) + (pattern.variant % 4) + Math.min(4, tier);
+  const rows = Array.from({ length }, (_, y) => {
+    const t = y / length;
+    const start = 25 - Math.round(t * 5);
+    const width = 17 + Math.round(Math.sqrt(t) * 20);
+    const strip = Array.from({ length: width }, (_, x) => {
+      const fold = ((x * 5) / width) % 1;
+      const edge =
+        length - y - Math.round(5 * Math.abs(fold - 0.5) + 4 * (1 - x / width));
+      if (edge < 1) return ".";
+      if (x === 0 || x === width - 1 || edge === 1) return "d";
+      if (edge === 2 || (tier > 1 && (x === 1 || edge === 4))) return "g";
+      if (fold < 0.18 || fold > 0.88) return "d";
+      return fold < 0.42 ? "l" : "m";
+    });
+    return ".".repeat(start - 20) + strip.join("");
+  });
+  return paint(
+    chest,
+    tile(20, 20, rows, "cape-back") + tile(34, 26, sigils[pattern.motif]),
+  );
+}
+
+function rearView(
+  id: HeroClass,
+  slots: DollSlots,
+  a: HeroAppearance,
+  marks: readonly string[],
+  right: boolean,
+  mounts: ReturnType<typeof stowed>,
+) {
+  const chest = slots.chest;
+  const panel = tile(20, 17, [
+    ".......dddddddddd....",
+    ".....ddllmmmmmmmmd...",
+    "...ddlllmmmmmmmmmmdd.",
+    "..dllmmmmmmmmmmmmmmmd",
+    ".dllmmmmmllmmmmmmlmmd",
+    "dlmmmmmllmmmggmmmmlmd",
+    "dmmmmmllmmggddgmmmmd.",
+    "dmmmlmmmggmmddmgmmmd.",
+    "dllmmmggmmmmddmmggmd.",
+    "dlmgggmmmmmmggmmmmmd.",
+    "dggmmmmmmmmmddmmmmd..",
+    "dlmmmmmmmmmmddmmmmd..",
+    ".dlmmmmmmmmmggmmmmd..",
+    ".dlmmmmmmmmmddmmmmd..",
+    ".dlmmmmmmlmmddmmmmd..",
+    "..dlmmmmmmlmggmmmd...",
+    "..dlmmmmmmmlggmmmd...",
+    "..dlmmmmmmmmddmmmd...",
+    "..dddddddddddddddd...",
+    "..dhhhhggghhhhhghd...",
+    "..dbbbbgggbbbbbgbd...",
+    "..dddddddddddddddd...",
+  ]);
+  const details = chest
+    ? tile(31, 26, sigils[profileFor(chest).motif], "armor-sigil") +
+      engraving("chest", chest, 15, 5)
+    : "";
+  const head = backHead(
+    slots.head,
+    a.hairStyle,
+    true,
+    a.beardStyle ?? (id === "Gunsmith" ? 2 : 0),
+  );
+  return (
+    mounts.far +
+    angledLegs(slots, false) +
+    (chest ? backHem(chest, true) : "") +
+    wrap(
+      "sprite-upper",
+      wrap("rear-arm", arm(slots, false, true, !right, marks)) +
+        paint(chest, panel + details) +
+        mounts.beltLayer +
+        (chest ? quarterCloak(chest) : "") +
+        tile(28, 15, [".uaaaauu", "uaaaaauu", "uaaaaauu", "uaaaaauu"], "nape") +
+        '<g transform="translate(1 0)">' +
+        backCollar(slots) +
+        "</g>" +
+        mounts.over +
+        wrap("lead-arm", arm(slots, false, false, right, marks)) +
+        wrap("fighter-head", '<g transform="translate(-1 0)">' + head + "</g>"),
+    )
+  );
+}
+
 const shadow = box(12, 66, 40, 2, "#20192755", "ground-shadow");
 type Projector = (
   id: HeroClass,
@@ -312,8 +452,11 @@ export function makeProjection(): Record<Direction, Projector | undefined> {
               ),
           );
       const side = direction === "side" || direction === "right";
-      const right = direction === "right" || direction === "quarterRight";
-      const head = turnedHead(id, slots, a, marks, side, right);
+      const right =
+        direction === "right" ||
+        direction === "quarterRight" ||
+        direction === "rearRight";
+      const rear = direction === "rearRight" || direction === "rearLeft";
       const body =
         box(
           side ? 15 : 13,
@@ -322,7 +465,17 @@ export function makeProjection(): Record<Direction, Projector | undefined> {
           2,
           "#20192755",
           "ground-shadow",
-        ) + previewBody(slots, side, right, head, marks, mounts);
+        ) +
+        (rear
+          ? rearView(id, slots, a, marks, right, mounts)
+          : previewBody(
+              slots,
+              side,
+              right,
+              turnedHead(id, slots, a, marks, side, right),
+              marks,
+              mounts,
+            ));
       return wrap(
         "fighter-frame",
         right
@@ -378,6 +531,8 @@ export function makeProjection(): Record<Direction, Projector | undefined> {
     front: undefined,
     side: project("side"),
     back: project("back"),
+    rearRight: project("rearRight"),
+    rearLeft: project("rearLeft"),
     diagonal: project("diagonal"),
     right: project("right"),
     quarterRight: project("quarterRight"),

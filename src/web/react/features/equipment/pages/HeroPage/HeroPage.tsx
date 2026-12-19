@@ -202,7 +202,9 @@ const bearings: readonly [Facing, string][] = [
   ["front", "Спереди"],
   ["quarterRight", "Три четверти вправо"],
   ["right", "Профиль вправо"],
+  ["rearRight", "Сзади в три четверти вправо"],
   ["back", "Сзади"],
+  ["rearLeft", "Сзади в три четверти влево"],
   ["side", "Профиль влево"],
   ["diagonal", "Три четверти влево"],
 ];
@@ -213,6 +215,7 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
   const { game, act, openDialog } = useGame();
   const { hero, equipped, byId } = useEquipment();
   const [angle, setAngle] = useState(0);
+  const [walking, walk] = useState(false);
   const [facing, viewName] = bearings[angle];
   const turn = (step: -1 | 1) =>
     setAngle((current) => (current + step + bearings.length) % bearings.length);
@@ -306,6 +309,7 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
           </div>
           <CharacterArt
             id="paper-doll"
+            className={walking ? "paper-doll is-walking" : undefined}
             facing={facing}
             classId={hero.classId}
             items={
@@ -321,33 +325,43 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
             marks={hero.scarIds}
             appearance={hero.appearance}
           />
-          <div className="turntable" role="group" aria-label="Ракурс героя">
+          <div className="figure-actions">
+            <div className="turntable" role="group" aria-label="Ракурс героя">
+              <button
+                type="button"
+                aria-label="Повернуть влево"
+                title="Повернуть влево"
+                onClick={() => turn(-1)}
+              >
+                <span className="turn-arrow" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-pressed={facing === "front"}
+                onClick={() => setAngle(0)}
+              >
+                Спереди
+              </button>
+              <button
+                type="button"
+                aria-label="Повернуть вправо"
+                title="Повернуть вправо"
+                onClick={() => turn(1)}
+              >
+                <span className="turn-arrow" aria-hidden="true" />
+              </button>
+              <span className="turn-status" role="status">
+                {viewName}
+              </span>
+            </div>
             <button
               type="button"
-              aria-label="Повернуть влево"
-              title="Повернуть влево"
-              onClick={() => turn(-1)}
+              className="walk-preview"
+              aria-pressed={walking}
+              onClick={() => walk(!walking)}
             >
-              <span className="turn-arrow" aria-hidden="true" />
+              Ходьба
             </button>
-            <button
-              type="button"
-              aria-pressed={facing === "front"}
-              onClick={() => setAngle(0)}
-            >
-              Спереди
-            </button>
-            <button
-              type="button"
-              aria-label="Повернуть вправо"
-              title="Повернуть вправо"
-              onClick={() => turn(1)}
-            >
-              <span className="turn-arrow" aria-hidden="true" />
-            </button>
-            <span className="turn-status" role="status">
-              {viewName}
-            </span>
           </div>
         </section>
         <HeroClassSummary onChange={() => setClassChangeOpen(true)} />

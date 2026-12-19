@@ -1174,7 +1174,14 @@ export function carried(
 }
 
 export type Bearing =
-  "front" | "back" | "diagonal" | "side" | "quarterRight" | "right";
+  | "front"
+  | "back"
+  | "rearRight"
+  | "rearLeft"
+  | "diagonal"
+  | "side"
+  | "quarterRight"
+  | "right";
 function strap(art: string, x: number, y: number, angle = 0, sx = 1, sy = sx) {
   return (
     '<g transform="translate(' +
@@ -1267,7 +1274,11 @@ export function stowed(
   drawn = false,
 ) {
   const side = bearing === "side" || bearing === "right";
-  const right = bearing === "right" || bearing === "quarterRight";
+  const rearQuarter = bearing === "rearLeft" || bearing === "rearRight";
+  const right =
+    bearing === "right" ||
+    bearing === "quarterRight" ||
+    bearing === "rearRight";
   const back = bearing === "back",
     front = bearing === "front";
   const angle = !front && !back;
@@ -1298,8 +1309,13 @@ export function stowed(
       const part = gun ? holster(state, drawn) : scabbard(state, second, drawn);
       let mount: string;
       if (angle) {
-        const x = side ? 35 : near ? 38 : 22;
-        mount = strap(part, x, 39, gun ? -12 : side ? -36 : near ? -27 : -9);
+        const x = rearQuarter ? (near ? 24 : 41) : side ? 35 : near ? 38 : 22;
+        mount = strap(
+          part,
+          x,
+          39,
+          gun ? -12 : rearQuarter ? -20 : side ? -36 : near ? -27 : -9,
+        );
         if (!near && !drawn) {
           far += wrapMount(mount);
           continue;
@@ -1310,7 +1326,7 @@ export function stowed(
           mount =
             '<g transform="translate(64 0) scale(-1 1)">' + mount + "</g>";
       }
-      if (back || drawn) beltLayer += wrapMount(mount);
+      if (back || rearQuarter || drawn) beltLayer += wrapMount(mount);
       else over += wrapMount(mount);
       continue;
     }
@@ -1325,7 +1341,7 @@ export function stowed(
       id === "Knight" && !second
         ? strap(scabbard(state, false, false), 0, -12, 0, 1.25, 1.58)
         : strap(load.art, -size * (x + w / 2), -size * (y + h / 2), 0, size);
-    const tx = side ? 42 : angle ? 39 : 32;
+    const tx = rearQuarter ? 35 : side ? 42 : angle ? 39 : 32;
     const extra = second
       ? side
         ? 2
@@ -1340,7 +1356,7 @@ export function stowed(
     const ty = compact ? 33 : second && !shield ? 24 : 31;
     const rotation = side ? -10 : shield ? 0 : second ? -26 : 37;
     const anchor =
-      (back || side) && compact
+      (back || rearQuarter || side) && compact
         ? tile(-5, -4, [
             ".dhb.....dhb",
             "..dhb...dhb.",
@@ -1357,11 +1373,11 @@ export function stowed(
         tx + extra,
         ty,
         rotation,
-        side && shield ? 0.31 : 1,
+        side && shield ? 0.31 : rearQuarter ? 0.82 : 1,
         1,
       ),
     );
-    if (back) over += piece;
+    if (back || rearQuarter) over += piece;
     else behind += piece;
   }
   return { behind, over, far, beltLayer };

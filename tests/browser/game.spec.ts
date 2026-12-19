@@ -1364,16 +1364,22 @@ test("places open from the map, appearance persists across visits", async ({
   await expect(mounts).toHaveCount(2);
   const turntable = page.getByRole("group", { name: "Ракурс героя" });
   await expect(turntable.getByRole("button")).toHaveCount(3);
+  const walk = page.getByRole("button", { name: "Ходьба" });
+  await walk.click();
   for (const [label, view, count] of [
     ["Повернуть влево", "diagonal", 2],
     ["Повернуть влево", "side", 1],
+    ["Повернуть влево", "rearLeft", 2],
     ["Повернуть влево", "back", 2],
+    ["Повернуть влево", "rearRight", 2],
     ["Повернуть влево", "right", 1],
     ["Повернуть влево", "quarterRight", 2],
     ["Повернуть влево", "front", 2],
     ["Повернуть вправо", "quarterRight", 2],
     ["Повернуть вправо", "right", 1],
+    ["Повернуть вправо", "rearRight", 2],
     ["Повернуть вправо", "back", 2],
+    ["Повернуть вправо", "rearLeft", 2],
     ["Повернуть вправо", "side", 1],
     ["Повернуть вправо", "diagonal", 2],
     ["Повернуть вправо", "front", 2],
@@ -1381,9 +1387,17 @@ test("places open from the map, appearance persists across visits", async ({
     ["Спереди", "front", 2],
   ] as const) {
     await turntable.getByRole("button", { name: label }).click();
-    await expect(page.locator("#paper-doll")).toHaveAttribute("data-facing", view);
+    await expect(page.locator("#paper-doll")).toHaveAttribute(
+      "data-facing",
+      view,
+    );
     await expect(mounts).toHaveCount(count);
+    await expect(page.locator("#paper-doll .lead-leg")).toHaveCSS(
+      "animation-name",
+      "travel-step",
+    );
   }
+  await walk.click();
   await expect(page.locator("#paper-doll .hand-prop")).toHaveCount(0);
   const movement = await page.locator(".character-showcase").evaluate((scene) =>
     (

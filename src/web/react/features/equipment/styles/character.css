@@ -153,3 +153,130 @@
     12px var(--ui-font),
     sans-serif;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"])
+    :is(#paper-doll.is-walking, .place-me .place-sprite) {
+    --swing: 0deg;
+    --stride: 1;
+    --pace: 880ms;
+    --gait: var(--pace) steps(4, end) var(--stride);
+  }
+
+  :root:not([data-motion="reduced"]) #paper-doll.is-walking {
+    --stride: infinite;
+    --swing: 9deg;
+  }
+  :root:not([data-motion="reduced"])
+    #paper-doll.is-walking:is([data-facing="side"], [data-facing="right"]) {
+    --swing: 14deg;
+  }
+  :root:not([data-motion="reduced"])
+    #paper-doll.is-walking:is([data-facing="front"], [data-facing="back"]) {
+    --swing: 0deg;
+  }
+  :root:not([data-motion="reduced"]) .place-me .place-sprite {
+    animation: approach-place var(--pace) steps(12, end) both;
+  }
+  :root:not([data-motion="reduced"])
+    :is(#paper-doll.is-walking, .place-me .place-sprite) {
+    & :is(.lead-leg, .rear-leg, .lead-arm, .rear-arm, .shin) {
+      transform-box: fill-box;
+      transform-origin: 50% 10%;
+    }
+    & :is(.lead-leg, .rear-leg) {
+      animation: travel-step var(--gait);
+    }
+    & .shin {
+      animation: travel-knee var(--gait);
+    }
+    & :is(.lead-arm, .rear-arm) {
+      animation: travel-swing var(--gait);
+    }
+    & :is(.rear-arm, .rear-leg, .rear-leg .shin) {
+      animation-delay: calc(-0.5 * var(--pace));
+      animation-iteration-count: 1.5;
+    }
+  }
+  :root:not([data-motion="reduced"])
+    #paper-doll.is-walking
+    :is(.rear-arm, .rear-leg, .rear-leg .shin) {
+    animation-iteration-count: infinite;
+  }
+  :root:not([data-motion="reduced"])
+    :is(#paper-doll.is-walking, .place-me .place-sprite) {
+    & :is(.back-hem, .turned-cloth) {
+      animation: travel-fabric var(--gait);
+    }
+  }
+}
+@keyframes approach-place {
+  from {
+    translate: 0 -7%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes travel-step {
+  0%,
+  50%,
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  25% {
+    rotate: calc(-1 * var(--swing));
+    translate: 0 0;
+  }
+  42% {
+    translate: 0 -2px;
+  }
+  58% {
+    translate: 0 -3px;
+  }
+  75% {
+    rotate: var(--swing);
+    translate: 0 0;
+  }
+}
+@keyframes travel-knee {
+  0%,
+  25%,
+  75%,
+  100% {
+    rotate: 0deg;
+  }
+  50% {
+    rotate: calc(-1.3 * var(--swing));
+  }
+}
+@keyframes travel-swing {
+  0%,
+  50%,
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  25% {
+    rotate: var(--swing);
+    translate: 0 -1px;
+  }
+  75% {
+    rotate: calc(-1 * var(--swing));
+    translate: 0 1px;
+  }
+}
+@keyframes travel-fabric {
+  0%,
+  50%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: 1px -1px;
+  }
+  75% {
+    translate: -1px -1px;
+  }
+}
