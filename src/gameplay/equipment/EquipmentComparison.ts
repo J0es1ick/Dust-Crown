@@ -5,7 +5,7 @@ export function effectiveEquipmentStats(
   hero: HeroProfile,
   replacement?: EquipmentItem,
   currentItem?: EquipmentItem,
-): Stats {
+): Stats & { critBeforeCap: number } {
   const equipped = { ...hero.equipped };
   const item = replacement ?? currentItem;
   let inventory = hero.inventory;
@@ -20,6 +20,7 @@ export function effectiveEquipmentStats(
     defense: snapshot.defense,
     speed: snapshot.speed,
     crit: snapshot.crit,
+    critBeforeCap: snapshot.critBeforeCap ?? snapshot.crit,
   };
 }
 

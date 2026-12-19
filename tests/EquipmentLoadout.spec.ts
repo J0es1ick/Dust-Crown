@@ -1,4 +1,5 @@
 import { WorldGame } from "../src/gameplay/core/WorldGame";
+import { combatantSnapshot, heroStatSources } from "../src/gameplay/combat/AdvancedBattle";
 import { compareEquipment } from "../src/gameplay/equipment/EquipmentComparison";
 import { evaluateEquipmentLoadout, findBestEquipmentLoadout } from "../src/gameplay/equipment/EquipmentLoadout";
 import type { EquipmentItem } from "../src/gameplay/core/WorldTypes";
@@ -8,6 +9,23 @@ function item(id: string, slot: EquipmentItem["slot"], stats: EquipmentItem["sta
 }
 
 describe("effective equipment loadouts", () => {
+  test("explains totals using the same equipment, features, class and set bonuses as combat", () => {
+    const hero = WorldGame.create("Ивар", "Swordsman", 287).save.hero;
+    hero.level = 60;
+    hero.inventory = [
+      { ...item("cap", "head", { crit: 80 }), setId: "wanderer" },
+      { ...item("mail", "chest", { health: 20 }), setId: "wanderer" },
+    ];
+    hero.equipped = { head: "cap", chest: "mail" };
+    hero.traitIds = ["arena-born"];
+    const sources = Object.values(heroStatSources(hero));
+    const stats = combatantSnapshot(hero);
+    for (const key of ["health", "attack", "defense", "speed", "crit"] as const) {
+      const value = sources.reduce((sum, source) => sum + (source[key] ?? 0), 0);
+      expect(Math.round(value)).toBe(key === "crit" ? stats.critBeforeCap : stats[key]);
+    }
+  });
+
   test("prefers speed over redundant critical chance without changing the hero", () => {
     const hero = WorldGame.create("Тест", "Swordsman", 752).save.hero;
     hero.level = 40;
@@ -30,6 +48,7 @@ describe("effective equipment loadouts", () => {
     const before = JSON.stringify(hero);
     const comparison = compareEquipment(hero, candidate, old);
     expect(comparison.candidate.crit - comparison.current.crit).toBe(0);
+    expect(comparison.candidate.critBeforeCap - comparison.current.critBeforeCap).toBe(40);
     expect(comparison.candidate.attack - comparison.current.attack).toBe(12);
     expect(JSON.stringify(hero)).toBe(before);
   });

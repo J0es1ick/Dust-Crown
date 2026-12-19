@@ -1,6 +1,10 @@
 import type { SkillDefinition } from "../core/WorldTypes";
 
 export const MAX_DIRECT_DAMAGE_SHARE = 0.35;
+export const MAX_CRITICAL_CHANCE = 60;
+export const CRITICAL_DAMAGE_MULTIPLIER = 1.45;
+export const MEMORY_CRIT_PENALTY = 12;
+export const MEMORY_HEAL_PENALTY = 0.35;
 
 export function eliteLevelCap(firstLevel: number, secondLevel: number): number {
   return Math.max(35, Math.min(firstLevel, secondLevel) + 2);
@@ -25,6 +29,10 @@ export function combatArmorMultiplier(defense: number): number {
 export function combatActionRate(speed: number): number {
   const value = Number.isFinite(speed) ? Math.max(0, speed) : 0;
   return 24 + (48 * value) / (60 + value);
+}
+
+export function relativeTempoPercent(speed: number, baseline: number): number {
+  return 100 * (combatActionRate(speed) / combatActionRate(baseline) - 1);
 }
 
 export interface CombatPressure {

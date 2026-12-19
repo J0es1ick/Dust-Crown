@@ -125,7 +125,7 @@ export function reforgeCost(item: EquipmentItem, attempt = 0): ReforgeCost {
 function rolledStatValue(
   item: EquipmentItem,
   stat: keyof Stats,
-  random: RandomSource,
+  roll: number,
 ): number {
   const level = Number.isFinite(item.level) ? Math.max(1, item.level) : 1;
   const rarity = RARITY_VALUE[item.rarity];
@@ -136,8 +136,15 @@ function rolledStatValue(
         ? 2 + level * 0.24
         : 2 + level * 0.72;
   const enhancement = 1 + Math.max(0, item.enhancement ?? 0) * 0.06;
-  const quality = 0.82 + random.next() * 0.38;
+  const quality = 0.82 + roll * 0.38;
   return Math.max(1, Math.round(base * rarity * enhancement * quality));
+}
+
+export function reforgeRange(item: EquipmentItem, stat: keyof Stats) {
+  return {
+    min: rolledStatValue(item, stat, 0),
+    max: rolledStatValue(item, stat, 1 - 2 ** -32),
+  };
 }
 
 export function reforgeProperty(
@@ -159,7 +166,7 @@ export function reforgeProperty(
   }
   const result = cloneItem(item);
   delete result.stats[request.sourceStat];
-  const nextValue = rolledStatValue(item, targetStat, random);
+  const nextValue = rolledStatValue(item, targetStat, random.next());
   result.stats[targetStat] = nextValue;
   const beforePower = FighterPowerCalculator.item(item);
   const afterPower = FighterPowerCalculator.item(result);

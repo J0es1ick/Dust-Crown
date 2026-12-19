@@ -735,6 +735,7 @@ export interface CombatantSnapshot {
   defense: number;
   speed: number;
   crit: number;
+  critBeforeCap?: number;
   equipmentScore: number;
   skills: string[];
   traitIds?: string[];

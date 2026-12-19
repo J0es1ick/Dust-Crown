@@ -56,7 +56,11 @@ import {
   combatActionRate,
   combatArmorMultiplier,
   combatPressure,
+  CRITICAL_DAMAGE_MULTIPLIER,
+  MAX_CRITICAL_CHANCE,
   MAX_DIRECT_DAMAGE_SHARE,
+  MEMORY_CRIT_PENALTY,
+  MEMORY_HEAL_PENALTY,
   skillHealing,
 } from "./CombatBalance";
 import { selectActiveSkills } from "./SkillLoadout";
@@ -294,6 +298,31 @@ function safeStatMultiplier(value: number | undefined): number {
   return Math.max(0.1, Math.min(3, value));
 }
 
+function classStats(classId: HeroClass, level: number): Stats {
+  const { startingStats } = CLASS_DEFINITIONS[classId];
+  const completedLevels = level - 1;
+  return addStats(startingStats, {
+    health: completedLevels * 16 + completedLevels ** 2 * 0.27,
+    attack: attackGrowth(startingStats.attack, completedLevels),
+    defense: completedLevels * 0.85,
+    speed: Math.floor(completedLevels / 4),
+    crit: Math.floor(completedLevels / 6),
+  });
+}
+
+export function heroStatSources(hero: HeroProfile) {
+  const items = equippedItems(hero.inventory, hero.equipped);
+  return {
+    base: classStats(hero.classId, hero.level),
+    equipment: itemStats(items),
+    features: featureStats(hero),
+    sets: applySetStats(
+      { health: 0, attack: 0, defense: 0, speed: 0, crit: 0 },
+      setCounts(items),
+    ),
+  };
+}
+
 function toRuntime(
   profile: HeroProfile | EnemyProfile,
   options: RuntimeOptions = {},
@@ -313,19 +342,11 @@ function toRuntime(
   const effectiveLevel = levelCap
     ? Math.min(profile.level, levelCap)
     : profile.level;
-  const completedLevels = effectiveLevel - 1;
-  const levelBonus: Partial<Stats> = {
-    health: completedLevels * 16 + completedLevels ** 2 * 0.27,
-    attack: attackGrowth(definition.startingStats.attack, completedLevels),
-    defense: completedLevels * 0.85,
-    speed: Math.floor((effectiveLevel - 1) / 4),
-    crit: Math.floor((effectiveLevel - 1) / 6),
-  };
   const counts = setCounts(items);
   let stats = applySetStats(
     addStats(
       addStats(
-        addStats(definition.startingStats, levelBonus),
+        classStats(profile.classId, effectiveLevel),
         itemStats(items, levelCap),
       ),
       featureStats(profile),
@@ -353,7 +374,8 @@ function toRuntime(
     Math.round(stats.defense * safeStatMultiplier(statMultipliers.defense)),
   );
   stats.speed = Math.max(1, Math.round(stats.speed));
-  stats.crit = Math.max(0, Math.min(60, Math.round(stats.crit)));
+  const critBeforeCap = Math.round(stats.crit);
+  stats.crit = Math.max(0, Math.min(MAX_CRITICAL_CHANCE, critBeforeCap));
   const disableHealing = rules.some((rule) => rule.disableHealing);
   const availableSkills = skillsFor(profile.classId, effectiveLevel, items);
   if ("legacySkillId" in profile && profile.legacySkillId) {
@@ -414,6 +436,7 @@ function toRuntime(
     defense: Math.round(stats.defense),
     speed: Math.round(stats.speed),
     crit: Math.round(stats.crit),
+    critBeforeCap,
     equipmentScore: FighterPowerCalculator.equipment(items, levelCap),
     skills: skills.map((skill) => skill.id),
     traitIds: [...(profile.traitIds ?? [])],
@@ -630,7 +653,7 @@ function skillDecision(
   const pressure = combatPressure(actor.actionsTaken + 1, target.actionsTaken);
   const denial =
     actor.id === "hero" && hasMemoryCounter(target, "healing-denial")
-      ? 1 - 0.35 * (target.memoryRead?.strength ?? 0)
+      ? 1 - MEMORY_HEAL_PENALTY * (target.memoryRead?.strength ?? 0)
       : 1;
   const context = {
     attackCounter: actor.attackCounter + 1,
@@ -643,7 +666,10 @@ function skillDecision(
   const expectedCrit =
     1 +
     (0.45 *
-      Math.min(60, actor.crit + actor.model.criticalChanceBonus(context))) /
+      Math.min(
+        MAX_CRITICAL_CHANCE,
+        actor.crit + actor.model.criticalChanceBonus(context),
+      )) /
       100;
   const basicAttackPower =
     1 + secondary * ((actor.setCounts.powder ?? 0) >= 6 ? 1 : 1 / expectedCrit);
@@ -779,10 +805,10 @@ function attackDamage(
   const memoryStrength =
     actor.id === "hero" ? (target.memoryRead?.strength ?? 0) : 0;
   const criticalGuard = hasMemoryCounter(target, "critical-guard")
-    ? 12 * memoryStrength
+    ? MEMORY_CRIT_PENALTY * memoryStrength
     : 0;
   const criticalChance = Math.min(
-    60,
+    MAX_CRITICAL_CHANCE,
     Math.max(
       0,
       actor.crit +
@@ -800,7 +826,7 @@ function attackDamage(
     (1 + actor.buff) *
     weakened *
     variance *
-    (critical ? 1.45 : 1);
+    (critical ? CRITICAL_DAMAGE_MULTIPLIER : 1);
   actor.buff = 0;
   const armorMultiplier = combatArmorMultiplier(
     effects.effectiveDefense(target) *
@@ -821,7 +847,7 @@ function attackDamage(
     const criticalCarriesToSecond = (actor.setCounts.powder ?? 0) >= 6;
     const secondaryBase =
       critical && !criticalCarriesToSecond
-        ? Math.max(1, Math.round(damage / 1.45))
+        ? Math.max(1, Math.round(damage / CRITICAL_DAMAGE_MULTIPLIER))
         : damage;
     const second = Math.max(
       1,
@@ -983,7 +1009,8 @@ function performTurn(
     if (skill.kind === "heal") {
       let healingMultiplier = healingPressure;
       if (actor.id === "hero" && hasMemoryCounter(target, "healing-denial")) {
-        healingMultiplier *= 1 - 0.35 * (target.memoryRead?.strength ?? 0);
+        healingMultiplier *=
+          1 - MEMORY_HEAL_PENALTY * (target.memoryRead?.strength ?? 0);
         detail = "соперник частично сорвал восстановление; ";
       }
       healing = skillHealing(
@@ -1207,6 +1234,7 @@ function runtimeSnapshot(runtime: RuntimeFighter): CombatantSnapshot {
     defense: runtime.defense,
     speed: runtime.speed,
     crit: runtime.crit,
+    critBeforeCap: runtime.critBeforeCap,
     equipmentScore: runtime.equipmentScore,
     skills: [...runtime.skills],
     traitIds: runtime.traitIds ? [...runtime.traitIds] : undefined,
@@ -1317,7 +1345,7 @@ export class BattleSession {
           fighter.speed = Math.max(1, fighter.speed + (bonus?.speed ?? 0));
           fighter.crit = Math.max(
             0,
-            Math.min(60, fighter.crit + (bonus?.crit ?? 0)),
+            Math.min(MAX_CRITICAL_CHANCE, fighter.crit + (bonus?.crit ?? 0)),
           );
           if (rule.disableHealing) fighter.disableHealing = true;
         });

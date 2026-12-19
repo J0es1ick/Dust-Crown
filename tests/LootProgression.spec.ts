@@ -2,6 +2,7 @@ import {
   evaluateBestEquipment,
   reforgeCost,
   reforgeProperty,
+  reforgeRange,
   rollTargetedLoot,
 } from "../src/gameplay/equipment/LootProgression";
 import { RandomSource, SeededRandom } from "../src/gameplay/core/RandomSource";
@@ -33,6 +34,17 @@ function fixedRandom(value: number): RandomSource {
 }
 
 describe("LootProgression", () => {
+  test("показывает границы возможного результата перековки", () => {
+    const source = item("blade", "weapon", { rarity: "mythic", level: 37, enhancement: 5 });
+    for (const targetStat of ["health", "crit", "defense", "speed"] as const) {
+      const request = { sourceStat: "attack", targetStat } as const;
+      expect(reforgeRange(source, targetStat)).toEqual({
+        min: reforgeProperty(source, request, fixedRandom(0)).nextValue,
+        max: reforgeProperty(source, request, fixedRandom(0.999999999)).nextValue,
+      });
+    }
+  });
+
   test("стоимость перековки растёт с редкостью, улучшением и числом попыток", () => {
     const common = item("common", "weapon");
     const mythic = item("mythic", "weapon", { rarity: "mythic", enhancement: 4 });
