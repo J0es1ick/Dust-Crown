@@ -609,7 +609,11 @@ export function BattleDialog() {
           }
         />
         {!completion && paused && !turn && !drawer && (
-          <BattleBriefing snapshot={snapshot} kind={playback.kind} />
+          <BattleBriefing
+            practice={playback.context?.practice === true}
+            snapshot={snapshot}
+            kind={playback.kind}
+          />
         )}
         {!completion && pressure.damageMultiplier > 1 && (
           <div className="pressure-chip">
@@ -654,6 +658,7 @@ export function BattleDialog() {
           {drawer === "info" && (
             <>
               <BattleBriefing
+                practice={playback.context?.practice === true}
                 snapshot={snapshot}
                 kind={playback.kind}
                 wasElite={playback.tournament?.wasElite}
@@ -761,6 +766,9 @@ export function BattleDialog() {
         >
           <div>
             <h3 aria-live="polite">{title}</h3>
+            {playback.context?.practice === true &&
+              result &&
+              "description" in result && <p>{result.description}</p>}
             {schoolsAtStart !== undefined && schoolsNow > schoolsAtStart && (
               <p>
                 ✓ Множество школ · {schoolsNow}/3. Победа новым классом

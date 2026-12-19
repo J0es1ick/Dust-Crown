@@ -1,3 +1,4 @@
+import { practiceTitle } from "../../../../../gameplay/world/Community";
 import {
   BattleSession,
   type BattleAction,
@@ -163,6 +164,7 @@ export function pendingBattleActivity(
     );
   }
   if (pending.kind === "duel") {
+    if (pending.context?.practice) return { ...DUEL_TIERS[0], name: practiceTitle(pending.context) };
     const arena = ARENAS.find((a) => a.id === pending.context?.contestArenaId);
     if (arena)
       return {

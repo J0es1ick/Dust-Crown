@@ -170,14 +170,18 @@ export function CharacterArt(props: ComponentProps<typeof CharacterModel>) {
 export function FighterArt({
   fighter,
   view = "portrait",
+  facing,
 }: {
+  facing?: Facing;
   fighter: HeroProfile | EnemyProfile;
   view?: "portrait" | "arena" | "dossier" | "visitor";
 }) {
+  const look = "mentorLook" in fighter ? fighter.mentorLook : undefined;
+  const equipped = equipmentIndex(fighter).equipped;
   const appearance =
     "appearance" in fighter
       ? fighter.appearance
-      : fighterAppearance(fighter.id);
+      : look?.appearance ?? fighterAppearance(fighter.id);
   const Model = fighter.id === "hero" ? CharacterArt : CharacterModel;
   const classes = {
     portrait: "class-art",
@@ -188,10 +192,11 @@ export function FighterArt({
   return (
     <Model
       className={classes[view]}
+      facing={facing}
       classId={fighter.classId}
-      appearance={appearance}
+      appearance={look?.silver ? { ...appearance, hairColor: 4 } : appearance}
       marks={fighter.scarIds}
-      items={equipmentIndex(fighter).equipped}
+      items={look ? equipped.filter(item => item.slot !== "head") : equipped}
       view={view === "visitor" || view === "dossier" ? "preview" : view}
     />
   );

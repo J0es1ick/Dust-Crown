@@ -1,3 +1,4 @@
+import { lessons, counters } from "../../../../../../gameplay/world/Community";
 import type { BattleSessionSnapshot } from "../../../../../../gameplay/combat/AdvancedBattle";
 import type { PendingBattleKind } from "../../../../../../gameplay/core/WorldTypes";
 import { FightAdvice } from "./FightAdvice";
@@ -12,11 +13,13 @@ const stats = [
 export function BattleBriefing({
   snapshot,
   kind,
+  practice = false,
   details = false,
   wasElite = false,
 }: {
   snapshot: BattleSessionSnapshot;
   kind: PendingBattleKind;
+  practice?: boolean;
   details?: boolean;
   wasElite?: boolean;
 }) {
@@ -29,6 +32,28 @@ export function BattleBriefing({
     <section className="battle-briefing" aria-label="Перед боем">
       <div>
         <h3>{details ? "Сравнение бойцов" : "Оцените соперника"}</h3>
+        {practice && (
+          <p>
+            Учебная схватка · 1 день. Без травм, наград и изменений рейтинга.
+          </p>
+        )}
+        {snapshot.hero.preparation && (
+          <p>
+            План реванша · {snapshot.hero.preparation.coach} ·{" "}
+            {snapshot.hero.preparation.counter === "brace"
+              ? "Первый удар врага −25%"
+              : counters[snapshot.hero.preparation.counter]}
+          </p>
+        )}
+        {[snapshot.hero, snapshot.enemy].map(
+          (f) =>
+            f.lesson &&
+            lessons[f.lesson] && (
+              <p key={f.id}>
+                {f.name} · {lessons[f.lesson][0]} · {lessons[f.lesson][1]}
+              </p>
+            ),
+        )}
         {details && (
           <p>
             {elite
@@ -36,7 +61,7 @@ export function BattleBriefing({
               : "Характеристики уже учитывают экипировку, травмы и ограничения этого боя. Приёмы и классовые эффекты могут изменить исход."}
           </p>
         )}
-        {details && (
+        {details && !practice && (
           <p className="battle-stakes">
             {kind === "crown-league"
               ? wasElite
