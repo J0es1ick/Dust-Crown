@@ -919,6 +919,14 @@ test("battle preparation, pause and reload preserve the fight until the player c
   expect(before!.width).toBeCloseTo(page.viewportSize()!.width, 0);
   expect(before!.height).toBeCloseTo(page.viewportSize()!.height, 0);
   await expect(battle.locator("#battle-skills")).toBeInViewport();
+  const skill = battle.locator("#battle-skills .skill-anchor").first();
+  if (page.viewportSize()!.width < 500) await skill.tap();
+  else await skill.hover();
+  const hint = page.getByRole("tooltip");
+  await expect(hint).toBeInViewport();
+  await expect(hint).toContainText("Обычная атака");
+  await page.keyboard.press("Escape");
+  await expect(hint).toHaveCount(0);
   await expect(battle.locator("#skip-battle")).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath("battle.png") });
   await battle.getByRole("button", { name: "Настройки боя" }).click();
@@ -964,6 +972,14 @@ test("battle preparation, pause and reload preserve the fight until the player c
     .getByRole("button", { name: "Пропустить бой", exact: true })
     .click();
   await expect(battle.locator(".battle-reward-strip")).toBeVisible();
+  await battle.locator(".battle-analysis summary").click();
+  await expect(battle.locator(".duel-ledger article")).toHaveCount(2);
+  await expect(battle.locator(".duel-ledger dl i > i")).toHaveCount(6);
+  await expect(battle.locator(".duel-ledger header").first()).toBeInViewport();
+  await page.screenshot({
+    path: testInfo.outputPath("analysis.png"),
+    scale: "css",
+  });
   await noOverflow(page);
   await accessible(page);
   const after = await frame.boundingBox();

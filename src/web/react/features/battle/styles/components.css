@@ -180,17 +180,6 @@
   margin-top: 6px;
 }
 
-.react-battle-dialog .battle-analysis {
-  margin-top: 16px;
-}
-
-.react-battle-dialog .battle-analysis summary {
-  padding: 10px 0;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
-}
-
 .react-battle-dialog .battle-feature-changes {
   padding: 14px;
 }

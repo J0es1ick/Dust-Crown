@@ -449,7 +449,7 @@
 #battle-skills .battle-skill:has(small) svg {
   visibility: hidden;
 }
-#battle-skills .battle-skill:only-child {
+#battle-skills .skill-anchor:only-child .battle-skill {
   width: min(210px, 100%);
   justify-self: center;
   flex-direction: row;
@@ -750,7 +750,7 @@ body.battle-open .react-notice-stage .notice-close {
     height: 73px;
     gap: 3px;
   }
-  #battle-skills .battle-skill:only-child {
+  #battle-skills .skill-anchor:only-child .battle-skill {
     height: 45px;
   }
   #battle-skills svg {
@@ -840,7 +840,7 @@ body.battle-open .react-notice-stage .notice-close {
     grid-area: 1/2/3/3;
   }
   #battle-skills .battle-skill,
-  #battle-skills .battle-skill:only-child {
+  #battle-skills .skill-anchor:only-child .battle-skill {
     height: 45px;
     font-size: 11px;
   }

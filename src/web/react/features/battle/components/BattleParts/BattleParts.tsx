@@ -1,4 +1,18 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+  useLayoutEffect,
+  useId,
+  useRef,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
+import {
+  STATUS_COMBINATION_DEFINITIONS,
+  type StatusCombinationId,
+} from "../../../../../../gameplay/combat/CombatEffects";
+import { Icon } from "../../../../shared/ui/Emblem";
+import "./inspection.css";
 import { Bracket } from "../../../../shared/ui/Bracket";
 import { pendingOpeningRound } from "../../../../../../gameplay/tournaments/TournamentBracket";
 import type {
@@ -150,6 +164,122 @@ const skillSymbols: Record<string, string> = {
   palm: "M1 4h2v4h1V1h2v6h1V0h2v7h1V2h2v8h1V7h2v5h-2v2h-2v2H4v-3H1z",
 };
 
+function SkillHint({
+  label,
+  description,
+  cooldown,
+  remaining,
+  reason,
+  interactive,
+  children,
+}: {
+  label: string;
+  description: string;
+  cooldown: number;
+  remaining: number;
+  reason?: string;
+  interactive: boolean;
+  children: (id?: string) => ReactNode;
+}) {
+  const anchor = useRef<HTMLSpanElement>(null);
+  const tip = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const [open, show] = useState(false);
+  useLayoutEffect(() => {
+    if (!open || !anchor.current || !tip.current) return;
+    const target = anchor.current;
+    const popup = tip.current;
+    function position() {
+      const box = target.getBoundingClientRect();
+      const left = Math.max(
+        10,
+        Math.min(
+          innerWidth - popup.offsetWidth - 10,
+          box.left + (box.width - popup.offsetWidth) / 2,
+        ),
+      );
+      const above = box.top - popup.offsetHeight - 10;
+      popup.style.left = left + "px";
+      popup.style.top =
+        Math.max(
+          8,
+          above >= 8
+            ? above
+            : Math.min(innerHeight - popup.offsetHeight - 8, box.bottom + 10),
+        ) + "px";
+    }
+    function dismiss() {
+      show(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        dismiss();
+      }
+    }
+    function outside(event: Event) {
+      if (!target.contains(event.target as Node)) dismiss();
+    }
+    position();
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? undefined
+        : new ResizeObserver(position);
+    observer?.observe(popup);
+    window.addEventListener("resize", position);
+    document.addEventListener("keydown", escape, true);
+    document.addEventListener("scroll", position, true);
+    document.addEventListener("pointerdown", outside, true);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", position);
+      document.removeEventListener("keydown", escape, true);
+      document.removeEventListener("scroll", position, true);
+      document.removeEventListener("pointerdown", outside, true);
+    };
+  }, [open]);
+  return (
+    <span
+      className="skill-anchor"
+      ref={anchor}
+      tabIndex={interactive ? undefined : 0}
+      aria-describedby={!interactive && open ? id : undefined}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") show(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") show(false);
+      }}
+      onPointerUp={(event) => {
+        if (event.pointerType === "touch" && !interactive) show(true);
+      }}
+      onFocus={() => show(true)}
+      onBlur={() => show(false)}
+      onClick={() => show(!interactive)}
+    >
+      {children(open ? id : undefined)}
+      {open &&
+        createPortal(
+          <div role="tooltip" className="skill-hint" id={id} ref={tip}>
+            <strong>{label}</strong>
+            <p>{description}</p>
+            <div>
+              {cooldown
+                ? "Перезарядка · " + cooldown + " х."
+                : "Без перезарядки"}
+            </div>
+            {(remaining > 0 || reason) && (
+              <small>
+                {remaining > 0 ? "Осталось ходов · " + remaining : reason}
+              </small>
+            )}
+          </div>,
+          document.body,
+        )}
+    </span>
+  );
+}
+
 export function BattleSkillList({
   side,
   fighter,
@@ -178,13 +308,6 @@ export function BattleSkillList({
           const used =
             turn?.actorId === fighter.id && (turn.skillId ?? "basic") === id;
           const available = active && (option?.available ?? remaining === 0);
-          const title = [
-            skill?.description ?? "Обычная атака без перезарядки.",
-            skill ? `Перезарядка: ${skill.cooldown} х.` : "",
-            option?.reason ?? "",
-          ]
-            .filter(Boolean)
-            .join(" ");
           const kind = skill?.kind ?? "basic";
           const symbol = skillSymbols[id] ?? categorySymbols[kind];
           const content = (
@@ -202,28 +325,42 @@ export function BattleSkillList({
               {remaining > 0 && <small>{remaining} х.</small>}
             </>
           );
-          return onUse ? (
-            <button
+          return (
+            <SkillHint
               key={id}
-              type="button"
-              data-skill-id={id}
-              className={`battle-skill ${skill?.kind ?? "basic"}${used ? " used" : ""}${available ? " ready" : ""}`}
-              data-recommended={(available && option?.recommended) || undefined}
-              disabled={!available}
-              title={title}
-              onClick={() => onUse(id)}
+              label={label}
+              description={skill?.description ?? "Обычная атака оружием героя."}
+              cooldown={skill?.cooldown ?? 0}
+              remaining={remaining}
+              reason={option?.reason}
+              interactive={Boolean(onUse && available)}
             >
-              {content}
-            </button>
-          ) : (
-            <span
-              key={id}
-              data-skill-id={id}
-              className={`battle-skill ${skill?.kind ?? "basic"}${used ? " used" : ""}`}
-              title={title}
-            >
-              {content}
-            </span>
+              {(hint) =>
+                onUse ? (
+                  <button
+                    type="button"
+                    data-skill-id={id}
+                    className={`battle-skill ${skill?.kind ?? "basic"}${used ? " used" : ""}${available ? " ready" : ""}`}
+                    data-recommended={
+                      (available && option?.recommended) || undefined
+                    }
+                    disabled={!available}
+                    aria-describedby={hint}
+                    onClick={() => onUse(id)}
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <span
+                    key={id}
+                    data-skill-id={id}
+                    className={`battle-skill ${skill?.kind ?? "basic"}${used ? " used" : ""}`}
+                  >
+                    {content}
+                  </span>
+                )
+              }
+            </SkillHint>
           );
         })}
       </div>
@@ -283,63 +420,121 @@ export function TournamentBracket({
 export function BattleAnalysis({ report }: { report: BattleReport }) {
   const analysis = report.analysis;
   if (!analysis) return null;
+  const fighters = analysis.fighters;
+  const metrics = [
+    ["totalDamage", "Урон"],
+    ["totalHealing", "Лечение"],
+    ["criticalHits", "Криты"],
+  ] as const;
   return (
-    <details className="battle-analysis">
+    <details
+      className="battle-analysis"
+      onToggle={({ currentTarget }) => {
+        if (currentTarget.open)
+          currentTarget.scrollIntoView?.({
+            block: "start",
+            behavior: "instant",
+          });
+      }}
+    >
       <summary>
-        Разбор боя · {analysis.duration} х. · {analysis.actionCount} действий
+        <Icon name="chronicle" size={23} />
+        <span>Разбор боя</span>
+        <small>
+          {analysis.duration} х. · {analysis.actionCount} действий
+        </small>
       </summary>
-      {analysis.decidingEffect && (
-        <p className="battle-analysis-summary">
-          Последний ход · {analysis.decidingEffect}
-        </p>
-      )}
-      <div className="battle-analysis-fighters">
-        {analysis.fighters.map((fighter) => (
-          <article key={fighter.fighterId}>
-            <strong>{fighter.fighterName}</strong>
-            <span>
-              {fighter.totalDamage} урона · {fighter.totalHealing} лечения ·
-              критов: {fighter.criticalHits}
-            </span>
-            <p>
-              Чаще всего:{" "}
-              {skillById(fighter.mostUsedSkillId ?? "")?.name ??
-                "обычная атака"}
-              {fighter.decisiveSkillId
-                ? ` · решающий приём: ${skillById(fighter.decisiveSkillId)?.name ?? fighter.decisiveSkillId}`
-                : ""}
-              .
-            </p>
-            {(fighter.statusComboIds.length > 0 ||
-              fighter.resourceTriggers.length > 0) && (
-              <small>
-                {[
-                  fighter.statusComboIds.length
-                    ? `Комбинации: ${fighter.statusComboIds.join(", ")}`
-                    : "",
-                  fighter.resourceTriggers.length
-                    ? `Ресурс: ${fighter.resourceTriggers.join(", ")}`
-                    : "",
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </small>
-            )}
-          </article>
-        ))}
-      </div>
-      {analysis.highlights.length > 0 && (
-        <ul className="battle-analysis-highlights">
-          {analysis.highlights.map((highlight, index) => (
-            <li key={index}>{highlight}</li>
+      <div className="scorecard">
+        <div className="duel-ledger">
+          {fighters.map((fighter) => (
+            <article
+              key={fighter.fighterId}
+              data-winner={fighter.fighterId === report.winnerId}
+            >
+              <header>
+                <span>
+                  {fighter.fighterId === report.winnerId ? (
+                    <Icon name="crown" size={22} />
+                  ) : (
+                    <Icon name="duel" size={22} />
+                  )}
+                </span>
+                <strong>{fighter.fighterName}</strong>
+              </header>
+              <dl>
+                {metrics.map(([key, label]) => {
+                  const peak = Math.max(1, ...fighters.map((f) => f[key]));
+                  return (
+                    <div key={key}>
+                      <dt>{label}</dt>
+                      <dd>{fighter[key]}</dd>
+                      <i aria-hidden="true">
+                        <i
+                          style={{ width: (100 * fighter[key]) / peak + "%" }}
+                        />
+                      </i>
+                    </div>
+                  );
+                })}
+              </dl>
+              <div className="duel-moves">
+                <small>Частый приём</small>
+                <b>
+                  {skillById(fighter.mostUsedSkillId ?? "")?.name ??
+                    "Обычная атака"}
+                </b>
+                {fighter.decisiveSkillId && (
+                  <>
+                    <small>Решающий приём</small>
+                    <b>
+                      {skillById(fighter.decisiveSkillId)?.name ??
+                        fighter.decisiveSkillId}
+                    </b>
+                  </>
+                )}
+                {fighter.statusComboIds.length > 0 && (
+                  <>
+                    <small>Комбинации</small>
+                    <b>
+                      {fighter.statusComboIds
+                        .map(
+                          (id) =>
+                            STATUS_COMBINATION_DEFINITIONS[
+                              id as StatusCombinationId
+                            ]?.name ?? id,
+                        )
+                        .join(", ")}
+                    </b>
+                  </>
+                )}
+                {fighter.resourceTriggers.length > 0 && (
+                  <>
+                    <small>Ресурс класса</small>
+                    <b>{fighter.resourceTriggers.join(", ")}</b>
+                  </>
+                )}
+              </div>
+            </article>
           ))}
-        </ul>
-      )}
-      {analysis.adaptationReason && (
-        <p className="battle-analysis-adaptation">
-          {analysis.adaptationReason}
-        </p>
-      )}
+        </div>
+        {!report.heroWon &&
+          report.turns[report.turns.length - 1]?.action !== "Сдача" &&
+          analysis.decidingEffect && (
+            <p className="deciding-move">
+              <strong>Последний ход</strong> {analysis.decidingEffect}
+            </p>
+          )}
+        {analysis.highlights.length > 0 && (
+          <ul>
+            {analysis.highlights.map((line, i) => (
+              <li key={i}>{line}</li>
+            ))}
+          </ul>
+        )}
+        {analysis.adaptationReason && (
+          <p className="adaptation-note">{analysis.adaptationReason}</p>
+        )}
+      </div>
     </details>
   );
 }
