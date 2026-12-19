@@ -1,3 +1,5 @@
+import {registeredOwner} from "../../../../../../gameplay/world/Community";
+import {FACTION_CONTROL_EFFECTS} from "../../../../../../gameplay/world/LivingWorld";
 import { useState, type ReactNode } from "react";
 import type {
   ArenaDefinition,
@@ -31,7 +33,11 @@ function ActivitySurface({
   const { game } = useGame();
   const owner = factionById(
     activity.kind === "arena"
-      ? game.save.factionControl?.arenaControllers[activity.id]
+      ? registeredOwner(
+          game.save,
+          activity.id,
+          game.registeredTournamentDay(activity.id) ?? game.save.worldDay,
+        )
       : game.save.factionControl?.dungeonControllers?.[activity.id],
   );
   return (
@@ -82,7 +88,11 @@ function TournamentCard({
   const registeredDay = game.registeredTournamentDay(arena.id);
   const today = registeredDay === game.save.worldDay;
   const nextDay = registeredDay ?? game.nextTournamentDay(arena.id);
-  const controller = game.factionController(arena.id);
+  const owner = registeredOwner(game.save, arena.id, nextDay);
+  const controller = factionById(owner) ?? game.factionController(arena.id);
+  const sponsor = registeredDay
+    ? game.save.community?.signups?.[arena.id]?.banner
+    : game.save.community?.banner;
   const rules = game.tournamentRules(arena.id, nextDay);
   const disabled =
     !availability.unlocked || (registeredDay !== undefined && !today);
@@ -164,7 +174,17 @@ function TournamentCard({
           <div className="tournament-rules">
             <section>
               <h3>Ареной управляет {controller.name}</h3>
-              <p>{controller.effect}</p>
+              <p>{FACTION_CONTROL_EFFECTS[controller.id]?.arena}</p>
+              <p>
+                {owner === "wardens"
+                  ? "Лекари снижают риск гибели на 20%."
+                  : owner === "red-ledger"
+                    ? "Риск гибели выше на 20%."
+                    : "Правила чаще поощряют скорость."}
+              </p>
+              <p>
+                Ваше знамя · {factionById(sponsor)?.name ?? "Независимый боец"}
+              </p>
             </section>
             {rules.map((rule) => (
               <section key={rule.id}>

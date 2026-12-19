@@ -11,7 +11,13 @@ import {
 import { useGame } from "../../../../app/state/GameContext";
 import { StatRow, css } from "../../../../shared/ui/common";
 
-export function FactionCards() {
+import { Standard } from "../../../../shared/ui/Standards";
+
+export function FactionCards({
+  view,
+}: {
+  view?: "campaign" | "perks" | "control";
+}) {
   const { game, act, queueLoot, notify } = useGame();
   const campaigns = new Map<
     string,
@@ -22,7 +28,7 @@ export function FactionCards() {
     ReturnType<typeof game.factionMentors>[number]
   >(game.factionMentors().map((entry) => [entry.factionId, entry]));
   return (
-    <div className="faction-grid" id="faction-grid">
+    <div className="faction-grid" id="faction-grid" data-view={view}>
       {FACTIONS.map((faction) => {
         const reputation = game.save.hero.factionReputation[faction.id] ?? 0;
         const tier = factionReputationTier(reputation),
@@ -46,45 +52,56 @@ export function FactionCards() {
             style={css({ "--faction-accent": faction.accent })}
           >
             <p className="eyebrow">{tier.name.toUpperCase()}</p>
-            <h3>{faction.name}</h3>
-            <blockquote>«{faction.motto}»</blockquote>
-            <p>{faction.description}</p>
-            <p className="faction-control-summary">
-              {arenas.length
-                ? `Под контролем: ${arenas.map((arena) => arena.name).join(", ")}.`
-                : "Сейчас не контролирует арен."}
-              {shop && " Управляет поставками лавки."}
-            </p>
+            <h3>
+              {view && <Standard id={faction.id} />}
+              {faction.name}
+            </h3>
+            {(!view || view === "control") && (
+              <>
+                <blockquote>«{faction.motto}»</blockquote>
+                <p>{faction.description}</p>
+                <p className="faction-control-summary">
+                  {arenas.length
+                    ? `Под контролем: ${arenas.map((arena) => arena.name).join(", ")}.`
+                    : "Сейчас не контролирует арен."}
+                  {shop && " Управляет поставками лавки."}
+                </p>
+              </>
+            )}
             <StatRow
               label="Репутация"
               value={next ? `${reputation} / ${next.threshold}` : reputation}
               term="factionReputation"
             />
-            <p className="faction-contract-benefit">
-              {tier.contractRewardBonus > 0
-                ? `Новые контракты: +${Math.round(tier.contractRewardBonus * 100)}% к монетам и опыту.`
-                : `Следующий статус откроет +${Math.round((next?.contractRewardBonus ?? 0) * 100)}% к наградам новых контрактов.`}
-            </p>
-            <div className="faction-perk-list">
-              <strong>Постоянные привилегии</strong>
-              {FACTION_PERKS.filter(
-                (perk) => perk.factionId === faction.id,
-              ).map((perk) => (
-                <div
-                  className={`faction-perk ${perks.has(perk.name) ? "unlocked" : "locked"}`}
-                  key={perk.name}
-                >
-                  <small>
-                    {perks.has(perk.name)
-                      ? "ДЕЙСТВУЕТ"
-                      : `ОТ ${perk.threshold} РЕПУТАЦИИ`}
-                  </small>
-                  <b>{perk.name}</b>
-                  <span>{perk.description}</span>
+            {(!view || view === "perks") && (
+              <>
+                <p className="faction-contract-benefit">
+                  {tier.contractRewardBonus > 0
+                    ? `Новые контракты: +${Math.round(tier.contractRewardBonus * 100)}% к монетам и опыту.`
+                    : `Следующий статус откроет +${Math.round((next?.contractRewardBonus ?? 0) * 100)}% к наградам новых контрактов.`}
+                </p>
+                <div className="faction-perk-list">
+                  <strong>Постоянные привилегии</strong>
+                  {FACTION_PERKS.filter(
+                    (perk) => perk.factionId === faction.id,
+                  ).map((perk) => (
+                    <div
+                      className={`faction-perk ${perks.has(perk.name) ? "unlocked" : "locked"}`}
+                      key={perk.name}
+                    >
+                      <small>
+                        {perks.has(perk.name)
+                          ? "ДЕЙСТВУЕТ"
+                          : `ОТ ${perk.threshold} РЕПУТАЦИИ`}
+                      </small>
+                      <b>{perk.name}</b>
+                      <span>{perk.description}</span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-            {campaign && (
+              </>
+            )}
+            {(!view || view === "campaign") && campaign && (
               <section className="faction-campaign">
                 <h4>
                   {campaign.current?.title ?? "Цепочка фракции завершена"}

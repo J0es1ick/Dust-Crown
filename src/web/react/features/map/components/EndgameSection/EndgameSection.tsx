@@ -8,7 +8,7 @@ import {
 import { useGame } from "../../../../app/state/GameContext";
 import { useBeginBattle } from "../../../../app/state/useBeginBattle";
 
-function LegacyChampionActions() {
+export function LegacyChampionActions() {
   const { game, navigate } = useGame();
   const begin = useBeginBattle();
   const archiveCount = game.save.legacy.archives.length;
@@ -47,24 +47,34 @@ function LegacyChampionActions() {
   );
 }
 
-export function EndgameSection() {
+export function EndgameSection({
+  view = "all",
+}: {
+  view?: "all" | "league" | "challenges";
+}) {
   const { game } = useGame();
   const target = game.currentLegendTarget();
   const challenger = game.pendingLegendChallenge();
   return (
     <>
       <div className="activity-route endgame-route" id="endgame-route">
-        <CrownSeasonOverview />
-        {ENDGAME_ACTIVITIES.map((activity) => (
+        {view === "all" && <CrownSeasonOverview />}
+        {ENDGAME_ACTIVITIES.filter(
+          (a) =>
+            view === "all" || (a.id === "crown-league") === (view === "league"),
+        ).map((activity) => (
           <EndgameActivityCard key={activity.id} activity={activity} />
         ))}
-        <LegendDefenseCard />
-        {target && <LegendAdvice key={target.id} enemy={target} />}
-        {challenger && challenger.id !== target?.id && (
+        {view === "league" && <CrownSeasonOverview />}
+        {view !== "league" && <LegendDefenseCard />}
+        {view !== "league" && target && (
+          <LegendAdvice key={target.id} enemy={target} />
+        )}
+        {view !== "league" && challenger && challenger.id !== target?.id && (
           <LegendAdvice key={challenger.id} enemy={challenger} />
         )}
       </div>
-      <LegacyChampionActions />
+      {view === "all" && <LegacyChampionActions />}
     </>
   );
 }
