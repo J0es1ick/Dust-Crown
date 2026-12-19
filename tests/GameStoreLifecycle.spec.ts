@@ -3,7 +3,7 @@ import { createWorldSavePreparer, type WorldSavePreparationRequest, type WorldSa
 import { parseWorldSave, type KeyValueStorage } from "../src/gameplay/save/WorldSaveStorage";
 import type { WorldSaveWorkerPort } from "../src/gameplay/save/WorldSaveWriter";
 import type { GameSave } from "../src/gameplay/core/WorldTypes";
-import { GameStore, MODE_KEY } from "../src/web/react/app/state/GameStore";
+import { GameStore } from "../src/web/react/app/state/GameStore";
 
 class MemoryStorage implements KeyValueStorage {
   public readonly values = new Map<string, string>();
@@ -80,7 +80,7 @@ describe("React save lifecycle", () => {
       const worker = new FakeWorker();
       workers.push(worker);
       return worker;
-    });
+    }, jest.fn());
     const game = gameFor();
     if (attach) store.attach(game);
     return { storage, workers, store, game };
@@ -126,7 +126,7 @@ describe("React save lifecycle", () => {
     if (operation === "reset") store.reset();
     if (operation === "replace") store.replaceGame(gameFor("Новая игра"));
     if (operation === "dispose") store.dispose();
-    if (operation === "exit") store.exitMode();
+    if (operation === "exit") store.mainMenu();
     const current = store.game;
 
     source.resolve(JSON.stringify(gameFor("Опоздавший импорт").save));
@@ -188,7 +188,7 @@ describe("React save lifecycle", () => {
     store.flush();
     store.reset();
     store.initialize();
-    store.chooseMode("basic");
+    store.mainMenu();
     store.openDialog({ kind: "tutorial", firstVisit: true });
     store.notify({ title: "Late notice", eyebrow: "", description: "", tone: "positive" });
     expect(() => store.attach(gameFor("Нельзя открыть"))).toThrow("сессия уже закрыта");
@@ -213,7 +213,6 @@ describe("React save lifecycle", () => {
     expect(workers[0].stopped).toBe(true);
     expect(store.repository.load()?.save.hero.name).toBe("Импортирован");
     expect(parseWorldSave(storage.getItem(store.repository.backupKey)!).hero.gold).toBe(game.save.hero.gold);
-    expect(storage.getItem(MODE_KEY)).toBe("world");
     store.dispose();
   });
 
@@ -252,12 +251,11 @@ describe("React save lifecycle", () => {
   });
 
   test("initial loading restores a battle checkpoint without advancing the world", () => {
-    const { store, storage, game } = setup(false);
+    const { store, game } = setup(false);
     game.beginDuel();
     store.repository.save(game.save);
     game.stepPendingBattle({ type: "basic" });
     store.repository.saveBattleProgress(game.save);
-    storage.setItem(MODE_KEY, "world");
 
     store.initialize();
 
@@ -274,11 +272,10 @@ describe("React save lifecycle", () => {
   });
 
   test("offline progress appears once as a dismissible world overview notice", () => {
-    const { store, storage, game } = setup(false);
+    const { store, game } = setup(false);
     game.save.hero.highestArena = 2;
     game.save.lastSimulatedAt = Date.now() - 20 * 60_000;
     store.repository.save(game.save);
-    storage.setItem(MODE_KEY, "world");
 
     store.initialize();
 
@@ -330,22 +327,26 @@ describe("React save lifecycle", () => {
     expect(store.getSnapshot().error).toContain("Браузер не разрешил прочитать сохранение");
     expect(store.hasSavedGame()).toBe(false);
     expect(store.hasBackup()).toBe(false);
-    expect(() => store.chooseMode("basic")).not.toThrow();
-    expect(store.getSnapshot().mode).toBe("basic");
-    expect(() => store.exitMode()).not.toThrow();
     store.dispose();
   });
 
-  test("a denied mode preference does not block a readable world save", () => {
+  test("opening creation from settings saves the current hero until replacement", () => {
+    const { store, game } = setup();
+    store.initialize();
+    game.save.hero.gold += 17;
+    store.beginNewGame();
+    expect(store.getSnapshot().mode).toBe("creation");
+    expect(store.game).toBeNull();
+    expect(store.hasSavedGame()).toBe(true);
+    expect(store.repository.load()?.save.hero.gold).toBe(game.save.hero.gold);
+    store.dispose();
+  });
+
+  test("an obsolete tournament preference does not block a readable world save", () => {
     const { store, storage, game } = setup(false);
     store.repository.save(game.save);
-    const setItem = storage.setItem.bind(storage);
-    jest.spyOn(storage, "setItem").mockImplementation((key, value) => {
-      if (key === MODE_KEY) throw new Error("Preference blocked");
-      setItem(key, value);
-    });
-
-    expect(() => store.chooseMode("world")).not.toThrow();
+    storage.setItem("dust-and-crown-mode", "basic");
+    expect(() => store.initialize()).not.toThrow();
     expect(store.getSnapshot().mode).toBe("world");
     expect(store.game?.save.hero.name).toBe(game.save.hero.name);
     store.dispose();
@@ -368,7 +369,7 @@ describe("React save lifecycle", () => {
     store.setPage("map");
     expect(store.getSnapshot().navigation).toBeNull();
     store.navigate("shop");
-    store.chooseMode("world");
+    store.initialize();
     expect(store.getSnapshot().navigation).toBeNull();
     store.navigate("hero");
     store.replaceGame(gameFor("Новая летопись"));

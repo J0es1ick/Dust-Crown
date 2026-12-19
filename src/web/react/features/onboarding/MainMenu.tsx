@@ -1,20 +1,29 @@
-import { Company, Courtyard } from "../../../shared/ui/Courtyard";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { createBrowserStorage } from "../../../app/state/BrowserStorage";
+import { Company, Courtyard } from "../../shared/ui/Courtyard";
 import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  lazy,
+  Suspense,
+} from "react";
+import { createBrowserStorage } from "../../app/state/BrowserStorage";
+import {
+  applyAppearance,
   UiPreferencesStore,
   UI_PREFERENCES_KEY,
-} from "../../../app/state/UiPreferences";
-import { Crest, Icon } from "../../../shared/ui/Emblem";
+} from "../../app/state/UiPreferences";
+import { Crest, Icon } from "../../shared/ui/Emblem";
 
-export type GameMode = "basic" | "world";
+const MenuSettings = lazy(() => import("../settings/MenuSettings"));
 
 function MenuControls({ preferences }: { preferences: UiPreferencesStore }) {
-  const { soundMuted } = useSyncExternalStore(
+  const snapshot = useSyncExternalStore(
     preferences.subscribe,
     preferences.getSnapshot,
     preferences.getSnapshot,
   );
+  const { soundMuted } = snapshot;
+  useEffect(() => applyAppearance(snapshot), [snapshot]);
   const [fullscreen, setFullscreen] = useState(
     Boolean(document.fullscreenElement),
   );
@@ -129,18 +138,17 @@ function TitleLetters() {
     </svg>
   );
 }
-export function ModeChoice({
+export function MainMenu({
   hasSave,
-  onChoose,
-  preferences,
+  start,
 }: {
   hasSave: boolean;
-  onChoose: (mode: GameMode) => void;
-  preferences?: UiPreferencesStore;
+  start: (action: "continue" | "new") => void;
 }) {
   const [settings] = useState(
-    () => preferences ?? new UiPreferencesStore(createBrowserStorage()),
+    () => new UiPreferencesStore(createBrowserStorage()),
   );
+  const [open, setOpen] = useState(false);
   return (
     <main className="title-scene" id="mode-screen">
       <Courtyard>
@@ -162,32 +170,33 @@ export function ModeChoice({
           <Crest />
           <TitleLetters />
         </h1>
-        <h2 className="mode-label">Выберите режим</h2>
-        <div className="mode-choice">
+        <nav className="title-actions" aria-label="Главное меню">
           <button
-            className="mode-card featured"
-            onClick={() => onChoose("world")}
+            className={hasSave ? "featured" : ""}
+            disabled={!hasSave}
+            onClick={() => start("continue")}
           >
-            <Icon name="chronicle" size={30} />
-            <span>
-              <strong>Живой мир</strong>
-              <span>
-                {hasSave ? "Продолжить летопись" : "Создать героя"} · Кампания с
-                сохранением
-              </span>
-            </span>
-            <Icon name="arrow" size={23} />
+            <Icon name="chronicle" size={24} />
+            Продолжить игру
           </button>
-          <button className="mode-card" onClick={() => onChoose("basic")}>
-            <Icon name="duel" size={30} />
-            <span>
-              <strong>Базовый турнир</strong>
-              <span>Короткая партия без сохранения</span>
-            </span>
-            <Icon name="arrow" size={23} />
+          <button
+            className={!hasSave ? "featured" : ""}
+            onClick={() => start("new")}
+          >
+            <Icon name="duel" size={24} />
+            Начать новую игру
           </button>
-        </div>
+          <button onClick={() => setOpen(true)}>
+            <Icon name="settings" size={24} />
+            Настройки
+          </button>
+        </nav>
       </div>
+      {open && (
+        <Suspense fallback={<span role="status">Открываем настройки…</span>}>
+          <MenuSettings preferences={settings} onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
     </main>
   );
 }

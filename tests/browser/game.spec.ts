@@ -7,7 +7,7 @@ import { SeededRandom } from "../../src/gameplay/core/RandomSource";
 import { createEnemyStyleMemory } from "../../src/gameplay/combat/EnemyMemory";
 import { ARENAS } from "../../src/catalogs/WorldCatalog";
 import { encodeWorldSaveStorage } from "../../src/gameplay/save/WorldSaveCodec";
-import { MODE_KEY, SAVE_KEY } from "../../src/web/react/app/state/StorageKeys";
+import { SAVE_KEY } from "../../src/web/react/app/state/StorageKeys";
 
 async function accessible(page: Page, soft = false) {
   await page.evaluate(async () => {
@@ -53,7 +53,7 @@ async function createHero(
   customize = false,
 ) {
   await page.goto("./");
-  await page.getByRole("button", { name: /Живой мир/ }).click();
+  await page.getByRole("button", { name: "Начать новую игру" }).click();
   await page
     .getByRole("textbox", { name: "Имя героя" })
     .fill("Проверка браузера");
@@ -307,16 +307,15 @@ test("dungeon boss retains its costume and the cave interior across reload", asy
   );
   await page.goto("./");
   await page.evaluate(
-    ({ mode, key, save }) => {
-      localStorage.setItem(mode, "world");
+    ({ key, save }) => {
       localStorage.setItem(key, save);
     },
     {
-      mode: MODE_KEY,
       key: SAVE_KEY,
       save: encodeWorldSaveStorage(JSON.stringify(game.save)),
     },
   );
+  await page.goto("./#/map");
   const arena = page.locator("#battle-overlay .arena-scene");
   const enemy = arena.locator(
     '.right [data-costume="cellar"][data-rank="lord"]',
@@ -538,6 +537,7 @@ test("a second tab waits and resumes the latest campaign after the first closes"
   await createHero(page);
   const other = await context.newPage();
   await other.goto("./");
+  await other.getByRole("button", { name: "Продолжить игру" }).click();
   await expect(
     other.getByRole("heading", { name: "Ожидаем доступ к игре" }),
   ).toBeVisible();
@@ -712,26 +712,49 @@ test("settings persist, dark screens remain readable and autostart can be paused
   await accessible(page);
 });
 
-test("mode chooser is lightweight and class selection works with the keyboard", async ({
+test("cancelling a new campaign preserves the hero in the main menu", async ({
+  page,
+}) => {
+  await createHero(page);
+  await page.goto("./#/settings");
+  await page
+    .getByRole("region", { name: "Летопись", exact: true })
+    .getByRole("button", { name: "Начать новую игру" })
+    .click();
+  await expect(page.getByRole("textbox", { name: "Имя героя" })).toBeVisible();
+  await page.getByRole("button", { name: "Главное меню" }).click();
+  const resume = page.getByRole("button", { name: "Продолжить игру" });
+  await expect(resume).toBeEnabled();
+  await page.getByRole("button", { name: "Начать новую игру" }).click();
+  await page.getByRole("textbox", { name: "Имя героя" }).fill("Новый герой");
+  const confirm = page.waitForEvent("dialog");
+  const starting = page.getByRole("button", { name: "Начать путь" }).click();
+  const prompt = await confirm;
+  expect(prompt.message()).toContain("Заменить текущую летопись");
+  await prompt.dismiss();
+  await starting;
+  await page.getByRole("button", { name: "Главное меню" }).click();
+  await resume.click();
+  await expect(
+    page.getByText("Проверка браузера", { exact: true }).first(),
+  ).toBeVisible();
+});
+
+test("direct character creation and class selection works with the keyboard", async ({
   page,
 }, testInfo) => {
-  const scripts: string[] = [];
-  page.on("response", (response) => {
-    if (response.url().endsWith(".js")) scripts.push(response.url());
-  });
   await page.goto("./");
   await expect(
-    page.getByRole("heading", { name: "Выберите режим" }),
-  ).toBeVisible();
-  expect(
-    scripts.some((url) =>
-      /GameApplication|WorldGame|WorldSaveWorker/.test(url),
-    ),
-  ).toBe(false);
-  await noOverflow(page);
+    page.getByRole("button", { name: "Продолжить игру" }),
+  ).toBeDisabled();
   await accessible(page);
   await page.screenshot({ path: testInfo.outputPath("title.png") });
-  await page.getByRole("button", { name: /Живой мир/ }).click();
+  await page.getByRole("button", { name: "Настройки" }).click();
+  await page.getByLabel("Меньше анимаций").check();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Начать новую игру" }).click();
+  await expect(page.getByRole("textbox", { name: "Имя героя" })).toBeVisible();
+  await expect(page.getByText("Выберите режим")).toHaveCount(0);
   const radios = page.getByRole("radio");
   await expect(radios).toHaveCount(6);
   await expect(page.locator(".class-copy")).toHaveCount(6);
@@ -759,53 +782,10 @@ test("mode chooser is lightweight and class selection works with the keyboard", 
   await expect(page.locator('[role="radio"][tabindex="0"]')).toHaveCount(1);
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("button", { name: "К выбору режима" }),
+    page.getByRole("button", { name: "Главное меню" }),
   ).toBeFocused();
   await noOverflow(page);
   await accessible(page);
-});
-
-test("basic tournament supports manual turns and an optional technical breakdown", async ({
-  page,
-}, testInfo) => {
-  await page.goto("./");
-  await page.getByRole("button", { name: /Базовый турнир/ }).click();
-  await page.locator("#basic-add-random").click();
-  await page.locator("#basic-create").click();
-  await page.locator("#basic-step").click();
-  await expect(page.locator("#basic-match")).toContainText("001");
-  await expect(page.locator(".basic-arena-board .arena-scene")).toBeVisible();
-  await expect(
-    page.locator(".basic-arena-board .arena-model .class-art"),
-  ).toHaveCount(2);
-  await expect(
-    page.locator(".basic-arena-board .arena-model").first(),
-  ).toBeVisible();
-  await noOverflow(page);
-  await page.screenshot({
-    path: testInfo.outputPath("basic.png"),
-    fullPage: true,
-  });
-  await accessible(page);
-  await page
-    .getByRole("button", { name: "Пропустить бой", exact: true })
-    .click();
-  await expect(page.locator(".basic-bracket summary")).toContainText(
-    "Турнирная сетка",
-  );
-  await page.locator(".basic-bracket summary").click();
-  await expect(page.locator(".basic-bracket .bracket-game")).toHaveCount(3);
-  await expect(
-    page.locator('.basic-bracket [data-match="1-1"] .won'),
-  ).toHaveCount(1);
-  await expect(
-    page.locator('.basic-bracket [data-match="1-2"]'),
-  ).toHaveAttribute("aria-current", "step");
-  await page.locator(".basic-bracket summary").click();
-  await expect(page.locator("#basic-match")).toContainText("000");
-  await page.locator(".basic-explanation summary").first().click();
-  await expect(page.locator(".basic-inspector")).toBeVisible();
-  await noOverflow(page);
 });
 
 test("hero, battle, saved reload and touch-readable tournament rules", async ({

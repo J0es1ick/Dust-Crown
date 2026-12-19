@@ -96,7 +96,7 @@
 }
 .react-modal-layer:is(
   #equipment-picker, #equipment-comparison, #class-change-layer,
-  #new-chronicle-layer, #settings-dialog, #basic-settings,
+  #new-chronicle-layer, #settings-dialog,
   #fighter-dossier-dialog, #banner-contest
 ) > .react-modal-paper {
   height: min(840px, 100dvh - 32px);

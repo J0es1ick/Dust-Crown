@@ -15,8 +15,7 @@
   .campaign-layout,
   .react-modal-layer:not(#battle-overlay),
   .react-tutorial-layer,
-  .creation-paper,
-  .react-basic-shell
+  .creation-paper
 ) {
   --ink: #32211e;
   --muted: #58412d;
@@ -67,8 +66,7 @@ body .campaign-layout .page.active:not(#page-map):has(.location-scene) > :not(.l
 body .campaign-layout .header-save-menu .header-save-popover,
 body .react-modal-layer:not(#battle-overlay) .react-modal-paper,
 body #tutorial-layer .react-tutorial-dialog,
-body #creation-screen .creation-paper,
-body .react-basic-shell .basic-header {
+body #creation-screen .creation-paper {
   background: var(--grain), var(--paper);
   color: var(--ink);
   border: 2px solid var(--wood);
@@ -178,8 +176,7 @@ body .campaign-layout .game-shell .page.active :is(
 body .campaign-layout #map-activity-panel .activity-card,
 body .react-modal-layer:not(#battle-overlay) .react-modal-paper :is(
   .picker-item, .picker-current, .item-card, .comparison-item, .paper-panel, .try-on
-),
-body .react-basic-shell .paper-panel {
+) {
   border-radius: 0;
   border-color: var(--groove);
   background-image: var(--grain);
@@ -247,7 +244,7 @@ body .campaign-layout #map-activity-panel .activity-card:after {
   display: none;
 }
 body :is(.campaign-layout .game-shell .page, .react-modal-layer:not(#battle-overlay) .react-modal-paper,
-  .react-tutorial-dialog, .creation-paper, .react-basic-shell)
+  .react-tutorial-dialog, .creation-paper)
   :is(.button, .small-button, .plain-button):not(.modal-close,.tutorial-dismiss,.location-bar *, .place-visitor) {
   border: 2px solid var(--wood);
   border-radius: 0;
@@ -258,7 +255,7 @@ body :is(.campaign-layout .game-shell .page, .react-modal-layer:not(#battle-over
   letter-spacing: 0;
   text-transform: none;
 }
-body :is(.campaign-layout .page, .react-modal-layer:not(#battle-overlay), .react-tutorial-dialog, .creation-paper, .react-basic-shell)
+body :is(.campaign-layout .page, .react-modal-layer:not(#battle-overlay), .react-tutorial-dialog, .creation-paper)
   :is(.button.primary, .activity-card .activity-button, .tutorial-primary):not(:disabled) {
   color: #fff9db;
   background: #486336;

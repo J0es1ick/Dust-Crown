@@ -1,6 +1,5 @@
 @import "./type.css";
 @import "./foundation.css";
-@import "../../features/basic/styles/basic-mode.css";
 @import "./world-shell.css";
 @import "../../features/equipment/styles/equipment.css";
 @import "../../features/equipment/styles/character.css";

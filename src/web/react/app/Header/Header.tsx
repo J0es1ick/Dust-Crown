@@ -69,7 +69,7 @@ function itemCount(count: number): string {
 }
 
 export function Header() {
-  const { game, navigate, openDialog, store } = useGame();
+  const { game, navigate, openDialog } = useGame();
   const page = useAppSelector((state) => state.page);
   const header = useRef<HTMLElement>(null),
     nav = useRef<HTMLElement>(null);
@@ -246,14 +246,6 @@ export function Header() {
             onClick={() => openDialog({ kind: "tutorial", id: "base" })}
           >
             <HudIcon name="help" />
-          </button>
-          <button
-            className="plain-button"
-            aria-label="Сменить режим"
-            title="Сменить режим"
-            onClick={store.exitMode}
-          >
-            <HudIcon name="back" />
           </button>
           <details className="header-save-menu">
             <summary

@@ -9,11 +9,9 @@ import { GameProvider } from "../src/web/react/app/state/GameContext";
 import { GameStore } from "../src/web/react/app/state/GameStore";
 import { BattleDialog } from "../src/web/react/features/battle/dialogs/BattleDialog/BattleDialog";
 import { LootNotifications } from "../src/web/react/features/battle/components/LootNotifications/LootNotifications";
-import { BasicTournament } from "../src/web/react/features/basic/pages/BasicTournament/BasicTournament";
 import { gameAudio } from "../src/web/react/app/audio/GameAudio";
 
 jest.mock("../src/web/react/features/battle/styles/components.css", () => ({}));
-jest.mock("../src/web/react/features/basic/styles/components.css", () => ({}));
 jest.mock(
   "../src/web/react/features/equipment/styles/components.css",
   () => ({}),
@@ -76,7 +74,6 @@ describe("interactive React battle screens", () => {
     });
     jest.spyOn(gameAudio, "battleStart").mockImplementation(() => undefined);
     jest.spyOn(gameAudio, "battleTurn").mockImplementation(() => undefined);
-    jest.spyOn(gameAudio, "basicTurn").mockImplementation(() => undefined);
     jest.spyOn(gameAudio, "battleResult").mockImplementation(() => undefined);
     jest.useFakeTimers();
   });
@@ -614,22 +611,5 @@ describe("interactive React battle screens", () => {
     });
     expect(store.getSnapshot().loot).toHaveLength(0);
     expect(document.getElementById("loot-reminder")).toBeNull();
-  });
-
-  test("basic tournament retains participant controls while stepping", () => {
-    const ui = render(
-      <GameProvider store={new GameStore(new MemoryStorage())}>
-        <BasicTournament onExit={() => undefined} />
-      </GameProvider>,
-    );
-    fireEvent.click(ui.getByRole("button", { name: "Добавить" }));
-    expect(document.querySelectorAll(".basic-roster-row")).toHaveLength(4);
-    fireEvent.click(ui.getByRole("button", { name: "Начать турнир" }));
-    const button = ui.getByRole("button", { name: "Выполнить ход" });
-    fireEvent.click(button);
-    expect(ui.getByRole("button", { name: "Выполнить ход" })).toBe(button);
-    expect(document.getElementById("basic-trace")!.textContent).toContain(
-      "Template Method",
-    );
   });
 });

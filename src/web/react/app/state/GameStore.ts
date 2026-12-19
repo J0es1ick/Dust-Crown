@@ -46,7 +46,6 @@ export type GameDialog =
       kind: "tutorial";
       id?: ContextualTutorialId | "base";
       firstVisit?: boolean;
-      welcome?: boolean;
     }
   | { kind: "season"; notice: SeasonNotice }
   | { kind: "narrative" };
@@ -63,14 +62,7 @@ export interface LootNotice {
 }
 
 export interface AppSnapshot {
-  mode:
-    | "choose"
-    | "loading"
-    | "creation"
-    | "basic"
-    | "world"
-    | "error"
-    | "conflict";
+  mode: "loading" | "creation" | "world" | "error" | "conflict";
   page: WorldPageId;
   mapPlace?: string;
   dialogs: GameDialog[];
@@ -80,8 +72,8 @@ export interface AppSnapshot {
   navigation: { id: number; page: WorldPageId; anchor?: string } | null;
 }
 
-import { SAVE_KEY, MODE_KEY } from "./StorageKeys";
-export { SAVE_KEY, MODE_KEY } from "./StorageKeys";
+import { SAVE_KEY, hasCampaign } from "./StorageKeys";
+export { SAVE_KEY } from "./StorageKeys";
 const rankingKeys = [
   "dust-and-crown-leader-snapshot-v1",
   "dust-and-crown-elite-snapshot-v1",
@@ -102,7 +94,7 @@ export class GameStore {
   private appListeners = new Set<() => void>();
   private seasons = new SeasonNoticeTracker();
   private snapshot: AppSnapshot = {
-    mode: "choose",
+    mode: "loading",
     page: "map",
     mapPlace: undefined,
     dialogs: [],
@@ -116,6 +108,7 @@ export class GameStore {
   public constructor(
     public readonly storage: KeyValueStorage,
     createWorker?: () => WorldSaveWorkerPort,
+    private readonly onMenu?: () => void,
   ) {
     this.preferences = new UiPreferencesStore(storage);
     this.repository = new WorldSaveRepository(storage, SAVE_KEY);
@@ -143,38 +136,11 @@ export class GameStore {
     if (this.snapshot.mode === "conflict") throw new WorldSaveConflictError();
   }
 
-  public hasSavedGame(): boolean {
-    if (this.game) return true;
-    try {
-      return [
-        this.repository.primaryKey,
-        this.repository.temporaryKey,
-        this.repository.backupKey,
-      ].some((key) => this.storage.getItem(key) !== null);
-    } catch {
-      return false;
-    }
-  }
-
   public hasBackup(): boolean {
     try {
       return this.storage.getItem(this.repository.backupKey) !== null;
     } catch {
       return false;
-    }
-  }
-
-  private rememberMode(mode: "basic" | "world" | null): void {
-    try {
-      if (mode) this.storage.setItem(MODE_KEY, mode);
-      else this.storage.removeItem(MODE_KEY);
-    } catch {
-      this.fail(
-        new Error(
-          "Браузер не разрешил запомнить выбранный режим. В этой вкладке можно продолжить игру.",
-        ),
-        "Режим не сохранён",
-      );
     }
   }
 
@@ -200,38 +166,44 @@ export class GameStore {
     this.listeners.forEach((listener) => listener());
   };
 
-  public initialize(initialMode?: "basic" | "world"): void {
-    if (this.disposed || this.initialized) return;
-    this.initialized = true;
+  private leaveCampaign(): boolean {
+    if (this.disposed || this.snapshot.mode === "conflict") return false;
+    if (this.game) {
+      try {
+        this.writer.flushSync(this.game.save);
+      } catch (error) {
+        this.fail(error, "Прогресс не записан");
+        return false;
+      }
+    }
+    this.generation += 1;
+    return true;
+  }
+
+  public mainMenu = (): void => {
+    if (!this.onMenu || !this.leaveCampaign()) return;
+    this.closeSession();
+    this.onMenu();
+  };
+
+  public beginNewGame = (): void => {
+    if (!this.leaveCampaign()) return;
+    this.showCreation();
+  };
+
+  public hasSavedGame(): boolean {
+    if (this.game) return true;
     try {
-      const mode = initialMode ?? this.storage.getItem(MODE_KEY);
-      if (mode === "basic") this.chooseMode("basic");
-      else if (mode === "world") this.chooseMode("world");
+      return hasCampaign(this.storage);
     } catch {
-      this.update({
-        mode: "error",
-        error:
-          "Браузер не разрешил прочитать сохранение. Данные не удалены: проверьте доступ к хранилищу или загрузите файл летописи.",
-        navigation: null,
-      });
+      return false;
     }
   }
 
-  public chooseMode(mode: "basic" | "world"): void {
-    if (this.disposed) return;
+  public initialize(newGame = false): void {
+    if (this.disposed || this.initialized) return;
+    this.initialized = true;
     this.generation += 1;
-    if (mode === "basic") {
-      this.update({
-        mode,
-        dialogs: [],
-        effects: [],
-        loot: [],
-        navigation: null,
-      });
-      this.rememberMode(mode);
-      return;
-    }
-    this.rememberMode(mode);
     if (this.game) {
       this.update({ mode: "world", error: null, navigation: null });
       this.resumeRestoredActivities();
@@ -239,13 +211,14 @@ export class GameStore {
     }
     this.update({ mode: "loading", navigation: null });
     try {
+      if (newGame) {
+        this.repository.assertUnchanged();
+        this.update({ mode: "creation" });
+        return;
+      }
       const loaded = this.repository.load();
       if (!loaded) {
-        const unreadable = [
-          this.repository.primaryKey,
-          this.repository.temporaryKey,
-          this.repository.backupKey,
-        ].some((key) => this.storage.getItem(key) !== null);
+        const unreadable = hasCampaign(this.storage);
         this.update(
           unreadable
             ? {
@@ -265,6 +238,8 @@ export class GameStore {
       const defeats = game.save.hero.losses - losses;
       const place = game.heroEliteRank();
       this.attach(game);
+      if (typeof location !== "undefined" && !location.hash)
+        history.replaceState(null, "", "#/map");
       this.update({
         mode: "world",
         error: null,
@@ -307,7 +282,12 @@ export class GameStore {
         });
       this.resumeRestoredActivities();
     } catch (error) {
-      this.update({ mode: "error", error: (error as Error).message });
+      this.update({
+        mode: "error",
+        error:
+          "Браузер не разрешил прочитать сохранение. Данные не удалены. " +
+          (error as Error).message,
+      });
     }
   }
 
@@ -329,11 +309,20 @@ export class GameStore {
     try {
       if (name.trim().length < 2)
         throw new Error("Имя должно состоять минимум из двух символов.");
+      this.repository.assertUnchanged();
+      if (
+        hasCampaign(this.storage) &&
+        !window.confirm(
+          "Заменить текущую летопись новой? Для сохранения старого героя сначала скачайте его летопись.",
+        )
+      )
+        return;
       const game = WorldGame.create(name.trim(), classId);
       game.save.hero.appearance =
         typeof appearance === "number"
           ? { hairStyle: appearance, faceStyle: 0 }
           : { ...appearance };
+      this.repository.save(game.save);
       this.attach(game);
       this.clearRankingSnapshots();
       this.update({
@@ -343,9 +332,9 @@ export class GameStore {
         error: null,
         navigation: null,
       });
-      this.rememberMode("world");
-      this.persist();
-      this.openDialog({ kind: "tutorial", firstVisit: true, welcome: true });
+      if (typeof window !== "undefined")
+        history.replaceState(null, "", "#/map");
+      this.openDialog({ kind: "tutorial", firstVisit: true });
     } catch (error) {
       this.fail(error);
     }
@@ -365,7 +354,6 @@ export class GameStore {
       error: null,
       navigation: null,
     });
-    this.rememberMode("world");
     this.persist();
     if (typeof window !== "undefined" && location.hash !== "#/map")
       history.replaceState(null, "", "#/map");
@@ -435,20 +423,6 @@ export class GameStore {
     this.queueAvailableTutorials();
   }
 
-  public exitMode = (): void => {
-    if (this.disposed) return;
-    this.generation += 1;
-    this.persist();
-    this.rememberMode(null);
-    this.update({
-      mode: "choose",
-      dialogs: [],
-      effects: [],
-      loot: [],
-      navigation: null,
-    });
-  };
-
   public reset(): void {
     if (this.disposed) return;
     this.generation += 1;
@@ -470,6 +444,12 @@ export class GameStore {
       return;
     }
     this.clearRankingSnapshots();
+    this.showCreation();
+  }
+
+  private showCreation(): void {
+    if (typeof window !== "undefined" && location.hash)
+      history.replaceState(null, "", location.pathname + location.search);
     this.game = null;
     this.tutorialQueue = [];
     this.update({
@@ -480,7 +460,6 @@ export class GameStore {
       error: null,
       navigation: null,
     });
-    this.rememberMode("world");
     this.publish();
   }
 
@@ -680,12 +659,16 @@ export class GameStore {
   public dispose = (): void => {
     if (this.disposed) return;
     this.flush();
+    this.closeSession();
+  };
+
+  private closeSession(): void {
     this.disposed = true;
     this.generation += 1;
     this.writer.dispose();
     this.listeners.clear();
     this.appListeners.clear();
-  };
+  }
 
   public notify = (effect: WorldEffectPresentation): void => {
     if (this.disposed) return;

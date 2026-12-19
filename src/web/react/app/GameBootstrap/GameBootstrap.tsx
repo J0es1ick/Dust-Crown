@@ -1,32 +1,16 @@
-import { Component, Suspense, lazy, useState, type ReactNode } from "react";
 import {
-  ModeChoice,
-  type GameMode,
-} from "../../features/onboarding/ModeChoice/ModeChoice";
+  Component,
+  Suspense,
+  lazy,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import { LoadingScreen } from "../LoadingScreen/LoadingScreen";
-import { createBrowserStorage } from "../state/BrowserStorage";
-import { MODE_KEY, SAVE_KEY } from "../state/StorageKeys";
+import { MainMenu } from "../../features/onboarding/MainMenu";
+import { hasCampaign } from "../state/StorageKeys";
 
 const GameApplication = lazy(() => import("./GameApplication"));
-
-function readStartup(): {
-  mode?: GameMode;
-  hasSave: boolean;
-  needsRecovery?: boolean;
-} {
-  try {
-    const storage = createBrowserStorage();
-    const value = storage.getItem(MODE_KEY);
-    return {
-      mode: value === "world" || value === "basic" ? value : undefined,
-      hasSave: [SAVE_KEY, `${SAVE_KEY}.backup`, `${SAVE_KEY}.temporary`].some(
-        (key) => storage.getItem(key) !== null,
-      ),
-    };
-  } catch {
-    return { hasSave: false, needsRecovery: true };
-  }
-}
 
 class RuntimeBoundary extends Component<
   { children: ReactNode },
@@ -58,16 +42,38 @@ class RuntimeBoundary extends Component<
   }
 }
 
+function campaignAvailable() {
+  try {
+    return hasCampaign(localStorage);
+  } catch {
+    return true;
+  }
+}
+
 export function GameBootstrap() {
-  const [startup] = useState(readStartup);
-  const [mode, setMode] = useState(startup.mode);
-  return mode || startup.needsRecovery ? (
+  const [action, start] = useState<"new" | "continue" | null>(() =>
+    location.hash.startsWith("#/") ? "continue" : null,
+  );
+  const [hasSave, refresh] = useState(campaignAvailable);
+  useEffect(() => {
+    const sync = () => refresh(campaignAvailable());
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+  const menu = () => {
+    history.replaceState(null, "", location.pathname + location.search);
+    refresh(campaignAvailable());
+    start(null);
+  };
+  return (
     <RuntimeBoundary>
-      <Suspense fallback={<LoadingScreen full />}>
-        <GameApplication initialMode={mode} />
-      </Suspense>
+      {action ? (
+        <Suspense fallback={<LoadingScreen full />}>
+          <GameApplication action={action} onMenu={menu} />
+        </Suspense>
+      ) : (
+        <MainMenu hasSave={hasSave} start={start} />
+      )}
     </RuntimeBoundary>
-  ) : (
-    <ModeChoice hasSave={startup.hasSave} onChoose={setMode} />
   );
 }

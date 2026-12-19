@@ -32,4 +32,4 @@ if (raw > 260 * 1024 || gzip > 85 * 1024)
 if (
   files.some((file) => /GameApplication|WorldGame|WorldSaveWorker/.test(file))
 )
-  throw new Error("World runtime must not load before mode selection");
+  throw new Error("World runtime must stay outside the initial bootstrap bundle");

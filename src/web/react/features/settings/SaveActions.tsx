@@ -2,7 +2,13 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { SaveTransferController } from "../../app/state/SaveTransferController";
 import { useGameStore } from "../../app/state/GameContext";
 
-export function SaveActions({ readOnly = false }: { readOnly?: boolean }) {
+export function SaveActions({
+  readOnly = false,
+  importOnly = false,
+}: {
+  readOnly?: boolean;
+  importOnly?: boolean;
+}) {
   const store = useGameStore();
   const input = useRef<HTMLInputElement>(null);
   const mounted = useRef(true);
@@ -45,6 +51,7 @@ export function SaveActions({ readOnly = false }: { readOnly?: boolean }) {
   };
   const importFile = async (file: File) => {
     if (
+      store.hasSavedGame() &&
       !window.confirm(
         "Заменить текущую летопись файлом? Последняя исправная копия останется в резерве.",
       )
@@ -82,11 +89,15 @@ export function SaveActions({ readOnly = false }: { readOnly?: boolean }) {
   };
   return (
     <div className="save-recovery-actions">
-      <strong>Сохранение героя</strong>
-      <p>
-        Прогресс хранится в этом браузере. Скачайте файл, чтобы перенести его на
-        другое устройство.
-      </p>
+      {!importOnly && (
+        <>
+          <strong>Сохранение героя</strong>
+          <p>
+            Прогресс хранится в этом браузере. Скачайте файл, чтобы перенести
+            его на другое устройство.
+          </p>
+        </>
+      )}
       {errorMessage && <p role="alert">{errorMessage}</p>}
       {store.game && (
         <button className="plain-button" onClick={exportFile}>
@@ -97,31 +108,37 @@ export function SaveActions({ readOnly = false }: { readOnly?: boolean }) {
         <>
           <button
             className="plain-button"
+            type="button"
             disabled={busy}
             onClick={() => input.current?.click()}
           >
             {busy ? "Проверяем файл…" : "Загрузить из файла"}
           </button>
-          <button
-            className="plain-button"
-            disabled={!store.hasBackup() || busy}
-            onClick={restore}
-          >
-            Вернуть предыдущую копию
-          </button>
-          <button
-            className="plain-button danger"
-            onClick={() => {
-              if (
-                window.confirm(
-                  "Удалить текущую летопись и создать нового героя? Это действие нельзя отменить.",
-                )
-              )
-                store.reset();
-            }}
-          >
-            Начать новую игру
-          </button>
+          {!importOnly && (
+            <>
+              <button
+                className="plain-button"
+                disabled={!store.hasBackup() || busy}
+                onClick={restore}
+              >
+                Вернуть предыдущую копию
+              </button>
+              <button
+                className="plain-button danger"
+                onClick={() => {
+                  if (store.game) return store.beginNewGame();
+                  if (
+                    window.confirm(
+                      "Удалить текущую летопись и создать нового героя? Это действие нельзя отменить.",
+                    )
+                  )
+                    store.reset();
+                }}
+              >
+                Начать новую игру
+              </button>
+            </>
+          )}
         </>
       )}
       <input

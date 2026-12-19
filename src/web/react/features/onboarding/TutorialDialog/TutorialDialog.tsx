@@ -1,4 +1,3 @@
-import { Arrival } from "../Arrival";
 import { campaignMapSectionAvailable } from "../../../../../gameplay/progression/CampaignProgression";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
@@ -21,11 +20,9 @@ import "./TutorialDialog.css";
 export function TutorialDialog({
   id = "base",
   firstVisit = false,
-  welcome = false,
 }: {
   id?: ContextualTutorialId | "base";
   firstVisit?: boolean;
-  welcome?: boolean;
 }) {
   const { game, store, act, closeDialog } = useGame();
   const app = useAppState();
@@ -34,7 +31,8 @@ export function TutorialDialog({
     page: app.page,
     mapPlace: app.mapPlace,
     scroll: window.scrollY,
-    panelScroll: document.querySelector("#main-content > .page.active")?.scrollTop ?? 0,
+    panelScroll:
+      document.querySelector("#main-content > .page.active")?.scrollTop ?? 0,
     url: window.location.href,
     focus: document.activeElement as HTMLElement | null,
   }));
@@ -142,7 +140,6 @@ export function TutorialDialog({
   if (!active) return null;
   return createPortal(
     <div id="tutorial-layer" className="tutorial-layer react-tutorial-layer">
-      {welcome && <Arrival hero={game.save.hero} />}
       {spotlight && (
         <div
           id="tutorial-spotlight"

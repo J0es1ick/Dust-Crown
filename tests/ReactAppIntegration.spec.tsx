@@ -6,7 +6,6 @@ import {
 } from "./helpers/ReactEnvironment";
 
 jest.mock("../src/web/react/features/battle/styles/components.css", () => ({}));
-jest.mock("../src/web/react/features/basic/styles/components.css", () => ({}));
 jest.mock(
   "../src/web/react/features/onboarding/TutorialDialog/TutorialDialog.css",
   () => ({}),
@@ -47,7 +46,6 @@ describe("React application integration", () => {
       "battleStart",
       "battleTurn",
       "battleResult",
-      "basicTurn",
     ] as const)
       jest.spyOn(gameAudio, method).mockImplementation(() => undefined);
   });
@@ -69,9 +67,8 @@ describe("React application integration", () => {
   }
 
   async function createHero(ui: RenderResult) {
-    fireEvent.click(ui.getByRole("button", { name: /Живой мир/ }));
     expect(
-      ui.getByRole("heading", { name: "Кем вас запомнит арена?" }),
+      await ui.findByRole("heading", { name: "Кем вас запомнит арена?" }),
     ).toBeTruthy();
     fireEvent.change(ui.getByRole("textbox", { name: "Имя героя" }), {
       target: { value: "Проверка пути" },
@@ -344,9 +341,9 @@ describe("React application integration", () => {
     );
   });
 
-  test("creates a hero through the real mode chooser, skips onboarding and reloads the saved campaign", async () => {
+  test("creates a hero on first launch, skips onboarding and reloads the saved campaign", async () => {
     const ui = application();
-    expect(ui.getByRole("heading", { name: "Выберите режим" })).toBeTruthy();
+    expect(ui.queryByRole("heading", { name: "Выберите режим" })).toBeNull();
     await createHero(ui);
     expect(store.game?.save.hero.name).toBe("Проверка пути");
     expect(store.game?.save.hero.classId).toBe("Swordsman");
@@ -519,25 +516,5 @@ describe("React application integration", () => {
     expect(
       store.getSnapshot().dialogs[store.getSnapshot().dialogs.length - 1].kind,
     ).toBe("battle");
-  }, 15000);
-
-  test("keeps the basic tournament playable and returns to mode selection", async () => {
-    const ui = application();
-    fireEvent.click(ui.getByRole("button", { name: /Базовый турнир/ }));
-    await ui.findByRole(
-      "heading",
-      { name: "Базовый турнир", level: 1 },
-      { timeout: 5000 },
-    );
-    fireEvent.click(ui.getByRole("button", { name: "Добавить" }));
-    expect(document.querySelectorAll(".basic-roster-row")).toHaveLength(4);
-    fireEvent.click(ui.getByRole("button", { name: "Начать турнир" }));
-    fireEvent.click(ui.getByRole("button", { name: "Выполнить ход" }));
-    expect(document.getElementById("basic-match")?.textContent).toContain(
-      "001",
-    );
-    fireEvent.click(ui.getByRole("button", { name: "Сменить режим" }));
-    await ui.findByRole("heading", { name: "Выберите режим" });
-    expect(store.game).toBeNull();
   }, 15000);
 });

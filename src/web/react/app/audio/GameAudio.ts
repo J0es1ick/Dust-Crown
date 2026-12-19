@@ -103,18 +103,6 @@ class GameAudio {
     }
   }
 
-  public basicTurn(
-    damage: number,
-    skipped: boolean,
-    actorClass?: string,
-  ): void {
-    if (skipped) return;
-    this.battleTurn(
-      { damage, healing: 0, critical: damage >= 30 },
-      actorClass as HeroClass | undefined,
-    );
-  }
-
   public battleResult(won: boolean): void {
     if (!this.ready()) return;
     const notes = won ? [262, 330, 392, 523] : [220, 196, 165];

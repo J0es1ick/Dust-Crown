@@ -138,7 +138,7 @@ body
   box-shadow: 0 7px 22px #d3974438;
 }
 body
-  :is(.button, .plain-button, .small-button, .mode-card):active:not(:disabled) {
+  :is(.button, .plain-button, .small-button):active:not(:disabled) {
   transform: translateY(1px) scale(0.99);
 }
 body :is(.button, .plain-button, .small-button):disabled {

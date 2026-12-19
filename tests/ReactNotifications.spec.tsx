@@ -81,7 +81,7 @@ describe("native React notifications", () => {
     const game = WorldGame.create("Проверка уведомлений", "Knight", 996201);
     game.save.tutorialCompleted = true;
     store.attach(game);
-    store.chooseMode("world");
+    store.initialize();
     return game;
   }
 
@@ -152,7 +152,7 @@ describe("native React notifications", () => {
   );
 
   test("defers notices during character creation and keeps only the latest pending season of each kind", () => {
-    store.chooseMode("world");
+    store.initialize();
     const ui = mount();
     for (const number of [2, 3, 4])
       notify(`Мир ${number}`, {
@@ -164,7 +164,8 @@ describe("native React notifications", () => {
     expect(ui.queryByText("Мир 4")).toBeNull();
     expect(store.getSnapshot().effects).toHaveLength(2);
     act(() => {
-      enterWorld();
+      store.createHero("Уведомления", "Knight", 0);
+      store.closeDialog();
     });
     expect(ui.getByText("Мир 4")).toBeTruthy();
     advance(1000);

@@ -11,7 +11,6 @@ import {
 } from "./helpers/ReactEnvironment";
 
 jest.mock("../src/web/react/features/battle/styles/components.css", () => ({}));
-jest.mock("../src/web/react/features/basic/styles/components.css", () => ({}));
 jest.mock(
   "../src/web/react/features/onboarding/TutorialDialog/TutorialDialog.css",
   () => ({}),
@@ -75,7 +74,6 @@ describe("React activity return navigation", () => {
       "battleStart",
       "battleTurn",
       "battleResult",
-      "basicTurn",
     ] as const)
       jest.spyOn(gameAudio, method).mockImplementation(() => undefined);
   });

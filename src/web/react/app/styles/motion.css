@@ -10,7 +10,6 @@ a,
 select,
 input,
 .paper-panel,
-.mode-card,
 .class-option,
 .activity-card,
 .item-card,
@@ -31,7 +30,6 @@ input,
 }
 
 button:not(:disabled):active,
-.mode-card:active,
 .class-option:active {
   transform: translateY(1px);
 }
@@ -223,8 +221,7 @@ button:not(:disabled):active,
 
 .experience-line i,
 .collection-meter i,
-.battle-health i,
-.basic-health i {
+.battle-health i {
   transition: width var(--motion-slow) var(--motion-ease);
 }
 

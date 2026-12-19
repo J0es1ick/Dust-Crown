@@ -13,19 +13,14 @@ export function BattleSpeedSelect({
   const store = useGameStore();
   const preferences = useUiPreferences();
   return (
-    <select
+    <SpeedSelect
       id={id}
-      aria-label={id ? undefined : "Скорость боя"}
-      aria-describedby={descriptionId}
-      value={preferences.battleSpeed}
+      descriptionId={descriptionId}
       disabled={disabled}
-      onChange={(event) => {
+      value={preferences.battleSpeed}
+      onChange={(battleSpeed) => {
         try {
-          store.preferences.update({
-            battleSpeed: Number(
-              event.target.value,
-            ) as UiPreferences["battleSpeed"],
-          });
+          store.preferences.update({ battleSpeed });
         } catch {
           store.fail(
             new Error(
@@ -35,6 +30,32 @@ export function BattleSpeedSelect({
           );
         }
       }}
+    />
+  );
+}
+export function SpeedSelect({
+  id,
+  descriptionId,
+  disabled,
+  value,
+  onChange,
+}: {
+  id?: string;
+  descriptionId?: string;
+  disabled?: boolean;
+  value: UiPreferences["battleSpeed"];
+  onChange: (value: UiPreferences["battleSpeed"]) => void;
+}) {
+  return (
+    <select
+      id={id}
+      aria-label={id ? undefined : "Скорость боя"}
+      aria-describedby={descriptionId}
+      value={value}
+      disabled={disabled}
+      onChange={(event) =>
+        onChange(Number(event.target.value) as UiPreferences["battleSpeed"])
+      }
     >
       <option value={900}>Медленно</option>
       <option value={450}>Обычно</option>

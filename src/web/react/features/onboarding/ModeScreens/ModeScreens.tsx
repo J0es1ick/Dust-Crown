@@ -10,19 +10,6 @@ import type {
 import { useAppSelector, useGameStore } from "../../../app/state/GameContext";
 import { Icon, Portrait } from "../../../shared/ui/Emblem";
 import { SaveActions } from "../../settings/SaveActions";
-import { ModeChoice } from "../ModeChoice/ModeChoice";
-
-export function ModeScreen() {
-  const store = useGameStore();
-  return (
-    <ModeChoice
-      preferences={store.preferences}
-      hasSave={store.hasSavedGame()}
-      onChoose={(mode) => store.chooseMode(mode)}
-    />
-  );
-}
-
 export function CreationScreen() {
   const store = useGameStore();
   const error = useAppSelector((state) => {
@@ -174,10 +161,11 @@ export function CreationScreen() {
           <button
             type="button"
             className="plain-button"
-            onClick={store.exitMode}
+            onClick={store.mainMenu}
           >
-            <Icon name="back" size={17} />К выбору режима
+            Главное меню
           </button>
+          <SaveActions importOnly />
           <button
             className="button primary"
             type="submit"

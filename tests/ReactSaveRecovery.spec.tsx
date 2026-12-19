@@ -81,7 +81,7 @@ describe("React recovery controls", () => {
 
   test("a save conflict stops play and leaves only export and reload available", async () => {
     store.replaceGame(gameFor("Текущая летопись"));
-    store.initialize("world");
+    store.initialize();
     store.flush();
     const other = new GameStore(storage);
     const newer = other.repository.load()!.save;

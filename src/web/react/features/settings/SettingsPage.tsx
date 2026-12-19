@@ -7,7 +7,7 @@ import {
 } from "../../app/state/GameContext";
 import type { UiPreferences } from "../../app/state/UiPreferences";
 import { SaveActions } from "./SaveActions";
-import { BattleSpeedSelect } from "./BattleSpeedSelect";
+import { SpeedSelect } from "./BattleSpeedSelect";
 import { Modal, PageHeading } from "../../shared/ui/common";
 import "./settings.css";
 
@@ -64,6 +64,16 @@ function Toggle({
 export function InterfaceSettings() {
   const preferences = useUiPreferences();
   const update = useUpdatePreferences();
+  return <ControlSettings preferences={preferences} update={update} />;
+}
+
+export function ControlSettings({
+  preferences,
+  update,
+}: {
+  preferences: UiPreferences;
+  update: (patch: Partial<UiPreferences>) => void;
+}) {
   return (
     <>
       <section
@@ -119,7 +129,12 @@ export function InterfaceSettings() {
           description="Темп показа ходов. На расчёт урона и исход боя не влияет."
         >
           {(id, descriptionId) => (
-            <BattleSpeedSelect id={id} descriptionId={descriptionId} />
+            <SpeedSelect
+              id={id}
+              descriptionId={descriptionId}
+              value={preferences.battleSpeed}
+              onChange={(battleSpeed) => update({ battleSpeed })}
+            />
           )}
         </Setting>
       </section>
@@ -245,7 +260,7 @@ export function SettingsPage() {
           className="settings-section"
           aria-labelledby="help-settings-heading"
         >
-          <h2 id="help-settings-heading">Обучение и режим игры</h2>
+          <h2 id="help-settings-heading">Обучение</h2>
           <div className="settings-actions">
             <button
               className="plain-button"
@@ -253,8 +268,8 @@ export function SettingsPage() {
             >
               Повторить обучение
             </button>
-            <button className="plain-button" onClick={store.exitMode}>
-              Сменить режим
+            <button className="plain-button" onClick={store.mainMenu}>
+              Главное меню
             </button>
           </div>
         </section>

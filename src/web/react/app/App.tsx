@@ -2,6 +2,6 @@ import { ApplicationRouter } from "./ApplicationRouter/ApplicationRouter";
 
 export { AppErrorBoundary } from "./AppErrorBoundary/AppErrorBoundary";
 
-export function App({ initialMode }: { initialMode?: "basic" | "world" }) {
-  return <ApplicationRouter initialMode={initialMode} />;
+export function App({ newGame = false }: { newGame?: boolean }) {
+  return <ApplicationRouter newGame={newGame} />;
 }

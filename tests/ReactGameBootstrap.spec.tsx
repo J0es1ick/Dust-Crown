@@ -1,15 +1,9 @@
 import { createReactEnvironment } from "./helpers/ReactEnvironment";
-import { MODE_KEY, SAVE_KEY } from "../src/web/react/app/state/StorageKeys";
+import { SAVE_KEY } from "../src/web/react/app/state/StorageKeys";
 
 jest.mock("../src/web/react/app/GameBootstrap/GameApplication", () => ({
   __esModule: true,
-  default: jest.fn(({ initialMode }: { initialMode?: string }) =>
-    require("react").createElement(
-      "p",
-      null,
-      `runtime:${initialMode ?? "recovery"}`,
-    ),
-  ),
+  default: jest.fn(() => require("react").createElement("p", null, "runtime")),
 }));
 
 const environment = createReactEnvironment();
@@ -31,46 +25,17 @@ describe("lightweight game startup", () => {
   });
   afterAll(() => environment.restore());
 
-  test("does not mount the game runtime before an explicit choice", async () => {
-    const ui = render(<GameBootstrap />);
-    expect(ui.getByRole("heading", { name: "Выберите режим" })).toBeTruthy();
-    expect(runtime).not.toHaveBeenCalled();
-    fireEvent.click(ui.getByRole("button", { name: /Живой мир/ }));
-    expect(await ui.findByText("runtime:world")).toBeTruthy();
-  });
-
-  test.each(["basic", "world"])(
-    "resumes the remembered %s mode",
+  test.each([null, "basic", "world"])(
+    "offers the campaign menu with legacy preference %s",
     async (mode) => {
-      localStorage.setItem(MODE_KEY, mode);
+      if (mode) localStorage.setItem("dust-and-crown-mode", mode);
+      localStorage.setItem(`${SAVE_KEY}.backup`, "preserved-save");
       const ui = render(<GameBootstrap />);
-      expect(await ui.findByText(`runtime:${mode}`)).toBeTruthy();
-      expect(ui.queryByRole("heading", { name: "Выберите режим" })).toBeNull();
-    },
-  );
-
-  test.each(["backup", "temporary"])(
-    "recognizes a %s save without modifying it",
-    (suffix) => {
-      localStorage.setItem(`${SAVE_KEY}.${suffix}`, "preserved-save");
-      const ui = render(<GameBootstrap />);
-      expect(
-        ui.getByRole("button", { name: /Продолжить летопись/ }),
-      ).toBeTruthy();
-      expect(localStorage.getItem(`${SAVE_KEY}.${suffix}`)).toBe(
-        "preserved-save",
-      );
       expect(runtime).not.toHaveBeenCalled();
+      fireEvent.click(ui.getByRole("button", { name: "Продолжить игру" }));
+      expect(await ui.findByText("runtime")).toBeTruthy();
+      expect(ui.queryByRole("heading", { name: "Выберите режим" })).toBeNull();
+      expect(localStorage.getItem(`${SAVE_KEY}.backup`)).toBe("preserved-save");
     },
   );
-
-  test("hands blocked storage to the runtime recovery flow", async () => {
-    jest
-      .spyOn(environment.window.Storage.prototype, "getItem")
-      .mockImplementation(() => {
-        throw new Error("Storage unavailable");
-      });
-    const ui = render(<GameBootstrap />);
-    expect(await ui.findByText("runtime:recovery")).toBeTruthy();
-  });
 });
