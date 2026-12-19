@@ -215,7 +215,6 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
   const { game, act, openDialog } = useGame();
   const { hero, equipped, byId } = useEquipment();
   const [angle, setAngle] = useState(0);
-  const [walking, walk] = useState(false);
   const [facing, viewName] = bearings[angle];
   const turn = (step: -1 | 1) =>
     setAngle((current) => (current + step + bearings.length) % bearings.length);
@@ -309,7 +308,6 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
           </div>
           <CharacterArt
             id="paper-doll"
-            className={walking ? "paper-doll is-walking" : undefined}
             facing={facing}
             classId={hero.classId}
             items={
@@ -354,14 +352,6 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
                 {viewName}
               </span>
             </div>
-            <button
-              type="button"
-              className="walk-preview"
-              aria-pressed={walking}
-              onClick={() => walk(!walking)}
-            >
-              Ходьба
-            </button>
           </div>
         </section>
         <HeroClassSummary onChange={() => setClassChangeOpen(true)} />

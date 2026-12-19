@@ -419,7 +419,3 @@ body #page-hero.armory #paper-doll {
     padding: 3px;
   }
 }
-:root[data-motion="reduced"] .walk-preview { display: none; }
-@media (prefers-reduced-motion: reduce) {
-  .walk-preview { display: none; }
-}

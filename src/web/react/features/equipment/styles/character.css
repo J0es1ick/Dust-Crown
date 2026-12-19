@@ -155,31 +155,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="reduced"])
-    :is(#paper-doll.is-walking, .place-me .place-sprite) {
-    --swing: 0deg;
-    --stride: 1;
-    --pace: 880ms;
-    --gait: var(--pace) steps(4, end) var(--stride);
-  }
-
-  :root:not([data-motion="reduced"]) #paper-doll.is-walking {
-    --stride: infinite;
-    --swing: 9deg;
-  }
-  :root:not([data-motion="reduced"])
-    #paper-doll.is-walking:is([data-facing="side"], [data-facing="right"]) {
-    --swing: 14deg;
-  }
-  :root:not([data-motion="reduced"])
-    #paper-doll.is-walking:is([data-facing="front"], [data-facing="back"]) {
-    --swing: 0deg;
-  }
-  :root:not([data-motion="reduced"]) .place-me .place-sprite {
-    animation: approach-place var(--pace) steps(12, end) both;
-  }
-  :root:not([data-motion="reduced"])
-    :is(#paper-doll.is-walking, .place-me .place-sprite) {
+  :root:not([data-motion="reduced"]) .walker.is-walking {
+    --swing: 16deg;
+    --gait: var(--pace) steps(4, end) infinite;
+    &:is([data-facing="side"], [data-facing="right"]) {
+      --swing: 24deg;
+    }
+    &:is([data-facing="front"], [data-facing="back"]) {
+      --swing: 0deg;
+    }
     & :is(.lead-leg, .rear-leg, .lead-arm, .rear-arm, .shin) {
       transform-box: fill-box;
       transform-origin: 50% 10%;
@@ -195,27 +179,10 @@
     }
     & :is(.rear-arm, .rear-leg, .rear-leg .shin) {
       animation-delay: calc(-0.5 * var(--pace));
-      animation-iteration-count: 1.5;
     }
-  }
-  :root:not([data-motion="reduced"])
-    #paper-doll.is-walking
-    :is(.rear-arm, .rear-leg, .rear-leg .shin) {
-    animation-iteration-count: infinite;
-  }
-  :root:not([data-motion="reduced"])
-    :is(#paper-doll.is-walking, .place-me .place-sprite) {
     & :is(.back-hem, .turned-cloth) {
       animation: travel-fabric var(--gait);
     }
-  }
-}
-@keyframes approach-place {
-  from {
-    translate: 0 -7%;
-  }
-  to {
-    translate: 0 0;
   }
 }
 @keyframes travel-step {

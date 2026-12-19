@@ -361,8 +361,10 @@ function Ground({ arena }: { arena: boolean }) {
 }
 export const Scenery = memo(function Scenery({
   place = "yard",
+  panorama = false,
 }: {
   place?: Place;
+  panorama?: boolean;
 }) {
   const trees =
     place === "woods" ||
@@ -379,7 +381,7 @@ export const Scenery = memo(function Scenery({
       className="scenery"
       aria-hidden="true"
       viewBox="0 0 360 108"
-      preserveAspectRatio="xMidYMax slice"
+      preserveAspectRatio={panorama ? "none" : "xMidYMax slice"}
       shapeRendering="crispEdges"
     >
       <Sky />
@@ -446,7 +448,9 @@ export const Scenery = memo(function Scenery({
       {place === "shop" && <Market />}
       {place === "arena" && <Stands />}
       {place === "forge" && <Forge />}
-      <District place={place} />
+      {!(panorama && (place === "caves" || place === "ruins")) && (
+        <District place={place} />
+      )}
       <Ground arena={place === "arena"} />
       {place !== "arena" &&
         [125, 224, 87, 269, 133, 229].map((x, i) => (

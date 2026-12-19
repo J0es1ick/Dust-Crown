@@ -44,6 +44,20 @@ export function Standard({
   id: string;
   className?: string;
 }) {
+  return (
+    <svg
+      viewBox="0 0 26 34"
+      className={"standard " + className}
+      data-banner={id}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      <StandardCloth id={id} />
+    </svg>
+  );
+}
+
+export function StandardCloth({ id }: { id: string }) {
   const crown = id === "crown";
   const wardens = id === "wardens";
   const free = id === "free-company";
@@ -69,13 +83,7 @@ export function Standard({
         ? "#f6bb56"
         : "#ef8461";
   return (
-    <svg
-      viewBox="0 0 26 34"
-      className={"standard " + className}
-      data-banner={id}
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-    >
+    <>
       <path
         fill="#302031"
         d="M11 0h4v2h2v2h7v1h2v4h-3v19h-3v2h-4v2h-2v2h-2v-2h-2v-2H6v-2H3V9H0V5h2V4h7V2h2z"
@@ -104,7 +112,7 @@ export function Standard({
           }
         />
       </g>
-    </svg>
+    </>
   );
 }
 
