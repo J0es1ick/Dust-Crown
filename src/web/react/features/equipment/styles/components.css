@@ -1,3 +1,104 @@
+.combat-stats {
+  margin: 8px 0 12px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.combat-stats details {
+  border-bottom: 1px dotted var(--border-muted);
+}
+.combat-stats summary {
+  display: flex;
+  align-items: center;
+  min-height: 39px;
+  gap: 8px;
+  padding: 3px 4px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+.combat-stats summary::-webkit-details-marker {
+  display: none;
+}
+.combat-stats summary b {
+  margin-left: auto;
+  font: 400 19px/1 var(--pixel);
+}
+.combat-stats summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: 0 4px 3px;
+  border: solid var(--text-warm);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.combat-stats details[open] summary::after {
+  transform: rotate(225deg);
+  margin-top: 6px;
+}
+.combat-stats summary:is(:hover, :focus-visible),
+.combat-stats details[open] {
+  background: var(--surface-raised);
+}
+.combat-stats summary svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: var(--text-warm);
+}
+.combat-stats .stat-health {
+  fill: var(--text-danger);
+}
+.combat-stats .stat-defense {
+  fill: var(--text-info);
+}
+.combat-stats .stat-speed {
+  fill: var(--text-positive);
+}
+.combat-stats details dl {
+  margin: 0 9px 8px;
+  font-size: 13px;
+}
+.combat-stats dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 2px;
+  border-bottom: 1px dotted var(--border-muted);
+}
+.combat-stats dd {
+  margin: 0;
+  font-weight: bold;
+}
+.combat-stats details p {
+  margin: 0;
+  padding: 0 9px 10px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.combat-stats .stat-surplus,
+.forge-card .forge-surplus,
+.forge-card .reforge-preview {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 9px 11px;
+  border-left: 3px solid var(--groove);
+  color: var(--ink);
+  background: var(--surface-warm);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.stat-surplus strong,
+.reforge-preview strong {
+  color: var(--text-warm);
+}
+.stat-surplus .small-button {
+  justify-self: start;
+  margin-block: 4px;
+}
 .equipment-page :is(select, input[type="search"]),
 .equipment-picker-dialog :is(select, input[type="search"]) {
   width: 100%;

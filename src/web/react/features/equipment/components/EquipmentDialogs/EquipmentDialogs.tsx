@@ -5,6 +5,10 @@ import type {
 } from "../../../../../../gameplay/core/WorldTypes";
 import { compareEquipment } from "../../../../../../gameplay/equipment/EquipmentComparison";
 import {
+  MAX_CRITICAL_CHANCE,
+  relativeTempoPercent,
+} from "../../../../../../gameplay/combat/CombatBalance";
+import {
   RARITY_LABELS,
   SLOT_LABELS,
 } from "../../../../../../catalogs/WorldCatalog";
@@ -310,10 +314,31 @@ export function EquipmentComparisonDialog({
                 />
               ))}
             </div>
-            <p className="comparison-note">
-              Итоговые характеристики героя: учтены комплекты, наследие и предел
-              критического шанса 60%. Условия арены могут изменить их в бою.
-            </p>
+            <div className="comparison-note">
+              Учтены комплекты, наследие и предел крита {MAX_CRITICAL_CHANCE}%.
+              {comparison.candidate.critBeforeCap > MAX_CRITICAL_CHANCE && (
+                <strong>
+                  {" "}
+                  После замены сверх предела останется{" "}
+                  {comparison.candidate.critBeforeCap - MAX_CRITICAL_CHANCE} п.
+                  п. крита.
+                </strong>
+              )}
+              {comparison.current.speed !== comparison.candidate.speed && (
+                <strong>
+                  {" "}
+                  Частота ходов{" "}
+                  {relativeTempoPercent(
+                    comparison.candidate.speed,
+                    comparison.current.speed,
+                  ).toLocaleString("ru-RU", {
+                    maximumFractionDigits: 2,
+                    signDisplay: "always",
+                  })}
+                  %.
+                </strong>
+              )}
+            </div>
           </section>
         </>
       ) : (

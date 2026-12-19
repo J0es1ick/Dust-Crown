@@ -12,7 +12,7 @@ import {
   RARITY_LABELS,
   SLOT_LABELS,
 } from "../../../../../../catalogs/WorldCatalog";
-import { combatantSnapshot } from "../../../../../../gameplay/combat/AdvancedBattle";
+import { CombatStats } from "../../components/EquipmentShared/CombatStats";
 import {
   CLASS_CHANGE_GOLD_COST,
   CLASS_CHANGE_MARK_COST,
@@ -34,10 +34,7 @@ import {
 import { CharacterArt, EquipmentArt } from "../../components/Artwork/Artwork";
 
 import { itemName, number, statsText } from "../../utils/model";
-import {
-  StatRow,
-  useEquipment,
-} from "../../components/EquipmentShared/EquipmentShared";
+import { useEquipment } from "../../components/EquipmentShared/EquipmentShared";
 
 type HeroSection = "equipment" | "history";
 
@@ -213,9 +210,8 @@ const bearings: readonly [Facing, string][] = [
 export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
   const { hideHelmet } = useUiPreferences();
   const update = useUpdatePreferences();
-  const { game, revision, act, openDialog } = useGame();
+  const { game, act, openDialog } = useGame();
   const { hero, equipped, byId } = useEquipment();
-  const snapshot = useMemo(() => combatantSnapshot(hero), [game, revision]);
   const [angle, setAngle] = useState(0);
   const [facing, viewName] = bearings[angle];
   const turn = (step: -1 | 1) =>
@@ -429,9 +425,7 @@ export function HeroPage({ section = "equipment" }: { section?: HeroSection }) {
           <div>
             <p className="eyebrow">ОБРАЗ В БОЮ</p>
             <h2>{sentenceCase(CLASS_DEFINITIONS[hero.classId].epithet)}</h2>
-            <StatRow label="Сила вещей" value={snapshot.equipmentScore} />
-            <StatRow label="Крит. шанс" value={`${snapshot.crit}%`} />
-            <StatRow label="Скорость" value={snapshot.speed} />
+            <CombatStats />
             <p className="passive">{CLASS_DEFINITIONS[hero.classId].passive}</p>
           </div>
           <div className="fighter-feature-list">

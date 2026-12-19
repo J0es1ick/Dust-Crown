@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import { combatantSnapshot } from "../../../../../../gameplay/combat/AdvancedBattle";
+import { CombatStats } from "./CombatStats";
 import { useGame } from "../../../../app/state/GameContext";
 import {
   equipmentIndex,
@@ -115,20 +115,10 @@ export function HeroStats({
   id?: string;
   className?: string;
 }) {
-  const { game, revision } = useGame();
-  const stats = useMemo(
-    () => combatantSnapshot(game.save.hero),
-    [game, revision],
-  );
   return (
     <aside id={id} className={className}>
       <h2>Итоговые характеристики</h2>
-      <StatRow label="Здоровье" value={stats.maxHealth} />
-      <StatRow label="Атака" value={stats.attack} />
-      <StatRow label="Защита" value={stats.defense} />
-      <StatRow label="Скорость" value={stats.speed} />
-      <StatRow label="Крит. шанс" value={`${stats.crit}%`} />
-      <StatRow label="Сила вещей" value={stats.equipmentScore} />
+      <CombatStats />
       <p className="stats-hint">
         Учтены уровень, экипировка, свойства редкости и активные бонусы
         комплектов.
@@ -177,8 +167,8 @@ export function GearActions({
       </label>
       {!compact && (
         <small className="gear-actions-hint">
-          «Надеть лучшее» выбирает максимум общей силы, а комплект учитывает
-          совместные бонусы вещей.
+          Автоподбор оценивает героя с учётом предела крита и темпа боя. Он не
+          знает, против кого вы готовитесь.
         </small>
       )}
     </div>
