@@ -147,7 +147,9 @@ function ForgeCard({
   item,
   equipped,
   critTotal,
+  reforge,
 }: {
+  reforge?: boolean;
   item: EquipmentItem;
   equipped: boolean;
   critTotal: number;
@@ -218,6 +220,7 @@ function ForgeCard({
         </button>
       </div>
       <LazyDetails
+        open={reforge}
         className="reforge-control"
         summary="Перековать одно свойство"
       >
@@ -232,7 +235,7 @@ function ForgeCard({
   );
 }
 
-export function ForgePage() {
+export function ForgePage({ reforge = false }: { reforge?: boolean } = {}) {
   const { game, revision } = useGame();
   const { hero, byId, equippedIds } = useEquipment();
   const critTotal = useMemo(
@@ -258,7 +261,7 @@ export function ForgePage() {
     byId.has(id) ? [byId.get(id)!] : [],
   );
   return (
-    <section className="page active equipment-page" id="page-forge">
+    <section className="equipment-page" id="page-forge">
       <Workshop place="forge">
         <div className="forge-summary">
           <strong id="forge-marks">
@@ -276,6 +279,7 @@ export function ForgePage() {
                 key={item.id}
                 item={item}
                 equipped={equippedIds.has(item.id)}
+                reforge={reforge}
                 critTotal={critTotal}
               />
             )}

@@ -23,6 +23,8 @@ const { GameStore } =
   require("../src/web/react/app/state/GameStore") as typeof import("../src/web/react/app/state/GameStore");
 const { GameProvider } =
   require("../src/web/react/app/state/GameContext") as typeof import("../src/web/react/app/state/GameContext");
+const { PageRouter } =
+  require("../src/web/react/app/routing/PageRouter") as typeof import("../src/web/react/app/routing/PageRouter");
 const { MapPage } =
   require("../src/web/react/features/map/pages/MapPage/MapPage") as typeof import("../src/web/react/features/map/pages/MapPage/MapPage");
 const { MapShortcuts, mapShortcuts } =
@@ -84,23 +86,41 @@ describe("React world map", () => {
     });
   });
 
-  test("map directions switch in place while keeping future arenas hidden", () => {
+  test("map directions switch in place while keeping future arenas hidden", async () => {
     const ui = render(
       <GameProvider store={store}>
-        <MapPage />
+        <PageRouter page="map" />
       </GameProvider>,
     );
-    expect(ui.getByRole("button", { name: /Кузница Закрыто/ })).toBeTruthy();
+    expect(
+      await ui.findByRole(
+        "button",
+        { name: /Кузница Закрыто/ },
+        { timeout: 5000 },
+      ),
+    ).toBeTruthy();
     expect(
       ui.getByRole("button", { name: /Лига короны Закрыто/ }),
     ).toBeTruthy();
     expect(ui.getByRole("button", { name: /Контракты Закрыто/ })).toBeTruthy();
     fireEvent.click(ui.getByRole("button", { name: /^Дуэли/ }));
-    fireEvent.click(ui.getByText("Подготовка и ожидание турнира"));
+    fireEvent.click(
+      await ui.findByRole("button", { name: "Дуэли" }, { timeout: 5000 }),
+    );
+    fireEvent.click(
+      await ui.findByText(
+        "Подготовка и ожидание турнира",
+        {},
+        { timeout: 5000 },
+      ),
+    );
     expect(ui.getByRole("heading", { name: "Дуэльный круг" })).toBeTruthy();
     expect(ui.getByRole("heading", { name: "Тренировка" })).toBeTruthy();
+    fireEvent.click(ui.getByRole("button", { name: "Закрыть разговор" }));
     fireEvent.click(ui.getByRole("button", { name: "На карту" }));
-    fireEvent.click(ui.getByRole("button", { name: /Турниры/ }));
+    fireEvent.click(await ui.findByRole("button", { name: /Турниры/ }));
+    fireEvent.click(await ui.findByRole("button", { name: "Турниры" }));
+    await ui.findByRole("heading", { name: ARENAS[0].name, level: 3 });
     expect(
       ui.getByRole("heading", { name: "Календарь турниров" }),
     ).toBeTruthy();
@@ -132,7 +152,10 @@ describe("React world map", () => {
         expect(within(dialog).getByText(rule.description)).toBeTruthy();
       });
     fireEvent.keyDown(dialog, { key: "Escape" });
-    expect(ui.queryByRole("dialog")).toBeNull();
+    expect(
+      ui.queryByRole("dialog", { name: `Условия: ${ARENAS[0].name}` }),
+    ).toBeNull();
+    expect(ui.getByRole("dialog", { name: "Календарь турниров" })).toBeTruthy();
     expect(document.activeElement).toBe(conditionLinks[0]);
     expect(ui.queryByText("АРЕНОЙ УПРАВЛЯЕТ")).toBeNull();
     fireEvent.click(ui.getByText("Подготовка и ожидание турнира"));
@@ -155,10 +178,13 @@ describe("React world map", () => {
 
   test("quick endgame status includes pending defense, available hunt and future league registration", () => {
     placeInElite(10);
-    const day = game.registerCrownLeague();
     const status = () =>
       mapShortcuts(game).find((entry) => entry.id === "endgame-section")
         ?.status;
+    expect(status()).toBe(
+      `Открыта запись на день ${game.nextCrownLeagueDay()}`,
+    );
+    const day = game.registerCrownLeague();
     expect(status()).toBe(`Лига: день ${day}`);
     game.save.eliteLeagueMemberIds[9] = game.save.eliteLeagueMemberIds[5];
     game.save.eliteLeagueMemberIds[5] = game.save.hero.id;

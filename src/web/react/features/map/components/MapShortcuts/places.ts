@@ -22,7 +22,7 @@ export const places = {
   shop: "Лавка",
   forge: "Кузница",
   "dungeons-section": "Данжи",
-  contracts: "Контракты",
+  contracts: "Таверна",
   chronicle: "Ратуша",
   legacy: "Наследие",
   fighters: "Школы",

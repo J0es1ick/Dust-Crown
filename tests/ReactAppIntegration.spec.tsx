@@ -412,6 +412,8 @@ describe("React application integration", () => {
     const { game, ui } = await loadedWorld();
     const day = game.save.worldDay;
     fireEvent.click(mapDirection(ui, "Дуэли"));
+    fireEvent.click(await ui.findByRole("button", { name: "Дуэли" }));
+    await ui.findByText("Подготовка и ожидание турнира");
     const activity = document.getElementById("daily-actions-section");
     fireEvent.click(ui.getByText("Подготовка и ожидание турнира"));
     const button = ui.getByRole("button", { name: "Тренироваться" });
@@ -484,6 +486,8 @@ describe("React application integration", () => {
     const { game, ui } = await loadedWorld();
     const arena = ARENAS[0];
     fireEvent.click(mapDirection(ui, "Турниры"));
+    fireEvent.click(await ui.findByRole("button", { name: "Турниры" }));
+    await ui.findByRole("heading", { name: arena.name, level: 3 });
     const card = ui
       .getByRole("heading", { name: arena.name, level: 3 })
       .closest("article")!;

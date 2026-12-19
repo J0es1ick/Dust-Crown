@@ -1,3 +1,4 @@
+import "./realm.css";
 import { CharacterArt } from "../../../equipment/components/Artwork/Artwork";
 import { equipmentIndex } from "../../../equipment/utils/model";
 import { css, Modal } from "../../../../shared/ui/common";
@@ -50,10 +51,11 @@ function endgameStatus(game: WorldGame): string {
   if (game.newGamePlusStatus().unlocked)
     return `Эпоха ${game.save.legacy.cycle + 1} готова`;
   if (game.legendHuntAvailability().unlocked) return "Легенда найдена";
-  if (game.crownLeagueAvailability().unlocked)
-    return game.crownLeagueTier().name;
   const registeredDay = game.registeredCrownLeagueDay();
-  return registeredDay ? `Лига: день ${registeredDay}` : "Закрыто";
+  if (registeredDay) return `Лига: день ${registeredDay}`;
+  if (game.crownLeagueRegistrationAvailability().unlocked)
+    return `Открыта запись на день ${game.nextCrownLeagueDay()}`;
+  return "Для записи выиграйте Королевский турнир";
 }
 
 export function mapShortcuts(game: WorldGame): MapShortcut[] {
@@ -76,7 +78,9 @@ export function mapShortcuts(game: WorldGame): MapShortcut[] {
     {
       id: "bosses-section",
       name: "Боссы",
-      status: bosses > 0 ? `${bosses} готовы к бою` : "Нет доступных",
+      status: bosses > 0 ? `${bosses} готовы к бою` :
+        DUEL_BOSSES.every((boss) => game.save.defeatedBosses.includes(boss.id))
+        ? "Все побеждены" : "Нет доступных",
     },
     {
       id: "tournaments-section",
@@ -139,7 +143,10 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
               "--tall-y": my + "%",
             })}
             aria-description={owner}
-            aria-label={[title, reason ? "Закрыто" : status]
+            aria-label={[
+              id === "contracts" ? "Таверна · Контракты" : title,
+              reason ? "Закрыто" : status,
+            ]
               .filter(Boolean)
               .join(" ")}
             title={
@@ -152,8 +159,8 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
               reason
                 ? setLocked(id)
                 : isLocal(id)
-                  ? navigate("map", id)
-                  : navigate(id)
+                  ? navigate("map", id, true)
+                  : navigate(id, undefined, true)
             }
           >
             {banner && <Standard id={banner} className="map-standard" />}

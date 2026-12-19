@@ -1,227 +1,69 @@
-import {
-  contractDestinations,
-  lockedReason,
-  places,
-} from "../../../map/components/MapShortcuts/places";
-import { LocationScene } from "../../../map/components/MapShortcuts/LocationScene";
-import {
-  FACTIONS,
-  FACTION_REPUTATION_TIERS,
-} from "../../../../../../catalogs/WorldExpansionCatalog";
-import { useGame } from "../../../../app/state/GameContext";
-import { PageHeading, Hint, css } from "../../../../shared/ui/common";
 import { FactionCards } from "../../components/FactionCards/FactionCards";
 import { ControlBoard } from "../../components/ControlBoard/ControlBoard";
 import { BannerContest } from "../../components/ControlBoard/BannerContest";
 import { useState } from "react";
 import { ARENAS } from "../../../../../../catalogs/WorldCatalog";
 
-export function ContractsPage() {
-  const { game, act, notify, openDialog, navigate } = useGame();
-  const active = game.save.activeContract;
-  const destination = active && contractDestinations[active.objective];
-  const locked = destination && lockedReason(game, destination);
-  const [showContest, setShowContest] = useState(false);
-  const accept = (id: string, approach: "honor" | "profit") => {
-    const contract = act((current) => current.acceptContract(id, approach));
-    if (contract)
-      notify({
-        eyebrow: approach === "honor" ? "КЛЯТВА ЧЕСТИ" : "УСЛОВИЯ СДЕЛКИ",
-        title: contract.title,
-        description:
-          approach === "honor"
-            ? "Репутация фракции важнее быстрой прибыли."
-            : "Награда монетами важнее признания фракции.",
-        symbol: "§",
-        tone: "neutral",
-        sound: "reputation",
-      });
-  };
+import { useGame } from "../../../../app/state/GameContext";
+import { campaignStage } from "../../../../../../gameplay/progression/CampaignProgression";
+
+export function ContractsPage({
+  action,
+  change,
+}: {
+  action: "factions" | "territory";
+  change: (action: string) => void;
+}) {
+  const { game } = useGame();
+  const [contest, setContest] = useState(false);
+  const [ledger, show] = useState<"campaign" | "perks" | "control">("campaign");
   return (
     <>
-      <PageHeading eyebrow="ПОРУЧЕНИЯ И РЕПУТАЦИЯ" title="Фракции и контракты">
-        <p>
-          Выберите знамя и сразитесь за контроль над ареной. Контракты повышают
-          доверие фракций.
-        </p>
+      <div className="ledger-tabs">
+        <button onClick={() => change("contracts")}>Доска заказов</button>
+        {action === "factions" && (
+          <>
+            <button
+              aria-pressed={ledger === "campaign"}
+              onClick={() => show("campaign")}
+            >
+              Поручения
+            </button>
+            <button
+              aria-pressed={ledger === "perks"}
+              onClick={() => show("perks")}
+            >
+              Привилегии
+            </button>
+            <button
+              aria-pressed={ledger === "control"}
+              onClick={() => show("control")}
+            >
+              Влияние
+            </button>
+          </>
+        )}
+        <button onClick={() => change("oath")}>Клятвы</button>
         <button
-          type="button"
-          className="button primary"
-          onClick={() => setShowContest(true)}
+          onClick={() =>
+            change(action === "territory" ? "factions" : "territory")
+          }
         >
-          Поединок за знамя
+          {action === "territory" ? "Фракции" : "Владения"}
         </button>
-        <button
-          className="plain-button"
-          onClick={() => openDialog({ kind: "tutorial", id: "world" })}
-        >
-          Как устроен мир
-        </button>
-      </PageHeading>
-      <LocationScene place="contracts" />
-      {showContest && (
+        <button onClick={() => setContest(true)}>Поединок за знамя</button>
+      </div>
+      {contest && (
         <BannerContest
-          arenaId={ARENAS[game.save.hero.highestArena].id}
-          onClose={() => setShowContest(false)}
+          arenaId={ARENAS[campaignStage(game.save)].id}
+          onClose={() => setContest(false)}
         />
       )}
-      <section className="active-contract paper-panel" id="active-contract">
-        {active ? (
-          <>
-            <div>
-              <p className="eyebrow">ДЕЙСТВУЮЩИЙ КОНТРАКТ</p>
-              <h2>{active.title}</h2>
-              <p>{active.description}</p>
-              <div className="contract-progress">
-                <i
-                  style={{
-                    width: `${(active.progress / active.target) * 100}%`,
-                  }}
-                />
-              </div>
-              <strong>
-                {active.progress} / {active.target} ·{" "}
-                {
-                  FACTIONS.find((faction) => faction.id === active.factionId)
-                    ?.name
-                }{" "}
-                · до дня {active.expiresDay}
-              </strong>
-            </div>
-            <div className="contract-actions">
-              {destination &&
-                (locked ? (
-                  <p>{locked}</p>
-                ) : (
-                  <button
-                    className="button primary"
-                    onClick={() => navigate("map", destination)}
-                  >
-                    Перейти · {places[destination]}
-                  </button>
-                ))}
-              <button
-                className="plain-button"
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      "Отказ снизит репутацию фракции. Продолжить?",
-                    )
-                  )
-                    act((current) => current.abandonContract());
-                }}
-              >
-                Отказаться от контракта
-              </button>
-            </div>
-          </>
-        ) : (
-          <div>
-            <p className="eyebrow">СВОБОДНЫЙ КОНТРАКТНЫЙ СЛОТ</p>
-            <h2>Выберите поручение</h2>
-            <p>
-              Задача выполняется вместе с привычными активностями — отдельный
-              режим запускать не потребуется.
-            </p>
-          </div>
-        )}
-      </section>
-      <section className="reputation-guide paper-panel" id="reputation-guide">
-        <div className="reputation-guide-copy">
-          <p className="eyebrow">ЗАЧЕМ НУЖНА РЕПУТАЦИЯ</p>
-          <h2>Доверие улучшает новые поручения</h2>
-          <p>
-            У каждой фракции свой счёт доверия. Статус повышает монеты и опыт в
-            новых контрактах и открывает постоянные привилегии. Отказ от
-            принятого поручения отнимает 2 репутации.
-          </p>
-        </div>
-        <div className="reputation-tier-list">
-          {FACTION_REPUTATION_TIERS.map((tier) => (
-            <article
-              key={tier.threshold}
-              className={tier.threshold === 0 ? "base" : ""}
-            >
-              <small>
-                {tier.threshold === 0
-                  ? "С НАЧАЛА"
-                  : `ОТ ${tier.threshold} РЕПУТАЦИИ`}
-              </small>
-              <strong>{tier.name}</strong>
-              <span>
-                {tier.contractRewardBonus > 0
-                  ? `+${Math.round(tier.contractRewardBonus * 100)}% к монетам и опыту`
-                  : "Базовые награды"}
-              </span>
-            </article>
-          ))}
-        </div>
-      </section>
-      <FactionCards />
-      <header className="section-heading">
-        <p className="eyebrow">ДОСТУПНЫЕ ПОРУЧЕНИЯ</p>
-        <h2>Доска контрактов</h2>
-      </header>
-      <div className="contract-grid" id="contract-grid">
-        {game.save.contractOffers.map((offer) => {
-          const faction = FACTIONS.find(
-            (entry) => entry.id === offer.factionId,
-          )!;
-          const reason = lockedReason(
-            game,
-            contractDestinations[offer.objective],
-          );
-          return (
-            <article
-              className="contract-card paper-panel"
-              key={offer.id}
-              style={css({ "--faction-accent": faction.accent })}
-            >
-              <small>
-                {faction.name.toUpperCase()} · ДО ДНЯ {offer.expiresDay}
-              </small>
-              <h3>{offer.title}</h3>
-              <p>{offer.description}</p>
-              {reason && (
-                <p>
-                  {places[contractDestinations[offer.objective]]} · {reason}
-                </p>
-              )}
-              <div className="contract-rewards">
-                Награда: {offer.rewardGold} ¤ · {offer.rewardExperience} опыта ·{" "}
-                {offer.rewardReputation} репутации
-              </div>
-              <div className="contract-actions">
-                <Hint
-                  title="Репутация прежде монет"
-                  description={`Репутация +50%: ${offer.rewardGold} ¤ · ${offer.rewardExperience} опыта · ${Math.round(offer.rewardReputation * 1.5)} репутации.`}
-                >
-                  <button
-                    className="button"
-                    disabled={Boolean(active)}
-                    onClick={() => accept(offer.id, "honor")}
-                  >
-                    Принять ради чести
-                  </button>
-                </Hint>
-                <Hint
-                  title="Монеты прежде признания"
-                  description={`Монеты +35%: ${Math.round(offer.rewardGold * 1.35)} ¤ · ${offer.rewardExperience} опыта · ${offer.rewardReputation} репутации.`}
-                >
-                  <button
-                    className="button"
-                    disabled={Boolean(active)}
-                    onClick={() => accept(offer.id, "profit")}
-                  >
-                    Принять ради выгоды
-                  </button>
-                </Hint>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-      <ControlBoard />
+      {action === "territory" ? (
+        <ControlBoard />
+      ) : (
+        <FactionCards view={ledger} />
+      )}
     </>
   );
 }

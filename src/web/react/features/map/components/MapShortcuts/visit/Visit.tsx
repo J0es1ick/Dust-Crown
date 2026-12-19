@@ -1,0 +1,668 @@
+import { schoolMaster } from "../../../../../../../gameplay/world/SchoolMaster";
+import {
+  Suspense,
+  lazy,
+  memo,
+  useState,
+  useRef,
+  useMemo,
+  useEffect,
+} from "react";
+import { useAppSelector, useGame } from "../../../../../app/state/GameContext";
+import { css } from "../../../../../shared/ui/common";
+import { isWorldPageAvailable } from "../../../../../app/routing/WorldPageCatalog";
+import { localBanner } from "../../../../../shared/ui/Standards";
+import {
+  CharacterArt,
+  FighterArt,
+} from "../../../../equipment/components/Artwork/Artwork";
+import { equipmentIndex } from "../../../../equipment/utils/model";
+import { schools } from "../../../../../../../gameplay/world/Community";
+import {
+  isPlace,
+  isLocal,
+  lockedReason,
+  places,
+  presentFighters,
+  type PlaceId,
+} from "../places";
+import { RoadSigns } from "../RoadSigns";
+import { Furniture, TavernBar } from "./Furniture";
+import { plan, type Stop } from "./floorPlan";
+import { SetDesign, Prop } from "./Set";
+import { Conversation } from "./Conversation";
+import { strideMs, useWalk } from "./useWalk";
+import "./visit.css";
+
+const Services = lazy(() => import("./Services"));
+const Visitor = memo(FighterArt);
+const stations: Partial<Record<PlaceId, string[][]>> = {
+  contracts: [
+    ["Доска", "board", "contracts"],
+    ["Слухи", "bar", "rumours"],
+    ["Розыск", "hunt", "wanted"],
+  ],
+  "daily-actions-section": [
+    ["Спарринг", "arms", "spar"],
+    ["Тренировка", "fighter", "activity"],
+    ["Реванш", "board", "rematch"],
+  ],
+  "duels-section": [
+    ["Розыск", "hunt", "wanted"],
+    ["Дуэли", "fighter", "activity"],
+    ["Соперники", "board", "rivals"],
+  ],
+  "tournaments-section": [
+    ["Знамя", "standard", "banner"],
+    ["Турниры", "board", "activity"],
+    ["Разведка", "fighter", "scout"],
+  ],
+  "dungeons-section": [
+    ["Проводник", "fighter", "guide"],
+    ["Войти", "cave", "activity"],
+    ["Находки", "altar", "lost"],
+  ],
+  "bosses-section": [
+    ["Предания", "board", "rumours"],
+    ["Вызов", "cave", "activity"],
+    ["Реликвии", "altar", "lost"],
+  ],
+  "endgame-section": [
+    ["Вызовы", "board", "challenges"],
+    ["Лига короны", "crown", "activity"],
+    ["Эпоха", "altar", "epoch"],
+  ],
+  shop: [
+    ["Поставки", "board", "supply"],
+    ["Иона", "shop", "activity"],
+    ["Печати", "seal", "marks"],
+  ],
+  forge: [
+    ["Перековка", "arms", "reforge"],
+    ["Кузнец", "forge", "activity"],
+    ["Комплекты", "board", "collections"],
+  ],
+  legacy: [
+    ["Реликвии", "altar", "lost"],
+    ["Алтарь", "legacy", "activity"],
+    ["Хроники", "board", "deeds"],
+  ],
+  chronicle: [
+    ["Фракции", "standards", "oath"],
+    ["Летопись", "board", "activity"],
+    ["Реликвии", "altar", "lost"],
+  ],
+};
+const colors: Record<string, string> = {
+  wardens: "#308980",
+  "free-company": "#a47134",
+  "red-ledger": "#a33441",
+  sun: "#c28736",
+  shield: "#246d70",
+  blade: "#8f3c64",
+};
+export default function Visit({
+  id,
+  direct,
+}: {
+  id: string;
+  direct?: boolean;
+}) {
+  const { game, navigate } = useGame();
+  const reason = isPlace(id)
+    ? lockedReason(game, id)
+    : "Такой локации нет на карте.";
+  if (!isPlace(id) || reason)
+    return (
+      <section className="page active">
+        <h1>Путь закрыт</h1>
+        <p>{reason}</p>
+        <button onClick={() => navigate("map")}>На карту</button>
+      </section>
+    );
+  return <District place={id} direct={direct} />;
+}
+function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
+  const { game, revision, navigate } = useGame();
+  const [page, setPage] = useState(0);
+  const [door, enter] = useState<string>();
+  const anchor = useAppSelector((s) => s.navigation?.anchor);
+  const [talk, setTalk] = useState<number | undefined>(() => {
+    if (!direct) return;
+    if (place === "contracts")
+      return anchor === "active-contract" || game.save.activeContract ? 0 : -3;
+    if (place === "fighters") return -2;
+    if (place === "endgame-section") {
+      if (game.pendingLegendChallenge()) return 0;
+      if (game.registeredCrownLeagueDay() === game.save.worldDay) return 1;
+      if (game.newGamePlusStatus().unlocked) return 2;
+      if (game.currentLegendTarget()) return 0;
+    }
+    return 1;
+  });
+  const [service, setService] = useState<string>();
+  const [menu, setMenu] = useState(false);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+
+  const modal = useAppSelector((s) => !!s.dialogs.length);
+  const s = game.save,
+    hero = s.hero;
+  const halls = useMemo(
+    () => (place === "fighters" ? schools(s) : []),
+    [s, place, revision],
+  );
+  const inside = halls.find((h) => h.id === door);
+  const visitors = useMemo(
+    () => (place === "shop" ? [] : presentFighters(s, place)),
+    [s, revision, place],
+  );
+  const tavern = place === "contracts";
+  const schoolsRow = place === "fighters" && !inside;
+  const offset = page * 3 >= halls.length ? 0 : page * 3;
+  const segment = halls.slice(offset, offset + 3);
+  const points = inside
+    ? [
+        ["Ученики", "board", "students"],
+        [
+          inside.id === s.community?.founded ? "Кафедра" : inside.master,
+          "fighter",
+          "master",
+        ],
+        ["Традиции", "arms", "lessons"],
+      ]
+    : schoolsRow
+      ? segment.map((h) => [h.name, "door", "enter"])
+      : stations[place]!;
+  const [small, narrow] = useState(() => window.innerWidth < 740);
+  useEffect(() => {
+    const media = window.matchMedia?.("(max-width:739px)");
+    function change() {
+      narrow(!!media?.matches);
+    }
+    media?.addEventListener?.("change", change);
+    return () => media?.removeEventListener?.("change", change);
+  }, []);
+  const room = useMemo(
+    () => plan(place, inside?.id, small, s.worldDay),
+    [place, inside?.id, small, s.worldDay],
+  );
+  const actors = inside ? inside.students : visitors;
+  const actor = actors[0];
+  const host = useMemo(
+    () =>
+      inside
+        ? schoolMaster(s, inside)
+        : (actor ??
+          s.enemies.find(
+            (f) =>
+              f.alive &&
+              f.retiredDay === undefined &&
+              f.id !== s.pendingBattle?.enemyId,
+          )),
+    [s, inside, actor, revision],
+  );
+  const needHost = points.some(
+    (p) => p[1] === "fighter" || p[1] === "bar" || p[1] === "forge",
+  );
+  const seated = useMemo(() => {
+    const local = actors.filter((f) => !needHost || f.id !== host?.id);
+    if (place === "shop") return [];
+    if (!inside && local.length < room.seats.length) {
+      const ids = new Set(local.map((f) => f.id));
+      const count = s.enemies.length;
+      const start =
+        (Object.keys(places).indexOf(place) * 31 + s.worldDay * 7) % count;
+      for (let j = 0; j < count; j++) {
+        const f = s.enemies[(start + j) % count];
+        if (
+          ids.has(f.id) ||
+          f.id === host?.id ||
+          !f.alive ||
+          f.retiredDay !== undefined ||
+          f.id === s.pendingBattle?.enemyId
+        )
+          continue;
+        local.push(f);
+        if (local.length >= room.seats.length) break;
+      }
+    }
+    return local.slice(0, room.seats.length);
+  }, [actors, needHost, host?.id, room, s, revision, place, inside?.id]);
+  const mainSpots =
+    points.length === 3 ? [15, 50, 85] : points.length === 2 ? [29, 71] : [50];
+  const spots: Stop[] = [
+    ...mainSpots.map((x) => ({ x, y: tavern && x === 50 ? 45 : 38 })),
+    ...seated.map((_, i) => room.seats[i].target),
+  ];
+  const panel = useRef<HTMLDivElement>(null);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  function interact(n: number) {
+    const action = points[n]?.[2];
+    if (
+      action === "collections" &&
+      isWorldPageAvailable("collections", (id) => game.isFeatureUnlocked(id), s)
+    )
+      return navigate("collections");
+    if (n >= points.length) {
+      if (!seated[n - points.length]) return;
+      setTalk(n);
+      return;
+    }
+    if (points[n]?.[2] === "enter") {
+      enter(segment[n].id);
+      return;
+    }
+    if (points[n]) setTalk(n);
+  }
+  const w = useWalk(
+    spots,
+    room.props,
+    modal || menu || talk !== undefined,
+    interact,
+    (inside?.id ?? "hall") + ":" + offset,
+  );
+  const close = () => {
+    if (direct) {
+      if (isLocal(place)) navigate("map", place, true);
+      else navigate(place, undefined, true);
+      return;
+    }
+    setTalk(undefined);
+    setService(undefined);
+    if (talk !== undefined)
+      requestAnimationFrame(() =>
+        (buttons.current[talk] ?? menuToggle.current)?.focus({
+          preventScroll: true,
+        }),
+      );
+  };
+  const action =
+    talk === undefined
+      ? undefined
+      : (service ??
+        (talk === -1
+          ? "found"
+          : talk === -2
+            ? "archives"
+            : talk === -3
+              ? "factions"
+              : (points[talk]?.[2] ?? "rumours")));
+  const station =
+    action === "activity" ||
+    [
+      "marks",
+      "challenges",
+      "epoch",
+      "archives",
+      "territory",
+      "factions",
+      "calendar",
+      "reforge",
+    ].includes(action ?? "");
+  function services(target = "activity") {
+    setService(target);
+  }
+  useEffect(() => {
+    if (modal) return;
+    if (talk !== undefined && !panel.current?.contains(document.activeElement))
+      panel.current?.focus({ preventScroll: true });
+    function handle(e: KeyboardEvent) {
+      if (
+        e.key !== "Escape" ||
+        e.repeat ||
+        document.querySelector(".react-modal-layer:not([hidden])")
+      )
+        return;
+      if (menu) {
+        e.preventDefault();
+        setMenu(false);
+        requestAnimationFrame(() => menuToggle.current?.focus());
+        return;
+      }
+      if (talk !== undefined) {
+        e.preventDefault();
+        close();
+      } else if (inside) {
+        e.preventDefault();
+        enter(undefined);
+      }
+    }
+    window.addEventListener("keydown", handle, true);
+    return () => window.removeEventListener("keydown", handle, true);
+  }, [modal, talk, inside?.id, menu, action]);
+  const banner = inside?.factionId ?? localBanner(s, place);
+  const person = needHost ? host : undefined;
+  const caption =
+    inside?.name ??
+    (schoolsRow
+      ? "Квартал школ"
+      : tavern
+        ? "Таверна «У трёх знамён»"
+        : place === "shop"
+          ? "Лавка Ионы"
+          : places[place]);
+
+  const serviceTitles: Record<string, string> = {
+    contracts: "Доска заказов",
+    territory: "Борьба за территории",
+    factions: "Фракции",
+    calendar: "Календарь турниров",
+    oath: "Клятва фракции",
+    deeds: "Подвиги эпохи",
+    archives: "Бойцы и школы",
+    found: "Моя школа",
+    activity:
+      place === "tournaments-section"
+        ? "Календарь турниров"
+        : place === "chronicle"
+          ? "Обзор мира"
+          : caption,
+  };
+  const title =
+    talk === undefined
+      ? caption
+      : (serviceTitles[action ?? ""] ??
+        points[talk]?.[0] ??
+        seated[talk - points.length]?.name ??
+        caption);
+  return (
+    <section
+      className="page active visit-page"
+      id="page-visit"
+      data-menu={menu || undefined}
+      data-direct={(direct && talk !== undefined) || undefined}
+    >
+      {menu && (
+        <button
+          className="visit-shade"
+          type="button"
+          aria-label="Вернуться в локацию"
+          onClick={() => {
+            setMenu(false);
+            requestAnimationFrame(() => menuToggle.current?.focus());
+          }}
+        />
+      )}
+      <section
+        inert={menu}
+        className="location-scene visit"
+        aria-label={"Локация · " + caption}
+        data-place={place}
+        data-inside={!!inside || undefined}
+      >
+        <header
+          className="visit-header"
+          inert={talk !== undefined}
+          aria-hidden={talk !== undefined || undefined}
+        >
+          <button onClick={() => (inside ? enter(undefined) : navigate("map"))}>
+            {inside ? "К дверям" : "На карту"}
+          </button>
+          {direct && talk !== undefined ? (
+            <span>{caption}</span>
+          ) : (
+            <h1>{caption}</h1>
+          )}
+          <div className="visit-tools">
+            {schoolsRow && (
+              <button onClick={() => setTalk(-1)}>Моя школа</button>
+            )}
+            {inside && <button onClick={() => setTalk(-2)}>Архив</button>}
+            {tavern && <button onClick={() => setTalk(-3)}>Фракции</button>}
+            <button
+              ref={menuToggle}
+              type="button"
+              className="visit-menu"
+              aria-label="Меню героя"
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              ☰
+            </button>
+          </div>
+        </header>
+        <div
+          className="street"
+          inert={talk !== undefined}
+          aria-hidden={talk !== undefined || undefined}
+          ref={w.field}
+          onClick={w.floor}
+        >
+          <SetDesign place={place} banner={banner} inside={!!inside} />
+          {points.map(([label, kind], i) => (
+            <button
+              type="button"
+              className="poi"
+              data-prop={kind}
+              aria-label={label}
+              key={kind + i}
+              disabled={talk !== undefined}
+              ref={(btn) => {
+                buttons.current[i] = btn;
+              }}
+              data-near={i === w.near || undefined}
+              style={{ left: spots[i].x + "%" }}
+              onClick={() => interact(i)}
+            >
+              <span className="poi-label">{label}</span>
+              {kind === "fighter" || kind === "bar" || kind === "forge" ? (
+                <>
+                  {person ? (
+                    <FighterArt fighter={person} view="visitor" />
+                  ) : (
+                    <Prop kind="board" />
+                  )}
+                </>
+              ) : kind === "shop" ||
+                kind === "legacy" ||
+                kind === "cave" ? null : (
+                <Prop
+                  kind={kind}
+                  color={
+                    colors[
+                      segment[i]?.crest ?? segment[i]?.factionId ?? banner ?? ""
+                    ]
+                  }
+                  banner={banner}
+                />
+              )}
+            </button>
+          ))}
+          {tavern && (
+            <div className="tavern-bar">
+              <TavernBar />
+            </div>
+          )}
+          {room.props.map((prop, i) => (
+            <Furniture
+              key={i}
+              prop={prop}
+              color={colors[banner ?? ""] ?? "#8a3445"}
+            />
+          ))}
+          {seated.map((fighter, i) => {
+            const seat = room.seats[i];
+            const index = points.length + i;
+            return (
+              <button
+                className="tap-guest"
+                data-seated={seat.seated || undefined}
+                data-near={index === w.near || undefined}
+                disabled={talk !== undefined}
+                key={fighter.id}
+                aria-label={"Поговорить · " + fighter.name}
+                title={fighter.name}
+                ref={(el) => {
+                  buttons.current[index] = el;
+                }}
+                style={{
+                  left: seat.x + "%",
+                  top: seat.y + "%",
+                  zIndex: seat.y,
+                }}
+                onClick={() => interact(index)}
+              >
+                {seat.seated && <span className="tap-chair" />}
+                <Visitor
+                  fighter={fighter}
+                  facing={seat.facing}
+                  view="visitor"
+                />
+              </button>
+            );
+          })}
+          <div
+            className="traveller"
+            ref={w.avatar}
+            style={css({ "--pace": strideMs + "ms" })}
+          >
+            <CharacterArt
+              className={"walker" + (w.walking ? " is-walking" : "")}
+              facing={w.facing}
+              classId={hero.classId}
+              appearance={hero.appearance}
+              marks={hero.scarIds}
+              items={equipmentIndex(hero).equipped}
+            />
+          </div>
+        </div>
+        <footer
+          className="visit-foot"
+          inert={talk !== undefined}
+          aria-hidden={talk !== undefined || undefined}
+        >
+          <RoadSigns place={place} />
+          <div className="walk-help">
+            {schoolsRow && halls.length <= 3 ? (
+              <span>Подойдите к двери или нажмите на вывеску</span>
+            ) : schoolsRow ? (
+              <>
+                <button
+                  aria-label="Предыдущий двор"
+                  disabled={!offset}
+                  onClick={() => setPage(page - 1)}
+                >
+                  ←
+                </button>
+                <span>
+                  Двор {1 + offset / 3} из {Math.ceil(halls.length / 3)}
+                </span>
+                <button
+                  aria-label="Следующий двор"
+                  disabled={offset + 3 >= halls.length}
+                  onClick={() => setPage(page + 1)}
+                >
+                  →
+                </button>
+              </>
+            ) : (
+              <>
+                {w.near >= 0 &&
+                (points[w.near] || seated[w.near - points.length]) ? (
+                  <button onClick={() => interact(w.near)}>
+                    Открыть ·{" "}
+                    {points[w.near]?.[0] ??
+                      seated[w.near - points.length]?.name}
+                  </button>
+                ) : (
+                  <span>
+                    {small
+                      ? "Коснитесь пола или цели"
+                      : "WASD · E рядом или нажмите на цель"}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
+        </footer>
+        {talk !== undefined && action && (
+          <div
+            className="conversation-layer"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) close();
+            }}
+          >
+            <div
+              className={station ? "conversation service-desk" : "conversation"}
+              data-action={action}
+              aria-hidden={modal || undefined}
+              role="dialog"
+              aria-modal={!direct}
+              tabIndex={-1}
+              aria-label={title}
+              ref={panel}
+              onKeyDown={(e) => {
+                if (
+                  direct ||
+                  e.key !== "Tab" ||
+                  modal ||
+                  (e.target instanceof Element &&
+                    !e.currentTarget.contains(e.target))
+                )
+                  return;
+                const targets = Array.from(
+                  e.currentTarget.querySelectorAll<HTMLElement>(
+                    "button:not(:disabled),input,select,summary,[tabindex='0']",
+                  ),
+                ).filter((el) => el.getClientRects().length);
+                const first = targets[0],
+                  last = targets[targets.length - 1];
+                if (
+                  e.shiftKey &&
+                  (document.activeElement === first ||
+                    document.activeElement === panel.current)
+                ) {
+                  e.preventDefault();
+                  last?.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                  e.preventDefault();
+                  first?.focus();
+                }
+              }}
+            >
+              <header>
+                {direct ? <h1>{title}</h1> : <h2>{title}</h2>}
+                <span className="visit-wallet">
+                  {["shop", "forge", "legacy"].includes(place)
+                    ? hero.gold.toLocaleString("ru-RU") + " ¤ · "
+                    : ""}
+                  День {s.worldDay}
+                </span>
+                <button aria-label="Закрыть разговор" onClick={close}>
+                  ×
+                </button>
+              </header>
+              {station ? (
+                <Suspense fallback={<div role="status">Загрузка…</div>}>
+                  <Services
+                    key={action}
+                    place={place}
+                    action={action}
+                    change={services}
+                  />
+                </Suspense>
+              ) : (
+                <Conversation
+                  key={action}
+                  kind={action}
+                  school={inside}
+                  actor={
+                    talk >= points.length
+                      ? seated[talk - points.length]
+                      : person
+                  }
+                  services={services}
+                  close={close}
+                  enter={(id) => {
+                    close();
+                    enter(id);
+                  }}
+                />
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+    </section>
+  );
+}

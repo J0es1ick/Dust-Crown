@@ -4,6 +4,9 @@ import { lazy, memo, useEffect } from "react";
 import { useAppSelector, useGameStore } from "../state/GameContext";
 import type { WorldPageId } from "./WorldPageCatalog";
 
+const Visit = lazy(
+  () => import("../../features/map/components/MapShortcuts/visit/Visit"),
+);
 const SettingsPage = lazy(() =>
   import("../../features/settings/SettingsPage").then((module) => ({
     default: module.SettingsPage,
@@ -23,20 +26,6 @@ const InventoryPage = lazy(() =>
     }),
   ),
 );
-const ForgePage = lazy(() =>
-  import("../../features/equipment/pages/ForgePage/ForgePage").then(
-    (module) => ({
-      default: module.ForgePage,
-    }),
-  ),
-);
-const LegacyPage = lazy(() =>
-  import("../../features/equipment/pages/LegacyPage/LegacyPage").then(
-    (module) => ({
-      default: module.LegacyPage,
-    }),
-  ),
-);
 const SkillsPage = lazy(() =>
   import("../../features/equipment/pages/SkillsPage/SkillsPage").then(
     (module) => ({
@@ -48,18 +37,6 @@ const CollectionsPage = lazy(() =>
   import("../../features/equipment/pages/CollectionsPage/CollectionsPage").then(
     (module) => ({
       default: module.CollectionsPage,
-    }),
-  ),
-);
-const ShopPage = lazy(() =>
-  import("../../features/equipment/pages/ShopPage/ShopPage").then((module) => ({
-    default: module.ShopPage,
-  })),
-);
-const ContractsPage = lazy(() =>
-  import("../../features/contracts/pages/ContractsPage/ContractsPage").then(
-    (module) => ({
-      default: module.ContractsPage,
     }),
   ),
 );
@@ -113,21 +90,39 @@ export const PageRouter = memo(function PageRouter({
 }: {
   page: WorldPageId;
 }) {
+  const mapPlace = useAppSelector((s) => s.mapPlace);
+  const walking = useAppSelector((s) => s.visiting);
+  const place =
+    page === "map"
+      ? mapPlace
+      : page === "forge" ||
+          page === "shop" ||
+          page === "legacy" ||
+          page === "contracts" ||
+          page === "fighters" ||
+          page === "chronicle"
+        ? page
+        : undefined;
+  if (place)
+    return (
+      <>
+        <Visit
+          key={place + (walking ? "-street" : "-direct")}
+          id={place}
+          direct={!walking}
+        />
+        <NavigationScroll page={page} />
+      </>
+    );
   const equipmentPage =
     page === "hero" || page === "career" || page === "class-change" ? (
       <HeroPage section={page === "career" ? "history" : "equipment"} />
     ) : page === "arsenal" ? (
       <InventoryPage />
-    ) : page === "forge" ? (
-      <ForgePage />
-    ) : page === "legacy" ? (
-      <LegacyPage />
     ) : page === "skills" ? (
       <SkillsPage />
     ) : page === "collections" ? (
       <CollectionsPage />
-    ) : page === "shop" ? (
-      <ShopPage />
     ) : null;
 
   return (
@@ -138,12 +133,7 @@ export const PageRouter = memo(function PageRouter({
             <MapPage />
           ) : page === "settings" ? (
             <SettingsPage />
-          ) : page === "contracts" ? (
-            <ContractsPage />
-          ) : page === "chronicle" ||
-            page === "fighters" ||
-            page === "relics" ||
-            page === "history" ? (
+          ) : page === "relics" || page === "history" ? (
             <ChroniclePage section={page} />
           ) : (
             <RankingsPage elite={page === "elite"} />

@@ -143,7 +143,7 @@ export function LegacyPage() {
   );
   if (!game.isFeatureUnlocked("equipment-legacy"))
     return (
-      <section className="page active equipment-page" id="page-legacy">
+      <section className="equipment-page" id="page-legacy">
         <PageHeading eyebrow="ПОЗДНЕЕ РАЗВИТИЕ" title="Наследие" />
         <p className="empty-copy">
           Наследие снаряжения откроется по мере прохождения арен.
@@ -151,7 +151,7 @@ export function LegacyPage() {
       </section>
     );
   return (
-    <section className="page active equipment-page" id="page-legacy">
+    <section className="equipment-page" id="page-legacy">
       <Workshop place="legacy">
         <section className="legacy-workspace" id="relic-workshop">
           <EquipmentSectionTabs

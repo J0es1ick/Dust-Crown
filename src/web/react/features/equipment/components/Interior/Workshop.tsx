@@ -1,6 +1,5 @@
 import { memo, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Interior } from "./Interior";
-import { LocationScene } from "../../../map/components/MapShortcuts/LocationScene";
 import { Standard } from "../../../../shared/ui/Standards";
 import { useGame } from "../../../../app/state/GameContext";
 import { EquipmentArt } from "../Artwork/Artwork";
@@ -12,7 +11,6 @@ import { pageSlice } from "../../utils/model";
 import "./workshop.css";
 
 type Station = "shop" | "forge" | "legacy";
-const titles = { shop: "Лавка Ионы", forge: "Кузница", legacy: "Наследие" };
 
 function Merchant({ owner }: { owner: string }) {
   const fabric =
@@ -176,7 +174,7 @@ function Altar() {
     </>
   );
 }
-const Backdrop = memo(function Backdrop({
+export const Backdrop = memo(function Backdrop({
   place,
   owner,
 }: {
@@ -252,15 +250,10 @@ export function Workshop({
   place: Station;
   children: ReactNode;
 }) {
-  const { game } = useGame();
   return (
-    <LocationScene
-      place={place}
-      title={titles[place]}
-      scene={<Backdrop place={place} owner={game.shopController().id} />}
-    >
+    <div className="played-scene" data-room={place}>
       <div className="counter">{children}</div>
-    </LocationScene>
+    </div>
   );
 }
 

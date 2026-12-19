@@ -1,0 +1,466 @@
+.visit .conversation-layer:has(.service-desk) {
+  align-items: center;
+  background: #160e1c66;
+}
+#main-content .visit .service-desk {
+  width: min(100%, 1080px);
+  max-height: 92%;
+  background: #291e2a;
+}
+#main-content .visit[data-place="duels-section"] .service-desk,
+#main-content .visit[data-place="daily-actions-section"] .service-desk,
+#main-content .visit .service-desk[data-action="marks"] {
+  width: min(100%, 660px);
+}
+.desk-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--grain), var(--paper);
+  color: var(--ink);
+  padding: clamp(10px, 1.4vw, 20px);
+  font: 400 16px/1.35 var(--ui-font);
+  scrollbar-color: #c2824c #201521;
+}
+#main-content .visit .desk-scroll :is(h2, h3, h4, p) {
+  color: inherit;
+  margin: 0;
+}
+#main-content .visit .desk-scroll :is(h2, h3, h4) {
+  font: 400 clamp(19px, 2vw, 25px)/1.08 var(--pixel);
+}
+#main-content
+  .visit
+  .desk-scroll
+  button:where(.button, .activity-button, .shop-supply-buy) {
+  background: #354a41;
+  border-color: #94613d;
+}
+#main-content
+  .visit
+  .desk-scroll
+  button:where(.button, .plain-button, .small-button):is(
+    :hover,
+    :focus-visible
+  ):not(:disabled) {
+  background: #efc47b;
+  color: #36222a;
+}
+#main-content .visit .desk-scroll .equipment-page {
+  display: block;
+  position: static;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+#main-content .visit .desk-scroll .equipment-page .played-scene {
+  display: block;
+  min-height: 0;
+}
+#main-content .visit .desk-scroll .counter {
+  border-top: none;
+  box-shadow: none;
+}
+#main-content
+  .visit
+  .desk-scroll:is(
+    [data-station="forge"],
+    [data-station="legacy"],
+    [data-station="shop"]
+  ):has(.counter) {
+  padding: 0;
+}
+#main-content .visit .desk-scroll .merchant-counter {
+  display: block;
+}
+#main-content .visit .desk-scroll #shop-stock-heading {
+  margin-bottom: 10px;
+}
+#main-content .visit .desk-scroll .played-scene .counter .stock-rack button {
+  padding: 0;
+  min-width: 0;
+  background: linear-gradient(
+    #2c1c2a 45%,
+    #634031 45%,
+    #af6f3a 67%,
+    #e0a764 72%,
+    #533239 72%
+  );
+  color: #ffdd97;
+  font: 400 17px/1.1 var(--pixel);
+}
+#main-content .visit .desk-scroll .stock-rack button[aria-pressed="true"] {
+  border-color: #ffdc80;
+  outline: 2px solid #ffd466;
+}
+.notice-register {
+  display: grid;
+  grid-template-columns: minmax(195px, 0.8fr) minmax(0, 1.6fr);
+  gap: 14px;
+}
+.notice-register:not(:has(nav)) {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 680px;
+  margin: auto;
+}
+.notice-register nav,
+.ledger-tabs {
+  display: flex;
+  gap: 7px;
+}
+.notice-register nav {
+  flex-direction: column;
+}
+#main-content .visit .notice-register nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  min-width: 0;
+}
+.notice-register nav b {
+  opacity: 0.78;
+  font-size: 23px;
+}
+.notice-register nav small {
+  display: block;
+  font: 600 13px/1.25 var(--ui-font);
+}
+.ledger-tabs {
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 8px 0 15px;
+}
+#main-content .visit .desk-scroll .activity-card {
+  display: grid;
+  align-content: start;
+  grid-template-rows: none;
+  gap: 9px;
+  padding: 14px;
+  background: var(--grain), var(--paper-light);
+  color: var(--ink);
+  border: 2px solid #ac7745;
+  box-shadow: inset 0 0 0 3px #ab704325;
+  border-radius: 0;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+#main-content .visit .desk-scroll .activity-card .activity-banner {
+  margin: 0;
+  height: 100px;
+  position: relative;
+  overflow: hidden;
+}
+#main-content .visit .desk-scroll .activity-banner svg {
+  width: 100%;
+  height: 100%;
+}
+#main-content .visit .desk-scroll .activity-banner span {
+  background: #281c28;
+  color: #ffe6ac;
+  padding: 4px 8px;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  font: 400 18px/1 var(--pixel);
+}
+#main-content .visit .desk-scroll .activity-card .activity-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#main-content .visit .desk-scroll .activity-head button {
+  margin-left: 10px;
+}
+#main-content .visit .desk-scroll .activity-card h3 {
+  font-size: clamp(23px, 2.4vw, 31px);
+}
+#main-content
+  .visit
+  .desk-scroll
+  :is(.activity-card, .route-section, .training-yard)
+  p {
+  font-size: 15px;
+  line-height: 1.35;
+}
+#main-content .visit .desk-scroll .activity-card .activity-levels {
+  margin: 0;
+}
+#main-content
+  .visit
+  .desk-scroll
+  :is(.activity-card, .training-yard)
+  button.activity-button {
+  font-size: 21px;
+  min-height: 46px;
+}
+#main-content .visit .desk-scroll .route-section {
+  padding: 0;
+  box-shadow: none;
+  border: 0;
+  margin: 0;
+  background: none;
+}
+#main-content .visit .desk-scroll .route-section > header {
+  display: none;
+}
+#main-content .visit .desk-scroll .duel-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+#main-content .visit .desk-scroll .duel-tiers:empty {
+  display: none;
+}
+#main-content .visit .desk-scroll .training-yard {
+  min-height: 0;
+  display: grid;
+  gap: 15px;
+  padding: 10px;
+}
+#main-content .visit .desk-scroll .yard-progress {
+  display: grid;
+  gap: 6px;
+}
+#main-content .visit .desk-scroll .yard-progress > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+#main-content .visit .desk-scroll .yard-progress progress {
+  width: 100%;
+  accent-color: #478d79;
+}
+#main-content .visit .desk-scroll :is(.yard-actions, .yard-copy) {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#main-content .visit .desk-scroll .campaign-training {
+  margin: 14px 0 0;
+}
+#main-content .visit .desk-scroll summary {
+  cursor: pointer;
+}
+#main-content .visit .desk-scroll .endgame-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+#main-content .visit .desk-scroll .fight-advice {
+  grid-column: 1;
+  min-width: 0;
+}
+#main-content .visit .desk-scroll .boss-route {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 216px), 1fr));
+  gap: 10px;
+}
+#main-content .visit .desk-scroll .contract-trail {
+  width: 100%;
+  margin-bottom: 10px;
+}
+@media (max-width: 739px) {
+  #main-content .visit .service-desk {
+    max-height: 98%;
+  }
+  .notice-register {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .notice-register nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  #main-content .visit .notice-register nav button {
+    padding: 5px;
+    gap: 5px;
+    font-size: 16px;
+  }
+  .notice-register nav b {
+    font-size: 16px;
+  }
+  #main-content .visit .desk-scroll .activity-card .activity-banner {
+    height: 64px;
+  }
+  .desk-scroll {
+    font-size: 15px;
+  }
+  #main-content .visit .desk-scroll .activity-card {
+    gap: 7px;
+    padding: 9px;
+  }
+  #main-content
+    .visit
+    .desk-scroll
+    .activity-card
+    .activity-head
+    .activity-number {
+    display: none;
+  }
+  #main-content .visit .desk-scroll .counter {
+    padding: 10px;
+  }
+  #main-content .visit .desk-scroll #shop-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+#main-content
+  .visit
+  .desk-scroll
+  :is(.notice-register nav, .ledger-tabs, .duel-tiers)
+  button,
+#main-content .visit .contract-trail {
+  appearance: none;
+  padding: 8px 11px;
+  min-height: 40px;
+  color: var(--ink);
+  background: var(--paper-light);
+  border: 2px solid #986d46;
+  box-shadow: inset 0 -3px #71462430;
+  font: 400 18px/1.1 var(--pixel);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#main-content
+  .visit
+  .desk-scroll
+  :is(.notice-register nav, .ledger-tabs, .duel-tiers)
+  button:is([aria-pressed="true"], :hover, :focus-visible) {
+  color: #ffedc5;
+  background: #58323a;
+  border-color: #ad7040;
+  box-shadow: inset 0 0 0 2px #bc8e52;
+}
+#main-content .visit .desk-scroll .duel-route {
+  grid-template-columns: minmax(0, 1fr);
+}
+#main-content .visit .desk-scroll .duel-tiers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#main-content
+  .visit
+  .desk-scroll
+  .activity-card
+  :is(.activity-head, .activity-levels, .activity-state, h3, p) {
+  min-height: 0;
+  margin: 0;
+}
+#main-content .visit .desk-scroll .activity-card .activity-state:empty {
+  display: none;
+}
+#main-content .visit .desk-scroll .activity-card .activity-banner {
+  height: clamp(54px, 9vh, 86px);
+}
+#main-content .visit .desk-scroll .faction-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#main-content .visit .desk-scroll .faction-card h3 svg {
+  height: 46px;
+  width: 32px;
+  flex-shrink: 0;
+}
+#main-content .visit .desk-scroll .faction-grid[data-view] .faction-card {
+  padding: 12px;
+}
+#main-content
+  .visit
+  .desk-scroll
+  .faction-grid[data-view="control"]
+  .faction-card {
+  grid-row: span 6;
+}
+#main-content
+  .visit
+  .desk-scroll
+  .faction-grid[data-view="campaign"]
+  .faction-card {
+  grid-row: span 11;
+}
+#main-content
+  .visit
+  .desk-scroll
+  .faction-grid[data-view="perks"]
+  .faction-card {
+  grid-row: span 8;
+}
+@media (max-width: 739px) {
+  #main-content
+    .visit
+    .desk-scroll
+    :is(.notice-register nav, .ledger-tabs, .duel-tiers)
+    button {
+    padding: 6px;
+    font-size: 16px;
+    min-height: 44px;
+  }
+}
+
+#main-content .visit .desk-scroll .equipment-section-tabs button.active {
+  background: #663f43;
+  color: #fff4cd;
+}
+#main-content .visit .desk-scroll .equipment-section-tabs button.active span {
+  color: #fff4cd;
+}
+#main-content .visit-page[data-direct] .desk-scroll .equipment-section-tabs {
+  padding: 3px;
+  margin: 0 0 8px;
+}
+#main-content
+  .visit-page[data-direct]
+  .desk-scroll
+  .equipment-section-tabs
+  button
+  span {
+  display: none;
+}
+#main-content
+  .visit
+  .desk-scroll
+  .equipment-page
+  :is(.shrine-heading, .smith-selection, .stock-selection, .item-card)
+  h3 {
+  font-size: clamp(17px, 1.65vw, 22px);
+}
+#main-content .visit .desk-scroll .counter h3 {
+  font-size: clamp(18px, 1.65vw, 22px);
+}
+#main-content .visit .desk-scroll .notice-register .activity-card {
+  align-content: center;
+}
+#main-content
+  .visit
+  .desk-scroll
+  :is(.ledger-tabs, .duel-tiers, .notice-register nav)
+  button:focus-visible {
+  outline: 3px solid #b07839;
+  outline-offset: 1px;
+}
+
+#main-content .visit .compact-hero {
+  margin: 12px auto 0;
+}
+#main-content .visit .compact-hero summary {
+  font: 400 18px/1.1 var(--pixel);
+  text-align: center;
+}
+#main-content .visit .compact-hero .hero-card {
+  position: static;
+  width: min(100%, 480px);
+  margin: 10px auto;
+}

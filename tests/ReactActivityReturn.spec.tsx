@@ -1,4 +1,3 @@
-import type { RenderResult } from "@testing-library/react/pure";
 import type { WorldGame as WorldGameType } from "../src/gameplay/core/WorldGame";
 import type {
   DungeonExpedition,
@@ -25,7 +24,7 @@ jest.mock("../src/web/react/app/Notifications/Notifications.css", () => ({}), {
 jest.mock("../src/web/react/features/map/styles/components.css", () => ({}));
 
 const environment = createReactEnvironment();
-const { act, cleanup, fireEvent, render, waitFor, within } =
+const { act, cleanup, fireEvent, render, waitFor } =
   require("@testing-library/react/pure") as typeof import("@testing-library/react/pure");
 const { App, AppErrorBoundary } =
   require("../src/web/react/app/App") as typeof import("../src/web/react/app/App");
@@ -86,12 +85,6 @@ describe("React activity return navigation", () => {
 
   afterAll(() => environment.restore());
 
-  function tab(ui: RenderResult, label: string) {
-    return within(
-      ui.getByRole("navigation", { name: "Разделы игры" }),
-    ).getByRole("button", { name: label });
-  }
-
   async function frames() {
     await act(async () => {
       await new Promise<void>((resolve) => {
@@ -122,7 +115,13 @@ describe("React activity return navigation", () => {
     );
     if (page === "shop") {
       fireEvent.click(ui.getByRole("button", { name: "Лавка" }));
+      fireEvent.click(
+        await ui.findByRole("button", { name: "Иона" }, { timeout: 5000 }),
+      );
       await ui.findByRole("heading", { name: "Лавка Ионы" }, { timeout: 5000 });
+      await waitFor(() =>
+        expect(document.getElementById("page-shop")).not.toBeNull(),
+      );
       await waitFor(() => expect(store.getSnapshot().navigation).toBeNull());
     }
     await frames();
@@ -200,7 +199,7 @@ describe("React activity return navigation", () => {
     expect(store.getSnapshot().dialogs).toHaveLength(0);
     expect(store.getSnapshot().page).toBe(page);
     expect(store.getSnapshot().navigation).toBeNull();
-    expect(location.hash).toBe(`#/${page}`);
+    expect(location.hash).toBe(page === "shop" ? "#/shop?walk=1" : "#/map");
     expect(document.getElementById(`page-${page}`)).toBe(pageElement);
     expect(window.scrollY).toBe(1180);
     expect(scrollTo).not.toHaveBeenCalled();
@@ -293,15 +292,19 @@ describe("React activity return navigation", () => {
     fireEvent.click(await ui.findByRole("button", { name: "Продолжить игру" }));
     await expectReturn("map", pageElement);
     fireEvent.click(ui.getByRole("button", { name: "Лавка" }));
+    fireEvent.click(
+      await ui.findByRole("button", { name: "Иона" }, { timeout: 5000 }),
+    );
     await ui.findByRole("heading", { name: "Лавка Ионы" });
     await waitFor(() => expect(store.getSnapshot().navigation).toBeNull());
     expect(store.getSnapshot().page).toBe("shop");
-    expect(location.hash).toBe("#/shop");
+    expect(location.hash).toBe("#/shop?walk=1");
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
     expect(window.scrollY).toBe(0);
     scrollY = 750;
     scrollTo.mockClear();
-    fireEvent.click(tab(ui, "Карта"));
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.click(ui.getByRole("button", { name: "На карту" }));
     await ui.findByRole("heading", { name: "Карта окрестностей" });
     await waitFor(() => expect(store.getSnapshot().navigation).toBeNull());
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });

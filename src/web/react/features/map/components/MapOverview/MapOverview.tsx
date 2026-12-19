@@ -142,6 +142,8 @@ export function KingdomMap() {
     title = "Первое место в мировом рейтинге";
     detail = `Сейчас вы на месте #${game.heroRank() ?? "—"}. Чемпионства на старших аренах повышают рейтинг: продолжайте побеждать в турнирах.`;
     action = "К турнирам";
+    destination = "tournaments-section";
+    onAction = () => navigate("map","tournaments-section");
   }
   if (dueArena || crownDue || game.save.pendingEliteChallengeId) {
     title = game.save.pendingEliteChallengeId

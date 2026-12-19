@@ -36,7 +36,9 @@ export function RoadSigns({ place }: { place: PlaceId }) {
           key={target}
           aria-label={"Перейти · " + places[target]}
           onClick={() =>
-            isLocal(target) ? navigate("map", target) : navigate(target)
+            isLocal(target)
+              ? navigate("map", target, true)
+              : navigate(target, undefined, true)
           }
         >
           <svg

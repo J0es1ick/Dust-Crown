@@ -6,7 +6,7 @@ import { ItemCard } from "../../components/ItemCard/ItemCard";
 import { number } from "../../utils/model";
 import "../../styles/components.css";
 
-function ShopSupplies() {
+export function ShopSupplies() {
   const { game, act, notify } = useGame();
   if (!game.isFeatureUnlocked("forge")) return null;
   const hero = game.save.hero;
@@ -81,7 +81,7 @@ function ShopSupplies() {
   );
 }
 
-export function ShopPage() {
+export function ShopPage({ stockOnly = false }: { stockOnly?: boolean } = {}) {
   const { game } = useGame();
   const controller = game.shopController();
   const [picked, pick] = useState<string>();
@@ -92,26 +92,30 @@ export function ShopPage() {
   );
   const offer = offers[index];
   return (
-    <section className="page active equipment-page" id="page-shop">
+    <section className="equipment-page" id="page-shop">
       <Workshop place="shop">
         <div className="merchant-counter">
-          <aside>
-            <div id="shop-intro">
-              <strong>ИОНА · ХОЗЯЙКА ЛАВКИ</strong>
-              <span>
-                «Выкладка с {game.save.shopDay}-го дня. Сменю товар к дню{" "}
-                {game.save.shopDay + 2}»
-              </span>
-            </div>
-            <details id="shop-controller">
-              <summary>
-                <Standard id={controller.id} /> {controller.name} · цены{" "}
-                {Math.round(controller.priceModifier * 100)}%
-              </summary>
-              <p>{controller.effect} Цена печатей учитывает вашу репутацию.</p>
-            </details>
-            <ShopSupplies />
-          </aside>
+          {!stockOnly && (
+            <aside>
+              <div id="shop-intro">
+                <strong>ИОНА · ХОЗЯЙКА ЛАВКИ</strong>
+                <span>
+                  «Выкладка с {game.save.shopDay}-го дня. Сменю товар к дню{" "}
+                  {game.save.shopDay + 2}»
+                </span>
+              </div>
+              <details id="shop-controller">
+                <summary>
+                  <Standard id={controller.id} /> {controller.name} · цены{" "}
+                  {Math.round(controller.priceModifier * 100)}%
+                </summary>
+                <p>
+                  {controller.effect} Цена печатей учитывает вашу репутацию.
+                </p>
+              </details>
+              <ShopSupplies />
+            </aside>
+          )}
           <div className="wares-table">
             <h2 id="shop-stock-heading">Снаряжение на прилавке</h2>
             <div id="shop-grid">
