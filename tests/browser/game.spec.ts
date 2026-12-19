@@ -712,6 +712,42 @@ test("settings persist, dark screens remain readable and autostart can be paused
   await accessible(page);
 });
 
+test("a faction contract links to the training yard and tracks progress there", async ({
+  page,
+}) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    game.save.hero.level = 20;
+    game.save.activeContract = {
+      id: "contract-wardens-1-0",
+      title: "День дисциплины",
+      description: "Провести две тренировки.",
+      factionId: "wardens",
+      objective: "training",
+      target: 2,
+      progress: 0,
+      rewardGold: 450,
+      rewardExperience: 70,
+      rewardReputation: 5,
+      createdDay: 1,
+      expiresDay: 10,
+      approach: "honor",
+    };
+  });
+  await page.goto("./#/contracts");
+  await page
+    .locator("#active-contract")
+    .getByRole("button", { name: "Перейти · Тренировка" })
+    .click();
+  const trail = page.locator(".contract-trail");
+  await expect(trail).toContainText("0/2");
+  await page.locator(".training-yard #training-btn").click();
+  await expect(trail).toContainText("1/2");
+  await trail.click();
+  await expect(page.locator("#active-contract")).toContainText("1 / 2");
+  await noOverflow(page);
+});
+
 test("cancelling a new campaign preserves the hero in the main menu", async ({
   page,
 }) => {

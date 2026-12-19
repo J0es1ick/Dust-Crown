@@ -134,3 +134,130 @@
     font-size: 12px;
   }
 }
+
+#page-map:has(.realm-visit) .campaign-map {
+  min-height: 100%;
+}
+#page-map .realm-visit {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#page-map .realm-visit > * {
+  flex-shrink: 0;
+}
+#page-map .realm-visit #map-activity-panel {
+  flex: 1;
+}
+#page-map .realm-visit:has(.training-yard) .location-scene {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+#page-map .realm-visit:has(.training-yard) .place-stage {
+  flex: 1 0 auto;
+  height: clamp(195px, min(29vw, 37dvh), 420px);
+}
+#page-map .realm-visit:has(.training-yard) #map-activity-panel {
+  flex: 0 0 auto;
+  background: var(--grain), var(--paper);
+  padding: clamp(12px, 2.2dvh, 30px) clamp(12px, 3vw, 56px);
+}
+#page-map .training-yard {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(210px, 1fr);
+  gap: 12px 5%;
+  align-items: center;
+  max-width: 1020px;
+  margin: 0 auto;
+}
+.training-yard h2 {
+  margin: 3px 0 0;
+  font: 400 clamp(24px, 2.6vw, 36px)/1 var(--pixel);
+}
+.training-yard span,
+.training-yard small {
+  color: var(--muted);
+  font: 400 15px/1.2 var(--pixel);
+}
+.training-yard p {
+  margin: 0;
+  line-height: 1.45;
+  color: var(--ink);
+  font-size: 15px;
+}
+.yard-progress > div,
+.yard-actions,
+.yard-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.yard-progress progress {
+  display: block;
+  width: 100%;
+  margin: 6px 0 2px;
+  height: 12px;
+  background: #272130;
+  border: 2px solid #684233;
+  accent-color: #87b684;
+}
+.yard-progress progress::-webkit-progress-bar {
+  background: #272130;
+}
+.yard-progress progress::-webkit-progress-value {
+  background: linear-gradient(#c0d982 50%, #7aad70 50%);
+}
+.yard-copy {
+  grid-column: 1/-1;
+  justify-content: start;
+}
+.yard-actions button {
+  flex: 1 1 120px;
+}
+.training-strip .yard-actions {
+  flex-wrap: nowrap;
+}
+@media (max-width: 760px) {
+  #page-map .training-yard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .training-yard h2 {
+    font-size: 24px;
+  }
+  .training-yard p {
+    font-size: 14px;
+  }
+  .training-strip .yard-actions {
+    flex-wrap: wrap;
+  }
+}
+
+#page-map .contract-trail {
+  width: 100%;
+  padding: 8px 14px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: #352937;
+  color: #ffde9a;
+  border: solid #aa7348;
+  border-width: 2px 0;
+  font: 400 17px/1.1 var(--pixel);
+}
+#page-map .contract-trail svg {
+  flex: 0 0 24px;
+  height: 28px;
+}
+#page-map .contract-trail small {
+  margin-left: auto;
+  color: #fff4d8;
+}
+#page-map .contract-trail:hover {
+  background: #543a38;
+}

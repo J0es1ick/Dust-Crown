@@ -36,7 +36,7 @@ export function MapPage() {
       : undefined;
   const activity = !activeSection ? null : activeSection ===
     "daily-actions-section" ? (
-    <Training />
+    <Training yard />
   ) : activeSection === "duels-section" ? (
     <DuelSection view="duels" />
   ) : activeSection === "bosses-section" ? (

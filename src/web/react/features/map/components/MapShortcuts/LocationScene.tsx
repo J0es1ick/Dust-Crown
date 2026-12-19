@@ -17,7 +17,12 @@ import {
   FighterArt,
 } from "../../../equipment/components/Artwork/Artwork";
 import { equipmentIndex } from "../../../equipment/utils/model";
-import { presentFighters, places, type PlaceId } from "./places";
+import {
+  contractDestinations,
+  presentFighters,
+  places,
+  type PlaceId,
+} from "./places";
 import { RoadSigns } from "./RoadSigns";
 import "./realm.css";
 
@@ -60,7 +65,7 @@ export function LocationScene({
   const offset = start >= visitors.length ? 0 : start;
   const visible = visitors.slice(offset, offset + groupSize);
   const focus = visible.find((f) => f.id === selected);
-  const hero = game.save.hero;
+  const { hero, activeContract } = game.save;
   const equipped = focus ? equipmentIndex(focus).equipped : [];
   return (
     <>
@@ -191,6 +196,21 @@ export function LocationScene({
             {place === "shop" && <span>{game.shopController().effect}</span>}
           </div>
         )}
+        {activeContract &&
+          contractDestinations[activeContract.objective] === place && (
+            <button
+              type="button"
+              className="contract-trail"
+              onClick={() => navigate("contracts", "active-contract")}
+            >
+              <Standard id={activeContract.factionId} />
+              <span>
+                Контракт «{activeContract.title}» · {activeContract.progress}/
+                {activeContract.target}
+              </span>
+              <small>До дня {activeContract.expiresDay} →</small>
+            </button>
+          )}
         {focus && (
           <div className="visitor-info" role="status">
             <strong>

@@ -1,3 +1,8 @@
+import {
+  contractDestinations,
+  lockedReason,
+  places,
+} from "../../../map/components/MapShortcuts/places";
 import { LocationScene } from "../../../map/components/MapShortcuts/LocationScene";
 import {
   FACTIONS,
@@ -12,8 +17,10 @@ import { useState } from "react";
 import { ARENAS } from "../../../../../../catalogs/WorldCatalog";
 
 export function ContractsPage() {
-  const { game, act, notify, openDialog } = useGame();
+  const { game, act, notify, openDialog, navigate } = useGame();
   const active = game.save.activeContract;
+  const destination = active && contractDestinations[active.objective];
+  const locked = destination && lockedReason(game, destination);
   const [showContest, setShowContest] = useState(false);
   const accept = (id: string, approach: "honor" | "profit") => {
     const contract = act((current) => current.acceptContract(id, approach));
@@ -81,17 +88,32 @@ export function ContractsPage() {
                 · до дня {active.expiresDay}
               </strong>
             </div>
-            <button
-              className="plain-button"
-              onClick={() => {
-                if (
-                  window.confirm("Отказ снизит репутацию фракции. Продолжить?")
-                )
-                  act((current) => current.abandonContract());
-              }}
-            >
-              Отказаться от контракта
-            </button>
+            <div className="contract-actions">
+              {destination &&
+                (locked ? (
+                  <p>{locked}</p>
+                ) : (
+                  <button
+                    className="button primary"
+                    onClick={() => navigate("map", destination)}
+                  >
+                    Перейти · {places[destination]}
+                  </button>
+                ))}
+              <button
+                className="plain-button"
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      "Отказ снизит репутацию фракции. Продолжить?",
+                    )
+                  )
+                    act((current) => current.abandonContract());
+                }}
+              >
+                Отказаться от контракта
+              </button>
+            </div>
           </>
         ) : (
           <div>
@@ -145,6 +167,10 @@ export function ContractsPage() {
           const faction = FACTIONS.find(
             (entry) => entry.id === offer.factionId,
           )!;
+          const reason = lockedReason(
+            game,
+            contractDestinations[offer.objective],
+          );
           return (
             <article
               className="contract-card paper-panel"
@@ -156,6 +182,11 @@ export function ContractsPage() {
               </small>
               <h3>{offer.title}</h3>
               <p>{offer.description}</p>
+              {reason && (
+                <p>
+                  {places[contractDestinations[offer.objective]]} · {reason}
+                </p>
+              )}
               <div className="contract-rewards">
                 Награда: {offer.rewardGold} ¤ · {offer.rewardExperience} опыта ·{" "}
                 {offer.rewardReputation} репутации

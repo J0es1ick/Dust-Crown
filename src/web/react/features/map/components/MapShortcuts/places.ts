@@ -1,5 +1,6 @@
 import type { WorldGame } from "../../../../../../gameplay/core/WorldGame";
 import type {
+  ContractObjective,
   EnemyProfile,
   GameSave,
 } from "../../../../../../gameplay/core/WorldTypes";
@@ -29,6 +30,14 @@ export const places = {
   "endgame-section": "Лига короны",
 } as const;
 export type PlaceId = keyof typeof places;
+export const contractDestinations = {
+  duel: "duels-section",
+  tournament: "tournaments-section",
+  training: "daily-actions-section",
+  dungeon: "dungeons-section",
+  boss: "bosses-section",
+} as const satisfies Record<ContractObjective, PlaceId>;
+
 export function isPlace(value?: string): value is PlaceId {
   return Boolean(value && Object.prototype.hasOwnProperty.call(places, value));
 }

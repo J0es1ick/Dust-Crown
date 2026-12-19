@@ -1,12 +1,16 @@
 import { useGame } from "../../../../app/state/GameContext";
 
-export function Training() {
-  const { game, act, notify } = useGame();
+export function Training({ yard = false }: { yard?: boolean }) {
+  const { game, act, notify, navigate } = useGame();
   const cap = game.trainingLevelCap();
   const blocked = game.save.hero.level >= cap;
 
-  const train = () => {
-    const result = act((current) => current.train());
+  const { hero } = game.save;
+  const mentors = yard ? game.factionMentors() : [];
+  const train = (mentor?: string) => {
+    const result = act((current) =>
+      mentor ? current.trainWithFactionMentor(mentor) : current.train(),
+    );
     if (!result) return;
     notify({
       eyebrow: "ТРЕНИРОВОЧНЫЙ ДЕНЬ",
@@ -43,26 +47,69 @@ export function Training() {
   };
 
   return (
-    <section className="training-strip" id="daily-actions-section">
+    <section
+      className={yard ? "training-yard" : "training-strip"}
+      id="daily-actions-section"
+    >
       <div>
-        <span>БЫСТРОЕ ДЕЙСТВИЕ · 1 ДЕНЬ</span>
+        <span>{yard ? "ПЛОЩАДКА" : "БЫСТРОЕ ДЕЙСТВИЕ"} · 1 ДЕНЬ</span>
         <h2>Тренировка</h2>
       </div>
+      {yard && (
+        <div className="yard-progress">
+          <div>
+            <strong>Уровень {hero.level}</strong>
+            <span>Предел тренировок · {cap}</span>
+          </div>
+          <progress
+            aria-label="Опыт до следующего уровня"
+            value={hero.experience}
+            max={hero.experienceToNextLevel}
+          />
+          <small>
+            {hero.experience} / {hero.experienceToNextLevel} опыта
+          </small>
+        </div>
+      )}
+      {yard && mentors.length > 0 && !blocked && (
+        <div className="yard-copy">
+          {mentors.map((mentor) => (
+            <button
+              type="button"
+              className="plain-button"
+              key={mentor.factionId}
+              onClick={() => train(mentor.factionId)}
+            >
+              {mentor.name} · +
+              {Math.round(100 * (mentor.experienceMultiplier - 1))}% опыта
+            </button>
+          ))}
+        </div>
+      )}
       <p>
         {blocked
           ? game.trainingLimitReason()
           : `Безопасный опыт до ${cap} уровня без риска поражения.`}
       </p>
-      <div>
-        <button
-          type="button"
-          className="button"
-          id="training-btn"
-          disabled={blocked}
-          onClick={train}
-        >
-          {blocked ? "Достигнут предел" : "Тренироваться"}
-        </button>
+      <div className="yard-actions">
+        {yard && blocked ? (
+          <button
+            className="button primary"
+            onClick={() => navigate("map", "tournaments-section")}
+          >
+            К турнирам
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="button"
+            id="training-btn"
+            disabled={blocked}
+            onClick={() => train()}
+          >
+            {blocked ? "Достигнут предел" : "Тренироваться"}
+          </button>
+        )}
         <button className="button" onClick={skipDay}>
           {"Пропустить день"}
         </button>
