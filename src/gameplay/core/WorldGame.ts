@@ -1,3 +1,15 @@
+import { schoolMaster } from "../world/SchoolMaster";
+import { completedDeed } from "../world/Deeds";
+import {
+  active,
+  community,
+  schools,
+  teaching,
+  registeredOwner,
+  contractValid,
+  type Lesson,
+  type Preparation,
+} from "../world/Community";
 import { recordDiscovery } from "../equipment/Collection";
 import {
   ARENAS,
@@ -1015,7 +1027,15 @@ export class WorldGame {
     let hash = 0;
     for (let index = 0; index < source.length; index += 1)
       hash = ((hash << 5) - hash + source.charCodeAt(index)) | 0;
-    const first = Math.abs(hash) % TOURNAMENT_RULES.length;
+    const patron = registeredOwner(this.save, arenaId, day);
+    const first =
+      Math.abs(hash) % 2 === 0 && patron
+        ? patron === "wardens"
+          ? 1
+          : patron === "free-company"
+            ? 0
+            : 2
+        : Math.abs(hash) % TOURNAMENT_RULES.length;
     const second = Math.abs(hash * 31 + 17) % TOURNAMENT_RULES.length;
     return [
       TOURNAMENT_RULES[first],
@@ -1154,7 +1174,9 @@ export class WorldGame {
   }
 
   public giftRelic(itemId: string, fighterId: string): WorldRelicRecord {
-    return this.equipment.giftRelic(itemId, fighterId);
+    const record = this.equipment.giftRelic(itemId, fighterId);
+    community(this.save).gifted = record.id;
+    return record;
   }
 
   public simulateElapsed(now = Date.now()): number {
@@ -1205,6 +1227,17 @@ export class WorldGame {
     const existing = this.save.tournamentRegistrations[arenaId];
     if (existing && existing >= this.save.worldDay) return existing;
     const day = this.nextTournamentDay(arenaId);
+    const state = community(this.save);
+    const banner =
+      state.banner === state.faction ||
+      state.banner === this.save.activeContract?.factionId
+        ? state.banner
+        : undefined;
+    (state.signups ??= {})[arenaId] = {
+      day,
+      owner: this.save.factionControl?.arenaControllers[arenaId],
+      banner,
+    };
     this.save.tournamentRegistrations[arenaId] = day;
     this.event(
       "tournament",
@@ -1389,7 +1422,6 @@ export class WorldGame {
 
   public skipTrainingDay(): DailyActivityReport {
     this.prepareDayActivity();
-    this.advanceContract("training");
     this.completeDay();
     return {
       kind: "training",
@@ -1488,6 +1520,244 @@ export class WorldGame {
         contestFactionId: sideId,
         contestOpponentId: contest.defender.id,
       },
+    );
+  }
+
+  public swearOath(id?: string) {
+    this.requireFeature("contracts");
+    this.assertNoPendingBattle();
+    const save = this.save;
+    const old = save.community?.faction;
+    if (
+      id &&
+      (!FACTIONS.some((f) => f.id === id) ||
+        !(save.hero.factionReputation[id] >= 8))
+    )
+      throw new Error("Для вступления нужно 8 репутации.");
+    if (old === id) return;
+    if (old)
+      save.hero.factionReputation[old] = Math.max(
+        -100,
+        save.hero.factionReputation[old] - 5,
+      );
+    const life = community(save);
+    life.deed ??= completedDeed(save);
+    life.faction = id;
+    life.banner = id;
+    this.event(
+      "system",
+      id
+        ? "Клятва принята. Теперь вы под знаменем «" +
+            FACTIONS.find((f) => f.id === id)?.name +
+            "»."
+        : "Вы покинули фракцию.",
+    );
+  }
+  public chooseBanner(id?: string) {
+    this.assertNoPendingBattle();
+    if (
+      id &&
+      id !== this.save.community?.faction &&
+      id !== this.save.activeContract?.factionId
+    )
+      throw new Error("Нужна клятва или контракт этой фракции.");
+    community(this.save).banner = id;
+  }
+  public prepareRematch(enemyId: string, counter: Preparation["counter"]) {
+    const s = this.save;
+    const f = this.enemyById(enemyId);
+    if (!f || !active(f) || !s.hero.rivalries[enemyId]?.losses)
+      throw new Error("Нужен действующий соперник, которому вы проигрывали.");
+    if (
+      counter !== "brace" &&
+      !this.enemyMemoryPreview(enemyId)?.countermeasureIds.includes(counter)
+    )
+      throw new Error("Соперник больше не ждёт такого приёма.");
+    if (s.pendingEliteChallengeId)
+      throw new Error("Сначала ответьте на вызов.");
+    const coach =
+      s.mentors?.find(
+        (m) => m.dynastyId && m.dynastyId === s.community?.school,
+      ) ?? s.mentors?.find((m) => m.classId === s.hero.classId);
+    this.prepareDayActivity();
+    s.hero.preparation = {
+      enemyId,
+      counter,
+      coach: coach?.name ?? "Мастер двора",
+    };
+    this.event(
+      "system",
+      s.hero.preparation.coach + " подготовил вас к реваншу с " + f.name + ".",
+    );
+    this.completeDay();
+  }
+  public beginPractice(
+    enemyId: string,
+    schoolId?: string,
+    challenge = false,
+  ): PendingBattle {
+    const s = this.save;
+    const enemy = this.enemyById(enemyId);
+    if (!enemy || !active(enemy)) throw new Error("Боец недоступен.");
+    const school = schoolId
+      ? schools(s).find((d) => d.id === schoolId)
+      : undefined;
+    if (schoolId && (!school || !school.students.some((f) => f.id === enemyId)))
+      throw new Error("Ученик покинул школу.");
+    return this.startPractice({ ...enemy, lesson: school?.lesson ?? enemy.lesson }, { schoolId, challenge, lesson: school?.lesson });
+  }
+
+  public beginMentorPractice(schoolId: string): PendingBattle {
+    const school = schools(this.save).find(s => s.id === schoolId);
+    if (!school || this.save.hero.highestArena < 3)
+      throw new Error("Школа недоступна.");
+    const master = schoolMaster(this.save, school);
+    if (schoolId === this.save.community?.founded)
+      master.name = "Тень · " + master.name;
+    return this.startPractice(master, { mentorPractice: true });
+  }
+
+  private startPractice(enemy: EnemyProfile, context: PendingBattle["context"]): PendingBattle {
+    const s = this.save;
+    if (s.pendingEliteChallengeId)
+      throw new Error("Сначала ответьте на вызов.");
+    this.prepareDayActivity();
+    const cap = Math.min(s.hero.level, enemy.level);
+    return this.createPendingBattle(
+      "duel",
+      DUEL_TIERS[0].id,
+      enemy,
+      { heroLevelCap: cap, enemyLevelCap: cap },
+      "duel",
+      undefined,
+      { practice: true, ...context },
+      { ...s.hero, preparation: undefined },
+    );
+  }
+  public selectLesson(lesson?: Lesson) {
+    this.assertNoPendingBattle();
+    if (lesson && !this.save.community?.learned.includes(lesson))
+      throw new Error("Сначала пройдите испытание.");
+    this.save.hero.lesson = lesson;
+  }
+  public establishSchool(name: string, crest: string, studentId: string) {
+    const s = this.save;
+    const hero = s.hero;
+    const student = this.enemyById(studentId);
+    const title = name.trim();
+    const life = s.npcLife;
+    if (!this.heroEliteRank() || !life || s.community?.founded)
+      throw new Error("Основать одну школу за эпоху можно в элите.");
+    if (
+      !student ||
+      !active(student) ||
+      student.mentorId ||
+      !title ||
+      title.length > 28 ||
+      !["shield", "sun", "blade"].includes(crest)
+    )
+      throw new Error("Проверьте название, герб и свободного ученика.");
+    this.assertNoPendingBattle();
+    const id = "house-" + s.legacy.cycle;
+    const lesson = hero.lesson ?? teaching(student);
+    const factionId =
+      s.community?.faction ?? student.factionId ?? FACTIONS[0].id;
+    const founderId = "patron-" + s.legacy.cycle;
+    const mentorId = "teacher-" + s.legacy.cycle;
+    life.dynasties.unshift({
+      id,
+      name: title,
+      founderId,
+      founderName: hero.name,
+      factionId,
+      foundedDay: s.worldDay,
+      memberIds: [founderId, studentId],
+      prestige: Math.max(1, Math.floor(hero.rating / 100)),
+    });
+    (s.mentors ??= []).unshift({
+      id: mentorId,
+      fighterId: founderId,
+      name: hero.name,
+      classId: hero.classId,
+      factionId,
+      goal: "champion",
+      level: hero.level,
+      rating: hero.rating,
+      retiredDay: s.worldDay,
+      studentIds: [studentId],
+      legacy: "Школа «" + title + "»",
+      schoolName: title,
+      dynastyId: id,
+      role: "mentor",
+      lesson,
+      crest,
+    });
+    student.mentorId = mentorId;
+    student.lesson = lesson;
+    const profile = (life.profiles[studentId] ??= {
+      fighterId: studentId,
+      career: "active",
+      seasonsActive: 0,
+    });
+    profile.dynastyId = id;
+    const state = community(s);
+    state.founded = id;
+    state.school = id;
+    state.heir = studentId;
+    state.initialCups = student.tournamentWins;
+    this.event(
+      "system",
+      hero.name +
+        " открыл школу «" +
+        title +
+        "». Первый ученик — " +
+        student.name +
+        ".",
+    );
+  }
+  public instructStudent(id: string) {
+    const s = this.save;
+    const pupil = this.enemyById(id);
+    if (
+      !pupil ||
+      !active(pupil) ||
+      !s.community?.founded ||
+      !schools(s)
+        .find((d) => d.id === s.community?.founded)
+        ?.students.some((f) => f.id === id)
+    )
+      throw new Error("Выберите ученика своей школы.");
+    this.prepareDayActivity();
+    pupil.experience += Math.max(12, pupil.level * 6);
+    pupil.lesson = s.hero.lesson ?? pupil.lesson;
+    this.event(
+      "system",
+      "Урок окончен. " + pupil.name + " получил опыт и перенял вашу технику.",
+    );
+    this.completeDay();
+  }
+  public beginWarrant(): PendingBattle {
+    const s = this.save;
+    const offer = s.activeContract;
+    const f = offer?.fighterId ? this.enemyById(offer.fighterId) : undefined;
+    if (
+      !offer ||
+      !f ||
+      !contractValid(s, offer) ||
+      offer.expiresDay < s.worldDay
+    )
+      throw new Error("След потерян. Возьмите новое поручение.");
+    if (s.pendingEliteChallengeId)
+      throw new Error("Сначала ответьте на вызов.");
+    this.prepareDayActivity();
+    return this.createPendingBattle(
+      "duel",
+      DUEL_TIERS[0].id,
+      f,
+      {},
+      "duel",
+      undefined,
+      { warrant: offer.id },
     );
   }
 
@@ -1919,14 +2189,17 @@ export class WorldGame {
   }
 
   public previewLegendBattle(enemy: EnemyProfile) {
-    const { heroBefore, enemyBefore, enemy: opponent } =
-      this.createWorldBattleSession(
-        { ...enemy },
-        {},
-        "legend-hunt",
-        this.save.hero,
-        new SeededRandom("legend-preview"),
-      ).snapshot();
+    const {
+      heroBefore,
+      enemyBefore,
+      enemy: opponent,
+    } = this.createWorldBattleSession(
+      { ...enemy },
+      {},
+      "legend-hunt",
+      this.save.hero,
+      new SeededRandom("legend-preview"),
+    ).snapshot();
     return { heroBefore, enemyBefore, memory: opponent.memoryRead };
   }
 
@@ -2456,7 +2729,7 @@ export class WorldGame {
     arenaId: string,
     reward: { experience: number; gold: number },
   ): { experience: number; gold: number } {
-    const controller = this.save.factionControl?.arenaControllers[arenaId];
+    const controller = registeredOwner(this.save, arenaId, this.save.worldDay);
     if (!controller) return reward;
     const adjusted = factionArenaReward(controller, reward);
     return { experience: adjusted.experience, gold: adjusted.gold };
@@ -2959,6 +3232,7 @@ export class WorldGame {
     killed = false,
   ): void {
     const hero = this.save.hero;
+    if (hero.preparation?.enemyId === enemy.id) hero.preparation = undefined;
     this.recordEraBattle(heroWon, enemy);
     if (heroWon) {
       if (killed) this.recordEquipmentDeeds(hero, "lethal", enemy.name);
@@ -2995,7 +3269,9 @@ export class WorldGame {
     record.intensity = Math.min(5, 1 + Math.floor(record.meetings / 2));
     if (heroWon) record.wins += 1;
     else record.losses += 1;
-    record.consecutiveLosses = heroWon ? 0 : (record.consecutiveLosses ?? 0) + 1;
+    record.consecutiveLosses = heroWon
+      ? 0
+      : (record.consecutiveLosses ?? 0) + 1;
     if (killed && !record.killed) {
       record.killed = true;
       const elite = this.save.eliteLeagueMemberIds.indexOf(enemy.id);
@@ -3355,12 +3631,20 @@ export class WorldGame {
   }
 
   private applyOfficialTournamentRecovery(): void {
-    const days = Math.max(
-      0,
-      Math.floor(
-        factionModifier(this.save.hero.factionReputation, "injuryRecoveryDays"),
-      ),
-    );
+    const days =
+      Number(
+        this.save.community?.faction === "wardens" &&
+          this.save.hero.factionReputation.wardens >= 8,
+      ) +
+      Math.max(
+        0,
+        Math.floor(
+          factionModifier(
+            this.save.hero.factionReputation,
+            "injuryRecoveryDays",
+          ),
+        ),
+      );
     if (days === 0) return;
     this.save.hero.injuries.forEach((injury) => {
       injury.remainingDays = Math.max(0, injury.remainingDays - days);
@@ -3806,7 +4090,11 @@ export class WorldGame {
   }
 
   private completeDay(skipTournamentArenaId?: string): void {
+    if (this.save.community)
+      this.save.community.deed ??= completedDeed(this.save);
     this.simulateDailyWorld(skipTournamentArenaId);
+    if (this.save.community)
+      this.save.community.deed ??= completedDeed(this.save);
     this.healDailyInjuries();
     this.save.worldDay += 1;
     this.syncWorldSeason();
@@ -3883,6 +4171,8 @@ export class WorldGame {
             `${this.save.hero.name} пропустил запись на «${name}» в день ${day}.`,
           );
           delete this.save.tournamentRegistrations[arenaId];
+          if (this.save.community?.signups)
+            delete this.save.community.signups[arenaId];
         }
       },
     );

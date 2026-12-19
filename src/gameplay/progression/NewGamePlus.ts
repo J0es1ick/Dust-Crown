@@ -1,3 +1,4 @@
+import {completedDeed} from "../world/Deeds";
 import { normalizeAppearance } from "../core/HeroAppearance";
 import {
   ERA_LAWS,
@@ -803,7 +804,8 @@ export function newGamePlusStatus(save: GameSave): NewGamePlusStatus {
   const requirements = newGamePlusRequirements(save);
   const unlocked = requirements.every((requirement) => requirement.met);
   const firstMissing = requirements.find((requirement) => !requirement.met);
-  const sealsAwarded = legacySealsForCompletion(legacy.cycle);
+  const sealsAwarded =
+    legacySealsForCompletion(legacy.cycle) + Number(!!completedDeed(save));
 
   return {
     unlocked,

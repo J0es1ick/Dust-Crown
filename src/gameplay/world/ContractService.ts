@@ -1,3 +1,4 @@
+import { warrants, contractValid, community, housePerk } from "./Community";
 import { ARENAS, DUNGEONS } from "../../catalogs/WorldCatalog";
 import {
   FACTIONS,
@@ -50,7 +51,7 @@ export class ContractService {
     this.hooks.requireFeature("contracts");
     if (this.save.activeContract)
       throw new Error("Сначала завершите или отмените действующий контракт.");
-    const offer = this.save.contractOffers.find(
+    const offer = [...this.save.contractOffers,...warrants(this.save)].find(
       (candidate) => candidate.id === contractId,
     );
     if (!offer) throw new Error("Предложение больше недоступно.");
@@ -97,6 +98,13 @@ export class ContractService {
       return;
     }
     let active = this.save.activeContract;
+    if (active && !contractValid(this.save, active)) {
+      this.hooks.event(
+        "system",
+        "Розыск прекращён без штрафа. Боец недоступен или реликвия сменила владельца.",
+      );
+      active = this.save.activeContract = undefined;
+    }
     const trainingAvailable =
       this.save.hero.level < this.hooks.trainingLevelCap();
     if (active?.objective === "training" && !trainingAvailable) {
@@ -177,6 +185,13 @@ export class ContractService {
       this.advanceFactionCampaign(objective);
     const contract = this.save.activeContract;
     if (!contract || contract.objective !== objective) return;
+    if (
+      contract.fighterId &&
+      (contract.fighterId !== this.save.pendingBattle?.enemyId ||
+        this.save.pendingBattle?.context?.warrant !== contract.id)
+    )
+      return;
+    if (contract.territoryId) territoryId = contract.territoryId;
     contract.progress = Math.min(contract.target, contract.progress + 1);
     if (contract.progress < contract.target) {
       this.hooks.event(
@@ -187,7 +202,11 @@ export class ContractService {
     }
     const profitMultiplier = contract.approach === "profit" ? 1.35 : 1;
     const reputationMultiplier = contract.approach === "honor" ? 1.5 : 1;
-    const baseGold = Math.round(contract.rewardGold * profitMultiplier);
+    const baseGold = Math.round(
+      contract.rewardGold *
+        profitMultiplier *
+        (contract.fighterId && housePerk(this.save, "red-ledger") ? 1.25 : 1),
+    );
     const { gold, experience } = this.hooks.reward(
       contract.rewardExperience,
       baseGold,
@@ -233,6 +252,10 @@ export class ContractService {
         contract.factionId,
         reputation,
       );
+    }
+    if (contract.fighterId) {
+      const life = community(this.save);
+      life.claimed = [contract.id, ...(life.claimed ?? [])].slice(0, 12);
     }
     this.save.completedContracts += 1;
     this.advanceFactionCampaign("contract", contract.factionId);

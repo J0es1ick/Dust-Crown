@@ -1,3 +1,5 @@
+import { community, lessons, practiceTitle, type Lesson } from "../world/Community";
+import {transferWorldRelic} from "../equipment/WorldRelics";
 import type { DungeonNodeKind } from "../dungeons/DungeonRoute";
 import { FACTIONS } from "../../catalogs/WorldExpansionCatalog";
 import { CONTEST_INFLUENCE } from "../world/ArenaContest";
@@ -174,9 +176,73 @@ export class BattleFinalizationService {
     );
     if (!tier)
       throw new Error("Ступень сохранённой дуэли больше не существует.");
-    const enemy = this.hooks.enemyById(pending.enemyId) ?? pending.enemy;
+    const enemy = pending.context?.practice ? pending.enemy : this.hooks.enemyById(pending.enemyId) ?? pending.enemy;
     const combat = session.resolution();
     const heroWon = combat.winnerId === "hero";
+    if (pending.context?.practice) {
+      const schoolId = pending.context.schoolId;
+      const challenge = pending.context.challenge;
+      const lesson = pending.context.lesson as Lesson;
+      const name = practiceTitle(pending.context);
+      let message =
+        name + " · " + enemy.name + (heroWon ? " — победа." : " — поражение.");
+      if (
+        heroWon &&
+        typeof schoolId === "string" &&
+        Object.prototype.hasOwnProperty.call(lessons, lesson)
+      ) {
+        const life = community(this.save);
+        if (challenge) {
+          if (!life.defeated.includes(schoolId)) {
+            life.defeated.push(schoolId);
+            const dynasty = this.save.npcLife?.dynasties.find(
+              (d) => d.id === life.founded,
+            );
+            if (dynasty) dynasty.prestige += 5;
+            message += " Школа признала ваше превосходство.";
+          }
+        } else {
+          life.school = schoolId;
+          if (!life.learned.includes(lesson)) life.learned.push(lesson);
+          this.save.hero.lesson = lesson;
+          message += " Изучена традиция «" + lessons[lesson][0] + "».";
+        }
+      }
+      this.hooks.event("system", message);
+      const battle: BattleReport = {
+        activity: { ...tier, name },
+        heroBefore: combat.hero,
+        enemyBefore: combat.enemy,
+        winnerId: combat.winnerId,
+        loserId: heroWon ? enemy.id : "hero",
+        heroWon,
+        enemyDied: false,
+        turns: combat.turns,
+        analysis: combat.analysis,
+        rewards: {
+          experience: 0,
+          gold: 0,
+          levelsGained: 0,
+          unlockedSkills: [],
+        },
+        worldEvents: [],
+      };
+      this.save.pendingBattle = undefined;
+      this.hooks.completeDay();
+      return {
+        status: "complete",
+        battle,
+        result: {
+          kind: "duel",
+          title: name,
+          description: message,
+          battle,
+          experience: 0,
+          gold: 0,
+          levelsGained: 0,
+        },
+      };
+    }
     const arena = ARENAS.find((a) => a.id === pending.context?.contestArenaId);
     const winner = FACTIONS.find(
       (f) =>
@@ -211,6 +277,38 @@ export class BattleFinalizationService {
     } else {
       this.save.hero.losses += 1;
       this.save.hero.duelLosses += 1;
+    }
+    const contract = this.save.activeContract;
+    if (
+      heroWon &&
+      contract?.relicId &&
+      contract.fighterId === enemy.id &&
+      contract.id === pending.context?.warrant
+    ) {
+      const relic = this.save.worldRelics?.find(
+        (r) => r.id === contract.relicId && r.currentOwnerId === enemy.id,
+      );
+      const trophy = enemy.equipment.find(
+        (i) => i.worldRelicId === contract.relicId,
+      );
+      if (relic && trophy) {
+        const result = transferWorldRelic(
+          relic,
+          trophy,
+          "hero",
+          this.save.hero.name,
+          "День " +
+            this.save.worldDay +
+            " · Победа в розыске над " +
+            enemy.name,
+        );
+        enemy.equipment = enemy.equipment.filter((i) => i !== trophy);
+        if (enemy.equipped[trophy.slot] === trophy.id)
+          delete enemy.equipped[trophy.slot];
+        Object.assign(relic, result.record);
+        this.hooks.addItem(result.item);
+        this.hooks.event("system", "Добыта реликвия «" + trophy.name + "».");
+      }
     }
     this.hooks.recordNpcDuelWithHero(enemy, heroWon);
     this.hooks.recordHeroEncounter(enemy, heroWon, combat.turns);
@@ -937,6 +1035,8 @@ export class BattleFinalizationService {
     if (heroWon) {
       this.save.hero.wins += 1;
       this.save.hero.legendDefenses += 1;
+      const life = community(this.save);
+      if (!life.defended.includes(enemy.id)) life.defended.push(enemy.id);
       this.hooks.adjustEliteRating("hero", 10);
     } else {
       this.save.hero.losses += 1;

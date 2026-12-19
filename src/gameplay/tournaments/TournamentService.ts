@@ -1,3 +1,4 @@
+import { arenaRisk, registeredOwner } from "../world/Community";
 import { ARENAS, ENDGAME_ACTIVITIES } from "../../catalogs/WorldCatalog";
 import { TOURNAMENT_RULES } from "../../catalogs/WorldExpansionCatalog";
 import { ItemCreationOptions } from "../../factories/ItemFactory";
@@ -172,7 +173,11 @@ export class TournamentService {
     }
     this.hooks.prepareDayActivity();
     const eliteIds = new Set(this.save.eliteLeagueMemberIds);
-    const controllerId = this.save.factionControl?.arenaControllers[arena.id];
+    const controllerId = registeredOwner(
+      this.save,
+      arena.id,
+      this.save.worldDay,
+    );
     const candidates = this.save.enemies.filter(
       (enemy) =>
         enemy.alive &&
@@ -343,6 +348,7 @@ export class TournamentService {
             Math.min(
               0.3,
               arena.lethalChance *
+                arenaRisk(this.save, arena.id) *
                 eraLawModifiers(this.save.legacy.activeLawIds)
                   .arenaLethalityMultiplier *
                 worldSeasonRule(this.save.worldSeason?.ruleId)
@@ -544,7 +550,8 @@ export class TournamentService {
       const baseMinimum: Rarity =
         arenaIndex >= 4 ? "legendary" : arenaIndex >= 2 ? "epic" : "rare";
       const minimum =
-        this.save.factionControl?.arenaControllers[arena.id] === "red-ledger"
+        registeredOwner(this.save, arena.id, this.save.worldDay) ===
+        "red-ledger"
           ? improveMinimumRarity(baseMinimum, 1)
           : baseMinimum;
       item = this.hooks.createRewardItem(
@@ -595,6 +602,8 @@ export class TournamentService {
     );
     this.hooks.applyOfficialTournamentRecovery();
     delete this.save.tournamentRegistrations[arena.id];
+    if (this.save.community?.signups)
+      delete this.save.community.signups[arena.id];
     this.save.pendingBattle = undefined;
     this.hooks.completeDay(arena.id);
     return {

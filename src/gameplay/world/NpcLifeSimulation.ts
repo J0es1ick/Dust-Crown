@@ -1,3 +1,4 @@
+import {teaching} from "./Community";
 import { EQUIPMENT_SETS, ITEM_TEMPLATES } from "../../catalogs/WorldCatalog";
 import { FACTIONS, FIGHTER_TRAITS } from "../../catalogs/WorldExpansionCatalog";
 import { RandomSource, nativeRandom } from "../core/RandomSource";
@@ -1179,6 +1180,7 @@ export function advanceNpcCareerSeason(
           Math.round(fighter.rating / 100),
       ),
     };
+    mentor.lesson = teaching(fighter);
     fighter.alive = mentor.competes === true;
     fighter.retiredDay = context.day;
     profile.career = "mentor";
@@ -1187,6 +1189,7 @@ export function advanceNpcCareerSeason(
       const studentProfile = profileFor(state, student.id);
       studentProfile.dynastyId = dynasty.id;
       student.mentorId = mentor.id;
+      student.lesson = mentor.lesson;
       student.relationships ??= {};
       student.relationships[fighter.id] = {
         fighterId: fighter.id,

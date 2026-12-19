@@ -1,3 +1,5 @@
+import { restoreSchoolLessons } from "../world/Community";
+import { considerNpcLoot } from "../equipment/NpcEquipment";
 import { mergeDiscoveries } from "../equipment/Collection";
 import { ERA_LAWS, LEGACY_BOONS } from "../../catalogs/NewGamePlusCatalog";
 import { CLASS_DEFINITIONS, SKILLS } from "../../catalogs/WorldCatalog";
@@ -183,16 +185,29 @@ export function beginNewChronicle<T>(
     lastShiftDay: 1,
   };
   const retainedFighterIds = new Set(nextSave.enemies.map((enemy) => enemy.id));
-  const eraMentors: MentorRecord[] = (save.mentors ?? [])
+  const founders = new Map(save.enemies.map(f => [f.id, f]));
+  const eraMentors: MentorRecord[] = [...(save.mentors ?? [])]
+    .sort((a, b) =>
+      save.community?.founded
+        ? Number(b.dynastyId === save.community.founded) -
+          Number(a.dynastyId === save.community.founded)
+        : 0,
+    )
     .slice(0, 12)
-    .map((mentor) => ({
+    .map((mentor) => {
+      const source = founders.get(mentor.fighterId);
+      const regalia = mentor.regalia ?? source?.equipment
+        .filter(item => source.equipped[item.slot] === item.id)
+        .map(item => ({ ...item, worldRelicId: undefined }));
+      return {
       ...mentor,
+      regalia,
       retiredDay: 1,
       studentIds: [],
       legacy: `${mentor.legacy} Его школа пережила смену эпохи.`,
       competes:
         mentor.competes === true && retainedFighterIds.has(mentor.fighterId),
-    }));
+    };});
   nextSave.mentors = eraMentors;
   const carriedMentors = new Map(
     eraMentors.map((mentor) => [mentor.id, mentor]),
@@ -271,7 +286,10 @@ export function beginNewChronicle<T>(
   const influenceFactionId =
     archiveInfluence.factionTradition?.factionId ??
     FACTIONS[Math.max(0, archive.cycle - 1) % FACTIONS.length].id;
-  if (archiveInfluence.mentor) {
+  const carriedSchool =
+    save.community?.founded &&
+    eraMentors.some((m) => m.dynastyId === save.community?.founded);
+  if (archiveInfluence.mentor && !carriedSchool) {
     const students = nextSave.enemies
       .filter(
         (enemy) =>
@@ -287,6 +305,7 @@ export function beginNewChronicle<T>(
     const mentor: MentorRecord = {
       id: archiveInfluence.mentor.id,
       fighterId: `legacy-hero-${archive.cycle}`,
+      lesson: save.hero.lesson,
       name: archiveInfluence.mentor.name,
       classId: archiveInfluence.mentor.classId,
       factionId: influenceFactionId,
@@ -333,7 +352,7 @@ export function beginNewChronicle<T>(
       const profile = nextSave.npcLife!.profiles[student.id];
       if (profile) profile.dynastyId = mentor.dynastyId;
     });
-  } else if (archiveInfluence.factionTradition) {
+  } else if (archiveInfluence.factionTradition && !carriedSchool) {
     const tradition = archiveInfluence.factionTradition;
     const followers = nextSave.enemies
       .filter(
@@ -350,6 +369,7 @@ export function beginNewChronicle<T>(
     const founder: MentorRecord = {
       id: `legacy-founder-${archive.cycle}`,
       fighterId: `legacy-hero-${archive.cycle}`,
+      lesson: save.hero.lesson,
       name: archive.name,
       classId: archive.classId,
       factionId: tradition.factionId,
@@ -481,6 +501,35 @@ export function beginNewChronicle<T>(
     nextSave.legacy.inheritedItemId = inherited.id;
   }
 
+  const student = nextSave.enemies.find(
+    (f) => f.id === save.community?.heir && f.alive,
+  );
+  const legacy = nextSave.worldRelics.find(
+    (r) =>
+      r.id === save.community?.gifted &&
+      r.status === "lost" &&
+      r.id !== sourceItem?.worldRelicId,
+  );
+  if (
+    student &&
+    legacy &&
+    save.worldRelics?.some(
+      (r) => r.id === legacy.id && r.currentOwnerId === student.id,
+    ) &&
+    !student.equipment.some((i) => i.worldRelicId) &&
+    (legacy.item.allowedClasses === "all" ||
+      legacy.item.allowedClasses.includes(student.classId))
+  ) {
+    const transfer = transferWorldRelic(
+      legacy,
+      legacy.item,
+      student.id,
+      student.name,
+      "Эпоха " + status.targetCycle + " · Ученик сохранил дар школы.",
+    );
+    if (considerNpcLoot(student, transfer.item))
+      Object.assign(legacy, transfer.record);
+  }
   next.syncEraChallenge();
   next.event(
     "system",
@@ -498,6 +547,7 @@ export function beginNewChronicle<T>(
     nextSave.mentors ?? [],
     nextSave.npcLife!,
   );
+  restoreSchoolLessons(nextSave);
   next.syncCrownSet();
   return next.result;
 }

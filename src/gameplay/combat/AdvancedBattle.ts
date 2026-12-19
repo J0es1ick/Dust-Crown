@@ -437,6 +437,21 @@ function toRuntime(
     speed: Math.round(stats.speed),
     crit: Math.round(stats.crit),
     critBeforeCap,
+    lesson: profile.lesson,
+    preparation: "preparation" in profile ? profile.preparation : undefined,
+    relicMemory: items
+      .filter((i) => i.worldRelicId)
+      .flatMap((i) => i.relicProperties ?? [])
+      .map((p) =>
+        p.name === "Память крови"
+          ? ("blood" as const)
+          : p.name === "Память пути"
+            ? ("journey" as const)
+            : p.name === "Память триумфа"
+              ? ("conquest" as const)
+              : undefined,
+      )
+      .find(Boolean),
     equipmentScore: FighterPowerCalculator.equipment(items, levelCap),
     skills: skills.map((skill) => skill.id),
     traitIds: [...(profile.traitIds ?? [])],
@@ -996,7 +1011,8 @@ function performTurn(
 
   const pressure = combatPressure(actor.actionsTaken, target.actionsTaken);
   const damagePressure = pressure.damageMultiplier;
-  const healingPressure = pressure.healingMultiplier;
+  const healingPressure =
+    pressure.healingMultiplier * (actor.lesson === "blood" ? 0.92 : 1);
 
   if (skill) {
     action = skill.name;
@@ -1110,6 +1126,86 @@ function performTurn(
     statusComboIds.push(...result.statusComboIds);
   }
 
+  if (
+    actor.lesson === "survive" &&
+    actor.health * 3 < actor.maxHealth &&
+    !actor.usedMechanics.has("survive")
+  ) {
+    for (const id of Object.keys(actor.cooldowns))
+      actor.cooldowns[id] = Math.max(0, actor.cooldowns[id] - 1);
+    actor.usedMechanics.add("survive");
+    detail += "; второе дыхание: откат −1";
+  }
+  if (damage > 0) {
+    let boost = 1;
+    const marks = actor.usedMechanics;
+    if (actor.lesson === "rush" && !marks.has("rush:2")) {
+      boost = marks.has("rush:1") ? 0.92 : 1.15;
+      marks.add(boost > 1 ? "rush:1" : "rush:2");
+    }
+    if (
+      actor.lesson === "wall" &&
+      marks.has("wall:ready") &&
+      !marks.has("wall")
+    ) {
+      boost = 1.13;
+      marks.add("wall");
+    }
+    if (actor.lesson === "bind" && targetAfflicted && !marks.has("bind")) {
+      boost = 1.18;
+      marks.add("bind");
+    }
+    if (actor.lesson === "blood" && target.health * 4 < target.maxHealth)
+      boost = 1.1;
+    if (
+      actor.lesson === "chain" &&
+      skill &&
+      !marks.has("chain") &&
+      [...marks].some((k) => k.startsWith("last:") && k !== "last:" + skill!.id)
+    ) {
+      boost = 1.14;
+      marks.add("chain");
+    }
+    if (boost !== 1)
+      detail +=
+        "; традиция школы " +
+        (boost > 1 ? "+" : "") +
+        Math.round((boost - 1) * 100) +
+        "%";
+    if (target.lesson === "wall") target.usedMechanics.add("wall:ready");
+    if (
+      target.preparation?.counter === "brace" &&
+      !target.usedMechanics.has("brace")
+    ) {
+      boost *= 0.75;
+      target.usedMechanics.add("brace");
+      detail += "; подготовка к реваншу −25%";
+    }
+    if (
+      !marks.has("memory") &&
+      ((actor.relicMemory === "blood" &&
+        target.health * 2 <= target.maxHealth) ||
+        (actor.relicMemory === "conquest" && skill))
+    ) {
+      marks.add("memory");
+      boost *= 1.08;
+      detail += "; память реликвии +8%";
+    }
+    if (
+      target.relicMemory === "journey" &&
+      !target.usedMechanics.has("memory")
+    ) {
+      boost *= 0.92;
+      target.usedMechanics.add("memory");
+      detail += "; память пути −8%";
+    }
+    damage = Math.max(1, Math.round(damage * boost));
+  }
+  if (actor.lesson === "chain") {
+    for (const k of actor.usedMechanics)
+      if (k.startsWith("last:")) actor.usedMechanics.delete(k);
+    if (skill) actor.usedMechanics.add("last:" + skill.id);
+  }
   const resonancePower = resonanceDamageMultiplier(
     actor.equipmentResonance,
     targetAfflicted,
@@ -1235,6 +1331,9 @@ function runtimeSnapshot(runtime: RuntimeFighter): CombatantSnapshot {
     speed: runtime.speed,
     crit: runtime.crit,
     critBeforeCap: runtime.critBeforeCap,
+    lesson: runtime.lesson,
+    preparation: runtime.preparation,
+    relicMemory: runtime.relicMemory,
     equipmentScore: runtime.equipmentScore,
     skills: [...runtime.skills],
     traitIds: runtime.traitIds ? [...runtime.traitIds] : undefined,
@@ -1402,6 +1501,13 @@ export class BattleSession {
         heroLoadoutSignature(heroProfile as HeroProfile, this.hero.skills),
       );
     }
+    const prep = this.hero.preparation;
+    if (prep?.enemyId !== this.enemy.id) this.hero.preparation = undefined;
+    else if (prep && this.enemy.memoryRead)
+      this.enemy.memoryRead.countermeasureIds =
+        this.enemy.memoryRead.countermeasureIds.filter(
+          (id) => id !== prep.counter,
+        );
     this.heroBefore = runtimeSnapshot(this.hero);
     this.enemyBefore = runtimeSnapshot(this.enemy);
     this.hero.nextActionAt =

@@ -1,3 +1,4 @@
+import { restoreSchoolLessons } from "../world/Community";
 import { recordDiscovery } from "../equipment/Collection";
 import { normalizeAppearance } from "../core/HeroAppearance";
 import { removeRetiredCampaignEquipment } from "./RetiredEquipmentMigration";
@@ -917,6 +918,7 @@ export function normalizeWorldSave(save: GameSave): GameSave {
       if (mentor.competes && fighter?.retiredDay) fighter.alive = true;
     }
   });
+  restoreSchoolLessons(save);
   save.factionCampaigns = normalizeFactionCampaigns(save.factionCampaigns);
   if (
     save.pendingFactionHunterId &&

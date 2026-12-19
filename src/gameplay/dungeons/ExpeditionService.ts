@@ -1,3 +1,5 @@
+import {housePerk} from "../world/Community";
+import { transferWorldRelic } from "../equipment/WorldRelics";
 import { DUNGEONS } from "../../catalogs/WorldCatalog";
 import {
   EXPEDITION_CHOICES,
@@ -108,7 +110,7 @@ export class ExpeditionService {
     const maxStages =
       dungeon.requiredArena >= 4 ? 5 : dungeon.requiredArena >= 2 ? 4 : 3;
     const discovery = this.dungeonDiscovery(dungeonId);
-    const maxSupplies = maxStages + 1;
+    const maxSupplies = maxStages + 1 + Number(housePerk(this.save,"free-company"));
     this.save.activeExpedition = {
       dungeonId,
       stage: 0,
@@ -784,6 +786,27 @@ export class ExpeditionService {
       baseGold,
       "dungeon",
     );
+    const lost = this.save.worldRelics?.find(
+      (r) =>
+        r.status === "lost" &&
+        r.item.level <= this.save.hero.level + 3 &&
+        DUNGEONS[r.createdDay % DUNGEONS.length]?.id === dungeon.id,
+    );
+    if (!retreated && lost) {
+      const found = transferWorldRelic(
+        lost,
+        lost.item,
+        "hero",
+        this.save.hero.name,
+        "День " +
+          this.save.worldDay +
+          " · Возвращена из «" +
+          dungeon.name +
+          "»",
+      );
+      Object.assign(lost, found.record);
+      expedition.loot.push(found.item);
+    }
     const keptCount = retreated
       ? Math.ceil(expedition.loot.length / 2)
       : expedition.loot.length;

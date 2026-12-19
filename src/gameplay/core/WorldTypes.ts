@@ -1,3 +1,4 @@
+import type { Community, Lesson, Preparation } from "../world/Community";
 import type { IEquipment } from "../../equipment/IEquipment";
 import type { RandomSnapshot } from "./RandomSource";
 import type { StructuredWorldEventPayload } from "../world/WorldEvents";
@@ -261,6 +262,8 @@ export interface HeroAppearance {
 }
 
 export interface HeroProfile {
+  lesson?: Lesson;
+  preparation?: Preparation;
   id: "hero";
   name: string;
   classId: HeroClass;
@@ -308,6 +311,8 @@ export interface HeroProfile {
 }
 
 export interface EnemyProfile {
+  mentorLook?: { appearance?: HeroAppearance; silver: boolean };
+  lesson?: Lesson;
   id: string;
   name: string;
   title: string;
@@ -352,6 +357,9 @@ export interface EnemyProfile {
 }
 
 export interface MentorRecord {
+  regalia?: EquipmentItem[];
+  lesson?: Lesson;
+  crest?: string;
   id: string;
   fighterId: string;
   name: string;
@@ -468,6 +476,9 @@ export type ContractObjective =
   "training" | "duel" | "dungeon" | "tournament" | "boss";
 
 export interface ContractOffer {
+  fighterId?: string;
+  relicId?: string;
+  territoryId?: string;
   id: string;
   factionId: string;
   title: string;
@@ -670,6 +681,7 @@ export interface WorldFeatureUnlock {
 }
 
 export interface GameSave {
+  community?: Community;
   version: 2 | 3;
   migrations?: string[];
   hero: HeroProfile;
@@ -725,6 +737,9 @@ export interface GameSave {
 }
 
 export interface CombatantSnapshot {
+  lesson?: Lesson;
+  preparation?: Preparation;
+  relicMemory?: "blood"|"journey"|"conquest";
   id: string;
   name: string;
   classId: HeroClass;

@@ -1,3 +1,4 @@
+import { lessons, counters } from "../world/Community";
 import {
   EquipmentItem,
   EquipmentSlot,
@@ -963,6 +964,18 @@ function validatePendingBattle(value: unknown, issues: WorldSaveValidationIssue[
     if (!isRecord(value.context)) {
       issues.push({ path: `${path}.context`, message: "Контекст незавершённого боя повреждён." });
     } else {
+      if (
+        (value.context.practice !== undefined &&
+          (value.kind !== "duel" ||
+            typeof value.context.practice !== "boolean")) ||
+        (value.context.lesson !== undefined &&
+          !validLesson(value.context.lesson))
+      ) {
+        issues.push({
+          path: `${path}.context`,
+          message: "Контекст учебного боя повреждён.",
+        });
+      }
       Object.entries(value.context).forEach(([key, contextValue]) => {
         const validPrimitive = typeof contextValue === "string" || typeof contextValue === "boolean" || isFiniteNumber(contextValue);
         const validArray = Array.isArray(contextValue)
@@ -1041,6 +1054,12 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
       if (!isRecord(candidate)) {
         issues.push({ path, message: "Ожидался объект бойца." });
         return;
+      }
+      if (candidate.lesson !== undefined && !validLesson(candidate.lesson)) {
+        issues.push({
+          path: `${path}.lesson`,
+          message: "Неизвестная традиция бойца.",
+        });
       }
       if (typeof candidate.id !== "string" || typeof candidate.name !== "string") {
         issues.push({ path, message: "Имя или идентификатор бойца повреждены." });
@@ -1203,14 +1222,72 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
       }
     });
   }
+  if (value.community !== undefined) {
+    const life = value.community;
+    if (
+      !isRecord(life) ||
+      ![life.learned, life.defended, life.defeated, life.claimed ?? []].every(
+        (a) => Array.isArray(a) && a.every(isNonEmptyString),
+      ) ||
+      !Array.isArray(life.learned) ||
+      !life.learned.every((id) =>
+        Object.prototype.hasOwnProperty.call(lessons, id),
+      ) ||
+      (life.signups !== undefined &&
+        (!isRecord(life.signups) ||
+          Object.values(life.signups).some(
+            (row) =>
+              !isRecord(row) ||
+              !Number.isInteger(row.day) ||
+              [row.owner, row.banner].some(
+                (id) => id !== undefined && !isNonEmptyString(id),
+              ),
+          ))) ||
+      [
+        life.faction,
+        life.school,
+        life.banner,
+        life.heir,
+        life.founded,
+        life.gifted,
+        life.deed,
+      ].some((id) => id !== undefined && !isNonEmptyString(id))
+    )
+      issues.push({ path: "$.community", message: "Связи героя повреждены." });
+  }
+  if (isRecord(value.hero)) {
+    const plan = value.hero.preparation;
+    if (
+      plan !== undefined &&
+      (!isRecord(plan) ||
+        !isNonEmptyString(plan.enemyId) ||
+        !isNonEmptyString(plan.coach) ||
+        !(
+          plan.counter === "brace" ||
+          Object.prototype.hasOwnProperty.call(counters, String(plan.counter))
+        ))
+    )
+      issues.push({
+        path: "$.hero.preparation",
+        message: "Подготовка повреждена.",
+      });
+    if (value.hero.lesson !== undefined && !validLesson(value.hero.lesson))
+      issues.push({ path: "$.hero.lesson", message: "Неизвестная традиция." });
+  }
   if (value.mentors !== undefined) {
     if (!Array.isArray(value.mentors)) issues.push({ path: "$.mentors", message: "Список наставников повреждён." });
     else value.mentors.forEach((mentor, index) => {
       const path = `$.mentors[${index}]`;
       if (!isRecord(mentor) || !isNonEmptyString(mentor.id) || !isNonEmptyString(mentor.fighterId)
         || !HERO_CLASSES.has(mentor.classId as HeroClass) || !NPC_GOALS.has(String(mentor.goal))
+        || (mentor.lesson !== undefined && !validLesson(mentor.lesson))
         || !Array.isArray(mentor.studentIds) || !mentor.studentIds.every(isNonEmptyString)) {
         issues.push({ path, message: "Запись о наставнике повреждена." });
+      }
+      if (isRecord(mentor) && mentor.regalia !== undefined) {
+        if (!Array.isArray(mentor.regalia) || mentor.regalia.length > EQUIPMENT_SLOTS.size)
+          issues.push({ path: `${path}.regalia`, message: "Снаряжение наставника повреждено." });
+        else mentor.regalia.forEach((item, i) => validateItem(item, `${path}.regalia[${i}]`, issues));
       }
       if (isRecord(mentor) && mentor.role !== undefined
         && !["mentor", "shop-owner", "faction-founder"].includes(String(mentor.role))) {
@@ -1397,4 +1474,11 @@ export function assertRestorablePendingBattle(value: unknown): asserts value is 
   const issues: WorldSaveValidationIssue[] = [];
   validatePendingBattle(value, issues);
   if (issues.length > 0) throw new InvalidWorldSaveError(issues);
+}
+
+function validLesson(value: unknown) {
+  return (
+    isNonEmptyString(value) &&
+    Object.prototype.hasOwnProperty.call(lessons, value)
+  );
 }

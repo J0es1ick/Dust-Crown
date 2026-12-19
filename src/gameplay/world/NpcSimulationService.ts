@@ -1,3 +1,4 @@
+import {arenaRisk} from "./Community";
 import { ARENAS, DUNGEONS, RARITY_ORDER } from "../../catalogs/WorldCatalog";
 import {
   FACTIONS,
@@ -248,6 +249,7 @@ export class NpcSimulationService {
         Math.min(
           0.3,
           ARENAS[arenaIndex].lethalChance *
+            arenaRisk(this.save, ARENAS[arenaIndex].id) *
             BACKGROUND_LETHALITY_SCALE *
             lethalMultiplier,
         ),
@@ -361,14 +363,19 @@ export class NpcSimulationService {
     const control = (this.save.factionControl ??= createFactionControlState(
       this.save.worldDay,
     ));
+    const registration = this.save.community?.signups?.[arena.id];
+    if (registration?.day === this.save.worldDay && !registration.banner)
+      return;
     const preferred = FACTIONS.map((faction) => ({
       id: faction.id,
       reputation: this.save.hero.factionReputation[faction.id] ?? 0,
     })).sort((first, second) => second.reputation - first.reputation)[0];
     const factionId =
-      preferred && preferred.reputation > 0
-        ? preferred.id
-        : (control.arenaControllers[arena.id] ?? FACTIONS[0].id);
+      registration?.day === this.save.worldDay && registration.banner
+        ? registration.banner
+        : preferred && preferred.reputation > 0
+          ? preferred.id
+          : (control.arenaControllers[arena.id] ?? FACTIONS[0].id);
     control.arenaInfluence[arena.id] ??= Object.fromEntries(
       FACTIONS.map((faction) => [faction.id, 0]),
     );
@@ -650,6 +657,7 @@ export class NpcSimulationService {
       mentor.studentIds.forEach((studentId) => {
         const student = this.hooks.enemyById(studentId);
         if (!student) return;
+        student.lesson ??= mentor.lesson;
         student.experience += 10 + Math.round(mentor.level * 0.5);
         this.progressEnemy(student, false);
       });
