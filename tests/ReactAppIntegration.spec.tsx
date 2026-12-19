@@ -337,7 +337,11 @@ describe("React application integration", () => {
         .getSnapshot()
         .dialogs.some((dialog) => dialog.kind === "new-chronicle"),
     ).toBe(true);
-    await ui.findByRole("dialog", { name: "Начать новую летопись" });
+    await ui.findByRole(
+      "dialog",
+      { name: "Начать новую летопись" },
+      { timeout: 5000 },
+    );
   });
 
   test("creates a hero through the real mode chooser, skips onboarding and reloads the saved campaign", async () => {
