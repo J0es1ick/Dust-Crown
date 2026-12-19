@@ -994,6 +994,21 @@ test("inventory fitting and ranking search preserve the original hero", async ({
   await importProgressedCampaign(page, 5, false, true);
   await page.goto("./#/arsenal");
   const inventory = page.locator("#inventory-grid .item-card");
+  await expect(inventory.nth(6)).toBeVisible();
+  const bounds = () =>
+    inventory.evaluateAll((cards) =>
+      cards.map((el) => [el.clientWidth, el.clientHeight]),
+    );
+  const before = await bounds();
+  for (const [width, height] of before) {
+    expect(height).toBe(before[0][1]);
+    expect(Math.abs(width - before[0][0])).toBeLessThanOrEqual(1);
+  }
+  await inventory.first().locator(".open-pocket").click();
+  await expect(page.locator("#pocket-details")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#pocket-details")).toBeHidden();
+  expect(await bounds()).toEqual(before);
   const search = page.getByRole("searchbox", {
     name: "Поиск по названию предмета",
   });

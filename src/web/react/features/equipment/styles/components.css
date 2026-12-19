@@ -560,11 +560,7 @@
   padding-top: 10px;
 }
 .equipment-page
-  :is(
-    .relic-item-kicker,
-    .relic-salvage-stats,
-    .relic-salvage-state small
-  ) {
+  :is(.relic-item-kicker, .relic-salvage-stats, .relic-salvage-state small) {
   font-size: 13px;
   line-height: 1.45;
 }
@@ -750,7 +746,6 @@
   font-weight: 700;
 }
 
-
 @media (max-width: 700px) {
   .react-modal-layer.comparison-dialog .comparison-columns {
     grid-template-columns: minmax(0, 1fr);
@@ -823,4 +818,42 @@
   .equipment-page .reforge-control-body {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+#equipment-picker-grid .item-card,
+#page-shop #shop-grid .item-card {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: clamp(310px, 42dvh, 378px);
+  align-content: stretch;
+  overflow: hidden;
+}
+:is(#equipment-picker-grid, #shop-grid) .item-description {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding-right: 4px;
+}
+#equipment-picker-grid .item-description .equipment-art,
+#pocket-details .equipment-art {
+  margin: 6px auto;
+}
+#pocket-details .react-modal-paper {
+  width: min(440px, 100%);
+  height: min(490px, 100dvh - 40px);
+  --body-flex: 1 1 auto;
+}
+#pocket-details .item-description {
+  overflow-wrap: anywhere;
+}
+#pocket-details .item-description > small {
+  display: block;
+  text-align: center;
+}
+#pocket-details .item-stats {
+  font-size: 16px;
+  text-align: center;
 }

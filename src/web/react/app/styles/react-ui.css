@@ -109,12 +109,18 @@
 }
 @media (max-height: 500px) {
   .react-modal-layer:not(#battle-overlay, #dungeon-layer) .react-modal-paper {
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    overflow: hidden;
   }
   .react-modal-layer:not(#battle-overlay, #dungeon-layer) .react-modal-body {
-    flex: none;
-    overflow: visible;
+    min-height:0;
+    overflow-y:auto;
+    padding:10px 12px;
+  }
+  body .react-modal-layer:not(#battle-overlay, #dungeon-layer) :is(.react-modal-heading,.react-modal-footer) {
+    padding:6px 12px;
+    gap:6px;
+    max-height:30dvh;
+    overflow-y:auto;
   }
 }
 .react-modal-paper :is(.button, .plain-button, select, input, textarea) {

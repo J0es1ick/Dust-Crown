@@ -100,6 +100,12 @@ export function InventoryPage() {
     initialFilters,
   );
   const [page, setPage] = useEquipmentSessionState(game, "inventory.page", 0);
+  const activeFilters = [
+    filters.slot !== "all",
+    filters.set !== "all",
+    filters.rarity !== "all",
+    filters.order !== "newest",
+  ].filter(Boolean).length;
   const items = useMemo(
     () => filteredInventory(hero.inventory, filters),
     [game, revision, filters],
@@ -122,12 +128,7 @@ export function InventoryPage() {
   };
   return (
     <section className="page active equipment-page" id="page-arsenal">
-      <PageHeading eyebrow="СНАРЯЖЕНИЕ ГЕРОЯ" title="Инвентарь">
-        <p>
-          Сравнивайте характеристики и выбирайте вещи перед следующей
-          активностью.
-        </p>
-      </PageHeading>
+      <PageHeading eyebrow="СНАРЯЖЕНИЕ ГЕРОЯ" title="Инвентарь" />
       <button
         className="plain-button inventory-jump"
         type="button"
@@ -248,67 +249,74 @@ export function InventoryPage() {
                 Сбросить
               </button>
             </div>
-            <div className="filter-row" id="inventory-filters">
-              {(["all", ...equipmentSlots] as const).map((slot) => (
-                <button
-                  type="button"
-                  key={slot}
-                  className={filters.slot === slot ? "active" : ""}
-                  aria-pressed={filters.slot === slot}
-                  onClick={() => filter({ slot })}
-                >
-                  {slot === "all" ? "Все" : SLOT_LABELS[slot]}
-                </button>
-              ))}
-            </div>
-            <label>
-              <span data-term="set">Комплект</span>
-              <select
-                id="inventory-set-filter"
-                value={filters.set}
-                onChange={(event) => filter({ set: event.target.value })}
-              >
-                <option value="all">Все комплекты</option>
-                <option value="none">Без комплекта</option>
-                {EQUIPMENT_SETS.map((set) => (
-                  <option key={set.id} value={set.id}>
-                    {set.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span data-term="rarity">Редкость</span>
-              <select
-                id="inventory-rarity-filter"
-                value={filters.rarity}
-                onChange={(event) =>
-                  filter({ rarity: event.target.value as Rarity | "all" })
-                }
-              >
-                <option value="all">Все редкости</option>
-                {Object.entries(RARITY_LABELS).map(([rarity, label]) => (
-                  <option key={rarity} value={rarity}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Новизна
-              <select
-                id="inventory-sort"
-                value={filters.order}
-                onChange={(event) =>
-                  filter({
-                    order: event.target.value as InventoryFilters["order"],
-                  })
-                }
-              >
-                <option value="newest">Сначала новые</option>
-                <option value="oldest">Сначала старые</option>
-              </select>
-            </label>
+            <details className="pack-filters">
+              <summary>
+                Фильтры и сортировка{activeFilters ? " · " + activeFilters : ""}
+              </summary>
+              <div className="pack-filter-options">
+                <div className="filter-row" id="inventory-filters">
+                  {(["all", ...equipmentSlots] as const).map((slot) => (
+                    <button
+                      type="button"
+                      key={slot}
+                      className={filters.slot === slot ? "active" : ""}
+                      aria-pressed={filters.slot === slot}
+                      onClick={() => filter({ slot })}
+                    >
+                      {slot === "all" ? "Все" : SLOT_LABELS[slot]}
+                    </button>
+                  ))}
+                </div>
+                <label>
+                  <span data-term="set">Комплект</span>
+                  <select
+                    id="inventory-set-filter"
+                    value={filters.set}
+                    onChange={(event) => filter({ set: event.target.value })}
+                  >
+                    <option value="all">Все комплекты</option>
+                    <option value="none">Без комплекта</option>
+                    {EQUIPMENT_SETS.map((set) => (
+                      <option key={set.id} value={set.id}>
+                        {set.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  <span data-term="rarity">Редкость</span>
+                  <select
+                    id="inventory-rarity-filter"
+                    value={filters.rarity}
+                    onChange={(event) =>
+                      filter({ rarity: event.target.value as Rarity | "all" })
+                    }
+                  >
+                    <option value="all">Все редкости</option>
+                    {Object.entries(RARITY_LABELS).map(([rarity, label]) => (
+                      <option key={rarity} value={rarity}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Новизна
+                  <select
+                    id="inventory-sort"
+                    value={filters.order}
+                    onChange={(event) =>
+                      filter({
+                        order: event.target.value as InventoryFilters["order"],
+                      })
+                    }
+                  >
+                    <option value="newest">Сначала новые</option>
+                    <option value="oldest">Сначала старые</option>
+                  </select>
+                </label>
+              </div>
+            </details>
           </div>
           <Pagination {...shown} onChange={setPage} />
           <div className="item-grid" id="inventory-grid">

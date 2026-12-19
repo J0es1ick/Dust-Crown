@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Modal } from "../../../../shared/ui/common";
 import type { EquipmentItem } from "../../../../../../gameplay/core/WorldTypes";
 import {
   RARITY_LABELS,
@@ -51,6 +52,56 @@ export function ItemCard({
         sound: "loot",
       });
   };
+  const description = (!pocket || expanded) && (
+    <>
+      <div className="item-head">
+        <span className="item-slot">
+          {SLOT_LABELS[item.slot]}
+          {equipped ? " · НАДЕТО" : ""}
+        </span>
+        <span className="rarity-label" data-term="rarity">
+          {RARITY_LABELS[item.rarity]}
+        </span>
+      </div>
+
+      <EquipmentArt item={item} slot={item.slot} classId={hero.classId} />
+      {!pocket && <h3>{itemName(item)}</h3>}
+      <small
+        data-term={
+          legacy ? "relic" : item.enhancement ? "enhancement" : "level"
+        }
+      >
+        Предмет {item.level} уровня
+        {item.enhancement ? ` · закалка +${item.enhancement}` : ""}
+        {legacy ? ` · наследие ${item.relicTier ?? 0}/3` : ""}
+      </small>
+      <p className="item-stats">{statsText(item.stats)}</p>
+      {item.worldRelicId && (
+        <p className="world-relic-mark">
+          Высшая редкость · история, имя и сила сохраняются при смене владельца
+        </p>
+      )}
+      {item.affix && (
+        <p className="item-affix">
+          {item.affix.name}: +{item.affix.value} · {item.affix.description}
+        </p>
+      )}
+      {item.grantedSkillId && (
+        <p className="item-skill">
+          Навык: {skillById(item.grantedSkillId)?.name ?? "Неизвестный навык"}
+        </p>
+      )}
+      {item.relicProperties?.map((property) => (
+        <p
+          className="item-relic-property"
+          key={`${property.name}-${property.stat}`}
+        >
+          {property.name}: +{property.value} {statShortLabels[property.stat]} ·{" "}
+          {property.description}
+        </p>
+      ))}
+    </>
+  );
   return (
     <article
       className={`item-card ${item.rarity}${sold ? " sold" : ""}${equipped ? " equipped" : ""}`}
@@ -60,77 +111,37 @@ export function ItemCard({
         <button
           className="open-pocket"
           type="button"
+          aria-haspopup="dialog"
           aria-expanded={expanded}
           onClick={() => expand(!expanded)}
           aria-label={"Свойства: " + itemName(item)}
         >
           <EquipmentArt item={item} slot={item.slot} classId={hero.classId} />
-          <span>{itemName(item)}</span>
+          <span>{itemName(item).match(/«(.+)»$/)?.[1] ?? itemName(item)}</span>
           <small>
-            {RARITY_LABELS[item.rarity]} · {equipped ? "Надето · " : ""}
-            {item.level} ур. {item.enhancement ? "+" + item.enhancement : ""}{" "}
-            {expanded ? "▴" : "▾"}
+            <span>{RARITY_LABELS[item.rarity]}</span>
+            <span>
+              {equipped ? "Надето · " : ""}
+              {item.level} ур.{item.enhancement ? " +" + item.enhancement : ""}
+            </span>
           </small>
         </button>
       )}
-      {(!pocket || expanded) && (
-        <>
-          <div className="item-head">
-            <span className="item-slot">
-              {SLOT_LABELS[item.slot]}
-              {equipped ? " · НАДЕТО" : ""}
-            </span>
-            <span className="rarity-label" data-term="rarity">
-              {RARITY_LABELS[item.rarity]}
-            </span>
-          </div>
-          {!pocket && (
-            <>
-              <EquipmentArt
-                item={item}
-                slot={item.slot}
-                classId={hero.classId}
-              />
-              <h3>{itemName(item)}</h3>
-            </>
-          )}
-          <small
-            data-term={
-              legacy ? "relic" : item.enhancement ? "enhancement" : "level"
-            }
+      {pocket ? (
+        expanded && (
+          <Modal
+            id="pocket-details"
+            title={itemName(item)}
+            eyebrow={SLOT_LABELS[item.slot]}
+            onClose={() => expand(false)}
           >
-            Предмет {item.level} уровня
-            {item.enhancement ? ` · закалка +${item.enhancement}` : ""}
-            {legacy ? ` · наследие ${item.relicTier ?? 0}/3` : ""}
-          </small>
-          <p className="item-stats">{statsText(item.stats)}</p>
-          {item.worldRelicId && (
-            <p className="world-relic-mark">
-              Высшая редкость · история, имя и сила сохраняются при смене
-              владельца
-            </p>
-          )}
-          {item.affix && (
-            <p className="item-affix">
-              {item.affix.name}: +{item.affix.value} · {item.affix.description}
-            </p>
-          )}
-          {item.grantedSkillId && (
-            <p className="item-skill">
-              Навык:{" "}
-              {skillById(item.grantedSkillId)?.name ?? "Неизвестный навык"}
-            </p>
-          )}
-          {item.relicProperties?.map((property) => (
-            <p
-              className="item-relic-property"
-              key={`${property.name}-${property.stat}`}
-            >
-              {property.name}: +{property.value}{" "}
-              {statShortLabels[property.stat]} · {property.description}
-            </p>
-          ))}
-        </>
+            <div className="item-description">{description}</div>
+          </Modal>
+        )
+      ) : (
+        <div className="item-description" tabIndex={0}>
+          {description}
+        </div>
       )}
       <div className="item-controls">
         <button
@@ -150,7 +161,7 @@ export function ItemCard({
             onClick={buy}
             disabled={sold || hero.gold < item.price}
           >
-            {sold ? "Продано" : `Купить · ${number.format(item.price)} ¤`}
+            {sold ? "Продано" : `Купить · ${number.format(item.price)}\u00a0¤`}
           </button>
         ) : (
           <>
@@ -178,7 +189,7 @@ export function ItemCard({
               >
                 {protectedItem
                   ? "Регалия короны"
-                  : `Продать · ${number.format(Math.max(1, Math.round(item.price * 0.45)))} ¤`}
+                  : `Продать · ${number.format(Math.max(1, Math.round(item.price * 0.45)))}\u00a0¤`}
               </button>
             )}
           </>

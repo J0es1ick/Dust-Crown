@@ -960,3 +960,54 @@ body #creation-screen > .courtyard:after {
     max-width: 52px;
   }
 }
+
+.campaign-layout[data-window] #main-content {
+  --frame-padding: clamp(12px, min(2.2dvh, 1.8vw), 28px);
+}
+.campaign-layout[data-window] #main-content > .page.active:not(:has(.location-scene)):not(#page-skills) {
+  padding:var(--frame-padding);
+}
+.campaign-layout[data-window] #main-content > .page.active .page-heading h1 {
+  font-size:clamp(23px,min(3vw,4.2dvh),38px);
+}
+.campaign-layout[data-window] #main-content .page.active .page-heading {
+  margin-bottom:var(--frame-padding);
+}
+.campaign-layout[data-window] #main-content .page.active:not(#page-map) > .played-scene {
+  min-height:100%;
+  display:flex;
+  flex-direction:column;
+}
+.campaign-layout[data-window] #main-content .page.active .played-scene > * {flex-shrink:0}
+.campaign-layout[data-window] #main-content .page.active .played-scene .counter {flex:1}
+@media(max-height:800px) {
+  .campaign-layout[data-window] #main-content .page.active:not(#page-skills) .page-heading {
+    padding-bottom:9px;
+    margin-bottom:12px;
+  }
+  .campaign-layout[data-window] #main-content .page.active .page-heading-copy p {
+    font-size:13px;
+    line-height:1.35;
+  }
+  .campaign-layout[data-window] #main-content .page.active .location-scene:not(.played-scene) .place-stage {
+    height:clamp(168px, min(22vw, 29dvh), 250px);
+  }
+  .campaign-layout[data-window] #main-content .equipment-page .played-scene .place-stage {
+    --room-height:clamp(185px, 28dvh, 220px);
+  }
+  .campaign-layout[data-window] #main-content #page-map .played-scene .place-stage {
+    height:clamp(188px, 32dvh, 255px);
+  }
+}
+@media(max-width:670px) {
+  .campaign-layout[data-window] #main-content .page.active .page-heading-copy p {
+    font-size:13px;
+    line-height:1.35;
+  }
+  .campaign-layout[data-window] #main-content .page.active .location-scene:not(.played-scene) .place-stage {
+    height:clamp(148px, 42vw, 224px);
+  }
+  .campaign-layout[data-window] #main-content .equipment-page .played-scene .place-stage {
+    --room-height:clamp(175px, 52vw, 250px);
+  }
+}
