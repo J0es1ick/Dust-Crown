@@ -15,7 +15,11 @@ import {
   WORLD_PAGE_NAV_GROUP,
   isWorldPageAvailable,
 } from "../routing/WorldPageCatalog";
-import { pageFromHash, mapPlaceFromHash } from "../routing/UiRuntime";
+import {
+  pageFromHash,
+  mapPlaceFromHash,
+  visitingFromHash,
+} from "../routing/UiRuntime";
 import { useAppSelector, useGame } from "../state/GameContext";
 
 const Terrain = lazy(
@@ -64,6 +68,7 @@ export function WorldShell() {
       store.setPage(
         pageFromHash(location.hash, WORLD_PAGE_IDS, "map"),
         mapPlaceFromHash(location.hash),
+        visitingFromHash(location.hash),
       );
       const panel = document.querySelector("#main-content > .page.active");
       if (panel) panel.scrollTop = 0;

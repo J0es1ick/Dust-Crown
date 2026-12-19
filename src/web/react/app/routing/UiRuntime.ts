@@ -20,3 +20,7 @@ export function pageFromHash<Page extends string>(
 export function mapPlaceFromHash(hash: string) {
   return new URLSearchParams(hash.split("?")[1]).get("place") ?? undefined;
 }
+
+export function visitingFromHash(hash: string) {
+  return new URLSearchParams(hash.split("?")[1]).get("walk") === "1";
+}

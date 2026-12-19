@@ -32,7 +32,11 @@ import {
   isWorldPageAvailable,
   type WorldPageId,
 } from "../routing/WorldPageCatalog";
-import { pageFromHash, mapPlaceFromHash } from "../routing/UiRuntime";
+import {
+  pageFromHash,
+  mapPlaceFromHash,
+  visitingFromHash,
+} from "../routing/UiRuntime";
 import { UiPreferencesStore } from "./UiPreferences";
 
 export type GameDialog =
@@ -65,6 +69,7 @@ export interface AppSnapshot {
   mode: "loading" | "creation" | "world" | "error" | "conflict";
   page: WorldPageId;
   mapPlace?: string;
+  visiting?: boolean;
   dialogs: GameDialog[];
   error: string | null;
   effects: EffectNotice[];
@@ -97,6 +102,7 @@ export class GameStore {
     mode: "loading",
     page: "map",
     mapPlace: undefined,
+    visiting: false,
     dialogs: [],
     error: null,
     effects: [],
@@ -247,6 +253,8 @@ export class GameStore {
           typeof location === "undefined"
             ? "map"
             : pageFromHash(location.hash, WORLD_PAGE_IDS, "map"),
+        visiting:
+          typeof location !== "undefined" && visitingFromHash(location.hash),
         mapPlace:
           typeof location === "undefined"
             ? undefined
@@ -329,6 +337,7 @@ export class GameStore {
         mode: "world",
         page: "map",
         mapPlace: undefined,
+        visiting: false,
         error: null,
         navigation: null,
       });
@@ -348,6 +357,7 @@ export class GameStore {
       mode: "world",
       page: "map",
       mapPlace: undefined,
+      visiting: false,
       dialogs: [],
       loot: [],
       effects: [],
@@ -463,7 +473,11 @@ export class GameStore {
     this.publish();
   }
 
-  public navigate = (page: WorldPageId, anchor?: string): void => {
+  public navigate = (
+    page: WorldPageId,
+    anchor?: string,
+    visiting = false,
+  ): void => {
     if (this.disposed) return;
     if (
       this.game &&
@@ -479,13 +493,15 @@ export class GameStore {
     this.update({
       page,
       mapPlace,
+      visiting,
       navigation: { id: ++this.sequence, page, anchor },
     });
     if (typeof window !== "undefined") {
       const nextHash =
         "#/" +
         page +
-        (mapPlace ? "?place=" + encodeURIComponent(mapPlace) : "");
+        (mapPlace ? "?place=" + encodeURIComponent(mapPlace) : "") +
+        (visiting ? (mapPlace ? "&walk=1" : "?walk=1") : "");
       if (location.hash !== nextHash) history.pushState(null, "", nextHash);
     }
   };
@@ -494,7 +510,11 @@ export class GameStore {
     if (this.snapshot.navigation?.id === id) this.update({ navigation: null });
   };
 
-  public setPage = (page: WorldPageId, mapPlace?: string): void => {
+  public setPage = (
+    page: WorldPageId,
+    mapPlace?: string,
+    visiting = false,
+  ): void => {
     if (
       !this.game ||
       isWorldPageAvailable(
@@ -505,6 +525,7 @@ export class GameStore {
     )
       this.update({
         page,
+        visiting,
         mapPlace: page === "map" ? mapPlace : undefined,
         navigation: null,
       });
