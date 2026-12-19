@@ -176,14 +176,16 @@ test("location signs, the trophy cabinet and a restored cave keep the campaign i
     await page.locator(`.realm-pin[data-place="${place}"]`).click();
     await page.getByRole("button", { name: "Перейти · Тренировка" }).click();
     await expect(
-      page.locator('.location-scene[data-room="daily-actions-section"]'),
+      page.locator('.visit[data-place="daily-actions-section"]'),
     ).toBeVisible();
     await page.getByRole("button", { name: "На карту", exact: true }).click();
   }
   await page.goto("./#/shop");
-  const shop = page.locator("#page-shop");
-  await expect(shop.locator(".place-company .place-visitor")).toHaveCount(1);
-  await expect(shop.locator(".place-me")).toBeVisible();
+  await expect(page.locator("#page-shop")).toBeVisible();
+  await page.keyboard.press("Escape");
+  const shop = page.locator("#page-visit");
+  await expect(shop.locator(".tap-guest")).toHaveCount(0);
+  await expect(shop.getByRole("button", { name: "Рюкзак" })).toHaveCount(0);
   await expect(shop.locator(".location-pages")).toHaveCount(0);
   await expect(shop.locator(".road-signs")).toHaveCSS(
     "background-color",
@@ -193,13 +195,15 @@ test("location signs, the trophy cabinet and a restored cave keep the campaign i
     "background-image",
     "none",
   );
-  const hero = page.locator(".place-me .hero-figure");
+  const hero = page.locator(".traveller .hero-figure");
+  await expect(hero).toBeVisible();
   const shopHeight = (await hero.boundingBox())!.height;
   for (const room of ["forge", "legacy"]) {
     await page.goto("./#/" + room);
     await expect(page.locator("#page-" + room)).toBeVisible();
+    await page.keyboard.press("Escape");
     const sizes = await page
-      .locator(".place-company .hero-figure")
+      .locator(".traveller .hero-figure")
       .evaluateAll((figures) =>
         figures.map((figure) => figure.getBoundingClientRect().height),
       );
@@ -458,25 +462,37 @@ test("discovery layouts fill available space and world cards align in both theme
       .getByRole("button", { name: "Контракты", exact: true })
       .click();
     await expect(page.locator(".faction-card")).toHaveCount(3);
-    if (testInfo.project.name === "desktop") {
-      for (const selector of [
-        "h3",
-        "blockquote",
-        ".faction-control-summary",
-        ".stat-row",
-        ".faction-perk-list > strong",
-        ".faction-perk:nth-child(2)",
-        ".faction-perk:nth-child(3)",
-        ".faction-perk:nth-child(4)",
-        ".faction-campaign h4",
-        ".faction-campaign button",
-      ]) {
-        const tops = await page
-          .locator(`.faction-card ${selector}`)
-          .evaluateAll((elements) =>
-            elements.map((element) => element.getBoundingClientRect().top),
+    for (const [tab, selectors] of [
+      [
+        "Поручения",
+        ["h3", ".stat-row", ".faction-campaign h4", ".faction-campaign button"],
+      ],
+      [
+        "Привилегии",
+        [
+          ".faction-perk-list > strong",
+          ".faction-perk:nth-child(2)",
+          ".faction-perk:nth-child(3)",
+          ".faction-perk:nth-child(4)",
+        ],
+      ],
+      ["Влияние", ["blockquote", ".faction-control-summary"]],
+    ] as const) {
+      await page
+        .locator(".ledger-tabs")
+        .getByRole("button", { name: tab, exact: true })
+        .click();
+      for (const selector of selectors) {
+        const elements = page.locator(`.faction-card ${selector}`);
+        await expect(elements.first()).toBeVisible();
+        if (testInfo.project.name === "desktop") {
+          const tops = await elements.evaluateAll((els) =>
+            els.map((el) => el.getBoundingClientRect().top),
           );
-        expect(Math.max(...tops) - Math.min(...tops), selector).toBeLessThan(2);
+          expect(Math.max(...tops) - Math.min(...tops), selector).toBeLessThan(
+            2,
+          );
+        }
       }
     }
     await noOverflow(page);
@@ -487,6 +503,7 @@ test("discovery layouts fill available space and world cards align in both theme
     await navigation
       .getByRole("button", { name: "Бойцы и школы", exact: true })
       .click();
+    await expect(page.locator(".world-activities")).toBeVisible();
     const heights = await page
       .locator(".world-activities .paged-list-item > article")
       .evaluateAll((elements) =>
@@ -548,6 +565,10 @@ test("a second tab waits and resumes the latest campaign after the first closes"
   await noOverflow(other);
   await page.locator('.realm-pin[data-place="duels-section"]').click();
   await page
+    .locator(".street")
+    .getByRole("button", { name: "Дуэли", exact: true })
+    .click();
+  await page
     .getByRole("button", { name: "Начать дуэль", exact: true })
     .first()
     .click();
@@ -591,7 +612,7 @@ test("the short introduction leads directly to the first fight and then tourname
   await noOverflow(page);
   await accessible(page);
   await firstFight.click();
-  const battle = page.getByRole("dialog");
+  const battle = page.locator("#battle-overlay");
   await expect(
     battle.getByRole("heading", { name: "Оцените соперника" }),
   ).toBeVisible();
@@ -672,10 +693,14 @@ test("settings persist, dark screens remain readable and autostart can be paused
   }
   await page.locator('.realm-pin[data-place="duels-section"]').click();
   await page
+    .locator(".street")
+    .getByRole("button", { name: "Дуэли", exact: true })
+    .click();
+  await page
     .getByRole("button", { name: "Начать дуэль", exact: true })
     .first()
     .click();
-  const battle = page.getByRole("dialog");
+  const battle = page.locator("#battle-overlay");
   await battle.getByRole("button", { name: "Пауза", exact: true }).click();
   await battle
     .getByRole("combobox", { name: "Скорость боя" })
@@ -705,6 +730,8 @@ test("settings persist, dark screens remain readable and autostart can be paused
   await expect(battle.locator(".battle-result")).toBeVisible();
   await accessible(page);
   await battle.getByRole("button", { name: "Продолжить игру" }).click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Меню героя" }).click();
   await navigation
     .getByRole("button", { name: "Настройки", exact: true })
     .click();
@@ -736,7 +763,7 @@ test("a faction contract links to the training yard and tracks progress there", 
   });
   await page.goto("./#/contracts");
   await page
-    .locator("#active-contract")
+    .locator(".conversation")
     .getByRole("button", { name: "Перейти · Тренировка" })
     .click();
   const trail = page.locator(".contract-trail");
@@ -834,10 +861,14 @@ test("hero, battle, saved reload and touch-readable tournament rules", async ({
   await accessible(page);
   await page.locator('.realm-pin[data-place="duels-section"]').click();
   await page
+    .locator(".street")
+    .getByRole("button", { name: "Дуэли", exact: true })
+    .click();
+  await page
     .getByRole("button", { name: "Начать дуэль", exact: true })
     .first()
     .click();
-  const battle = page.getByRole("dialog");
+  const battle = page.locator("#battle-overlay");
   await expect(battle).toBeVisible();
   await battle
     .getByRole("button", { name: "Пропустить бой", exact: true })
@@ -851,7 +882,8 @@ test("hero, battle, saved reload and touch-readable tournament rules", async ({
     .getByText("День мира", { exact: true })
     .locator("..")
     .getByRole("definition");
-  await expect(worldDay).toHaveText("2");
+  await expect(page.locator(".visit-wallet")).toContainText("День 2");
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "На карту", exact: true }).click();
   await page.reload();
   await expect(
@@ -865,6 +897,10 @@ test("hero, battle, saved reload and touch-readable tournament rules", async ({
     name: "Быстрый доступ к активностям",
   });
   await directions.getByRole("button", { name: /^Турниры/ }).click();
+  await page
+    .locator(".street")
+    .getByRole("button", { name: "Турниры", exact: true })
+    .click();
   const rules = page.getByRole("button", {
     name: "Условия турнира «Кубок Нижнего города»",
   });
@@ -879,6 +915,8 @@ test("hero, battle, saved reload and touch-readable tournament rules", async ({
   await accessible(page);
   await dialog.getByRole("button", { name: "Понятно" }).click();
   await expect(rules).toBeFocused();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "На карту", exact: true }).click();
   const navigation = page.getByRole("navigation", { name: "Разделы игры" });
   await importProgressedCampaign(page, 5, true);
   for (const [name, heading] of [
@@ -912,10 +950,14 @@ test("battle preparation, pause and reload preserve the fight until the player c
   await createHero(page);
   await page.locator('.realm-pin[data-place="duels-section"]').click();
   await page
+    .locator(".street")
+    .getByRole("button", { name: "Дуэли", exact: true })
+    .click();
+  await page
     .getByRole("button", { name: "Начать дуэль", exact: true })
     .first()
     .click();
-  const battle = page.getByRole("dialog");
+  const battle = page.locator("#battle-overlay");
   await expect(
     battle.getByRole("heading", { name: "Оцените соперника" }),
   ).toBeVisible();
@@ -1030,12 +1072,14 @@ test("battle preparation, pause and reload preserve the fight until the player c
     page.locator("#battle-overlay, .arena-scene .arena-actor"),
   ).toHaveCount(0);
   await expect(world).toHaveCSS("content-visibility", "visible");
+  await page.getByRole("button", { name: "Меню героя" }).click();
   const day = page
     .getByText("День мира", { exact: true })
     .locator("..")
     .getByRole("definition");
   await expect(day).toHaveText("2");
   await page.reload();
+  await page.getByRole("button", { name: "Меню героя" }).click();
   await expect(day).toHaveText("2");
 });
 
@@ -1137,6 +1181,10 @@ test("rival advice links the matchup, stat sources and a reforge preview", async
     }
   });
   await page.locator('.realm-pin[data-place="endgame-section"]').click();
+  await page
+    .locator(".street")
+    .getByRole("button", { name: "Вызовы", exact: true })
+    .click();
   const advice = page.locator("#endgame-route .fight-advice").first();
   await expect(advice.locator("table")).toBeVisible();
   await expect(advice).toContainText("Поражений подряд 3");
@@ -1163,6 +1211,10 @@ test("epoch hints, podium and a banner contest survive navigation and battle rel
   await createHero(page);
   await importProgressedCampaign(page, 5, false, true);
   await page.locator('.realm-pin[data-place="endgame-section"]').click();
+  await page
+    .locator(".street")
+    .getByRole("button", { name: "Эпоха", exact: true })
+    .click();
   await page.getByText("Условия эпохи", { exact: true }).click();
   await expect(page.locator(".epoch-notes")).toContainText(
     "последней обычной арены",
@@ -1230,7 +1282,12 @@ test("campaign navigation expands by arena without nemesis content", async ({
   await checkMap(page);
   await expect(page.locator(".realm-pin.sealed")).toHaveCount(9);
   await page.locator('.realm-pin[data-place="duels-section"]').click();
+  await page
+    .locator(".street")
+    .getByRole("button", { name: "Дуэли", exact: true })
+    .click();
   await expect(page.locator(".duel-route .activity-card")).toHaveCount(1);
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "На карту", exact: true }).click();
   await page.goto("./#/shop");
   await expect(
@@ -1431,8 +1488,7 @@ test("places open from the map, appearance persists across visits", async ({
   await expect(mounts).toHaveCount(2);
   const turntable = page.getByRole("group", { name: "Ракурс героя" });
   await expect(turntable.getByRole("button")).toHaveCount(3);
-  const walk = page.getByRole("button", { name: "Ходьба" });
-  await walk.click();
+  await expect(page.getByRole("button", { name: "Ходьба" })).toHaveCount(0);
   for (const [label, view, count] of [
     ["Повернуть влево", "diagonal", 2],
     ["Повернуть влево", "side", 1],
@@ -1459,12 +1515,7 @@ test("places open from the map, appearance persists across visits", async ({
       view,
     );
     await expect(mounts).toHaveCount(count);
-    await expect(page.locator("#paper-doll .lead-leg")).toHaveCSS(
-      "animation-name",
-      "travel-step",
-    );
   }
-  await walk.click();
   await expect(page.locator("#paper-doll .hand-prop")).toHaveCount(0);
   const movement = await page.locator(".character-showcase").evaluate((scene) =>
     (
@@ -1539,16 +1590,114 @@ test("places open from the map, appearance persists across visits", async ({
     await points.nth(i).click();
     await expect(page.locator(".location-scene")).toBeVisible();
     await noOverflow(page);
-    await expect(page.locator(".place-company .hero-figure")).toHaveCount(
-      await page.locator(".place-visitor").count(),
-    );
-    await expect(page.locator(".place-company .hand-prop")).toHaveCount(0);
-    const visitor = page.locator("button.place-visitor:not(.place-me)").first();
-    if (await visitor.isVisible()) {
-      await visitor.click();
-      await expect(page.locator(".visitor-info")).toBeVisible();
-    }
+    await expect(page.locator(".traveller .hero-figure")).toHaveCount(1);
+    await expect(page.locator(".visit .hand-prop")).toHaveCount(0);
+    await expect(page.locator(".poi").first()).toBeVisible();
     await page.getByRole("button", { name: "На карту", exact: true }).click();
     await expect(points).toHaveCount(12);
   }
+});
+
+test("walk through the tavern, a school and the training yard", async ({
+  page,
+}) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    for (const f of game.save.enemies.slice(0, 4)) {
+      f.goal = "wealth";
+      f.factionId = "wardens";
+      f.lastActivity = undefined;
+    }
+  });
+  const pin = async (id: string) => {
+    await page.locator('.realm-pin[data-place="' + id + '"]').click();
+    await expect(page.locator(".traveller .walker")).toBeVisible();
+  };
+  const home = async () =>
+    page.getByRole("button", { name: "На карту", exact: true }).click();
+  const talk = async (label: string) => {
+    await page
+      .locator(".street")
+      .getByRole("button", { name: label, exact: true })
+      .click();
+    await expect(page.locator(".conversation")).toBeVisible();
+  };
+  for (const [id, prop, label] of [
+    ["dungeons-section", "cave", "Войти"],
+    ["tournaments-section", "standard", "Знамя"],
+    ["bosses-section", "cave", "Вызов"],
+    ["endgame-section", "crown", "Лига короны"],
+    ["chronicle", "standards", "Фракции"],
+    ["forge", "forge", "Кузнец"],
+  ]) {
+    await pin(id);
+    await expect(page.locator('[data-prop="door"]')).toHaveCount(0);
+    await expect(page.locator('[data-prop="' + prop + '"]')).toBeVisible();
+    if (prop === "cave")
+      await expect(page.locator(".rock-mouth")).toBeVisible();
+    if (prop === "cave" || prop === "standard")
+      await page
+        .locator('[data-prop="' + prop + '"]')
+        .click({ position: { x: 40, y: 65 } });
+    else await talk(label);
+    await expect(page.locator(".conversation")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await home();
+  }
+  await pin("shop");
+  await talk("Иона");
+  await expect(page.locator("#shop-grid")).toBeVisible();
+  await expect(page.locator(".conversation .location-scene")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await talk("Печати");
+  await expect(page.locator(".shop-supply-buy").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await home();
+  await pin("contracts");
+  await expect(page.locator(".tap-guest").nth(4)).toBeVisible();
+  await page.locator(".tap-guest").first().click();
+  await expect(page.getByText("Что ещё слышно?")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await talk("Доска");
+  await expect(page.locator(".posted").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await talk("Слухи");
+  await page.getByText("Что ещё слышно?").click();
+  await page.keyboard.press("Escape");
+  await talk("Розыск");
+  await expect(page.locator(".posted").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await home();
+  await pin("fighters");
+  await page.locator('[data-prop="door"]').first().click();
+  await expect(page.getByText("К дверям")).toBeVisible();
+  await talk("Ученики");
+  const pupils = page.locator(".pupil-roster button");
+  await expect(pupils.nth(1)).toBeVisible();
+  await pupils.nth(1).click();
+  await expect(page.locator(".spar-target")).toBeVisible();
+  await expect(page.locator(".conversation select")).toHaveCount(0);
+  await page.getByRole("button", { name: /Все ученики/ }).click();
+  await expect(pupils.nth(1)).toBeFocused();
+  await page.keyboard.press("Escape");
+  await page.locator('[data-prop="fighter"]').click();
+  await expect(
+    page.getByRole("button", { name: /Спарринг с наставником/ }),
+  ).toBeVisible();
+  await expect(page.getByText(/Вступить · бой/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByText("К дверям").click();
+  await home();
+  await pin("daily-actions-section");
+  await page.keyboard.down("ArrowLeft");
+  await expect(page.locator(".walker.is-walking .lead-leg")).toHaveCSS(
+    "animation-name",
+    "travel-step",
+  );
+  await page.keyboard.up("ArrowLeft");
+  await talk("Спарринг");
+  await page.getByText("Спарринг · 1 день").click();
+  await expect(
+    page.getByRole("button", { name: "Пропустить бой", exact: true }),
+  ).toBeVisible();
 });
