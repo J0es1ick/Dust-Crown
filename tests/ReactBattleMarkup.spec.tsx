@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { WorldGame } from "../src/gameplay/core/WorldGame";
+import { FightAdvice } from "../src/web/react/features/battle/components/BattleBriefing/FightAdvice";
 import type { PendingTournamentState } from "../src/gameplay/core/WorldTypes";
 import {
   BattleSkillList,
@@ -9,6 +10,56 @@ import {
 } from "../src/web/react/features/battle/components/BattleParts/BattleParts";
 
 describe("React battle presentation", () => {
+  test("separates lifetime losses from streaks and shows counters to equipped skills only", () => {
+    const { heroBefore, enemyBefore } = WorldGame.create(
+      "Ивар",
+      "Swordsman",
+      93110,
+    ).beginDuel().session;
+    const advice = (consecutiveLosses?: number) =>
+      renderToStaticMarkup(
+        <FightAdvice
+          heroBefore={{
+            ...heroBefore,
+            critBeforeCap: 115,
+            crit: 60,
+            speed: 285,
+            skills: ["eight-cuts"],
+          }}
+          enemyBefore={{ ...enemyBefore, speed: 179 }}
+          record={{
+            enemyId: enemyBefore.id,
+            name: enemyBefore.name,
+            classId: enemyBefore.classId,
+            wins: 11,
+            losses: 65,
+            consecutiveLosses,
+            lastMetDay: 1,
+            killed: false,
+          }}
+          memory={{
+            similarity: 0.8,
+            strength: 0.85,
+            signatureSkillId: "eight-cuts",
+            countermeasureIds: [
+              "signature-parry",
+              "critical-guard",
+              "healing-denial",
+            ],
+          }}
+        />,
+      );
+    expect(advice()).toContain("Сверх предела 55");
+    expect(advice()).toContain("6,2% чаще");
+    expect(advice()).toContain("Восемь разрезов");
+    expect(advice()).toContain("с 60% до 49,8%");
+    expect(advice()).not.toContain("снижает лечение");
+    expect(advice()).not.toContain("подряд");
+    expect(advice(3)).toContain("Поражений подряд 3");
+    expect(advice(3)).toContain('open=""');
+    expect(advice(0)).not.toContain('open=""');
+  });
+
   test("shows real resources and health with accessible limits", () => {
     const game = WorldGame.create("<Герой>", "Swordsman", 93108);
     const pending = game.beginDuel();

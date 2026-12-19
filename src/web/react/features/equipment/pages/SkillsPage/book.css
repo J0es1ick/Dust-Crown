@@ -370,3 +370,17 @@
     opacity: 0.5;
   }
 }
+.grimoire .book-rival {
+  margin-block: 12px;
+  padding: 10px 12px;
+  background: #9c581715;
+  border-left: 3px solid var(--rubric);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.grimoire .book-rival h3 {
+  margin: 0 0 5px;
+  color: var(--rubric);
+  font: 20px/1.1 var(--pixel);
+}

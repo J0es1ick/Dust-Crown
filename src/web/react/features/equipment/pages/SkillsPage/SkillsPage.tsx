@@ -21,6 +21,7 @@ import {
   useEquipment,
 } from "../../components/EquipmentShared/EquipmentShared";
 import { useEquipmentSessionState } from "../../utils/sessionState";
+import { Countermeasures } from "../../../battle/components/BattleBriefing/FightAdvice";
 
 const kindNames = {
   attack: "Атака",
@@ -123,6 +124,11 @@ export function SkillsPage() {
     [game, revision, availableSkills, profile],
   );
   const activeIds = new Set(build.map((skill) => skill.id));
+  const opponent = game.currentLegendTarget();
+  const preview = useMemo(
+    () => opponent && game.previewLegendBattle(opponent),
+    [game, opponent, revision],
+  );
   const relevant = useMemo(
     () =>
       SKILLS.filter(
@@ -217,7 +223,7 @@ export function SkillsPage() {
             <p className="eyebrow">АКТИВНАЯ СБОРКА</p>
             <h2>
               {hero.autoSelectSkills
-                ? "Лучшие навыки выбираются автоматически"
+                ? "Приёмы подобраны под стиль боя"
                 : `${build.length} из ${MAX_ACTIVE_SKILLS} навыков выбрано`}
             </h2>
             <div className="active-skill-chips" aria-label="Активные навыки">
@@ -228,6 +234,17 @@ export function SkillsPage() {
               )}
             </div>
           </header>
+          {preview?.memory?.strength &&
+          preview.memory.countermeasureIds.length > 0 ? (
+            <aside className="book-rival" aria-live="polite">
+              <h3>Охота на легенд · {preview.enemyBefore.name}</h3>
+              <Countermeasures
+                crit={preview.heroBefore.crit}
+                memory={preview.memory}
+                skills={preview.heroBefore.skills}
+              />
+            </aside>
+          ) : null}
           <div className="skill-decision-grid">
             <section className="skill-decision-card">
               <span className="tactic-label">Подбор навыков</span>
@@ -255,8 +272,8 @@ export function SkillsPage() {
               </div>
               <small>
                 {hero.autoSelectSkills
-                  ? "Герой сам собирает сильнейшее сочетание."
-                  : "Вы сами выбираете до четырёх приёмов."}
+                  ? "Автоподбор учитывает стиль боя. Если соперник изучил ваши приёмы, выберите другие вручную."
+                  : "Можно выбрать до четырёх приёмов и оставить автобой."}
               </small>
             </section>
             <section className="skill-decision-card">

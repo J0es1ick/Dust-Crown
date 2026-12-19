@@ -40,6 +40,7 @@ import {
 } from "../../components/BattleParts/BattleParts";
 import { ExpeditionRewards } from "../../components/ExpeditionRewards/ExpeditionRewards";
 import { BattleBriefing } from "../../components/BattleBriefing/BattleBriefing";
+import { FightAdvice } from "../../components/BattleBriefing/FightAdvice";
 import { BattleSpeedSelect } from "../../../settings/BattleSpeedSelect";
 import "../../styles/components.css";
 import "../../styles/arena-hud.css";
@@ -836,10 +837,22 @@ export function BattleDialog() {
               <p>Противник погиб и больше не появится в живом мире.</p>
             )}
             {tournament && <p>Чемпион: {tournament.championName}</p>}
-            {report.analysis?.decidingEffect && (
-              <p className="battle-verdict">
-                Решающий фактор: {report.analysis.decidingEffect}
-              </p>
+            {!report.heroWon &&
+            report.turns[report.turns.length - 1]?.action !== "Сдача" ? (
+              <FightAdvice
+                title="Что изменить к реваншу"
+                turns={report.turns}
+                heroBefore={report.heroBefore}
+                enemyBefore={report.enemyBefore}
+                memory={snapshot.enemy.memoryRead}
+                record={game.save.hero.rivalries[report.enemyBefore.id]}
+              />
+            ) : (
+              report.analysis?.decidingEffect && (
+                <p className="battle-verdict">
+                  Последний ход · {report.analysis.decidingEffect}
+                </p>
+              )
             )}
             <BattleAnalysis report={report} />
             <FeatureChanges changes={playback.featureChanges} />

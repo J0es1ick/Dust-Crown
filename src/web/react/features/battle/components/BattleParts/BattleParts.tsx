@@ -290,7 +290,7 @@ export function BattleAnalysis({ report }: { report: BattleReport }) {
       </summary>
       {analysis.decidingEffect && (
         <p className="battle-analysis-summary">
-          Решающий фактор: {analysis.decidingEffect}
+          Последний ход · {analysis.decidingEffect}
         </p>
       )}
       <div className="battle-analysis-fighters">

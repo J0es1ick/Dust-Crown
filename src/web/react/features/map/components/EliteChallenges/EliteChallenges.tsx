@@ -1,8 +1,61 @@
+import { useMemo } from "react";
 import { CLASS_DEFINITIONS } from "../../../../../../catalogs/WorldCatalog";
-import type { EndgameActivityDefinition } from "../../../../../../gameplay/core/WorldTypes";
+import type {
+  EndgameActivityDefinition,
+  EnemyProfile,
+} from "../../../../../../gameplay/core/WorldTypes";
+import { FightAdvice } from "../../../battle/components/BattleBriefing/FightAdvice";
+import { isWorldPageAvailable } from "../../../../app/routing/WorldPageCatalog";
 import { css } from "../../../../shared/ui/common";
 import { useGame } from "../../../../app/state/GameContext";
 import { useBeginBattle } from "../../../../app/state/useBeginBattle";
+
+export function LegendAdvice({ enemy }: { enemy: EnemyProfile }) {
+  const { game, revision, navigate } = useGame();
+  const preview = useMemo(
+    () => game.previewLegendBattle(enemy),
+    [game, revision, enemy],
+  );
+  return (
+    <FightAdvice {...preview} record={game.save.hero.rivalries[enemy.id]}>
+      <div className="advice-links">
+        <button
+          type="button"
+          className="small-button"
+          onClick={() => navigate("hero", "visual-stats")}
+        >
+          Характеристики
+        </button>
+        {isWorldPageAvailable(
+          "skills",
+          (id) => game.isFeatureUnlocked(id),
+          game.save,
+        ) && (
+          <button
+            type="button"
+            className="small-button"
+            onClick={() => navigate("skills")}
+          >
+            Навыки
+          </button>
+        )}
+        {isWorldPageAvailable(
+          "forge",
+          (id) => game.isFeatureUnlocked(id),
+          game.save,
+        ) && (
+          <button
+            type="button"
+            className="small-button"
+            onClick={() => navigate("forge", "forge-grid")}
+          >
+            Кузница
+          </button>
+        )}
+      </div>
+    </FightAdvice>
+  );
+}
 
 function AutomaticDefenseOption() {
   const { game, act } = useGame();

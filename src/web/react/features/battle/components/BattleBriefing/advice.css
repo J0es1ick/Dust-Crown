@@ -1,0 +1,99 @@
+.fight-advice {
+  --advice-accent: var(--text-warm);
+  margin-block: 10px;
+  min-width: 0;
+  border-left: 3px solid var(--advice-accent);
+  color: var(--ink);
+  background: var(--surface-raised);
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#battle-overlay .battle-result .fight-advice {
+  --advice-accent: #ffd48e;
+  color: #e5ebf2;
+  background: #26374c;
+}
+.fight-advice summary {
+  padding: 10px 12px;
+  font: 20px/1.1 var(--pixel);
+  color: var(--advice-accent);
+  cursor: pointer;
+}
+.fight-advice summary:hover,
+.fight-advice summary:focus-visible {
+  background: #c29a5b21;
+}
+.fight-advice summary small {
+  display: block;
+  margin-top: 5px;
+  font:
+    13px/1.35 system-ui,
+    sans-serif;
+  color: var(--ink);
+}
+#battle-overlay .battle-result .fight-advice summary small {
+  color: #cfdae8;
+}
+.advice-body {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 12px 12px;
+  gap: 10px 22px;
+}
+.advice-body > div {
+  flex: 1 1 305px;
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 1px dotted #ad997d99;
+}
+.advice-body strong {
+  color: var(--advice-accent);
+}
+.endgame-route > .fight-advice {
+  grid-column: 1 / -1;
+  margin-block: 0;
+  background: var(--paper-light);
+  border: 1px solid var(--groove);
+  border-left: 4px solid var(--text-warm);
+}
+.fight-advice .advice-pairs {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: right;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 6px;
+}
+.advice-pairs tr > :first-child {
+  width: 45%;
+  text-align: left;
+}
+.advice-pairs tr > * {
+  border-bottom: 1px dotted #ad997d70;
+  padding: 1px 3px;
+  text-align: right;
+}
+.advice-pairs tr > :nth-child(2) {
+  font-weight: bold;
+  color: var(--advice-accent);
+}
+.advice-pairs tbody th {
+  font-weight: normal;
+}
+.advice-mutation {
+  margin-bottom: 8px;
+}
+.advice-body > .advice-links {
+  flex-basis: 100%;
+  display: flex;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  margin-block: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.rival-counters > div + div {
+  margin-top: 5px;
+}

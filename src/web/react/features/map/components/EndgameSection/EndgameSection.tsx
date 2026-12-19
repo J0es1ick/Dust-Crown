@@ -2,6 +2,7 @@ import { ENDGAME_ACTIVITIES } from "../../../../../../catalogs/WorldCatalog";
 import { CrownSeasonOverview } from "../CrownSeasonOverview/CrownSeasonOverview";
 import {
   EndgameActivityCard,
+  LegendAdvice,
   LegendDefenseCard,
 } from "../EliteChallenges/EliteChallenges";
 import { useGame } from "../../../../app/state/GameContext";
@@ -47,6 +48,9 @@ function LegacyChampionActions() {
 }
 
 export function EndgameSection() {
+  const { game } = useGame();
+  const target = game.currentLegendTarget();
+  const challenger = game.pendingLegendChallenge();
   return (
     <>
       <div className="activity-route endgame-route" id="endgame-route">
@@ -55,6 +59,10 @@ export function EndgameSection() {
           <EndgameActivityCard key={activity.id} activity={activity} />
         ))}
         <LegendDefenseCard />
+        {target && <LegendAdvice key={target.id} enemy={target} />}
+        {challenger && challenger.id !== target?.id && (
+          <LegendAdvice key={challenger.id} enemy={challenger} />
+        )}
       </div>
       <LegacyChampionActions />
     </>

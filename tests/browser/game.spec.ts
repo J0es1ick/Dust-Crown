@@ -4,6 +4,7 @@ import { WorldGame } from "../../src/gameplay/core/WorldGame";
 import { exportWorldSave } from "../../src/gameplay/save/WorldSaveStorage";
 import { createItem } from "../../src/factories/ItemFactory";
 import { SeededRandom } from "../../src/gameplay/core/RandomSource";
+import { createEnemyStyleMemory } from "../../src/gameplay/combat/EnemyMemory";
 import { ARENAS } from "../../src/catalogs/WorldCatalog";
 import { encodeWorldSaveStorage } from "../../src/gameplay/save/WorldSaveCodec";
 import { MODE_KEY, SAVE_KEY } from "../../src/web/react/app/state/StorageKeys";
@@ -1056,6 +1057,57 @@ test("inventory fitting and ranking search preserve the original hero", async ({
   await page.getByRole("button", { name: "Моё место" }).click();
   await expect(row).toBeFocused();
   await expect(row).toBeInViewport();
+});
+
+test("rival advice links the matchup, stat sources and a reforge preview", async ({
+  page,
+}) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    const { hero, eliteLeagueMemberIds } = game.save;
+    eliteLeagueMemberIds[1] = hero.id;
+    const rival = game.currentLegendTarget()!;
+    rival.heroMemory = {
+      ...createEnemyStyleMemory(game.save.worldDay),
+      familiarity: 95,
+      countermeasureIds: ["critical-guard"],
+    };
+    hero.rivalries[rival.id] = {
+      enemyId: rival.id,
+      name: rival.name,
+      classId: rival.classId,
+      wins: 1,
+      losses: 3,
+      consecutiveLosses: 3,
+      killed: false,
+      lastMetDay: game.save.worldDay,
+    };
+    for (const piece of hero.inventory) {
+      if (hero.equipped[piece.slot] !== piece.id) continue;
+      piece.stats = { crit: 20 };
+      delete piece.affix;
+      piece.relicProperties = [];
+    }
+  });
+  await page.locator('.realm-pin[data-place="endgame-section"]').click();
+  const advice = page.locator("#endgame-route .fight-advice").first();
+  await expect(advice.locator("table")).toBeVisible();
+  await expect(advice).toContainText("Поражений подряд 3");
+  await expect(advice).toContainText("снижает шанс крита");
+  await noOverflow(page);
+  await advice.getByRole("button", { name: "Характеристики" }).click();
+  const stats = page.locator("#visual-stats .combat-stats");
+  await stats.locator("summary").filter({ hasText: "Крит." }).click();
+  await expect(
+    stats.locator("details[open] dd").filter({ hasText: "+120" }),
+  ).toBeVisible();
+  await stats.getByRole("button", { name: "Открыть кузницу" }).click();
+  await page.locator(".reforge-control summary").click();
+  await page.locator(".reforge-control select").last().selectOption("health");
+  await expect(page.locator(".reforge-preview")).toContainText("60%");
+  await expect(page.locator("#forge-marks")).toContainText("20 печатей");
+  await noOverflow(page);
+  await accessible(page);
 });
 
 test("epoch hints, podium and a banner contest survive navigation and battle reload", async ({

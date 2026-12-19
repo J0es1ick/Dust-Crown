@@ -1,5 +1,6 @@
 import type { BattleSessionSnapshot } from "../../../../../../gameplay/combat/AdvancedBattle";
 import type { PendingBattleKind } from "../../../../../../gameplay/core/WorldTypes";
+import { FightAdvice } from "./FightAdvice";
 
 const stats = [
   ["attack", "Атака"],
@@ -54,7 +55,11 @@ export function BattleBriefing({
         )}
       </div>
       <table className="battle-comparison">
-        <caption>Характеристики участников</caption>
+        <caption>
+          {details
+            ? "Характеристики в начале боя"
+            : "Характеристики участников"}
+        </caption>
         <thead>
           <tr>
             <th scope="col">Показатель</th>
@@ -63,21 +68,37 @@ export function BattleBriefing({
           </tr>
         </thead>
         <tbody>
+          {details && (
+            <tr>
+              <th scope="row">Здоровье</th>
+              <td>{snapshot.heroBefore.health}</td>
+              <td>{snapshot.enemyBefore.health}</td>
+            </tr>
+          )}
           {stats.map(([key, label]) => (
             <tr key={key}>
               <th scope="row">{label}</th>
               <td>
-                {snapshot.hero[key]}
+                {snapshot.heroBefore[key]}
                 {key === "crit" ? "%" : ""}
               </td>
               <td>
-                {snapshot.enemy[key]}
+                {snapshot.enemyBefore[key]}
                 {key === "crit" ? "%" : ""}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      {details && (
+        <FightAdvice
+          title="Особенности боя"
+          comparison={false}
+          heroBefore={snapshot.heroBefore}
+          enemyBefore={snapshot.enemyBefore}
+          memory={snapshot.enemy.memoryRead}
+        />
+      )}
     </section>
   );
 }
