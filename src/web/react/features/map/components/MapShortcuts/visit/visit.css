@@ -993,7 +993,7 @@ body
     position: absolute;
     left: 50%;
     bottom: 101%;
-    translate: -50%;
+    translate: var(--align, -50%);
     font: 400 clamp(14px, 1.3cqw, 20px)/1 var(--pixel);
     white-space: nowrap;
     pointer-events: none;
@@ -1003,18 +1003,23 @@ body
     box-shadow:
       0 0 0 2px #302033,
       0 4px #38252f99;
-    animation: visitor-remark 13s 1.8s both infinite;
+    animation: visitor-remark 14s both infinite;
+  }
+  .guest-banter[data-edge="left"] {
+    --align: -16%;
+    --tip: 16%;
+  }
+  .guest-banter[data-edge="right"] {
+    --align: -84%;
+    --tip: 84%;
   }
   .guest-banter:after {
     content: "";
     position: absolute;
     top: 100%;
-    left: 44%;
+    left: calc(var(--tip, 50%) - 5px);
     border: 5px solid transparent;
     border-top-color: #ffe8b6;
-  }
-  :root:not([data-motion="reduced"]) .guest-banter[data-reply] {
-    animation-delay: 4.2s;
   }
   .street:has(.tap-guest:hover) .guest-banter {
     visibility: hidden;
@@ -1022,13 +1027,13 @@ body
 }
 @keyframes visitor-remark {
   0%,
-  19%,
+  16%,
   100% {
     opacity: 0;
     transform: translateY(4px);
   }
   2%,
-  16% {
+  14% {
     opacity: 1;
     transform: none;
   }

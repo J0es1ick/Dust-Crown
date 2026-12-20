@@ -189,9 +189,10 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
     media?.addEventListener?.("change", change);
     return () => media?.removeEventListener?.("change", change);
   }, []);
+  const [visit] = useState(() => Math.random());
   const room = useMemo(
-    () => plan(place, inside?.id, small, s.worldDay),
-    [place, inside?.id, small, s.worldDay],
+    () => plan(place, inside?.id, small, s.worldDay, visit),
+    [place, inside?.id, small, s.worldDay, visit],
   );
   const actors = inside ? inside.students : visitors;
   const actor = actors[0];
@@ -509,27 +510,16 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
                 }}
                 onClick={() => interact(index)}
               >
-                {i < 2 && seated.length > 1 && (
+                {seat.chat && seated[seat.chat.partner] && (
                   <span
                     aria-hidden="true"
                     className="guest-banter"
-                    data-reply={i === 1 || undefined}
-                  >
-                    {
-                      (inside
-                        ? ["Твой ход.", "Смотри!"]
-                        : place === "contracts"
-                          ? ["Слышал?", "Говори…"]
-                          : place === "forge"
-                            ? ["Сталь?", "Булат."]
-                            : place === "legacy"
-                              ? ["Сияет!", "Тише…"]
-                              : place === "dungeons-section"
-                                ? ["Слышишь?", "Шаги…"]
-                                : place === "tournaments-section"
-                                  ? ["В финал?", "Конечно."]
-                                  : ["Ещё бой?", "Давай!"])[i]
+                    data-edge={
+                      seat.x < 16 ? "left" : seat.x > 84 ? "right" : undefined
                     }
+                    style={{ animationDelay: seat.chat.delay + "s" }}
+                  >
+                    {seat.chat.line}
                   </span>
                 )}
                 {seat.seated && <span className="tap-chair" />}

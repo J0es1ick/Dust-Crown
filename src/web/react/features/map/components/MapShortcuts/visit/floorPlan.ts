@@ -1,3 +1,4 @@
+import { SeededRandom } from "../../../../../../../gameplay/core/RandomSource";
 import type { PlaceId } from "../places";
 import type { Facing } from "../../../../equipment/components/Artwork/useProjection";
 export type Position = { x: number; y: number };
@@ -5,11 +6,32 @@ export interface Stop extends Position {
   facing?: Facing;
 }
 export type Fixture = Position & { kind: string; w: number; h: number };
+type Guest = Stop & {
+  seated: boolean;
+  target: Stop;
+  chat?: { partner: number; line: string; delay: number };
+};
+
+const topics: Partial<Record<PlaceId, readonly [string, string]>> = {
+  forge: ["Сталь?", "Булат."],
+  legacy: ["Сияет!", "Тише…"],
+  "dungeons-section": ["Слышишь?", "Шаги…"],
+  "tournaments-section": ["В финал?", "Конечно."],
+};
+const exchanges = [
+  ["Слышал?", "Говори…"],
+  ["Ещё бой?", "Давай!"],
+  ["Как рука?", "Зажила."],
+  ["На что спор?", "На монету!"],
+  ["До завтра?", "На рассвете."],
+] as const;
+
 export function plan(
   place: PlaceId,
   schoolId: string | undefined,
   small: boolean,
   day: number,
+  visit = 0,
 ) {
   const inn = place === "contracts";
   const inside = !!schoolId;
@@ -186,7 +208,7 @@ export function plan(
     ],
   };
   const props: Fixture[] = [],
-    seats: Array<Stop & { seated: boolean; target: Stop }> = [];
+    seats: Guest[] = [];
   function guest(
     x: number,
     y: number,
@@ -196,16 +218,7 @@ export function plan(
   ) {
     seats.push({ x, y, facing, seated, target });
   }
-  function generator(tag: string) {
-    let seed = 23;
-    for (const ch of place + "/" + schoolId + "/" + tag)
-      seed = (Math.imul(seed, 31) + ch.charCodeAt(0)) >>> 0;
-    return (lo: number, hi: number) => {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      return lo + Math.floor((seed / 4294967296) * (hi - lo + 1));
-    };
-  }
-  const people = generator("visitors-" + day);
+  const random = new SeededRandom([place, schoolId, day, visit].join("/"));
   const tables: Fixture[] = [];
   layouts[place].forEach(([kind, x, y, width = 17], i) => {
     const table = inn && ["feast", "cards", "round"].includes(kind);
@@ -264,38 +277,10 @@ export function plan(
     guest(40, 40, "rearRight", true, { x: 40, y: 46, facing: "back" });
     guest(60, 40, "rearLeft", true, { x: 60, y: 46, facing: "back" });
   }
-  function free(x: number, y: number, width: number, height: number) {
-    return (
-      props.every(
-        (p) =>
-          Math.abs(x - p.x) > width + p.w / 2 ||
-          y - p.y > height ||
-          p.y - y > p.h,
-      ) &&
-      seats.every(
-        (p) =>
-          Math.abs(x - p.x) > (small ? 5 : 3) + width ||
-          Math.abs(y - p.y) > height,
-      ) &&
-      seats.every(
-        (p) =>
-          Math.abs(x - p.target.x) > width + 2 || Math.abs(y - p.target.y) > 8,
-      )
-    );
-  }
   if (place === "shop") return { props, seats };
-  if (!inn) {
-    const y = people(55, 64);
-    const middle = small ? 50 : people(47, 52);
-    for (const dir of [-1, 1]) {
-      const x = middle + dir * (small ? 8 : 5);
-      guest(x, y, dir < 0 ? "quarterRight" : "diagonal", false, {
-        x,
-        y: y + 8,
-        facing: "back",
-      });
-    }
-  }
+
+  const width = small ? 6 : 3.5;
+  const height = small ? 11 : 15;
   const faces: Facing[] = [
     "front",
     "rearLeft",
@@ -303,46 +288,119 @@ export function plan(
     "diagonal",
     "quarterRight",
   ];
-  const count = inn ? (small ? 2 : 3) : small ? 3 : 7;
-  for (let i = 0; i < count; i++) {
-    const preferLeft =
-      seats.filter((s) => s.x < 50).length <=
-      seats.filter((s) => s.x > 50).length;
-    for (let n = 0; n < 320; n++) {
-      const left = n < 100 ? preferLeft : !preferLeft;
-      const previous = seats[seats.length - 1];
-      const pair = !small && !inn && i % 3 === 1 && previous && n < 7;
-      const d = people(small ? 9 : 6, small ? 41 : 44);
-      const x = pair
-        ? previous.x + (previous.x > 50 ? -8 : 8)
-        : left
-          ? d
-          : 100 - d;
-      const y = pair ? previous.y + people(-4, 4) : people(45, 88);
+  const spaces: Position[] = [];
+  for (let row = 45; row <= 91; row += 3) {
+    for (let col = small ? 9 : 6; col <= (small ? 91 : 94); col += 3) {
+      const x = col + random.int(-1, 1);
+      const y = row + random.int(-1, 1);
+      if (Math.abs(x - 50) < (small ? 15 : 9) && y > 71) continue;
+      if (y < 50 && [15, 50, 85].some((a) => Math.abs(x - a) < width + 2))
+        continue;
+      if (y < 48 && inn && x > 28 && x < 72) continue;
       if (
-        x < 5 ||
-        x > 95 ||
-        y < 43 ||
-        y > 88 ||
-        Math.abs(x - 50) < (small ? 9 : 5)
+        props.some(
+          (p) =>
+            Math.abs(x - p.x) < p.w / 2 + width - 1 &&
+            y > p.y - p.h * 0.78 &&
+            y < p.y + height * 0.62,
+        )
       )
         continue;
-      if (
-        !free(x, y, small ? 5 : 3, small ? 10 : 14) ||
-        (Math.abs(y - 45) < 5 && [15, 50, 85].some((a) => Math.abs(x - a) < 6))
-      )
-        continue;
-      const target = { x, y: y + 8, facing: "back" as const };
-      if (!clear(x, target.y, props)) continue;
-      const facing = pair
-        ? x > previous.x
-          ? "diagonal"
-          : "quarterRight"
-        : faces[people(0, faces.length - 1)];
-      if (pair) previous.facing = x > previous.x ? "quarterRight" : "diagonal";
-      guest(x, y, facing, false, target);
-      break;
+      if (clear(x, y, props)) spaces.push({ x, y });
     }
+  }
+
+  function available(p: Position) {
+    return seats.every(
+      (s) =>
+        (Math.abs(p.x - s.x) > width * 2 || Math.abs(p.y - s.y) > height) &&
+        (Math.abs(p.x - s.target.x) > width + 2 ||
+          Math.abs(p.y - s.target.y) > 6),
+    );
+  }
+  function approach({ x, y }: Position): Stop | undefined {
+    const side = small ? 12 : 8;
+    return [
+      { x, y: y + 8, facing: "back" as const },
+      { x: x + side, y, facing: "side" as const },
+      { x: x - side, y, facing: "right" as const },
+      { x, y: y - 8, facing: "front" as const },
+    ].find(
+      (p) =>
+        [-1, 0, 1].every((dx) => clear(p.x + dx, p.y, props)) &&
+        seats.every(
+          (s) => Math.abs(p.x - s.x) > width + 1 || Math.abs(p.y - s.y) > 6,
+        ),
+    );
+  }
+  const count = inn
+    ? random.int(2, small ? 3 : 4)
+    : random.int(small ? 4 : 7, small ? 6 : 10);
+  const zone = (x: number) => (x < 34 ? 0 : x > 66 ? 2 : 1);
+  let candidates = random.shuffle(spaces);
+  for (let i = 0; i < count; i++) {
+    candidates = candidates.filter(available);
+    if (!candidates.length) break;
+    const density = [0, 0, 0];
+    for (const seat of seats) density[zone(seat.x)]++;
+    const preferred = random
+      .shuffle([0, 1, 2])
+      .sort((a, b) => density[a] - density[b]);
+    let found = false;
+    for (const band of preferred) {
+      for (const p of candidates) {
+        if (zone(p.x) !== band) continue;
+        const target = approach(p);
+        if (!target) continue;
+        guest(p.x, p.y, random.pick(faces), false, target);
+        found = true;
+        break;
+      }
+      if (found) break;
+    }
+    if (!found) break;
+  }
+
+  const pairs: [number, number][] = [];
+  seats.forEach((left, i) =>
+    seats.forEach((right, j) => {
+      const dx = right.x - left.x;
+      if (
+        left.seated !== right.seated ||
+        dx < (small ? 9 : 7) ||
+        dx > (small ? 23 : 15) ||
+        Math.abs(left.y - right.y) > (small ? 5 : 7)
+      )
+        return;
+      if (
+        !left.seated &&
+        props.some(
+          (p) =>
+            p.x > left.x &&
+            p.x < right.x &&
+            Math.abs(p.y - (left.y + right.y) / 2) < p.h / 2,
+        )
+      )
+        return;
+      pairs.push([i, j]);
+    }),
+  );
+  const topic = inside ? ["Твой ход.", "Смотри!"] : topics[place];
+  const lines = random.shuffle(topic ? [...exchanges, topic] : exchanges);
+  const amount = random.int(0, Math.min(3, Math.floor(seats.length / 2)));
+  let chats = 0;
+  for (const [i, j] of random.shuffle(pairs)) {
+    if (chats >= amount) break;
+    const left = seats[i],
+      right = seats[j];
+    if (left.chat || right.chat) continue;
+    const [ask, reply] = lines[chats];
+    const delay = random.int(5, 18) / 10 + chats * 3.1;
+    left.facing = "quarterRight";
+    right.facing = "diagonal";
+    left.chat = { partner: j, line: ask, delay };
+    right.chat = { partner: i, line: reply, delay: delay + 2.3 };
+    chats++;
   }
   return { props, seats };
 }
@@ -390,8 +448,18 @@ export function route(p: Position, goal: Position, props: Fixture[]) {
   }
   const path = [best];
   while (path[0] !== start) path.unshift(seen.get(code(path[0]))!);
-  if (dist(best) <= 4 && clear(goal.x, goal.y, props) && direct(best, goal))
-    path.push(goal);
+  if (clear(goal.x, goal.y, props)) {
+    if (direct(best, goal)) path.push(goal);
+    else {
+      const corner = [
+        { x: goal.x, y: best.y },
+        { x: best.x, y: goal.y },
+      ].find(
+        (q) => clear(q.x, q.y, props) && direct(best, q) && direct(q, goal),
+      );
+      if (corner) path.push(corner, goal);
+    }
+  }
   function direct(a: Position, b: Position) {
     const steps = Math.ceil(Math.hypot(a.x - b.x, a.y - b.y));
     for (let k = 1; k < steps; k++)
