@@ -1243,7 +1243,7 @@ test("epoch hints, podium and a banner contest survive navigation and battle rel
   await expect(page.locator("#leader-table tr").first()).toBeFocused();
   await page.goto("./#/contracts");
   await page
-    .getByRole("button", { name: "Поединок за знамя", exact: true })
+    .getByRole("button", { name: "Битва за знамя", exact: true })
     .click();
   const brief = page.locator("#banner-contest");
   await brief.locator("select").selectOption(ARENAS[0].id);
@@ -1256,10 +1256,19 @@ test("epoch hints, podium and a banner contest survive navigation and battle rel
     page.locator('.field-banner.west[data-banner="free-company"]'),
   ).toHaveCount(1);
   await page.reload();
-  await expect(page.locator("#battle-overlay")).toContainText(
-    "Поединок за знамя",
-  );
+  await expect(page.locator("#battle-overlay")).toContainText("Битва за знамя");
   await page.locator("#skip-battle").click();
+  await expect(page.locator("#close-battle")).toBeVisible();
+  for (
+    let i = 0;
+    i < 100 &&
+    (await page.locator("#close-battle").innerText()) === "Следующий бой";
+    i++
+  ) {
+    await page.locator("#close-battle").click();
+    await page.locator("#skip-battle").click();
+    await expect(page.locator("#close-battle")).toBeVisible();
+  }
   await expect(page.locator(".flag-outcome")).toContainText("+6 влияния");
   await expect(page.locator('[data-pose="winner"]')).toBeInViewport();
   await expect(page.locator('[data-pose="kneeling"]')).toBeInViewport();

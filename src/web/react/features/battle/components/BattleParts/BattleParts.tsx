@@ -58,10 +58,20 @@ export function CombatantCard({
       className={`combatant ${side}-combatant ${motion}${lowHealth ? " low-health" : ""}`}
       id={`battle-${side}`}
       tabIndex={0}
-      aria-label={side === "hero" ? "Состояние героя" : "Состояние противника"}
+      aria-label={
+        side === "hero"
+          ? fighter.id === "hero"
+            ? "Состояние героя"
+            : "Состояние союзника"
+          : "Состояние противника"
+      }
     >
       <span className="combatant-role">
-        {side === "hero" ? "ВАШ ГЕРОЙ" : "ПРОТИВНИК"}
+        {side === "hero"
+          ? fighter.id === "hero"
+            ? "ВАШ ГЕРОЙ"
+            : "СОЮЗНИК"
+          : "ПРОТИВНИК"}
       </span>
       <h3 title={fighter.name}>{fighter.name}</h3>
       <p className="fighter-class">
@@ -298,7 +308,13 @@ export function BattleSkillList({
   const options = new Map(actions.map((action) => [action.id, action]));
   return (
     <div data-fighter={side}>
-      <strong>{side === "hero" ? "Навыки героя" : "Навыки противника"}</strong>
+      <strong>
+        {side === "hero"
+          ? fighter.id === "hero"
+            ? "Навыки героя"
+            : "Навыки союзника"
+          : "Навыки противника"}
+      </strong>
       <div>
         {["basic", ...fighter.skills].map((id) => {
           const skill = skillById(id);

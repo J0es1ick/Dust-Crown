@@ -39,7 +39,11 @@ export function BannerContest({
   const [district, select] = useState(arenaId);
   const owner = factionById(factionControl?.arenaControllers[district]);
   const [side, pick] = useState(
-    () => game.save.activeContract?.factionId ?? owner?.id ?? FACTIONS[0].id,
+    () =>
+      game.save.community?.faction ??
+      game.save.activeContract?.factionId ??
+      owner?.id ??
+      FACTIONS[0].id,
   );
   const contest = arenaContest(game.save, district, side);
   const points = factionControl?.arenaInfluence[district] ?? {};
@@ -67,7 +71,7 @@ export function BannerContest({
   return (
     <Modal
       id="banner-contest"
-      title="Поединок за знамя"
+      title="Битва за знамя"
       eyebrow={"ДЕНЬ " + worldDay + " · ОДИН ДЕНЬ НА БОЙ"}
       onClose={onClose}
       footer={
@@ -125,8 +129,16 @@ export function BannerContest({
         {contest && (
           <p>
             <b>{contest.side.name}</b> против фракции «{contest.defender.name}».
-            Победитель принесёт своей стороне {CONTEST_INFLUENCE} влияния. Дуэль
-            нелетальная, предел уровня бойцов и вещей — {contest.cap}.
+            <strong>
+              {" "}
+              {contest.size} на {contest.size} · арена до {contest.cap} ур.
+            </strong>
+            <br />В строю {contest.homeCount} против {contest.awayCount},
+            включая вас.
+            {contest.homeCount !== contest.awayCount &&
+              " Состав большей стороны определяет жребий."}{" "}
+            Победители сохраняют здоровье и сражаются до последнего отряда. Если
+            вы выбыли, бой продолжают союзники. Гибели нет.
           </p>
         )}
         {!contest && (

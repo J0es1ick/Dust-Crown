@@ -1,3 +1,4 @@
+import { ARENAS } from "../../catalogs/WorldCatalog";
 import { lessons, counters } from "../world/Community";
 import {
   EquipmentItem,
@@ -837,47 +838,25 @@ function validatePendingTournamentState(
   }
 }
 
-function validatePendingBattle(value: unknown, issues: WorldSaveValidationIssue[]): void {
-  const path = "$.pendingBattle";
-  if (!isRecord(value)) {
-    issues.push({ path, message: "Незавершённый бой повреждён." });
-    return;
-  }
-  if (value.version !== 1) issues.push({ path: `${path}.version`, message: "Неизвестная версия незавершённого боя." });
-  if (!PENDING_BATTLE_KINDS.has(String(value.kind))) {
-    issues.push({ path: `${path}.kind`, message: "Неизвестный вид незавершённого боя." });
-  }
-  ["id", "activityId", "enemyId"].forEach((field) => {
-    if (!isNonEmptyString(value[field])) {
-      issues.push({ path: `${path}.${field}`, message: "Ожидалась непустая строка." });
-    }
-  });
-  if (!isFiniteNumber(value.startedDay) || !Number.isInteger(value.startedDay) || value.startedDay < 1) {
-    issues.push({ path: `${path}.startedDay`, message: "День начала боя повреждён." });
-  }
-  if (!isRecord(value.enemy)) {
-    issues.push({ path: `${path}.enemy`, message: "Данные противника отсутствуют." });
-  } else if (!isNonEmptyString(value.enemy.id) || value.enemy.id !== value.enemyId) {
-    issues.push({ path: `${path}.enemy.id`, message: "Данные противника не совпадают с идентификатором незавершённого боя." });
-  }
-  if (!isRecord(value.session)) {
+function validateSession(state: unknown, path:string, leftId:string, enemyId:unknown, issues:WorldSaveValidationIssue[]) {
+  if (!isRecord(state)) {
     issues.push({ path: `${path}.session`, message: "Состояние пошагового боя отсутствует." });
   } else {
-    const session = value.session;
+    const session = state;
     if (session.version !== 1) issues.push({ path: `${path}.session.version`, message: "Неизвестная версия пошагового боя." });
-    const fighterIds = new Set(["hero", ...(isNonEmptyString(value.enemyId) ? [value.enemyId] : [])]);
+    const fighterIds = new Set([leftId, ...(isNonEmptyString(enemyId) ? [enemyId] : [])]);
     validateCombatantSnapshot(session.heroBefore, `${path}.session.heroBefore`, issues);
     validateCombatantSnapshot(session.enemyBefore, `${path}.session.enemyBefore`, issues);
     validateBattleRuntime(session.hero, `${path}.session.hero`, fighterIds, issues);
     validateBattleRuntime(session.enemy, `${path}.session.enemy`, fighterIds, issues);
-    if (isRecord(session.heroBefore) && session.heroBefore.id !== "hero") {
-      issues.push({ path: `${path}.session.heroBefore.id`, message: "Снимок главного героя должен иметь идентификатор hero." });
+    if (isRecord(session.heroBefore) && session.heroBefore.id !== leftId) {
+      issues.push({ path: `${path}.session.heroBefore.id`, message: "Снимок бойца не совпадает с составом." });
     }
-    if (isRecord(session.hero) && session.hero.id !== "hero") {
-      issues.push({ path: `${path}.session.hero.id`, message: "Текущее состояние главного героя должно иметь идентификатор hero." });
+    if (isRecord(session.hero) && session.hero.id !== leftId) {
+      issues.push({ path: `${path}.session.hero.id`, message: "Текущее состояние бойца не совпадает с составом." });
     }
     ["enemyBefore", "enemy"].forEach((field) => {
-      if (isRecord(session[field]) && session[field].id !== value.enemyId) {
+      if (isRecord(session[field]) && session[field].id !== enemyId) {
         issues.push({ path: `${path}.session.${field}.id`, message: "Снимок противника не совпадает с незавершённым боем." });
       }
     });
@@ -894,9 +873,9 @@ function validatePendingBattle(value: unknown, issues: WorldSaveValidationIssue[
         issues.push({ path: `${path}.session.turns`, message: "История боя превышает допустимый предел в 120 ходов." });
       }
       const maxHealthById = new Map<string, number>();
-      if (isRecord(session.hero) && isFiniteNumber(session.hero.maxHealth)) maxHealthById.set("hero", session.hero.maxHealth);
-      if (isRecord(session.enemy) && isNonEmptyString(value.enemyId) && isFiniteNumber(session.enemy.maxHealth)) {
-        maxHealthById.set(value.enemyId, session.enemy.maxHealth);
+      if (isRecord(session.hero) && isFiniteNumber(session.hero.maxHealth)) maxHealthById.set(leftId, session.hero.maxHealth);
+      if (isRecord(session.enemy) && isNonEmptyString(enemyId) && isFiniteNumber(session.enemy.maxHealth)) {
+        maxHealthById.set(enemyId, session.enemy.maxHealth);
       }
       session.turns.forEach((turn, index) => {
         const turnPath = `${path}.session.turns[${index}]`;
@@ -955,6 +934,156 @@ function validatePendingBattle(value: unknown, issues: WorldSaveValidationIssue[
       });
     }
   }
+}
+
+function checkClash(
+  value: Record<string, unknown>,
+  path: string,
+  issues: WorldSaveValidationIssue[],
+  roster?: Map<string, string>,
+) {
+  const match = value.clash,
+    context = value.context;
+  if (
+    !isRecord(match) ||
+    !isRecord(context) ||
+    value.kind !== "duel" ||
+    context.practice ||
+    !ARENAS.some((a) => a.id === context.contestArenaId) ||
+    !FACTION_IDS.has(String(context.contestFactionId)) ||
+    !FACTION_IDS.has(String(context.contestOpponentId)) ||
+    context.contestFactionId === context.contestOpponentId ||
+    !Array.isArray(match.rounds) ||
+    match.rounds.length > 2048 ||
+    !Array.isArray(match.flanks) ||
+    !isRecord(match.health) ||
+    !Object.values(match.health).every(
+      (v) => isFiniteNumber(v) && v > 0 && v <= 1,
+    )
+  )
+    return;
+  const ids = (list: unknown): list is string[] =>
+    Array.isArray(list) &&
+    list.length > 0 &&
+    list.length <= 2048 &&
+    list.every(isNonEmptyString);
+  const same = (a: string[], other: unknown) =>
+    ids(other) &&
+    a.length === other.length &&
+    a.every((id, i) => id === other[i]);
+  if (
+    !ids(match.left) ||
+    !ids(match.right) ||
+    match.right[0] !== value.enemyId ||
+    !Array.isArray(match.distant) ||
+    match.flanks.length !==
+      Math.min(3, Math.min(match.left.length, match.right.length) - 1) ||
+    match.flanks.length + match.distant.length + 1 !==
+      Math.min(match.left.length, match.right.length)
+  )
+    return;
+  for (let i = 0; i < match.distant.length; i++) {
+    const j = i + match.flanks.length + 1;
+    const pair = match.distant[i];
+    if (
+      !isRecord(pair) ||
+      (pair.winner !== match.left[j] && pair.winner !== match.right[j]) ||
+      !isFiniteNumber(pair.ratio) ||
+      pair.ratio <= 0 ||
+      pair.ratio > 1
+    )
+      return;
+  }
+  let left = match.left,
+    right = match.right;
+  let total = 0;
+  for (const round of [...match.rounds].reverse()) {
+    if (
+      !isRecord(round) ||
+      !same(left, round.left) ||
+      !same(right, round.right) ||
+      !Array.isArray(round.pairs) ||
+      !round.pairs.length ||
+      round.pairs.length > 2048 ||
+      !round.pairs.every(
+        (p) =>
+          isRecord(p) &&
+          isNonEmptyString(p.left) &&
+          isNonEmptyString(p.right) &&
+          (p.left === p.winner || p.right === p.winner),
+      )
+    )
+      return;
+    const pairs = round.pairs;
+    if ((total += pairs.length) > 4096) return;
+    const l = pairs.filter((p) => p.left === p.winner).map((p) => p.left);
+    const r = pairs.filter((p) => p.right === p.winner).map((p) => p.right);
+    if (
+      !l.every((id, i) => id === left[i]) ||
+      !r.every((id, i) => id === right[i]) ||
+      left.length + right.length < pairs.length
+    )
+      return;
+    left = [...pairs.map((p) => p.left), ...left.slice(l.length)];
+    right = [...pairs.map((p) => p.right), ...right.slice(r.length)];
+    if (Math.min(left.length, right.length) !== pairs.length) return;
+  }
+  if (
+    left[0] !== "hero" ||
+    left.length > 2048 ||
+    left.length !== right.length ||
+    new Set([...left, ...right]).size !== left.length * 2 ||
+    (roster &&
+      (left
+        .slice(1)
+        .some((id) => roster.get(id) !== context.contestFactionId) ||
+        right.some((id) => roster.get(id) !== context.contestOpponentId)))
+  )
+    return;
+  for (let i = 0; i < match.flanks.length; i++)
+    validateSession(
+      match.flanks[i],
+      path + ".clash.flanks[" + i + "]",
+      match.left[i + 1],
+      match.right[i + 1],
+      issues,
+    );
+  return match.left[0];
+}
+
+function validatePendingBattle(value: unknown, issues: WorldSaveValidationIssue[], roster?:Map<string,string>): void {
+  const path = "$.pendingBattle";
+  if (!isRecord(value)) {
+    issues.push({ path, message: "Незавершённый бой повреждён." });
+    return;
+  }
+  if (value.version !== 1) issues.push({ path: `${path}.version`, message: "Неизвестная версия незавершённого боя." });
+  if (!PENDING_BATTLE_KINDS.has(String(value.kind))) {
+    issues.push({ path: `${path}.kind`, message: "Неизвестный вид незавершённого боя." });
+  }
+  ["id", "activityId", "enemyId"].forEach((field) => {
+    if (!isNonEmptyString(value[field])) {
+      issues.push({ path: `${path}.${field}`, message: "Ожидалась непустая строка." });
+    }
+  });
+  if (!isFiniteNumber(value.startedDay) || !Number.isInteger(value.startedDay) || value.startedDay < 1) {
+    issues.push({ path: `${path}.startedDay`, message: "День начала боя повреждён." });
+  }
+  if (!isRecord(value.enemy)) {
+    issues.push({ path: `${path}.enemy`, message: "Данные противника отсутствуют." });
+  } else if (!isNonEmptyString(value.enemy.id) || value.enemy.id !== value.enemyId) {
+    issues.push({ path: `${path}.enemy.id`, message: "Данные противника не совпадают с идентификатором незавершённого боя." });
+  }
+  const leftId =
+    value.clash === undefined
+      ? "hero"
+      : checkClash(value, path, issues, roster);
+  if (!leftId)
+    issues.push({
+      path: path + ".clash",
+      message: "Повреждены составы отрядов или результаты раунда.",
+    });
+  else validateSession(value.session, path, leftId, value.enemyId, issues);
   const isTournament = value.kind === "arena-tournament" || value.kind === "crown-league";
   if (isTournament) validatePendingTournamentState(value.tournament, value, issues);
   else if (value.tournament !== undefined) {
@@ -1370,7 +1499,20 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
   }
   const pendingBattleMigrationApplied = Array.isArray(value.migrations)
     && value.migrations.includes("pending-battle-state-v1");
-  if (value.pendingBattle !== undefined && pendingBattleMigrationApplied) validatePendingBattle(value.pendingBattle, issues);
+  if (value.pendingBattle !== undefined && pendingBattleMigrationApplied)
+    validatePendingBattle(
+      value.pendingBattle,
+      issues,
+      isRecord(value.pendingBattle) &&
+        value.pendingBattle.clash &&
+        Array.isArray(value.enemies)
+        ? new Map(
+            value.enemies
+              .filter(isRecord)
+              .map((e) => [String(e.id), String(e.factionId)]),
+          )
+        : undefined,
+    );
   if (value.activeExpedition !== undefined) {
     if (!isRecord(value.activeExpedition)) {
       issues.push({ path: "$.activeExpedition", message: "Активный поход повреждён." });

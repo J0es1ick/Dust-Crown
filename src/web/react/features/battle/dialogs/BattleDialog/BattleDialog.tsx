@@ -1,3 +1,4 @@
+import { Battlefront, ClashLedger } from "./Battlefront";
 import { CaveBackground } from "../DungeonDialog/CaveBackground";
 import { Icon } from "../../../../shared/ui/Emblem";
 import { ArenaScene } from "../../../../shared/ui/ArenaScene";
@@ -66,7 +67,9 @@ export function BattleDialog() {
   const initialTurn = useRef(playback.turn);
   const preferences = useUiPreferences();
   const speed = preferences.battleSpeed;
-  const manual = game.save.hero.combatMode === "manual";
+  const field = playback.clash;
+  const spectator = field && playback.snapshot.hero.id !== "hero";
+  const manual = !spectator && game.save.hero.combatMode === "manual";
   const [paused, setPaused] = useState(
     () =>
       !store.preferences.getSnapshot().autoStartBattle ||
@@ -192,7 +195,12 @@ export function BattleDialog() {
     setFinishing(false);
     const finalized = act(() => playback.finalize());
     if (!finalized) return;
-    gameAudio.battleResult(finalized.battle.heroWon);
+    gameAudio.battleResult(
+      finalized.battle.contest
+        ? finalized.battle.contest.factionId ===
+            playback.context?.contestFactionId
+        : finalized.battle.heroWon,
+    );
     if (playback.featureChanges.some((change) => change.kind === "Адаптация"))
       store.queueTutorial("adaptation");
     setTick((value) => value + 1);
@@ -206,7 +214,7 @@ export function BattleDialog() {
         if (!next) return;
         gameAudio.battleTurn(
           next,
-          next.actorId === "hero"
+          next.actorId === playback.snapshot.hero.id
             ? playback.report.heroBefore.classId
             : playback.report.enemyBefore.classId,
         );
@@ -342,9 +350,22 @@ export function BattleDialog() {
           (id === snapshot.enemy.id
             ? snapshot.enemy.name
             : "Участник турнира"));
-  const title = crowned
-    ? "Вы заняли первое место в элите!"
-    : resultTitle(report.heroWon, tournament);
+  const teamWon = report.contest
+    ? report.contest.factionId === leftBanner
+    : report.heroWon;
+  const title = field
+    ? report.contest
+      ? teamWon
+        ? "Победа отряда"
+        : "Отряд разбит"
+      : report.heroWon
+        ? "Схватка выиграна"
+        : spectator
+          ? "Союзник выбыл"
+          : "Вы выбыли из боя"
+    : crowned
+      ? "Вы заняли первое место в элите!"
+      : resultTitle(report.heroWon, tournament);
   const round = playback.battleRound;
   const tool = (
     panel: NonNullable<typeof drawer>,
@@ -369,7 +390,11 @@ export function BattleDialog() {
     <nav className="battle-tools" aria-label="Сведения о бое">
       {tool("info", rules.length ? "Правила" : "Бойцы", "help")}
       {tool("log", "Журнал", "chronicle")}
-      {round || tournament ? tool("bracket", "Сетка", "leaders") : null}
+      {field
+        ? tool("bracket", "Отряды", "leaders")
+        : round || tournament
+          ? tool("bracket", "Сетка", "leaders")
+          : null}
       {!completion && (
         <button
           type="button"
@@ -393,7 +418,18 @@ export function BattleDialog() {
       className={"react-battle-dialog" + (completion ? " settled" : "")}
       dismissible={false}
       title={report.activity.name}
-      eyebrow={round ? "Раунд " + round : report.activity.place}
+      eyebrow={
+        field
+          ? "Раунд " +
+            (field.rounds.length + 1) +
+            " · " +
+            field.left.length +
+            " на " +
+            field.right.length
+          : round
+            ? "Раунд " + round
+            : report.activity.place
+      }
       onClose={finish}
       footer={
         completion ? (
@@ -443,15 +479,19 @@ export function BattleDialog() {
               <p>
                 {skipping
                   ? "Рассчитываем оставшиеся ходы…"
-                  : manual && heroTurn && !paused && recommendation
-                    ? "Совет тактики · " + recommendation.name
-                    : paused && !turn
-                      ? manual
-                        ? "Вы сами выбираете приём на каждом ходу героя."
-                        : "Автобой выберет приёмы по вашей тактике."
-                      : turn
-                        ? battleTurnSummary(turn)
-                        : ""}
+                  : spectator
+                    ? "Вы выбыли. За ваше знамя сражается " +
+                      snapshot.hero.name +
+                      "."
+                    : manual && heroTurn && !paused && recommendation
+                      ? "Совет тактики · " + recommendation.name
+                      : paused && !turn
+                        ? manual
+                          ? "Вы сами выбираете приём на каждом ходу героя."
+                          : "Автобой выберет приёмы по вашей тактике."
+                        : turn
+                          ? battleTurnSummary(turn)
+                          : ""}
               </p>
             </div>
             <div className="battle-skills" id="battle-skills">
@@ -495,25 +535,27 @@ export function BattleDialog() {
                     : "Начать бой"
                   : "Пауза"}
               </button>
-              <button
-                className="plain-button"
-                type="button"
-                aria-label={manual ? "Включить автобой" : "Управлять вручную"}
-                title={
-                  manual ? "Сейчас вы выбираете приёмы" : "Автобой включён"
-                }
-                disabled={skipping || finishing}
-                onClick={() => {
-                  setDrawer(null);
-                  act((world) =>
-                    world.setCombatMode(manual ? "auto" : "manual"),
-                  );
-                  setPaused(false);
-                }}
-              >
-                <Icon name="duel" size={17} />
-                {manual ? "Включить автобой" : "Управлять вручную"}
-              </button>
+              {!spectator && (
+                <button
+                  className="plain-button"
+                  type="button"
+                  aria-label={manual ? "Включить автобой" : "Управлять вручную"}
+                  title={
+                    manual ? "Сейчас вы выбираете приёмы" : "Автобой включён"
+                  }
+                  disabled={skipping || finishing}
+                  onClick={() => {
+                    setDrawer(null);
+                    act((world) =>
+                      world.setCombatMode(manual ? "auto" : "manual"),
+                    );
+                    setPaused(false);
+                  }}
+                >
+                  <Icon name="duel" size={17} />
+                  {manual ? "Включить автобой" : "Управлять вручную"}
+                </button>
+              )}
               <label>
                 <span>Скорость боя</span>
                 <BattleSpeedSelect disabled={skipping || finishing} />
@@ -544,7 +586,13 @@ export function BattleDialog() {
         />
         <ArenaScene
           backdrop={
-            report.activity.kind === "dungeon" ? (
+            field ? (
+              <Battlefront
+                field={field}
+                fighters={game.save.enemies}
+                paused={paused || !!completion}
+              />
+            ) : report.activity.kind === "dungeon" ? (
               <CaveBackground
                 dungeon={report.activity.id}
                 stage={game.save.activeExpedition?.stage ?? 0}
@@ -561,6 +609,7 @@ export function BattleDialog() {
               {typeof rightBanner === "string" && (
                 <Standard id={rightBanner} className="field-banner east" />
               )}
+
               {crowned && <div className="royal-sunrise" />}
             </>
           }
@@ -592,7 +641,16 @@ export function BattleDialog() {
                 }
               : undefined
           }
-          actor={<FighterArt fighter={game.save.hero} view="arena" />}
+          actor={
+            <FighterArt
+              fighter={
+                spectator
+                  ? game.save.enemies.find((f) => f.id === snapshot.hero.id)!
+                  : game.save.hero
+              }
+              view="arena"
+            />
+          }
           opponent={
             costume ? (
               <BossFigure {...costume} arena classId={snapshot.enemy.classId} />
@@ -610,6 +668,7 @@ export function BattleDialog() {
         />
         {!completion && paused && !turn && !drawer && (
           <BattleBriefing
+            clash={!!field}
             practice={playback.context?.practice === true}
             snapshot={snapshot}
             kind={playback.kind}
@@ -634,7 +693,9 @@ export function BattleDialog() {
                 ? "Участники и правила"
                 : drawer === "log"
                   ? "Журнал боя"
-                  : "Турнирная сетка"}
+                  : field
+                    ? "Отряды и раунды"
+                    : "Турнирная сетка"}
             </h3>
             <button
               ref={drawerClose}
@@ -648,7 +709,14 @@ export function BattleDialog() {
               ×
             </button>
           </header>
-          {drawer === "bracket" && (
+          {drawer === "bracket" && field && (
+            <ClashLedger
+              field={field}
+              rounds={report.clashRounds}
+              name={nameForId}
+            />
+          )}
+          {drawer === "bracket" && !field && (
             <TournamentBracket
               pending={playback.tournament}
               completed={tournament}
@@ -658,6 +726,7 @@ export function BattleDialog() {
           {drawer === "info" && (
             <>
               <BattleBriefing
+                clash={!!field}
                 practice={playback.context?.practice === true}
                 snapshot={snapshot}
                 kind={playback.kind}
@@ -758,7 +827,7 @@ export function BattleDialog() {
       )}
       {completion && (
         <section
-          className={`battle-result ${report.heroWon || tournament?.eliteQualification === "passed" ? "battle-victory" : "battle-defeat"}`}
+          className={`battle-result ${teamWon || tournament?.eliteQualification === "passed" ? "battle-victory" : "battle-defeat"}`}
           id="battle-result"
           inert={!!drawer}
           tabIndex={0}
@@ -805,7 +874,24 @@ export function BattleDialog() {
                 повторить попытку в следующей Лиге.
               </p>
             )}
-            {playback.awaitingNextRound ? (
+            {field && report.clashRounds && (
+              <p>
+                Осталось бойцов ·{" "}
+                {report.clashRounds[report.clashRounds.length - 1]?.left.length}{" "}
+                против{" "}
+                {
+                  report.clashRounds[report.clashRounds.length - 1]?.right
+                    .length
+                }{" "}
+                · Раунд {report.clashRounds.length}
+              </p>
+            )}
+            {playback.awaitingNextRound && field ? (
+              <p>
+                {completion.pendingBattle?.session.hero.name} против{" "}
+                {completion.pendingBattle?.session.enemy.name}
+              </p>
+            ) : playback.awaitingNextRound ? (
               <p>
                 Раунд {round} пройден. Следующий соперник —{" "}
                 {completion.pendingBattle?.enemy.name}
@@ -845,7 +931,8 @@ export function BattleDialog() {
               <p>Противник погиб и больше не появится в живом мире.</p>
             )}
             {tournament && <p>Чемпион: {tournament.championName}</p>}
-            {!report.heroWon &&
+            {!spectator &&
+            !report.heroWon &&
             report.turns[report.turns.length - 1]?.action !== "Сдача" ? (
               <FightAdvice
                 title="Что изменить к реваншу"

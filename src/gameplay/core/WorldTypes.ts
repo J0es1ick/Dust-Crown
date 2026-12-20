@@ -816,6 +816,7 @@ export interface BattleRewards {
 }
 
 export interface BattleReport {
+  clashRounds?: ClashRound[];
   contest?: { arenaId: string; factionId: string; influence: number };
   activity: ActivityDefinition;
   heroBefore: CombatantSnapshot;
@@ -930,7 +931,23 @@ export interface PendingTournamentState {
   eventCursor?: string;
 }
 
+export interface ClashRound {
+  pairs: { left: string; right: string; winner: string }[];
+  left: string[];
+  right: string[];
+}
+
+export interface BannerClash {
+  left: string[];
+  right: string[];
+  health: Record<string, number>;
+  rounds: ClashRound[];
+  flanks: BattleSessionSnapshot[];
+  distant: { winner: string; ratio: number }[];
+}
+
 export interface PendingBattle {
+  clash?: BannerClash;
   version: 1;
   id: string;
   kind: PendingBattleKind;

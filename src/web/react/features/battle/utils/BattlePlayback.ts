@@ -61,6 +61,9 @@ export class BattlePlayback {
   public get context() {
     return this.pending.context;
   }
+  public get clash() {
+    return this.pending.clash;
+  }
   public get battleRound() {
     return this.round;
   }

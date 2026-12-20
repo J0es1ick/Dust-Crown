@@ -51,7 +51,7 @@ export function ContractsPage({
         >
           {action === "territory" ? "Фракции" : "Владения"}
         </button>
-        <button onClick={() => setContest(true)}>Поединок за знамя</button>
+        <button onClick={() => setContest(true)}>Битва за знамя</button>
       </div>
       {contest && (
         <BannerContest

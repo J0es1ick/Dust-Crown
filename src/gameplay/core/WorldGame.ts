@@ -143,6 +143,7 @@ import {
   worldFeatureAvailability,
 } from "../world/WorldFeatureProgression";
 import { WorldPopulationService } from "../world/WorldPopulationService";
+import { deploy, tickFlanks } from "../combat/BannerClash";
 import { arenaContest } from "../world/ArenaContest";
 import * as worldQueries from "../world/WorldQueries";
 import {
@@ -327,6 +328,33 @@ export class WorldGame {
     });
     this.battleFinalization = new BattleFinalizationService(save, this.random, {
       requirePendingBattle: (...args) => this.requirePendingBattle(...args),
+      nextClash: (pending, formation) => {
+        const enemy = this.enemyById(formation.right[0])!;
+        const arena = ARENAS.find(
+          (a) => a.id === pending.context!.contestArenaId,
+        )!;
+        const cap = arena.enemyLevel[1] + 1;
+        const next =
+          formation.left[0] === "hero"
+            ? this.createPendingBattle(
+                "duel",
+                pending.activityId,
+                enemy,
+                { heroLevelCap: cap, enemyLevelCap: cap },
+                "duel",
+                undefined,
+                pending.context,
+              )
+            : {
+                ...pending,
+                id: pending.id + "-ally",
+                enemyId: enemy.id,
+                enemy: JSON.parse(JSON.stringify(enemy)) as EnemyProfile,
+              };
+        next.clash = deploy(this.save, next, formation);
+        this.save.pendingBattle = next;
+        return next;
+      },
       finalizePendingTournamentBattle: (...args) =>
         this.finalizePendingTournamentBattle(...args),
       enemyById: (...args) => this.enemyById(...args),
@@ -1508,7 +1536,7 @@ export class WorldGame {
     if (this.save.pendingEliteChallengeId)
       throw new Error("Сначала ответьте на вызов за титул.");
     this.prepareDayActivity();
-    return this.createPendingBattle(
+    const pending = this.createPendingBattle(
       "duel",
       DUEL_TIERS[0].id,
       contest.opponent,
@@ -1521,6 +1549,13 @@ export class WorldGame {
         contestOpponentId: contest.defender.id,
       },
     );
+    pending.clash = deploy(this.save, pending, {
+      left: ["hero", ...contest.allies.map((e) => e.id)],
+      right: [contest.opponent.id, ...contest.opponents.map((e) => e.id)],
+      health: {},
+      rounds: [],
+    });
+    return pending;
   }
 
   public swearOath(id?: string) {
@@ -1604,11 +1639,14 @@ export class WorldGame {
       : undefined;
     if (schoolId && (!school || !school.students.some((f) => f.id === enemyId)))
       throw new Error("Ученик покинул школу.");
-    return this.startPractice({ ...enemy, lesson: school?.lesson ?? enemy.lesson }, { schoolId, challenge, lesson: school?.lesson });
+    return this.startPractice(
+      { ...enemy, lesson: school?.lesson ?? enemy.lesson },
+      { schoolId, challenge, lesson: school?.lesson },
+    );
   }
 
   public beginMentorPractice(schoolId: string): PendingBattle {
-    const school = schools(this.save).find(s => s.id === schoolId);
+    const school = schools(this.save).find((s) => s.id === schoolId);
     if (!school || this.save.hero.highestArena < 3)
       throw new Error("Школа недоступна.");
     const master = schoolMaster(this.save, school);
@@ -1617,7 +1655,10 @@ export class WorldGame {
     return this.startPractice(master, { mentorPractice: true });
   }
 
-  private startPractice(enemy: EnemyProfile, context: PendingBattle["context"]): PendingBattle {
+  private startPractice(
+    enemy: EnemyProfile,
+    context: PendingBattle["context"],
+  ): PendingBattle {
     const s = this.save;
     if (s.pendingEliteChallengeId)
       throw new Error("Сначала ответьте на вызов.");
@@ -1789,8 +1830,11 @@ export class WorldGame {
   public stepPendingBattle(action?: BattleAction) {
     const pending = this.requirePendingBattle();
     const session = new BattleSession(pending.session);
-    const turn = session.step(action);
+    const turn = session.step(
+      pending.clash && pending.session.hero.id !== "hero" ? undefined : action,
+    );
     pending.session = session.snapshot();
+    tickFlanks(pending);
     return { turn, finished: session.isFinished, pendingBattle: pending };
   }
 
@@ -1803,13 +1847,16 @@ export class WorldGame {
     if (!pending) return undefined;
     if (
       pending.session.turns.length === 0 &&
+      !pending.clash?.rounds.length &&
       !pending.tournament?.heroBattles.length
     ) {
       this.save.pendingBattle = undefined;
       return undefined;
     }
     const session = new BattleSession(pending.session);
-    session.forfeit("hero");
+    if (pending.clash && pending.session.hero.id !== "hero")
+      session.runToWinner();
+    else session.forfeit("hero");
     pending.session = session.snapshot();
     return this.finalizePendingBattle();
   }

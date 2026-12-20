@@ -1,3 +1,4 @@
+import { survivors } from "./BannerClash";
 import { community, lessons, practiceTitle, type Lesson } from "../world/Community";
 import {transferWorldRelic} from "../equipment/WorldRelics";
 import type { DungeonNodeKind } from "../dungeons/DungeonRoute";
@@ -51,6 +52,10 @@ import { BattleSession, unlockedSkills } from "./AdvancedBattle";
 
 interface BattleFinalizationServiceHooks {
   requirePendingBattle(): PendingBattle;
+  nextClash(
+    pending: PendingBattle,
+    formation: ReturnType<typeof survivors>,
+  ): PendingBattle;
   finalizePendingTournamentBattle(
     pending: PendingBattle,
     session: BattleSession,
@@ -244,10 +249,50 @@ export class BattleFinalizationService {
       };
     }
     const arena = ARENAS.find((a) => a.id === pending.context?.contestArenaId);
+    const field = pending.clash ? survivors(pending) : undefined;
+    const leftWon = combat.winnerId === combat.hero.id;
+    const bout = {
+      activity: {
+        ...tier,
+        name: "Битва за знамя",
+        place: arena?.place ?? tier.place,
+      },
+      heroBefore: combat.hero,
+      enemyBefore: combat.enemy,
+      winnerId: combat.winnerId,
+      loserId: leftWon ? enemy.id : combat.hero.id,
+      heroWon: leftWon,
+      enemyDied: false,
+      turns: combat.turns,
+      analysis: combat.analysis,
+      worldEvents: [],
+      clashRounds: field?.rounds,
+    };
+    if (field && combat.hero.id === "hero") {
+      this.hooks.recordNpcDuelWithHero(enemy, heroWon);
+      this.hooks.recordHeroEncounter(enemy, heroWon, combat.turns);
+      this.hooks.recordMutationVictory(enemy, heroWon);
+    }
+    if (field && field.left.length && field.right.length) {
+      return {
+        status: "next-battle",
+        battle: {
+          ...bout,
+          rewards: {
+            experience: 0,
+            gold: 0,
+            levelsGained: 0,
+            unlockedSkills: [],
+          },
+        },
+        pendingBattle: this.hooks.nextClash(pending, field),
+      };
+    }
+    const victory = field ? field.left.length > 0 : heroWon;
     const winner = FACTIONS.find(
       (f) =>
         f.id ===
-        (heroWon
+        (victory
           ? pending.context?.contestFactionId
           : pending.context?.contestOpponentId),
     );
@@ -259,11 +304,15 @@ export class BattleFinalizationService {
             influence: CONTEST_INFLUENCE,
           }
         : undefined;
-    const rewardLevel = contest ? combat.enemy.level : enemy.level;
-    const baseExperience = heroWon
+    const rewardLevel = field
+      ? Math.min(arena!.enemyLevel[1] + 1, this.save.hero.level)
+      : contest
+        ? combat.enemy.level
+        : enemy.level;
+    const baseExperience = victory
       ? tier.rewardExperience + rewardLevel * 4
       : Math.round(tier.rewardExperience * 0.28);
-    const baseGold = heroWon ? tier.rewardGold + rewardLevel * 4 : 0;
+    const baseGold = victory ? tier.rewardGold + rewardLevel * 4 : 0;
     const { experience, gold } = this.hooks.epochRewards(
       baseExperience,
       baseGold,
@@ -271,7 +320,7 @@ export class BattleFinalizationService {
     );
     const levelsGained = this.hooks.gainHeroExperience(experience);
     this.save.hero.gold += gold;
-    if (heroWon) {
+    if (victory) {
       this.save.hero.wins += 1;
       this.save.hero.duelWins += 1;
     } else {
@@ -310,10 +359,15 @@ export class BattleFinalizationService {
         this.hooks.event("system", "Добыта реликвия «" + trophy.name + "».");
       }
     }
-    this.hooks.recordNpcDuelWithHero(enemy, heroWon);
-    this.hooks.recordHeroEncounter(enemy, heroWon, combat.turns);
-    this.hooks.recordMutationVictory(enemy, heroWon);
-    if (heroWon)
+    if (!field) {
+      this.hooks.recordNpcDuelWithHero(enemy, heroWon);
+      this.hooks.recordHeroEncounter(enemy, heroWon, combat.turns);
+      this.hooks.recordMutationVictory(enemy, heroWon);
+    }
+    const personal = field?.rounds.flatMap((r) =>
+      r.pairs.filter((p) => p.left === "hero"),
+    );
+    if (personal ? personal.some((p) => p.winner === "hero") : heroWon)
       this.hooks.advanceContract(
         "duel",
         arena?.id ?? ARENAS[enemy.arenaIndex]?.id,
@@ -330,31 +384,23 @@ export class BattleFinalizationService {
     this.hooks.event(
       "battle",
       contest && arena && winner
-        ? `Поединок за знамя · ${arena.place}. Победитель — ${heroWon ? this.save.hero.name : enemy.name}. ${winner.name} · +${contest.influence} влияния.`
+        ? `Битва за знамя · ${arena.place}. ${winner.name} · +${contest.influence} влияния. Раундов: ${field?.rounds.length ?? 1}.`
         : `${this.save.hero.name} ${heroWon ? "победил" : "проиграл"} ${enemy.name} в дуэли «${tier.name}».`,
       {
         kind: "battle",
         actorId: "hero",
         actorName: this.save.hero.name,
-        targetId: enemy.id,
-        targetName: enemy.name,
-        outcome: heroWon ? "won" : "lost",
+        targetId: personal?.[0]?.right ?? enemy.id,
+        targetName: personal
+          ? this.hooks.enemyById(personal[0].right)!.name
+          : enemy.name,
+        outcome: victory ? "won" : "lost",
       },
     );
     const battle: BattleReport = {
-      activity:
-        contest && arena
-          ? { ...tier, name: "Поединок за знамя", place: arena.place }
-          : tier,
+      ...bout,
+      activity: contest ? bout.activity : tier,
       contest,
-      heroBefore: combat.hero,
-      enemyBefore: combat.enemy,
-      winnerId: combat.winnerId,
-      loserId: heroWon ? enemy.id : "hero",
-      heroWon,
-      enemyDied: false,
-      turns: combat.turns,
-      analysis: combat.analysis,
       rewards: {
         experience,
         gold,

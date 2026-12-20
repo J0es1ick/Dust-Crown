@@ -169,7 +169,7 @@ export function pendingBattleActivity(
     if (arena)
       return {
         ...DUEL_TIERS[0],
-        name: "Поединок за знамя",
+        name: pending.clash ? "Битва за знамя" : "Поединок за знамя",
         place: arena.place,
       };
     return (

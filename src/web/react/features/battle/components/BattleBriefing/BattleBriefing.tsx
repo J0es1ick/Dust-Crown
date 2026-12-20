@@ -14,12 +14,14 @@ export function BattleBriefing({
   snapshot,
   kind,
   practice = false,
+  clash = false,
   details = false,
   wasElite = false,
 }: {
   snapshot: BattleSessionSnapshot;
   kind: PendingBattleKind;
   practice?: boolean;
+  clash?: boolean;
   details?: boolean;
   wasElite?: boolean;
 }) {
@@ -32,6 +34,13 @@ export function BattleBriefing({
     <section className="battle-briefing" aria-label="Перед боем">
       <div>
         <h3>{details ? "Сравнение бойцов" : "Оцените соперника"}</h3>
+        {clash && (
+          <p>
+            {snapshot.hero.id === "hero"
+              ? "За вами сражается весь отряд. Берегите здоровье для следующего раунда."
+              : "Вы выбыли. Наблюдайте за боем союзников или пропустите схватку."}
+          </p>
+        )}
         {practice && (
           <p>
             Учебная схватка · 1 день. Без травм, наград и изменений рейтинга.
@@ -61,7 +70,7 @@ export function BattleBriefing({
               : "Характеристики уже учитывают экипировку, травмы и ограничения этого боя. Приёмы и классовые эффекты могут изменить исход."}
           </p>
         )}
-        {details && !practice && (
+        {details && !practice && !clash && (
           <p className="battle-stakes">
             {kind === "crown-league"
               ? wasElite
@@ -88,7 +97,9 @@ export function BattleBriefing({
         <thead>
           <tr>
             <th scope="col">Показатель</th>
-            <th scope="col">Герой</th>
+            <th scope="col">
+              {snapshot.hero.id === "hero" ? "Герой" : "Союзник"}
+            </th>
             <th scope="col">Соперник</th>
           </tr>
         </thead>
