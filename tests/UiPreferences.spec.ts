@@ -23,6 +23,7 @@ describe("interface preferences", () => {
       theme: "light",
       hideHelmet: false,
       soundMuted: true,
+      musicMuted:false,
       autoStartBattle: false,
       battleSpeed: 450,
       reducedMotion: false,

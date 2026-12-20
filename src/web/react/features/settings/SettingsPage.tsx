@@ -106,10 +106,16 @@ export function ControlSettings({
           onChange={(reducedMotion) => update({ reducedMotion })}
         />
         <Toggle
-          title="Звуковые эффекты"
-          description="Звуки ударов, наград и действий в интерфейсе."
+          title="Звук игры"
+          description="Общий звук игры, включая музыку, удары и награды."
           checked={!preferences.soundMuted}
           onChange={(enabled) => update({ soundMuted: !enabled })}
+        />
+        <Toggle
+          title="Фоновая музыка"
+          description="Мелодия странствий и боевой марш. Для воспроизведения включите звук игры."
+          checked={!preferences.musicMuted}
+          onChange={(enabled) => update({ musicMuted: !enabled })}
         />
       </section>
       <section

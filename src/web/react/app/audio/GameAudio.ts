@@ -138,6 +138,10 @@ class GameAudio {
     }
   }
 
+  public musicContext(): AudioContext | null {
+    return this.ensureContext();
+  }
+
   private ready(): boolean {
     if (this.muted || typeof window === "undefined") return false;
     return Boolean(this.ensureContext());
@@ -292,6 +296,7 @@ class GameAudio {
     highPass: number,
     volume: number,
     delay = 0,
+    type: BiquadFilterType = "highpass",
   ): void {
     const context = this.context;
     const master = this.master;
@@ -307,7 +312,7 @@ class GameAudio {
     try {
       const start = context.currentTime + delay;
       source.buffer = buffer;
-      filter.type = "highpass";
+      filter.type = type;
       filter.frequency.value = highPass;
       gain.gain.setValueAtTime(volume, start);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
@@ -321,31 +326,45 @@ class GameAudio {
     }
   }
 
+  private ring(strength: number, delay: number): void {
+    const pitch = 0.93 + Math.random() * 0.14;
+    this.tone(741 * pitch, 0.36, "sine", 0.044 * strength, delay);
+    this.tone(1588 * pitch, 0.21, "sine", 0.048 * strength, delay + 0.002);
+    this.tone(2590 * pitch, 0.18, "sine", 0.029 * strength, delay + 0.004);
+    this.noise(0.08, 3400, 0.14 * strength, delay, "bandpass");
+  }
+
   private parry(): void {
-    this.tone(1240, 0.08, "square", 0.055);
-    this.tone(790, 0.12, "triangle", 0.045, 0.025);
-    this.noise(0.08, 2100, 0.045);
+    this.ring(1.3, 0);
+    this.noise(0.12, 780, 0.09, 0.04, "bandpass");
   }
 
   private bladeImpact(): void {
-    this.noise(0.1, 900, 0.08);
-    this.tone(210, 0.11, "triangle", 0.065, 0, 105);
-    this.tone(1180, 0.06, "square", 0.035, 0.015);
+    this.noise(0.1, 1650, 0.105, 0, "bandpass");
+    this.ring(0.88, 0.052);
+    this.noise(0.14, 470, 0.28, 0.05, "lowpass");
+    this.tone(186, 0.15, "triangle", 0.124, 0.05, 61);
   }
 
   private bodyImpact(): void {
-    this.noise(0.08, 160, 0.07);
-    this.tone(110, 0.12, "sine", 0.075, 0, 62);
+    this.noise(0.08, 1720, 0.13, 0, "bandpass");
+    this.noise(0.15, 420, 0.38, 0.008, "lowpass");
+    this.tone(154, 0.2, "sine", 0.155, 0, 48);
   }
 
   private gunshot(): void {
-    this.noise(0.14, 520, 0.12);
-    this.tone(95, 0.16, "sawtooth", 0.07, 0, 42);
+    this.noise(0.08, 3800, 0.39);
+    this.noise(0.28, 1850, 0.55, 0.004, "lowpass");
+    this.tone(158, 0.23, "triangle", 0.22, 0.003, 36);
+    this.noise(0.38, 510, 0.28, 0.055, "lowpass");
+    this.noise(0.28, 860, 0.118, 0.145, "lowpass");
   }
 
   private arrow(): void {
-    this.tone(740, 0.11, "triangle", 0.045, 0, 290);
-    this.noise(0.07, 1300, 0.045, 0.055);
+    this.tone(406, 0.14, "triangle", 0.07, 0, 130);
+    this.noise(0.12, 2350, 0.12, 0.021, "bandpass");
+    this.noise(0.1, 1200, 0.2, 0.11, "lowpass");
+    this.tone(175, 0.13, "sine", 0.104, 0.112, 74);
   }
 
   private magicImpact(): void {

@@ -8,6 +8,7 @@ export interface UiPreferences {
   hideHelmet: boolean;
   reducedMotion: boolean;
   soundMuted: boolean;
+  musicMuted: boolean;
   autoStartBattle: boolean;
   battleSpeed: 900 | 450 | 160;
 }
@@ -17,6 +18,7 @@ const defaults: UiPreferences = {
   hideHelmet: false,
   reducedMotion: false,
   soundMuted: false,
+  musicMuted: false,
   autoStartBattle: false,
   battleSpeed: 450,
 };
@@ -34,6 +36,7 @@ export function readUiPreferences(storage: KeyValueStorage): UiPreferences {
       theme: value.theme === "dark" ? "dark" : "light",
       hideHelmet: value.hideHelmet === true,
       reducedMotion: value.reducedMotion === true,
+      musicMuted: value.musicMuted === true,
       soundMuted:
         typeof value.soundMuted === "boolean" ? value.soundMuted : soundMuted,
       autoStartBattle: value.autoStartBattle === true,

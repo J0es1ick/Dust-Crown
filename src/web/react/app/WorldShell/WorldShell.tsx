@@ -20,7 +20,8 @@ import {
   mapPlaceFromHash,
   visitingFromHash,
 } from "../routing/UiRuntime";
-import { useAppSelector, useGame } from "../state/GameContext";
+import { followScore } from "../audio/Score";
+import { useAppSelector, useGame, useUiPreferences } from "../state/GameContext";
 
 const Terrain = lazy(
   () => import("../../features/map/components/MapShortcuts/Terrain"),
@@ -39,6 +40,11 @@ const LootNotifications = lazy(() =>
 
 export function WorldShell() {
   const { game, revision, store } = useGame();
+  const { soundMuted, musicMuted } = useUiPreferences();
+  useEffect(() => {
+    if (!soundMuted && !musicMuted)
+      return followScore(() => !!store.game?.save.pendingBattle);
+  }, [store, soundMuted, musicMuted]);
   const page = useAppSelector((state) => state.page);
   const dialogs = useAppSelector((state) => state.dialogs);
   const mapPlace = useAppSelector((state) => state.mapPlace);
