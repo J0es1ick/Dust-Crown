@@ -172,8 +172,16 @@ export function WorldMoments() {
       setBirth(undefined);
       setMove(undefined);
     } else {
-      if (day > prev.day && next.rank)
-        setMove({ from: prev.position, to: next, day });
+      if (day > prev.day) {
+        const moved =
+          next.rank !== prev.position.rank ||
+          next.elite !== prev.position.elite;
+        setMove(
+          next.rank && moved
+            ? { from: prev.position, to: next, day }
+            : undefined,
+        );
+      }
       const fresh = worldRelics.filter((r) => !prev.ids.has(r.id));
       if (fresh.length)
         setBirth(

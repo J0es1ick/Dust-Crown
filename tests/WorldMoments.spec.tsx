@@ -48,6 +48,22 @@ describe("daily ranking and relic notices", () => {
         ),
     };
   }
+  it("only announces changes of rank or league, including on consecutive days", () => {
+    const { game, nextDay, mount } = setup();
+    mount();
+    const reel = () => document.querySelector(".rank-reel");
+    nextDay(43);
+    expect(reel()).toBeNull();
+    nextDay(2);
+    expect(reel()?.textContent).toContain("▲ 41");
+    nextDay(2);
+    expect(reel()).toBeNull();
+    game.save.eliteLeagueMemberIds = [game.save.enemies[0].id, "hero"];
+    nextDay(2);
+    expect(reel()?.textContent).toContain("В элите");
+    nextDay(1);
+    expect(reel()).toBeNull();
+  });
   it("rolls by the actual gap with a bounded strip, keeps both final neighbours and separates the elite table", () => {
     const { game, nextDay, mount } = setup();
     mount();
