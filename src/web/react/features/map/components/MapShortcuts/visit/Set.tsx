@@ -2,6 +2,7 @@ import { memo, useId } from "react";
 import { Flora, Keg, Library } from "./Furniture";
 import { Interior } from "../../../../equipment/components/Interior/Interior";
 import { Backdrop } from "../../../../equipment/components/Interior/Workshop";
+import { Horizon } from "./Horizon";
 import { Scenery } from "../../../../../shared/ui/Courtyard";
 import { Passage } from "./Passage";
 import { Standard, StandardCloth } from "../../../../../shared/ui/Standards";
@@ -52,8 +53,10 @@ export const SetDesign = memo(function SetDesign({
           <Backdrop place={place} owner={banner ?? "wardens"} />
         ) : timber ? (
           <Interior variant={inside ? "legacy" : "room"} />
-        ) : (
+        ) : ruins ? (
           <Scenery panorama place={backgrounds[place]} />
+        ) : (
+          <Horizon place={place} />
         )}
         {ruins && <Passage ruins={place === "bosses-section"} />}
         {(tavern || school) && (
@@ -193,7 +196,17 @@ export const SetDesign = memo(function SetDesign({
               d="M126 0h148v26h-6v4h-38v114h-60V30h-38v-4h-6z"
             />
             <path
-              fill={inside ? "#4d665d" : tavern ? "#575377" : "#8c4244"}
+              fill={
+                inside
+                  ? "#4d665d"
+                  : tavern
+                    ? "#575377"
+                    : place === "legacy"
+                      ? "#504276"
+                      : place === "forge"
+                        ? "#673735"
+                        : "#8c4244"
+              }
               d="M128 0h144v25h-6v3h-38v114h-56V28h-38v-3h-6z"
             />
             <path
@@ -211,11 +224,31 @@ export const SetDesign = memo(function SetDesign({
                 d="M-13 0 0-9 13 0 0 9zM-6 0 0-5 6 0 0 5z"
               />
             ))}
+            <path
+              fill="#d5aa70"
+              opacity=".68"
+              d="M174 7h52v2h-52zM195 14h10v2h-10zm3-4h4v11h-4z"
+            />
+            {Seq(13).map((i) => (
+              <path
+                key={i}
+                fill="#e4ba78"
+                d={"M" + (176 + i * 4) + " 142h2v4h-2z"}
+              />
+            ))}
             {[5, 301].map((x) => (
               <g key={x} transform={"translate(" + x + " 103)"}>
                 <path fill="#69404a" d="M0 0h94v44H0z" />
                 <path fill={tavern ? "#696185" : "#7e5149"} d="M2 2h90v40H2z" />
-                <path stroke="#d4ab71" fill="none" d="M5 4h84v36H5z" />
+                <path
+                  stroke="#d4ab71"
+                  fill="none"
+                  d="M5 4h84v36H5zM8 6h78v31H8zM13 21l8-6 8 6-8 6zM65 21l8-6 8 6-8 6zM29 21h36"
+                />
+                <path
+                  fill="#dfb478"
+                  d="M8 6h6v4H8zm72 0h6v4h-6zM8 34h6v4H8zm72 0h6v4h-6z"
+                />
               </g>
             ))}
           </g>

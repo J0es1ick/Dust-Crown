@@ -231,7 +231,7 @@ export const Backdrop = memo(function Backdrop({
         ) : place === "forge" ? (
           <Hearth />
         ) : (
-          <Altar />
+          <g transform="translate(23 0)"><Altar /></g>
         )}
       </svg>
       {place === "shop" && (

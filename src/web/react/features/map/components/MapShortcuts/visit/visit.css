@@ -715,9 +715,7 @@ body
   .visit .furniture {
     transform: translate(-50%, -68%);
   }
-  .visit[data-place="contracts"] .furniture:not(.accent) {
-    width: 31% !important;
-  }
+
   .visit .walk-help {
     max-width: 39%;
   }
@@ -1004,4 +1002,83 @@ body
 }
 #main-content .visit .guest-kit > summary {
   list-style-position: inside;
+}
+.district-view {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wood-floor .visit-wall {
+  background: #523440;
+}
+.wood-floor .visit-wall .inside-art {
+  width: 104%;
+  left: -2%;
+  max-width: none;
+}
+.wood-floor .visit-wall:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    #322533 0 0.25%,
+    #d0a774 0.25% 1%,
+    #322533 1% 1.5%,
+    transparent 1.5% 98.5%,
+    #322533 98.5% 99%,
+    #d0a774 99% 99.75%,
+    #322533 99.75%
+  );
+  box-shadow: inset 0 2px #d0a774;
+}
+.guest-banter {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .guest-banter {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: 101%;
+    translate: -50%;
+    font: 400 clamp(14px, 1.3cqw, 20px)/1 var(--pixel);
+    white-space: nowrap;
+    pointer-events: none;
+    padding: 4px 7px;
+    background: #ffe8b6;
+    color: #35202a;
+    box-shadow:
+      0 0 0 2px #302033,
+      0 4px #38252f99;
+    animation: visitor-remark 13s 1.8s both infinite;
+  }
+  .guest-banter:after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 44%;
+    border: 5px solid transparent;
+    border-top-color: #ffe8b6;
+  }
+  :root:not([data-motion="reduced"]) .guest-banter[data-reply] {
+    animation-delay: 4.2s;
+  }
+  .street:has(.tap-guest:hover) .guest-banter {
+    visibility: hidden;
+  }
+}
+@keyframes visitor-remark {
+  0%,
+  19%,
+  100% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  2%,
+  16% {
+    opacity: 1;
+    transform: none;
+  }
 }

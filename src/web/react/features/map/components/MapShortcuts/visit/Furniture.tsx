@@ -352,6 +352,176 @@ export const Furniture = memo(function Furniture({
       <path fill="#35202e55" d="M5 36h62v6H5z" />
       {accessory ? (
         <Accessory kind={kind} color={color} />
+      ) : kind === "armory" || kind === "archive" ? (
+        <g>
+          <path fill="#342031" d="M5 5h62v6h-3v26h3v4H5v-4h3V11H5z" />
+          <path fill="#714039" d="M7 6h58v3H7zM10 10h52v27H10z" />
+          <path fill="#402733" d="M13 11h46v25H13z" />
+          <path
+            fill="#c38449"
+            d="M7 6h58v1H7zM10 11h1v24h-1zm51 0h1v24h-1zM7 37h58v2H7z"
+          />
+          {kind === "archive" ? (
+            <>
+              {[0, 1].map((row) => (
+                <g
+                  key={row}
+                  transform={"translate(14 " + (row * 13 + 12) + ")"}
+                >
+                  {Array.from({ length: 11 }, (_, n) => (
+                    <g
+                      key={n}
+                      transform={
+                        "translate(" + n * 4 + " " + ((n * 7 + row) % 3) + ")"
+                      }
+                    >
+                      <path
+                        fill={
+                          [
+                            "#a35740",
+                            "#697284",
+                            "#687652",
+                            "#bb874b",
+                            "#89404c",
+                          ][(n + row * 2) % 5]
+                        }
+                        d="M0 0h3v10H0z"
+                      />
+                      <path fill="#e1bf79" d="M0 2h3v1H0z" />
+                    </g>
+                  ))}
+                  <path fill="#b5774e" d="M-1 10h46v2H-1z" />
+                </g>
+              ))}
+              <path fill="#ebb365" d="M14 4h44v2H14zm16-2h12v3H30z" />
+            </>
+          ) : (
+            <>
+              {[16, 23, 47, 54].map((x) => (
+                <g key={x} transform={"translate(" + x + " 0)"}>
+                  <path fill="#292436" d="M0 0h3v9h3v4H4v18H0V13h-2V9h2z" />
+                  <path fill="#e7bc6c" d="M-2 9h8v2h-8zM0 1h3v2H0z" />
+                  <path fill="#b2c2cb" d="M1 12h2v17H1z" />
+                </g>
+              ))}
+              <path fill="#382130" d="M24 15h24v13h-3v4h-5v3h-8v-3h-5v-4h-3z" />
+              <path fill="#ecc577" d="M26 16h20v11h-3v3h-4v3h-6v-3h-4v-3h-3z" />
+              <path fill={color} d="M28 18h16v8h-3v3h-4v2h-2v-2h-4v-3h-3z" />
+              <path fill="#ffe5ae" d="M35 19h2v3h4v2h-4v4h-2v-4h-4v-2h4z" />
+            </>
+          )}
+        </g>
+      ) : kind === "cargo" ? (
+        <>
+          <Keg x={5} y={7} />
+          <Keg x={41} y={9} />
+          <path fill="#352032" d="M16 19h34v22H16z" />
+          <path fill="#924c36" d="M18 21h30v18H18z" />
+          <path fill="#cd8750" d="M19 22h28v4H19zM19 31h28v2H19z" />
+          <path
+            fill="#573340"
+            d="M18 27h30v2H18zM21 21h3v18h-3zm21 0h3v18h-3z"
+          />
+          <path fill="#ffd079" d="M30 26h6v6h-6z" />
+        </>
+      ) : kind === "piano" ? (
+        <>
+          <path
+            fill="#2c1e2d"
+            d="M4 3h64v5h-3v13h3v11h-4v9h-5v-8H13v8H8v-9H4V21h3V8H4z"
+          />
+          <path
+            fill="#623639"
+            d="M7 5h58v2H7zm2 4h54v12H9zm-2 14h58v7H7zm3 8h52v6H10z"
+          />
+          <path
+            fill="#c48b51"
+            d="M7 5h58v1H7zm3 5h52v1H10zm0 9h52v1H10zM7 30h58v1H7zM32 36h3v3h-3zm6 0h3v3h-3z"
+          />
+          <path fill="#3c2230" d="M12 12h48v6H12zM9 22h54v7H9z" />
+          {Array.from({ length: 18 }, (_, i) => (
+            <g key={i} transform={"translate(" + (9 + 3 * i) + " 22)"}>
+              <path fill="#ffe1ab" d="M0 0h2v6H0z" />
+              {i % 7 !== 2 && i % 7 !== 6 && (
+                <path fill="#221d2c" d="M1 0h2v4H1z" />
+              )}
+            </g>
+          ))}
+          <path fill="#e1c38f" d="M24 10h10v1h4v-1h10v10H24z" />
+          <path
+            stroke="#88564a"
+            d="M36 11v9m-10-7h7m-6 2h7m-7 2h5m8-4h6m-7 2h6m-6 2h5"
+          />
+          <Candle x={12} y={4} />
+        </>
+      ) : kind === "lampstand" ? (
+        <g>
+          <path
+            fill="#392237"
+            d="M24 40v-5h7v-4h3V23H21V11h4v8h9V8h4v11h9v-8h4v12H38v8h3v4h7v5z"
+          />
+          <path
+            fill="#d9984b"
+            d="M26 36h20v2H26zm9-15h2v14h-2zm-12-1h26v2H23z"
+          />
+          {[23, 36, 49].map((x) => (
+            <g
+              key={x}
+              transform={"translate(" + x + " " + (x === 36 ? 0 : 4) + ")"}
+            >
+              <path fill="#f3cb8b" d="M-2 9h4v7h-4z" />
+              <path
+                className="hearth-light"
+                fill="#ff8d37"
+                d="M-3 9V4h2V1h2v3h2v5z"
+              />
+              <path fill="#fff09f" d="M-1 6h2v3h-2z" />
+            </g>
+          ))}
+        </g>
+      ) : kind === "dummy" ? (
+        <g>
+          <path
+            fill="#442631"
+            d="M19 41v-5h13V16H12v-5h15V3h3V0h12v3h3v8h15v5H40v20h13v5z"
+          />
+          <path
+            fill="#976044"
+            d="M22 37h28v2H22zM34 14h4v23h-4zM14 12h44v2H14z"
+          />
+          <path fill="#633235" d="M22 9h28v19h-6v4H28v-4h-6z" />
+          <path fill="#d09955" d="M30 3h12v8H30zm-6 9h24v13h-4v4H28v-4h-4z" />
+          <path fill="#b14737" d="M31 14h10v3h3v6h-3v3H31v-3h-3v-6h3z" />
+          <path
+            fill="#ffda91"
+            d="M34 17h4v2h2v3h-2v2h-4v-2h-2v-3h2zM31 4h8v2h-8z"
+          />
+        </g>
+      ) : kind === "bottles" || kind === "workbench" ? (
+        <>
+          <path fill="#342130" d="M4 16h64v22h-5v3h-6v-3H15v3H9v-3H4z" />
+          <path fill="#8a493b" d="M6 17h60v18H6z" />
+          <path fill="#d59252" d="M6 17h60v4H6zm2 8h56v1H8zm0 6h56v1H8z" />
+          <path fill="#e6bf6c" d="M30 22h12v2H30zm0 6h12v2H30z" />
+          {kind === "bottles" ? (
+            [9, 22, 34, 48, 56].map((x, i) => (
+              <Bottle key={x} x={x} y={i % 2 ? 7 : 4} hue={i % 4} />
+            ))
+          ) : (
+            <>
+              <path fill="#4a2d2e" d="M16 7h3v12h-3zm13 7h20v4H29z" />
+              <path
+                fill="#484051"
+                d="M9 3h17v7H9zm18 7h14v8H27zm16-4h15v11H43z"
+              />
+              <path
+                fill="#b9ac94"
+                d="M10 4h14v2H10zm19 7h10v3H29zm15-3h12v3H44z"
+              />
+              <Candle x={56} y={3} />
+            </>
+          )}
+        </>
       ) : kind === "barrels" ? (
         <>
           <Keg x={7} y={9} />

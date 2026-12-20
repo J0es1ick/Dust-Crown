@@ -509,6 +509,29 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
                 }}
                 onClick={() => interact(index)}
               >
+                {i < 2 && seated.length > 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="guest-banter"
+                    data-reply={i === 1 || undefined}
+                  >
+                    {
+                      (inside
+                        ? ["Твой ход.", "Смотри!"]
+                        : place === "contracts"
+                          ? ["Слышал?", "Говори…"]
+                          : place === "forge"
+                            ? ["Сталь?", "Булат."]
+                            : place === "legacy"
+                              ? ["Сияет!", "Тише…"]
+                              : place === "dungeons-section"
+                                ? ["Слышишь?", "Шаги…"]
+                                : place === "tournaments-section"
+                                  ? ["В финал?", "Конечно."]
+                                  : ["Ещё бой?", "Давай!"])[i]
+                    }
+                  </span>
+                )}
                 {seat.seated && <span className="tap-chair" />}
                 <Visitor
                   fighter={fighter}

@@ -13,21 +13,177 @@ export function plan(
 ) {
   const inn = place === "contracts";
   const inside = !!schoolId;
-  const decorations: Record<PlaceId, string[]> = {
-    contracts: ["feast", "cards", "round", "round"],
-    "daily-actions-section": ["targets", "blades", "bench", "targets"],
-    "tournaments-section": ["flags", "bench", "blades", "flags"],
-    "duels-section": ["blades", "bench", "targets", "blades"],
-    "bosses-section": ["stones", "fire", "fire", "stones"],
-    "dungeons-section": ["runes", "stones", "stones", "runes"],
-    "endgame-section": ["flags", "cups", "cups", "bench"],
-    forge: ["anvil", "barrels", "blades", "anvil"],
-    legacy: ["runes", "cups", "books", "runes"],
-    shop: ["goods", "goods", "barrels", "books"],
+  type Placement = [kind: string, x: number, y: number, width?: number];
+  const layouts: Record<PlaceId, Placement[]> = {
+    contracts: [
+      ["feast", 21, 59],
+      ["cards", 77, 63],
+      ["round", 28, 84, 13],
+      ["round", 81, 86, 13],
+      ["piano", 12, 83, 17],
+      ["urn", 28, 42, 10],
+      ["urn", 72, 42, 10],
+      ["keg", 91, 51, 9],
+      ["keg", 95, 56, 8],
+      ["bench", 90, 72, 13],
+      ["bottles", 8, 49, 10],
+      ["lampstand", 36, 70, 8],
+      ["lampstand", 65, 76, 8],
+    ],
+    "daily-actions-section": [
+      ["targets", 15, 54],
+      ["quiver", 26, 55, 9],
+      ["targets", 14, 76],
+      ["quiver", 25, 78, 8],
+      ["blades", 74, 55, 15],
+      ["armory", 90, 55, 14],
+      ["dummy", 75, 78, 14],
+      ["dummy", 88, 84, 14],
+      ["bench", 30, 90, 14],
+      ["keg", 6, 89, 8],
+    ],
+    "tournaments-section": [
+      ["armory", 11, 59, 15],
+      ["shield", 20, 62, 9],
+      ["cups", 73, 51, 16],
+      ["chest", 85, 52, 10],
+      ["blades", 91, 73, 14],
+      ["bench", 12, 81, 16],
+      ["bench", 29, 91, 16],
+      ["bench", 78, 90, 16],
+      ["keg", 6, 70, 9],
+      ["quiver", 92, 85, 9],
+    ],
+    "duels-section": [
+      ["armory", 14, 57],
+      ["shield", 23, 60, 8],
+      ["quiver", 7, 61, 9],
+      ["bench", 84, 50, 16],
+      ["bench", 15, 85, 18],
+      ["keg", 26, 85, 9],
+      ["dummy", 90, 67, 13],
+      ["blades", 80, 86],
+      ["chest", 92, 88, 10],
+      ["lampstand", 7, 76, 9],
+    ],
+    "bosses-section": [
+      ["stones", 10, 56],
+      ["fire", 25, 53, 13],
+      ["bones", 13, 68, 9],
+      ["shard", 7, 83, 10],
+      ["stones", 24, 89],
+      ["fire", 75, 54, 13],
+      ["stones", 90, 62],
+      ["bones", 79, 67, 8],
+      ["bones", 65, 87, 9],
+      ["fire", 87, 87, 15],
+    ],
+    "dungeons-section": [
+      ["runes", 24, 47, 14],
+      ["shard", 10, 53, 11],
+      ["stones", 12, 68, 15],
+      ["bones", 21, 70, 8],
+      ["shard", 18, 89, 12],
+      ["runes", 78, 48, 13],
+      ["shard", 88, 52, 9],
+      ["cargo", 76, 83, 16],
+      ["crate", 88, 85, 10],
+      ["bones", 94, 71, 7],
+      ["keg", 67, 88, 8],
+    ],
+    "endgame-section": [
+      ["armory", 13, 55],
+      ["armory", 87, 55],
+      ["lampstand", 25, 52, 9],
+      ["lampstand", 75, 52, 9],
+      ["bench", 7, 73, 10],
+      ["bench", 93, 73, 10],
+      ["cups", 18, 88],
+      ["cups", 82, 88],
+      ["chest", 29, 90, 10],
+      ["chest", 71, 90, 10],
+    ],
+    forge: [
+      ["anvil", 23, 55, 18],
+      ["keg", 11, 58, 11],
+      ["armory", 84, 52],
+      ["quiver", 94, 57, 9],
+      ["cargo", 14, 86],
+      ["crate", 23, 89, 11],
+      ["crate", 9, 74, 10],
+      ["blades", 81, 83],
+      ["fire", 89, 69, 12],
+      ["workbench", 30, 79, 14],
+      ["shield", 69, 86, 10],
+    ],
+    legacy: [
+      ["archive", 14, 55],
+      ["archive", 86, 55],
+      ["lampstand", 26, 56, 10],
+      ["lampstand", 74, 56, 10],
+      ["shard", 7, 70, 9],
+      ["shard", 93, 70, 9],
+      ["books", 20, 85],
+      ["runes", 80, 85, 17],
+      ["chest", 31, 89, 10],
+      ["urn", 10, 86, 10],
+      ["shard", 70, 88, 8],
+      ["shard", 90, 90, 8],
+    ],
+    shop: [
+      ["goods", 20, 53],
+      ["bottles", 7, 55, 10],
+      ["armory", 81, 52],
+      ["shield", 91, 59, 10],
+      ["chest", 68, 52, 10],
+      ["cargo", 14, 87],
+      ["crate", 7, 73, 10],
+      ["crate", 21, 73, 11],
+      ["keg", 26, 87, 10],
+      ["books", 85, 86],
+      ["lampstand", 95, 85, 9],
+      ["workbench", 73, 71, 16],
+      ["quiver", 91, 74, 10],
+      ["lampstand", 33, 56, 9],
+      ["keg", 31, 73, 8],
+      ["chest", 71, 89, 12],
+    ],
     fighters: inside
-      ? ["blades", "targets", "books", "cups"]
-      : ["flowers", "bench", "books", "flowers"],
-    chronicle: ["books", "books", "cups", "flags"],
+      ? [
+          ["blades", 13, 55],
+          ["quiver", 24, 55, 10],
+          ["dummy", 76, 56, 14],
+          ["dummy", 89, 60, 14],
+          ["bench", 11, 80, 15],
+          ["books", 28, 88, 16],
+          ["cups", 82, 86, 15],
+          ["lampstand", 93, 85, 9],
+          ["shield", 9, 91, 9],
+        ]
+      : [
+          ["archive", 12, 57],
+          ["books", 27, 59, 14],
+          ["lampstand", 6, 73, 9],
+          ["bench", 17, 86],
+          ["urn", 29, 88, 11],
+          ["bench", 81, 54],
+          ["urn", 93, 56, 10],
+          ["armory", 87, 84],
+          ["shield", 74, 86, 10],
+          ["lampstand", 93, 72, 9],
+        ],
+    chronicle: [
+      ["archive", 13, 54],
+      ["archive", 30, 54],
+      ["books", 26, 78],
+      ["lampstand", 10, 77, 9],
+      ["chest", 17, 90, 12],
+      ["cups", 83, 87],
+      ["lampstand", 72, 89, 9],
+      ["archive", 88, 55],
+      ["books", 71, 59],
+      ["urn", 92, 71, 11],
+    ],
   };
   const props: Fixture[] = [],
     seats: Array<Stop & { seated: boolean; target: Stop }> = [];
@@ -49,55 +205,33 @@ export function plan(
       return lo + Math.floor((seed / 4294967296) * (hi - lo + 1));
     };
   }
-  const furniture = generator("hall");
   const people = generator("visitors-" + day);
-  const scatter = generator("decor");
-  const extras: Record<PlaceId, string[]> = {
-    contracts: ["keg", "urn", "chest", "keg", "urn"],
-    "daily-actions-section": ["quiver", "crate", "shield", "stool", "quiver"],
-    "duels-section": ["shield", "keg", "quiver", "crate", "stool"],
-    "tournaments-section": ["shield", "chest", "urn", "stool", "keg"],
-    "endgame-section": ["urn", "chest", "shield", "urn", "crate"],
-    "bosses-section": ["bones", "shard", "crate", "bones", "stones"],
-    "dungeons-section": ["shard", "chest", "bones", "shard", "crate", "stones"],
-    shop: ["chest", "crate", "urn", "stool", "keg", "crate", "chest"],
-    forge: ["crate", "quiver", "shield", "keg", "stool"],
-    legacy: ["chest", "urn", "shard", "stool", "urn"],
-    fighters: ["urn", "stool", "shield", "crate", "urn"],
-    chronicle: ["urn", "chest", "stool", "urn", "crate"],
-  };
-  const highSide = furniture(0, 1);
-  decorations[place].forEach((kind, i) => {
-    const left = i % 2 === 0;
-    const distance = small
-      ? furniture(18, 24)
-      : inn
-        ? furniture(17, 30)
-        : furniture(13, 33);
-    const x = left ? distance : 100 - distance;
-    const upper = i % 2 === highSide;
-    const y =
-      i < 2
-        ? upper
-          ? furniture(inn ? 57 : 53, 57)
-          : furniture(61, 65)
-        : upper
-          ? furniture(76, 80)
-          : furniture(84, inn ? 87 : 90);
-    const w = small ? (inn ? 31 : 24) : inn && i >= 2 ? 13 : furniture(15, 18);
-    const upperRow = i > 1 ? props[i - 2] : undefined;
-    const px =
-      !small && upperRow && Math.abs(upperRow.x - x) < 7
-        ? upperRow.x > 50
-          ? upperRow.x > 77
-            ? 68
-            : 86
-          : upperRow.x > 23
-            ? 14
-            : 32
-        : x;
-    props.push({ x: px, y, kind, w, h: small ? 10 : 14 });
-    if (!inn) return;
+  const tables: Fixture[] = [];
+  layouts[place].forEach(([kind, x, y, width = 17], i) => {
+    const table = inn && ["feast", "cards", "round"].includes(kind);
+    const left = x < 50;
+    const w = small ? (table ? 31 : Math.min(26, width * 1.55)) : width;
+    const px = small
+      ? table
+        ? left
+          ? 20
+          : 80
+        : Math.round(Math.max(w / 2 + 2, Math.min(98 - w / 2, x)))
+      : x;
+    if (small && !table) {
+      if (inn && kind === "piano") y = 73;
+      if (inn && kind === "bench") return;
+      if (
+        props.some(
+          (p) => Math.abs(p.y - y) < 9 && Math.abs(p.x - px) < (p.w + w) * 0.42,
+        )
+      )
+        return;
+    }
+    const prop = { x: px, y, kind, w, h: small ? 8 : width < 12 ? 9 : 14 };
+    props.push(prop);
+    if (!table) return;
+    tables.push(prop);
     const seat = (dx: number, dy: number, facing: Facing, walkOffset = dx) => {
       guest(px + dx, y + dy, facing, true, {
         x: px + walkOffset,
@@ -114,7 +248,7 @@ export function plan(
     }
   });
   if (inn) {
-    for (const table of props.slice()) {
+    for (const table of tables) {
       const round = table.kind === "round";
       const dx = round ? (small ? 12 : 7) * (table.x > 50 ? -1 : 1) : 0;
       props.push({
@@ -149,20 +283,19 @@ export function plan(
       )
     );
   }
-  const accents = extras[place];
-  for (let i = 0; i < (small ? 3 : accents.length); i++) {
-    const width = small ? 14 : 7;
-    for (let n = 0; n < 100; n++) {
-      const side = scatter(0, 1);
-      const d = scatter(small ? 10 : 7, small ? 34 : 38);
-      const x = side ? 100 - d : d,
-        y = scatter(47, 91);
-      if (!free(x, y, width / 2 + 1, 10)) continue;
-      props.push({ x, y, w: width, h: 9, kind: accents[i] });
-      break;
+  if (place === "shop") return { props, seats };
+  if (!inn) {
+    const y = people(55, 64);
+    const middle = small ? 50 : people(47, 52);
+    for (const dir of [-1, 1]) {
+      const x = middle + dir * (small ? 8 : 5);
+      guest(x, y, dir < 0 ? "quarterRight" : "diagonal", false, {
+        x,
+        y: y + 8,
+        facing: "back",
+      });
     }
   }
-  if (place === "shop") return { props, seats };
   const faces: Facing[] = [
     "front",
     "rearLeft",
@@ -170,7 +303,7 @@ export function plan(
     "diagonal",
     "quarterRight",
   ];
-  const count = inn ? (small ? 2 : 3) : small ? 5 : 9;
+  const count = inn ? (small ? 2 : 3) : small ? 3 : 7;
   for (let i = 0; i < count; i++) {
     const preferLeft =
       seats.filter((s) => s.x < 50).length <=

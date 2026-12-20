@@ -34,6 +34,10 @@ describe("location layouts", () => {
       for (const small of [true, false]) {
         const { props, seats } = plan(place, undefined, small, 1);
         expect(plan(place, undefined, small, 2).props).toEqual(props);
+        expect(props.length).toBeGreaterThan(small ? 5 : 8);
+        expect(
+          props.filter((p) => p.kind === "stool" && place !== "contracts"),
+        ).toHaveLength(0);
         if (place !== "shop") {
           expect(seats.length).toBeGreaterThan(1);
           expect(plan(place, undefined, small, 2).seats).not.toEqual(seats);
