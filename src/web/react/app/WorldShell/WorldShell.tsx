@@ -1,5 +1,6 @@
 import { campaignStage } from "../../../../gameplay/progression/CampaignProgression";
 import "./CampaignLayout.css";
+import { WorldMoments } from "./WorldMoments";
 import { Suspense, lazy, useEffect, useRef } from "react";
 import { GlossaryProvider } from "../GlossaryProvider/GlossaryProvider";
 import { Header } from "../Header/Header";
@@ -170,6 +171,7 @@ export function WorldShell() {
         <LootNotifications />
       </Suspense>
       <TournamentReminder />
+      <WorldMoments />
       <NotificationDeck />
       <GlossaryProvider />
     </div>

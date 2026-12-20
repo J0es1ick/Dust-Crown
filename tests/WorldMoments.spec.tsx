@@ -1,0 +1,117 @@
+import { act, cleanup, render } from "@testing-library/react/pure";
+import { WorldGame } from "../src/gameplay/core/WorldGame";
+import { GameStore } from "../src/web/react/app/state/GameStore";
+import { GameProvider } from "../src/web/react/app/state/GameContext";
+import { WorldMoments } from "../src/web/react/app/WorldShell/WorldMoments";
+import {
+  createReactEnvironment,
+  ReactMemoryStorage,
+} from "./helpers/ReactEnvironment";
+
+describe("daily ranking and relic notices", () => {
+  let env: ReturnType<typeof createReactEnvironment>;
+  beforeEach(() => {
+    env = createReactEnvironment();
+  });
+  afterEach(() => {
+    cleanup();
+    env.restore();
+  });
+  function setup() {
+    const game = WorldGame.create("Роланд", "Swordsman", 200);
+    const store = new GameStore(new ReactMemoryStorage());
+    const { hero, enemies } = game.save;
+    game.save.eliteLeagueMemberIds = [];
+    enemies.forEach((f, i) => {
+      f.rating = 10000 - 10 * i;
+    });
+    const rank = (target: number) => {
+      hero.rating = 10005 - 10 * (target - 1);
+    };
+    rank(43);
+    store.attach(game);
+    const nextDay = (target: number) =>
+      act(() => {
+        rank(target);
+        game.save.worldDay++;
+        store.publish();
+      });
+    return {
+      game,
+      store,
+      nextDay,
+      mount: () =>
+        render(
+          <GameProvider store={store}>
+            <WorldMoments />
+          </GameProvider>,
+        ),
+    };
+  }
+  it("rolls by the actual gap with a bounded strip, keeps both final neighbours and separates the elite table", () => {
+    const { game, nextDay, mount } = setup();
+    mount();
+    const reel = () => document.querySelector<HTMLElement>(".rank-reel")!;
+    const names = () =>
+      [...document.querySelectorAll(".rank-track>div b")].map(
+        (b) => b.textContent,
+      );
+    expect(reel()).toBeNull();
+    nextDay(41);
+    expect(reel().style.getPropertyValue("--start")).toBe("-2");
+    expect(reel().style.getPropertyValue("--stop")).toBe("0");
+    expect(reel().textContent).toContain("▲ 2");
+    const time = parseFloat(reel().style.getPropertyValue("--roll"));
+    const board = game.leaderboard();
+    expect(names().slice(0, 2)).toEqual([board[39].name, board[41].name]);
+    nextDay(99);
+    expect(reel().style.getPropertyValue("--stop")).toBe("-36");
+    expect(reel().textContent).toContain("▼ 58");
+    expect(
+      parseFloat(reel().style.getPropertyValue("--roll")) / 58,
+    ).toBeLessThan(time / 2);
+    expect(document.querySelectorAll(".rank-track>div>div")).toHaveLength(39);
+    game.save.eliteLeagueMemberIds = [game.save.enemies[0].id, "hero"];
+    nextDay(1);
+    expect(reel().textContent).toContain("Элита");
+    expect(reel().textContent).toContain("Место 2");
+    expect(reel().textContent).not.toContain("▲");
+  });
+  it("shows a new relic once, skips owner changes and clears notices before the next fight", () => {
+    const { game, store, mount } = setup();
+    const record = {
+      id: "old",
+      item: { ...game.save.hero.inventory[0], relicName: "Слава рассвета" },
+      createdDay: 1,
+      status: "wielded" as const,
+      currentOwnerId: "hero",
+      currentOwnerName: "Роланд",
+      formerOwners: [],
+      history: [],
+    };
+    game.save.worldRelics = [record];
+    mount();
+    const birth = () => document.querySelector(".relic-birth");
+    expect(birth()).toBeNull();
+    act(() => {
+      record.currentOwnerId = "other";
+      store.publish();
+    });
+    expect(birth()).toBeNull();
+    act(() => {
+      game.save.worldRelics!.push({
+        ...record,
+        id: "new",
+        currentOwnerId: "hero",
+      });
+      store.publish();
+    });
+    expect(birth()?.textContent).toContain("Роланд");
+    expect(birth()?.textContent).toContain("Слава рассвета");
+    act(() => {
+      game.beginDuel();
+      store.publish();
+    });
+    expect(birth()).toBeNull();
+  });
+});

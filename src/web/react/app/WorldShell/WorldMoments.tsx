@@ -1,0 +1,217 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
+import type { WorldGame } from "../../../../gameplay/core/WorldGame";
+import type { WorldRelicRecord } from "../../../../gameplay/core/WorldTypes";
+import { EquipmentArt } from "../../features/equipment/components/Artwork/Artwork";
+import { gameAudio } from "../audio/GameAudio";
+import { useGame, useUiPreferences } from "../state/GameContext";
+import "./worldMoments.css";
+
+function standing(game: WorldGame) {
+  const elite = Boolean(game.heroEliteRank());
+  const board = elite ? game.eliteLeaderboard() : game.leaderboard(Infinity);
+  return {
+    elite,
+    rank: board.findIndex((row) => row.isHero) + 1,
+    names: board.map((row) => row.name),
+  };
+}
+type Standing = ReturnType<typeof standing>;
+type Move = { from: Standing; to: Standing; day: number };
+
+function RankingReel({ from, to, day }: Move) {
+  const { reducedMotion } = useUiPreferences();
+  const changed = from.elite !== to.elite;
+  const delta = changed ? 0 : from.rank - to.rank;
+  const dir = Math.sign(delta);
+  const count = Math.abs(delta);
+  const steps = Math.min(36, count);
+  const travel = dir * Math.min(2, steps);
+  const duration = 500 + Math.min(1400, Math.round(270 * Math.sqrt(count)));
+  const number = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (
+      !count ||
+      reducedMotion ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      if (number.current) number.current.textContent = "#" + to.rank;
+      return;
+    }
+    let frame = 0;
+    const start = performance.now() + 220;
+    function tick(now: number) {
+      const t = Math.max(0, Math.min(1, (now - start) / duration));
+      if (number.current)
+        number.current.textContent =
+          "#" + Math.round(from.rank - delta * (t * t * (3 - 2 * t)));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    }
+    tick(performance.now());
+    return () => cancelAnimationFrame(frame);
+  }, [count, from.rank, delta, duration, reducedMotion, to.rank]);
+  const end = 1 + Math.max(0, -dir * steps);
+  const rows = Array.from({ length: steps + 3 }, (_, i) => {
+    const offset = i - end;
+    const distance = Math.abs(offset);
+    const shift =
+      distance <= 1 || count === steps
+        ? offset
+        : Math.sign(offset) *
+          Math.round(1 + ((distance - 1) * (count - 1)) / (steps - 1));
+    const rank = to.rank + shift;
+    const name = to.names[rank - 1];
+    return (
+      <div key={i}>
+        {name && offset !== 0 && (
+          <>
+            <span>#{rank}</span>
+            <b>{name}</b>
+          </>
+        )}
+      </div>
+    );
+  });
+  const label = to.elite ? "Элита" : "Общий топ";
+  return (
+    <section
+      className="rank-reel"
+      role="status"
+      style={
+        {
+          "--start": String(Math.min(0, -dir * steps)),
+          "--stop": String(1 - end),
+          "--dir": travel,
+          "--roll": duration + "ms",
+        } as CSSProperties
+      }
+    >
+      <span className="sr-only">
+        {label}, день {day}. Место {to.rank}
+        {delta ? ", было " + from.rank : ""}
+      </span>
+      <div aria-hidden="true">
+        <header>
+          {label} · День {day}
+          {!changed && delta !== 0 && " · с #" + from.rank}
+        </header>
+        <div className="rank-track">
+          <div>{rows}</div>
+          <strong data-rise={dir}>
+            <span ref={number}>#{to.rank}</span>
+            <b>{to.names[to.rank - 1]}</b>
+            <em>
+              {changed
+                ? to.elite
+                  ? "В элите"
+                  : "В топе"
+                : delta
+                  ? (dir > 0 ? "▲ " : "▼ ") + count
+                  : "—"}
+            </em>
+          </strong>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function RelicBirth({
+  record,
+  others,
+}: {
+  record: WorldRelicRecord;
+  others: number;
+}) {
+  const { game } = useGame();
+  const owner = game.save.enemies.find(
+    (enemy) => enemy.id === record.currentOwnerId,
+  );
+  useEffect(() => {
+    gameAudio.event("loot");
+  }, []);
+  return (
+    <div
+      role="status"
+      className="relic-birth"
+      data-remote={record.currentOwnerId !== "hero" || undefined}
+    >
+      <div>
+        <EquipmentArt
+          slot={record.item.slot}
+          item={record.item}
+          classId={owner?.classId ?? game.save.hero.classId}
+        />
+      </div>
+      <span>Рождение мировой реликвии</span>
+      <strong>{record.item.relicName ?? record.item.name}</strong>
+      <small>
+        {record.currentOwnerName}
+        {others > 0 && " · Ещё реликвий в мире +" + others}
+      </small>
+    </div>
+  );
+}
+
+export function WorldMoments() {
+  const { game, revision } = useGame();
+  const last = useRef<
+    | { created: number; day: number; position: Standing; ids: Set<string> }
+    | undefined
+  >(undefined);
+  const [move, setMove] = useState<Move>();
+  const [birth, setBirth] = useState<WorldRelicRecord[]>();
+  useEffect(() => {
+    const { hero, worldDay: day, worldRelics = [] } = game.save;
+    const prev = last.current;
+    const created = hero.createdAt;
+    const reset =
+      !prev || prev.created !== created || day < prev.day || day > prev.day + 1;
+    const next = reset || day !== prev.day ? standing(game) : prev.position;
+    if (reset || game.save.pendingBattle) {
+      setBirth(undefined);
+      setMove(undefined);
+    } else {
+      if (day > prev.day && next.rank)
+        setMove({ from: prev.position, to: next, day });
+      const fresh = worldRelics.filter((r) => !prev.ids.has(r.id));
+      if (fresh.length)
+        setBirth(
+          fresh.sort(
+            (x, y) =>
+              Number(y.currentOwnerId === "hero") -
+              Number(x.currentOwnerId === "hero"),
+          ),
+        );
+    }
+    last.current = {
+      created,
+      day,
+      position: next,
+      ids: new Set(worldRelics.map((r) => r.id)),
+    };
+  }, [game, revision]);
+  useEffect(() => {
+    if (!move) return;
+    const timer = window.setTimeout(() => setMove(undefined), 3700);
+    return () => window.clearTimeout(timer);
+  }, [move]);
+  useEffect(() => {
+    if (!birth) return;
+    const timer = window.setTimeout(() => setBirth(undefined), 4300);
+    return () => window.clearTimeout(timer);
+  }, [birth]);
+  return createPortal(
+    <>
+      {move && <RankingReel key={move.day} {...move} />}
+      {birth && (
+        <RelicBirth
+          key={birth[0].id}
+          record={birth[0]}
+          others={birth.length - 1}
+        />
+      )}
+    </>,
+    document.body,
+  );
+}

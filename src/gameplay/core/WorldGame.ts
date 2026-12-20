@@ -2375,8 +2375,8 @@ export class WorldGame {
     return this.equipment.upgradeItem(itemId);
   }
 
-  public leaderboard(): LeaderboardEntry[] {
-    return this.leaderboardAll().slice(0, 100);
+  public leaderboard(limit = 100): LeaderboardEntry[] {
+    return this.leaderboardAll().slice(0, limit);
   }
 
   public heroRank(): number | undefined {
