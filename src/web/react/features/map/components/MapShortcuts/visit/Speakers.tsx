@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Modal } from "../../../../../shared/ui/common";
 import { useGame } from "../../../../../app/state/GameContext";
-import { factionById } from "../../../../../shared/ui/Standards";
+import { Standard, factionById } from "../../../../../shared/ui/Standards";
 import {
   ARENAS,
   CLASS_DEFINITIONS,
@@ -39,14 +39,37 @@ function Dossier({ person }: { person: Speaker }) {
       : event && { day: event.day, description: event.message };
   const history = enemy ? person.history[person.history.length - 1] : undefined;
   const kit = enemy ? person.equipment : person.inventory;
-  const faction = enemy ? person.factionId : game.save.community?.banner;
+  const faction = factionById(
+    enemy ? person.factionId : game.save.community?.banner,
+  );
+  const elite = game.save.eliteLeagueMemberIds.includes(person.id);
+  const board = elite ? game.eliteLeaderboard() : game.leaderboard(Infinity);
+  const rank = board.findIndex((entry) => entry.id === person.id) + 1;
+  const equipped = kit.filter((item) => person.equipped[item.slot] === item.id);
   return (
-    <>
-      <p>
-        {CLASS_DEFINITIONS[person.classId].name} · Ур. {person.level} ·{" "}
-        {ARENAS[enemy ? person.arenaIndex : person.highestArena]?.name}
-      </p>
-      <p>{factionById(faction)?.name ?? "Без фракции"}</p>
+    <div className="fighter-sheet">
+      <div className="speaker-id">
+        <div>
+          <strong>
+            {CLASS_DEFINITIONS[person.classId].name} · Ур. {person.level}
+          </strong>
+          <p>{ARENAS[enemy ? person.arenaIndex : person.highestArena]?.name}</p>
+          <div className="speaker-faction">
+            {faction && <Standard id={faction.id} />}
+            {faction?.name ?? "Без фракции"}
+          </div>
+        </div>
+        <div className="speaker-rank" data-elite={elite || undefined}>
+          {rank ? (
+            <>
+              <span>{elite ? "Элита" : "Общий топ"}</span>
+              <b>#{rank}</b>
+            </>
+          ) : (
+            <span>Вне топа</span>
+          )}
+        </div>
+      </div>
       <dl className="speaker-record">
         <div>
           <dt>Победы</dt>
@@ -61,10 +84,11 @@ function Dossier({ person }: { person: Speaker }) {
           <dd>{person.kills}</dd>
         </div>
       </dl>
-      <div className="gear-strip">
-        {kit
-          .filter((i) => person.equipped[i.slot] === i.id)
-          .map((item) => (
+      <section>
+        <h3>Снаряжение</h3>
+        <div className="gear-strip">
+          {!equipped.length && <span>Без снаряжения</span>}
+          {equipped.map((item) => (
             <span
               title={item.name}
               aria-label={item.name}
@@ -78,14 +102,13 @@ function Dossier({ person }: { person: Speaker }) {
               />
             </span>
           ))}
-      </div>
-      <strong>Последнее событие</strong>
-      <p>
-        {last
-          ? "День " + last.day + " · " + last.description
-          : (history ?? "Событий пока нет.")}
-      </p>
-    </>
+        </div>
+      </section>
+      <section className="speaker-event">
+        <h3>Последнее событие{last && <span>День {last.day}</span>}</h3>
+        <p>{last?.description ?? history ?? "Событий пока нет."}</p>
+      </section>
+    </div>
   );
 }
 

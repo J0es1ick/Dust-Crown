@@ -1660,11 +1660,22 @@ test("walk through the tavern, a school and the training yard", async ({
   await expect(page.locator(".dialogue .speaker")).toHaveCount(2);
   const guest = page.locator('.speaker[data-side="right"]');
   const reply = page.locator(".dialogue .talk-line");
+  const panel = page.locator(".conversation");
+  const dimensions = () =>
+    panel.evaluate((node) => [node.offsetWidth, node.offsetHeight]);
+  const frame = await dimensions();
   await page.getByText("Что ещё слышно?").click();
+  expect(await dimensions()).toEqual(frame);
   const words = await reply.innerText();
   await guest.click();
   const inspection = page.locator("#speaker-inspect");
   await expect(inspection.getByRole("dialog")).toBeVisible();
+  await expect(inspection.locator(".speaker-rank")).toHaveText(
+    /(Общий топ|Элита)#[1-9]/,
+  );
+  await expect(
+    inspection.getByText("Снаряжение", { exact: true }),
+  ).toBeVisible();
   await expect(inspection.locator(".speaker-record")).toContainText(
     "Поражения",
   );
@@ -1675,6 +1686,9 @@ test("walk through the tavern, a school and the training yard", async ({
   await expect(reply).toHaveText(words);
   const player = page.locator('.speaker[data-side="left"]');
   await player.click();
+  await expect(inspection.locator(".speaker-rank")).toHaveText(
+    /(Общий топ|Элита)#[1-9]/,
+  );
   await inspection.getByText("← К разговору").click();
   await expect(player).toBeFocused();
   await guest.click();
