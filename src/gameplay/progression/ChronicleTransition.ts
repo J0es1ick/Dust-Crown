@@ -1,3 +1,4 @@
+import { heroSchoolFounder, openLegacySchool } from "./LegacySchools";
 import { restoreSchoolLessons } from "../world/Community";
 import { considerNpcLoot } from "../equipment/NpcEquipment";
 import { mergeDiscoveries } from "../equipment/Collection";
@@ -186,28 +187,28 @@ export function beginNewChronicle<T>(
   };
   const retainedFighterIds = new Set(nextSave.enemies.map((enemy) => enemy.id));
   const founders = new Map(save.enemies.map(f => [f.id, f]));
-  const eraMentors: MentorRecord[] = [...(save.mentors ?? [])]
-    .sort((a, b) =>
-      save.community?.founded
-        ? Number(b.dynastyId === save.community.founded) -
-          Number(a.dynastyId === save.community.founded)
-        : 0,
-    )
-    .slice(0, 12)
+  let localCount = 0;
+  const eraMentors: MentorRecord[] = (save.mentors ?? [])
+    .filter((m) => heroSchoolFounder(m.fighterId) || localCount++ < 12)
     .map((mentor) => {
       const source = founders.get(mentor.fighterId);
-      const regalia = mentor.regalia ?? source?.equipment
-        .filter(item => source.equipped[item.slot] === item.id)
-        .map(item => ({ ...item, worldRelicId: undefined }));
+      const regalia =
+        mentor.regalia ??
+        source?.equipment
+          .filter((item) => source.equipped[item.slot] === item.id)
+          .map((item) => ({ ...item, worldRelicId: undefined }));
       return {
-      ...mentor,
-      regalia,
-      retiredDay: 1,
-      studentIds: [],
-      legacy: `${mentor.legacy} Его школа пережила смену эпохи.`,
-      competes:
-        mentor.competes === true && retainedFighterIds.has(mentor.fighterId),
-    };});
+        ...mentor,
+        regalia,
+        retiredDay: 1,
+        studentIds: [],
+        legacy: mentor.legacy.endsWith("пережила смену эпохи.")
+          ? mentor.legacy
+          : `${mentor.legacy} Его школа пережила смену эпохи.`,
+        competes:
+          mentor.competes === true && retainedFighterIds.has(mentor.fighterId),
+      };
+    });
   nextSave.mentors = eraMentors;
   const carriedMentors = new Map(
     eraMentors.map((mentor) => [mentor.id, mentor]),
@@ -283,9 +284,6 @@ export function beginNewChronicle<T>(
     !carriedMentorFighterIds.has(fighter.id) &&
     !nextSave.npcLife!.profiles[fighter.id]?.dynastyId;
   const archiveInfluence = describeLegacyArchiveInfluence(archive);
-  const influenceFactionId =
-    archiveInfluence.factionTradition?.factionId ??
-    FACTIONS[Math.max(0, archive.cycle - 1) % FACTIONS.length].id;
   const carriedSchool =
     save.community?.founded &&
     eraMentors.some((m) => m.dynastyId === save.community?.founded);
@@ -302,38 +300,12 @@ export function beginNewChronicle<T>(
           second.level - first.level || first.id.localeCompare(second.id),
       )
       .slice(0, 3);
-    const mentor: MentorRecord = {
-      id: archiveInfluence.mentor.id,
-      fighterId: `legacy-hero-${archive.cycle}`,
-      lesson: save.hero.lesson,
-      name: archiveInfluence.mentor.name,
-      classId: archiveInfluence.mentor.classId,
-      factionId: influenceFactionId,
-      goal: "champion",
-      level: archiveInfluence.mentor.level,
-      rating: archiveInfluence.mentor.rating,
-      retiredDay: 1,
-      studentIds: students.map((student) => student.id),
-      legacy: `${archiveInfluence.summary} ${archiveInfluence.mentor.schoolName}.`,
-      schoolName: archiveInfluence.mentor.schoolName,
-      competes: false,
-      dynastyId: `legacy-school-${archive.cycle}`,
-      role: "mentor",
-    };
-    nextSave.mentors.unshift(mentor);
-    nextSave.npcLife!.dynasties.unshift({
-      id: mentor.dynastyId!,
-      name: archiveInfluence.mentor.schoolName,
-      founderId: mentor.fighterId,
-      founderName: mentor.name,
-      factionId: mentor.factionId,
-      foundedDay: 1,
-      memberIds: [mentor.fighterId, ...mentor.studentIds],
-      prestige: Math.max(
-        20,
-        Math.round(archive.rating / 75) + archive.tournamentWins * 4,
-      ),
-    });
+    const mentor = openLegacySchool(
+      nextSave,
+      archive,
+      students.map((s) => s.id),
+      save.hero.lesson,
+    )!;
     students.forEach((student) => {
       student.mentorId = mentor.id;
       student.heroMemory = inheritArchiveStyleMemory(archive, 1);
@@ -366,38 +338,12 @@ export function beginNewChronicle<T>(
           second.rating - first.rating || first.id.localeCompare(second.id),
       )
       .slice(0, 4);
-    const founder: MentorRecord = {
-      id: `legacy-founder-${archive.cycle}`,
-      fighterId: `legacy-hero-${archive.cycle}`,
-      lesson: save.hero.lesson,
-      name: archive.name,
-      classId: archive.classId,
-      factionId: tradition.factionId,
-      goal: "elite",
-      level: archive.level,
-      rating: archive.rating,
-      retiredDay: 1,
-      studentIds: followers.map((fighter) => fighter.id),
-      legacy: `${archiveInfluence.summary} Поручения этой традиции дают наследнику больше доверия и влияния.`,
-      schoolName: tradition.name,
-      competes: false,
-      dynastyId: `legacy-tradition-${archive.cycle}`,
-      role: "faction-founder",
-    };
-    nextSave.mentors.unshift(founder);
-    nextSave.npcLife!.dynasties.unshift({
-      id: founder.dynastyId!,
-      name: tradition.name,
-      founderId: founder.fighterId,
-      founderName: founder.name,
-      factionId: founder.factionId,
-      foundedDay: 1,
-      memberIds: [founder.fighterId, ...founder.studentIds],
-      prestige: Math.max(
-        35,
-        Math.round(archive.rating / 55) + archive.crownLeagueWins * 15,
-      ),
-    });
+    const founder = openLegacySchool(
+      nextSave,
+      archive,
+      followers.map((f) => f.id),
+      save.hero.lesson,
+    )!;
     nextSave.hero.factionReputation[tradition.factionId] = Math.max(
       nextSave.hero.factionReputation[tradition.factionId] ?? 0,
       tradition.inheritedReputation,

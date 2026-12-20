@@ -17,6 +17,7 @@ import {
   FighterArt,
 } from "../../../../equipment/components/Artwork/Artwork";
 import { equipmentIndex } from "../../../../equipment/utils/model";
+import { heroSchoolFounder } from "../../../../../../../gameplay/progression/LegacySchools";
 import { schools } from "../../../../../../../gameplay/world/Community";
 import {
   isPlace,
@@ -147,10 +148,16 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
   const modal = useAppSelector((s) => !!s.dialogs.length);
   const s = game.save,
     hero = s.hero;
-  const halls = useMemo(
-    () => (place === "fighters" ? schools(s) : []),
-    [s, place, revision],
-  );
+  const halls = useMemo(() => {
+    if (place !== "fighters") return [];
+    const order = (h: ReturnType<typeof schools>[number]) =>
+      h.id.startsWith("hall-")
+        ? 0
+        : heroSchoolFounder(h.masterId ?? "")
+          ? 1
+          : 2;
+    return schools(s).sort((a, b) => order(a) - order(b));
+  }, [s, place, revision]);
   const inside = halls.find((h) => h.id === door);
   const visitors = useMemo(
     () => (place === "shop" ? [] : presentFighters(s, place)),

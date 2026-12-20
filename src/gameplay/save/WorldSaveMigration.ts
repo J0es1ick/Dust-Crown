@@ -1,3 +1,4 @@
+import { restoreLegacySchools } from "../progression/LegacySchools";
 import { restoreSchoolLessons } from "../world/Community";
 import { recordDiscovery } from "../equipment/Collection";
 import { normalizeAppearance } from "../core/HeroAppearance";
@@ -918,6 +919,7 @@ export function normalizeWorldSave(save: GameSave): GameSave {
       if (mentor.competes && fighter?.retiredDay) fighter.alive = true;
     }
   });
+  restoreLegacySchools(save);
   restoreSchoolLessons(save);
   save.factionCampaigns = normalizeFactionCampaigns(save.factionCampaigns);
   if (

@@ -57,6 +57,47 @@ function makeEligibleForNextChronicle(game: WorldGame): void {
 }
 
 describe("Новая летопись", () => {
+  test("школы прошлых героев остаются за пределами двенадцати новых наставников и восстанавливаются по архиву", () => {
+    let game = WorldGame.create("Основатель", "Monk", 481);
+    makeEligibleForNextChronicle(game);
+    game.save.hero.factionReputation.wardens = 1_000;
+    game = game.beginNewChronicle(transitionOptions(game), 482);
+    const first = game.save.mentors!.find(
+      (m) => m.fighterId === "legacy-hero-1",
+    )!;
+    expect(first).toBeDefined();
+    for (const fighter of game.save.enemies
+      .filter((f) => !f.mentorId)
+      .slice(0, 14)) {
+      game.save.mentors!.unshift({
+        ...first,
+        id: "test-" + fighter.id,
+        fighterId: fighter.id,
+        studentIds: [],
+        dynastyId: undefined,
+      });
+    }
+    makeEligibleForNextChronicle(game);
+    game.establishSchool(
+      "Северная башня",
+      "sun",
+      game.save.enemies.find((f) => !f.mentorId)!.id,
+    );
+    game = game.beginNewChronicle(transitionOptions(game), 483);
+    const ids = () => game.npcDynasties().map((d) => d.founderId);
+    expect(ids()).toEqual(
+      expect.arrayContaining(["legacy-hero-1", "patron-2"]),
+    );
+    game.save.mentors = game.save.mentors!.filter((m) => m.id !== first.id);
+    game.save.npcLife!.dynasties = game.save.npcLife!.dynasties.filter(
+      (d) => d.id !== first.dynastyId,
+    );
+    for (let i = 0; i < 2; i++)
+      game = WorldGame.restore(JSON.parse(JSON.stringify(game.save)));
+    expect(ids().filter((id) => id === "legacy-hero-1")).toHaveLength(1);
+    expect(ids()).toContain("patron-2");
+  });
+
   test("стенд хранит редкости после утраты вещи, загрузки и смены эпохи", () => {
     const save = WorldGame.create("Кузнец", "Knight", 1212).save;
     delete save.discoveredRarities;
