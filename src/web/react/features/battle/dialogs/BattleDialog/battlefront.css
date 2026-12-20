@@ -198,3 +198,59 @@
     transition: none;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"])
+    .battle-stage[data-leaving="right"]
+    .arena-side.right
+    .arena-actor,
+  :root:not([data-motion="reduced"])
+    .battle-stage[data-leaving="left"]
+    .arena-side.left
+    .arena-actor {
+    transform-origin: 50% 93%;
+    animation: clash-withdraw var(--handoff) steps(6) both;
+  }
+  :root:not([data-motion="reduced"])
+    .battle-stage[data-entering="right"]
+    .arena-side.right
+    .arena-actor,
+  :root:not([data-motion="reduced"])
+    .battle-stage[data-entering="left"]
+    .arena-side.left
+    .arena-actor {
+    animation: clash-arrive var(--handoff) steps(8) both;
+  }
+}
+@keyframes clash-withdraw {
+  0% {
+    transform: none;
+  }
+  45% {
+    opacity: 1;
+    transform: translate(-9%, 1%) rotate(-12deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-26%, 5%) rotate(-37deg);
+  }
+}
+@keyframes clash-arrive {
+  0% {
+    opacity: 0;
+    transform: translateX(-70%);
+  }
+  32% {
+    opacity: 1;
+    transform: translate(-39%, -2%);
+  }
+  60% {
+    transform: translate(-21%, 0);
+  }
+  80% {
+    transform: translate(-9%, -1.5%);
+  }
+  100% {
+    transform: none;
+  }
+}

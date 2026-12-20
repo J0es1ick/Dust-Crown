@@ -272,6 +272,63 @@ describe("interactive React battle screens", () => {
     expect(finalize).toHaveBeenCalledTimes(1);
   });
 
+  test.each([
+    { won: true, manual: false, reduced: false },
+    { won: false, manual: true, reduced: false },
+    { won: true, manual: true, reduced: false },
+    { won: true, manual: false, reduced: true },
+  ])(
+    "hands off to the next clash without prompting (survives $won, manual $manual, reduced motion $reduced)",
+    ({ won, manual, reduced }) => {
+      const game = WorldGame.create("Знамя", "Knight", 2014);
+      game.save.hero.highestArena = 2;
+      game.save.hero.level = 30;
+      game.save.unlockedFeatureIds.push("contracts");
+      game.save.hero.combatMode = manual ? "manual" : "auto";
+      const p = game.beginArenaContest(ARENAS[0].id, "wardens");
+      const day = game.save.worldDay;
+      p.clash!.distant.forEach((pair, i) => {
+        pair.winner = (won ? p.clash!.right : p.clash!.left)[4 + i];
+      });
+      for (const [i, s] of [p.session, ...p.clash!.flanks].entries()) {
+        const leftWins = i === 0 ? won : !won;
+        s.winnerId = leftWins ? s.hero.id : s.enemy.id;
+        (leftWins ? s.enemy : s.hero).health = 0;
+      }
+      const store = storeFor(game);
+      store.preferences.update({ battleSpeed: 900, reducedMotion: reduced });
+      const ui = render(
+        <GameProvider store={store}>
+          <BattleDialog />
+        </GameProvider>,
+      );
+      const stage = document.querySelector(".battle-stage")!;
+      const next = game.currentPendingBattle()!;
+      expect(next.clash?.rounds).toHaveLength(1);
+      expect(document.querySelector("#close-battle")).toBeNull();
+      if (reduced) {
+        expect(stage.hasAttribute("data-leaving")).toBe(false);
+        expect(stage.hasAttribute("data-entering")).toBe(false);
+      } else {
+        const side = won ? "right" : "left";
+        if (manual && won) next.session.nextActorId = "hero";
+        expect(stage.getAttribute("data-leaving")).toBe(side);
+        act(() => jest.advanceTimersByTime(325));
+        expect(stage.getAttribute("data-entering")).toBe(side);
+        act(() => jest.advanceTimersByTime(325));
+      }
+      expect(ui.getByRole("button", { name: "Пауза" })).toBeTruthy();
+      expect(gameAudio.battleResult).not.toHaveBeenCalled();
+      expect(game.save.worldDay).toBe(day);
+      act(() => jest.advanceTimersByTime(900));
+      if (manual && won) {
+        expect(next.session.turns).toHaveLength(0);
+        fireEvent.click(ui.getByRole("button", { name: "Обычная атака" }));
+      }
+      expect(next.session.turns).toHaveLength(1);
+    },
+  );
+
   test("automatic playback cancels its scheduled turn when unmounted", () => {
     const game = WorldGame.create("Автобой", "Knight", 93202);
     game.beginDuel();

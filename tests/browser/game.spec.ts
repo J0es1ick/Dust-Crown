@@ -1259,16 +1259,7 @@ test("epoch hints, podium and a banner contest survive navigation and battle rel
   await expect(page.locator("#battle-overlay")).toContainText("Битва за знамя");
   await page.locator("#skip-battle").click();
   await expect(page.locator("#close-battle")).toBeVisible();
-  for (
-    let i = 0;
-    i < 100 &&
-    (await page.locator("#close-battle").innerText()) === "Следующий бой";
-    i++
-  ) {
-    await page.locator("#close-battle").click();
-    await page.locator("#skip-battle").click();
-    await expect(page.locator("#close-battle")).toBeVisible();
-  }
+  await expect(page.locator("#close-battle")).toHaveText("Продолжить игру");
   await expect(page.locator(".flag-outcome")).toContainText("+6 влияния");
   await expect(page.locator('[data-pose="winner"]')).toBeInViewport();
   await expect(page.locator('[data-pose="kneeling"]')).toBeInViewport();

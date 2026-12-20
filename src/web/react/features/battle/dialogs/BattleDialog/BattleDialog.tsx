@@ -72,14 +72,27 @@ export function BattleDialog() {
   const manual = !spectator && game.save.hero.combatMode === "manual";
   const [paused, setPaused] = useState(
     () =>
-      !store.preferences.getSnapshot().autoStartBattle ||
+      (!store.preferences.getSnapshot().autoStartBattle &&
+        !field?.rounds.length) ||
       playback.snapshot.turns.length > 0,
   );
   const [drawer, setDrawer] = useState<"info" | "log" | "bracket" | null>(null);
   const drawerButton = useRef<HTMLButtonElement | null>(null);
   const drawerClose = useRef<HTMLButtonElement>(null);
   const skipped = useRef(false);
-  const [finishing, setFinishing] = useState(false);
+  const [finishingMove, setFinishing] = useState(false);
+  const [entering, setEntering] = useState<"left" | "right">();
+  const leaving =
+    field && playback.awaitingNextRound
+      ? playback.report.heroWon
+        ? "right"
+        : "left"
+      : undefined;
+  const finishing = finishingMove || !!leaving || !!entering;
+  const reduced =
+    preferences.reducedMotion ||
+    !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const transitionMs = speed === 160 ? 180 : 320;
   const [skipping, setSkipping] = useState(false);
   const [showRewards, setShowRewards] = useState(false);
   const alive = useRef(true);
@@ -103,7 +116,7 @@ export function BattleDialog() {
     playback.context,
   );
   const snapshot = playback.snapshot;
-  const completion = playback.completion;
+  const completion = leaving ? undefined : playback.completion;
   const crowned =
     !!completion && !startedAsLeader && game.heroEliteRank() === 1;
   const ending = !completion
@@ -185,6 +198,7 @@ export function BattleDialog() {
   }, []);
 
   useEffect(() => {
+    if (playback.clash?.rounds.length) return;
     gameAudio.battleStart(
       report.activity.kind === "dungeon" || report.activity.kind === "boss",
     );
@@ -195,16 +209,39 @@ export function BattleDialog() {
     setFinishing(false);
     const finalized = act(() => playback.finalize());
     if (!finalized) return;
-    gameAudio.battleResult(
-      finalized.battle.contest
-        ? finalized.battle.contest.factionId ===
-            playback.context?.contestFactionId
-        : finalized.battle.heroWon,
-    );
+    const continues = !!playback.clash && playback.awaitingNextRound;
+    if (!continues)
+      gameAudio.battleResult(
+        finalized.battle.contest
+          ? finalized.battle.contest.factionId ===
+              playback.context?.contestFactionId
+          : finalized.battle.heroWon,
+      );
     if (playback.featureChanges.some((change) => change.kind === "Адаптация"))
       store.queueTutorial("adaptation");
     setTick((value) => value + 1);
+    return continues;
   }, [act, playback, store]);
+
+  useEffect(() => {
+    if (!active || skipping || (!leaving && !entering)) return;
+    const advance = () => {
+      if (leaving && playback.awaitingNextRound) {
+        playback.nextRound();
+        setPaused(false);
+        setEntering(reduced ? undefined : leaving);
+        setTick((value) => value + 1);
+      } else {
+        setEntering(undefined);
+      }
+    };
+    if (reduced) {
+      advance();
+      return;
+    }
+    const timer = window.setTimeout(advance, transitionMs);
+    return () => window.clearTimeout(timer);
+  }, [active, skipping, leaving, entering, playback, reduced, transitionMs]);
 
   const step = useCallback(
     (action?: BattleAction) => {
@@ -229,13 +266,9 @@ export function BattleDialog() {
   );
 
   useEffect(() => {
-    if (!active || completion || skipping) return;
+    if (!active || completion || skipping || leaving || entering) return;
     if (playback.finished) {
-      if (
-        finishing &&
-        !preferences.reducedMotion &&
-        !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-      ) {
+      if (finishing && !reduced) {
         const timer = window.setTimeout(finalize, Math.min(speed, 880));
         return () => window.clearTimeout(timer);
       }
@@ -252,7 +285,9 @@ export function BattleDialog() {
     completion,
     skipping,
     finishing,
-    preferences.reducedMotion,
+    reduced,
+    leaving,
+    entering,
     manual,
     paused,
     heroTurn,
@@ -275,23 +310,20 @@ export function BattleDialog() {
         await new Promise<void>((resolve) => window.setTimeout(resolve, 16));
       }
       let turns = 0;
-      while (!playback.finished && turns < 4000 && !abort.signal.aborted) {
-        for (
-          let batch = 0;
-          batch < 24 && !playback.finished && turns < 4000;
-          batch += 1
-        ) {
+      while (!abort.signal.aborted) {
+        for (let batch = 0; batch < 24 && !playback.finished; batch++) {
+          if (++turns > 4000)
+            throw new Error("Бой не завершился в допустимое число ходов.");
           playback.step();
-          turns += 1;
         }
-        if (playback.finished) break;
+        if (playback.finished) {
+          if (!finalize()) break;
+          playback.nextRound();
+          turns = 0;
+        }
         setTick((value) => value + 1);
         await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
       }
-      if (abort.signal.aborted) return;
-      if (!playback.finished)
-        throw new Error("Бой не завершился в допустимое число ходов.");
-      finalize();
     } catch (error) {
       store.fail(error);
     } finally {
@@ -354,18 +386,24 @@ export function BattleDialog() {
     ? report.contest.factionId === leftBanner
     : report.heroWon;
   const title = field
-    ? report.contest
-      ? teamWon
-        ? "Победа отряда"
-        : "Отряд разбит"
-      : report.heroWon
-        ? "Схватка выиграна"
-        : spectator
-          ? "Союзник выбыл"
-          : "Вы выбыли из боя"
+    ? teamWon
+      ? "Победа отряда"
+      : "Отряд разбит"
     : crowned
       ? "Вы заняли первое место в элите!"
       : resultTitle(report.heroWon, tournament);
+  function actionLabel() {
+    if (leaving === "right") return "Соперник выбыл";
+    if (leaving === "left")
+      return spectator ? "Союзник выбыл" : "Вы выбыли из боя";
+    if (entering && field) return "Раунд " + (field.rounds.length + 1);
+    if (paused)
+      return turn || field?.rounds.length ? "Бой на паузе" : "Готовы к бою?";
+    if (manual && heroTurn && !finishing) return "Ваш ход · выберите приём";
+    return turn
+      ? turn.actorName + ": " + turn.action
+      : "Бойцы выходят на арену";
+  }
   const round = playback.battleRound;
   const tool = (
     panel: NonNullable<typeof drawer>,
@@ -465,17 +503,7 @@ export function BattleDialog() {
               aria-atomic="true"
             >
               <span>ХОД {turn?.turn ?? 0}</span>
-              <b>
-                {paused
-                  ? snapshot.turns.length
-                    ? "Бой на паузе"
-                    : "Готовы к бою?"
-                  : manual && heroTurn && !finishing
-                    ? "Ваш ход · выберите приём"
-                    : turn
-                      ? `${turn.actorName}: ${turn.action}`
-                      : "Бойцы выходят на арену"}
-              </b>
+              <b>{actionLabel()}</b>
               <p>
                 {skipping
                   ? "Рассчитываем оставшиеся ходы…"
@@ -530,7 +558,7 @@ export function BattleDialog() {
                   aria-hidden="true"
                 />
                 {paused
-                  ? snapshot.turns.length
+                  ? snapshot.turns.length || field?.rounds.length
                     ? "Продолжить бой"
                     : "Начать бой"
                   : "Пауза"}
@@ -568,7 +596,11 @@ export function BattleDialog() {
                 onClick={() => void skip()}
               >
                 <Icon name="arrow" size={17} />
-                {skipping ? "Расчёт…" : "Пропустить бой"}
+                {skipping
+                  ? "Расчёт…"
+                  : field
+                    ? "Пропустить битву"
+                    : "Пропустить бой"}
               </button>
             </div>
           </div>
@@ -576,7 +608,14 @@ export function BattleDialog() {
       }
     >
       {tools}
-      <div inert={!!drawer} className="battle-stage" ref={stageElement}>
+      <div
+        inert={!!drawer}
+        className="battle-stage"
+        ref={stageElement}
+        data-leaving={leaving}
+        data-entering={entering}
+        style={{ "--handoff": transitionMs + "ms" } as React.CSSProperties}
+      >
         <CombatantCard
           side="hero"
           fighter={snapshot.hero}
@@ -627,6 +666,7 @@ export function BattleDialog() {
           }
           action={
             !completion &&
+            !leaving &&
             turn &&
             turn !== initialTurn.current &&
             !skipping &&
@@ -666,14 +706,19 @@ export function BattleDialog() {
             initialTurn.current === turn || skipped.current ? undefined : turn
           }
         />
-        {!completion && paused && !turn && !drawer && (
-          <BattleBriefing
-            clash={!!field}
-            practice={playback.context?.practice === true}
-            snapshot={snapshot}
-            kind={playback.kind}
-          />
-        )}
+        {!completion &&
+          paused &&
+          !turn &&
+          !drawer &&
+          !skipping &&
+          !field?.rounds.length && (
+            <BattleBriefing
+              clash={!!field}
+              practice={playback.context?.practice === true}
+              snapshot={snapshot}
+              kind={playback.kind}
+            />
+          )}
         {!completion && pressure.damageMultiplier > 1 && (
           <div className="pressure-chip">
             Затяжной бой · урон ×{pressure.damageMultiplier.toFixed(1)}
@@ -886,12 +931,7 @@ export function BattleDialog() {
                 · Раунд {report.clashRounds.length}
               </p>
             )}
-            {playback.awaitingNextRound && field ? (
-              <p>
-                {completion.pendingBattle?.session.hero.name} против{" "}
-                {completion.pendingBattle?.session.enemy.name}
-              </p>
-            ) : playback.awaitingNextRound ? (
+            {playback.awaitingNextRound ? (
               <p>
                 Раунд {round} пройден. Следующий соперник —{" "}
                 {completion.pendingBattle?.enemy.name}
