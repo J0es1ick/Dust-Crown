@@ -1666,6 +1666,31 @@ test("walk through the tavern, a school and the training yard", async ({
   await expect(page.locator(".tap-guest").nth(4)).toBeVisible();
   await page.locator(".tap-guest").first().click();
   await expect(page.getByText("Что ещё слышно?")).toBeVisible();
+  await expect(page.locator(".dialogue .speaker")).toHaveCount(2);
+  const guest = page.locator('.speaker[data-side="right"]');
+  const reply = page.locator(".dialogue .talk-line");
+  await page.getByText("Что ещё слышно?").click();
+  const words = await reply.innerText();
+  await guest.click();
+  const inspection = page.locator("#speaker-inspect");
+  await expect(inspection.getByRole("dialog")).toBeVisible();
+  await expect(inspection.locator(".speaker-record")).toContainText(
+    "Поражения",
+  );
+  await expect(reply).toHaveText(words);
+  await page.keyboard.press("Escape");
+  await expect(inspection).toHaveCount(0);
+  await expect(guest).toBeFocused();
+  await expect(reply).toHaveText(words);
+  const player = page.locator('.speaker[data-side="left"]');
+  await player.click();
+  await inspection.getByText("← К разговору").click();
+  await expect(player).toBeFocused();
+  await guest.click();
+  await page.mouse.click(5, 5);
+  await expect(inspection).toHaveCount(0);
+  await expect(reply).toHaveText(words);
+  await expect(page.getByText("Что ещё слышно?")).toBeVisible();
   await page.keyboard.press("Escape");
   await talk("Доска");
   await expect(page.locator(".posted").first()).toBeVisible();

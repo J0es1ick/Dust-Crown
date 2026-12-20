@@ -1,0 +1,184 @@
+.visit .conversation:has(.dialogue) {
+  width: min(100%, 1080px);
+  background: linear-gradient(90deg, #181321d9, #322539 26% 74%, #181321d9);
+  max-height: 100%;
+}
+.visit .conversation-body.dialogue {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 2.4fr) minmax(0, 1fr);
+  align-items: center;
+  padding: clamp(10px, 1.3vw, 20px);
+  gap: 10px;
+}
+.dialogue .speaker-page {
+  background: var(--grain), #241e2a;
+  padding: clamp(12px, 1.3vw, 20px);
+  border: 2px solid #986848;
+  box-shadow:
+    inset 0 0 0 3px #49303a,
+    0 4px #17111e;
+  align-self: stretch;
+}
+#main-content .visit .dialogue .speaker {
+  align-self: start;
+  position: sticky;
+  top: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  box-shadow: none;
+  background: radial-gradient(ellipse at 50% 70%, #db9f5b44, transparent 70%);
+  color: #ffe7b0;
+}
+#main-content .visit .dialogue .speaker:hover {
+  filter: brightness(1.25);
+}
+.dialogue .speaker .place-sprite {
+  flex: none;
+  width: 125%;
+  max-width: none;
+  max-height: min(32dvh, 234px);
+  aspect-ratio: 94/74;
+  position: relative;
+  pointer-events: none;
+  filter: drop-shadow(0 4px #140e1bab);
+  height: auto;
+}
+.dialogue .speaker > span:last-child {
+  padding: 5px 7px;
+  background: #1f1825;
+  border: 1px solid #b5895b;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.dialogue .speaker i {
+  display: inline-grid;
+  place-items: center;
+  background: #e7bc7c;
+  color: #271a29;
+  width: 16px;
+  height: 16px;
+  font: bold 14px serif;
+}
+.dialogue .talk-options > button {
+  text-align: left;
+  justify-content: start;
+  padding: 9px 16px;
+}
+.dialogue .talk-line {
+  border-left: 3px solid #c5925b;
+  padding-left: 12px;
+}
+#speaker-inspect .speaker-record {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+  border-block: 1px solid #755343;
+  padding: 8px 0;
+  margin: 12px 0;
+  font: 400 17px var(--pixel);
+}
+.speaker-record dd {
+  color: var(--ink);
+  margin: 0;
+  font-size: 23px;
+}
+@media (max-width: 739px) {
+  .visit .conversation-body.dialogue {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .dialogue .speaker-page {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  #main-content .visit .dialogue .speaker {
+    position: relative;
+    gap: 1px;
+    font-size: 16px;
+  }
+  .dialogue .speaker .place-sprite {
+    height: clamp(58px, 15dvh, 125px);
+    width: 100%;
+  }
+  .visit[data-inside] .conversation-body.dialogue h2 {
+    display: block;
+  }
+}
+
+#main-content .visit .dialogue .speaker:is(:hover, :focus-visible) {
+  color: #ffd47d;
+  background: radial-gradient(ellipse at 50% 70%, #db9f5b52, transparent 70%);
+  box-shadow: none;
+}
+.dialogue .speaker .hero-figure {
+  display: block;
+}
+.dialogue .speaker .sprite-upper,
+.dialogue .speaker .fighter-head {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"])
+    .dialogue[data-speaking]
+    [data-side="right"]
+    .speaking-mouth {
+    animation: pronounce 1.28s steps(1) 2;
+  }
+}
+@keyframes pronounce {
+  0%,
+  20%,
+  44%,
+  54%,
+  78%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  28%,
+  48%,
+  68% {
+    opacity: 1;
+  }
+}
+
+body #speaker-inspect .react-modal-paper {
+  width: min(480px, 100%);
+  height: auto;
+  max-height: min(90dvh, 100%);
+}
+body #speaker-inspect .react-modal-body {
+  padding: 16px clamp(12px, 2vw, 22px);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+#speaker-inspect p {
+  margin: 4px 0;
+}
+#speaker-inspect .gear-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  margin: 10px 0 16px;
+}
+#speaker-inspect .react-modal-footer button {
+  width: 100%;
+}
+#speaker-inspect .gear-strip .equipment-art,
+#speaker-inspect .gear-strip svg {
+  width: 50px;
+  height: 50px;
+  display: block;
+}
+#speaker-inspect .gear-strip [role="img"] {
+  background: #352638;
+  border: 2px solid #916449;
+}

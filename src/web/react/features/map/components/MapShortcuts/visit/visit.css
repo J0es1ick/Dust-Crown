@@ -456,13 +456,6 @@ body
   font: 400 17px/1.5 var(--ui-font);
   scrollbar-color: #ce995a #191424;
 }
-.conversation-body > aside {
-  width: 20%;
-  flex: none;
-  align-self: start;
-  position: sticky;
-  top: 0;
-}
 .conversation-body > div {
   flex: 1;
   min-width: 0;
@@ -480,7 +473,7 @@ body
 }
 .talk-options {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 10px;
   margin-top: 16px;
 }
@@ -652,9 +645,7 @@ body
     font-size: 15px;
     gap: 6px;
   }
-  .conversation-body > aside {
-    display: none;
-  }
+
   .visit .talk-options > button {
     flex-grow: 1;
   }
@@ -796,26 +787,6 @@ body
   width: 100%;
   order: 1;
 }
-.visit .conversation-body[data-talk="master"] > aside .place-sprite {
-  height: auto;
-  aspect-ratio: 94/74;
-}
-@media (max-width: 739px) {
-  .visit .conversation-body[data-talk="master"] {
-    display: block;
-  }
-  .visit .conversation-body[data-talk="master"] > aside {
-    display: block;
-    position: static;
-    float: left;
-    width: 32%;
-    margin-right: 6px;
-  }
-  .visit .conversation-body[data-talk="master"] .talk-options {
-    clear: both;
-  }
-}
-
 .visit-tools {
   display: flex;
   align-items: center;
@@ -968,8 +939,7 @@ body
   height: 12px;
 }
 
-.visit .guest-profile,
-.visit .guest-kit .gear-strip {
+.visit .guest-profile {
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
@@ -980,28 +950,9 @@ body
   width: 23px;
   height: 30px;
 }
-.visit .guest-kit summary {
-  cursor: pointer;
-  color: #f5d399;
-  font: 400 18px/1.3 var(--pixel);
-}
-.visit .guest-kit .gear-strip .equipment-art,
-.visit .guest-kit .gear-strip svg {
-  width: 50px;
-  height: 50px;
-  display: block;
-}
-.visit .guest-kit .gear-strip [role="img"] {
-  background: #352638;
-  border: 2px solid #916449;
-}
-
 #main-content .visit-page:has(.visit-shade:focus-visible) .visit {
   outline: 3px solid #ffd26e;
   outline-offset: -6px;
-}
-#main-content .visit .guest-kit > summary {
-  list-style-position: inside;
 }
 .district-view {
   display: block;

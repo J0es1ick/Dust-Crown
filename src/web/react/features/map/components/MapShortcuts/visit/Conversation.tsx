@@ -1,4 +1,5 @@
 import { useState, useLayoutEffect, useRef, type ReactNode } from "react";
+import { Speakers } from "./Speakers";
 import { useGame } from "../../../../../app/state/GameContext";
 import { isWorldPageAvailable } from "../../../../../app/routing/WorldPageCatalog";
 import { useBeginBattle } from "../../../../../app/state/useBeginBattle";
@@ -94,24 +95,36 @@ export function Conversation({
       : tab === "rumours" || tab === "guide" || tab === "scout"
         ? actor
         : undefined;
-  const say = (title: string, text: ReactNode, choices: ReactNode) => (
-    <div
-      className="conversation-body"
-      key={tab + (pupil?.id ?? "")}
-      data-talk={tab}
-    >
-      {persona && (
-        <aside>
-          <FighterArt fighter={persona} view="visitor" />
-        </aside>
-      )}
-      <div>
-        <h2>{title}</h2>
-        <div className="talk-line">{text}</div>
-        <div className="talk-options">{choices}</div>
+  const say = (
+    title: string,
+    text: ReactNode,
+    choices: ReactNode,
+    speaker = persona,
+  ) =>
+    speaker ? (
+      <Speakers
+        line={news}
+        key={tab + speaker.id}
+        actor={speaker}
+        tab={tab}
+        title={title}
+        words={text}
+      >
+        {choices}
+      </Speakers>
+    ) : (
+      <div
+        className="conversation-body"
+        key={tab + (pupil?.id ?? "")}
+        data-talk={tab}
+      >
+        <div>
+          <h2>{title}</h2>
+          <div className="talk-line">{text}</div>
+          <div className="talk-options">{choices}</div>
+        </div>
       </div>
-    </div>
-  );
+    );
   function run(fn: (world: typeof game) => unknown, message: string) {
     if (
       act(
@@ -325,16 +338,18 @@ export function Conversation({
     const lines = [
       ...(actor
         ? [
-            actor.history[actor.history.length - 1],
-            "За мной " +
-              actor.wins +
-              " побед. " +
-              (actor.mentorId
-                ? "Меня обучал " +
-                  (s.mentors?.find((m) => m.id === actor.mentorId)?.name ??
-                    "мастер квартала") +
-                  "."
-                : "Зайди на площадку, если хочешь проверить мою стойку."),
+            actor.mentorId
+              ? "Меня учил " +
+                (s.mentors?.find((m) => m.id === actor.mentorId)?.name ??
+                  "мастер квартала") +
+                ". Проверишь, чему я научился?"
+              : hero.rivalries[actor.id]?.losses
+                ? "Помнишь наш последний бой? Если хочешь реванша, я готов."
+                : actor.arenaIndex > hero.highestArena
+                  ? "Загляни на арену «" +
+                    ARENAS[actor.arenaIndex]?.name +
+                    "», когда получишь допуск. Там умеют держать удар."
+                  : "Покажешь свой лучший приём? Давай устроим дружеский бой.",
           ]
         : []),
       leaders[0] &&
@@ -342,7 +357,7 @@ export function Conversation({
       ...s.events
         .filter((e) => e.type !== "system")
         .slice(0, 5)
-        .map((e) => "День " + e.day + " · " + e.message),
+        .map((e) => "Вот что передают с площади. «" + e.message + "»"),
       "Лавку держат " +
         (factionById(s.factionControl?.shopControllerId)?.name ?? "местные") +
         ". " +
@@ -350,48 +365,7 @@ export function Conversation({
     ].filter(Boolean);
     return say(
       actor?.name ?? "Трактирщик",
-      <>
-        {actor && (
-          <div className="guest-profile">
-            {actor.factionId && <Standard id={actor.factionId} />}
-            <span>
-              {CLASS_DEFINITIONS[actor.classId].name} · ур. {actor.level} ·{" "}
-              {actor.wins} побед
-            </span>
-          </div>
-        )}
-        <p>{lines[news % lines.length]}</p>
-        {actor && (
-          <details className="guest-kit">
-            <summary>О бойце</summary>
-            {ARENAS[actor.arenaIndex]?.name} ·{" "}
-            {factionById(actor.factionId)?.name ?? "Без фракции"}
-            <div className="gear-strip">
-              {actor.equipment
-                .filter((item) => actor.equipped[item.slot] === item.id)
-                .map((item) => (
-                  <span
-                    title={item.name}
-                    aria-label={item.name}
-                    role="img"
-                    key={item.id}
-                  >
-                    <EquipmentArt
-                      item={item}
-                      slot={item.slot}
-                      classId={actor.classId}
-                    />
-                  </span>
-                ))}
-            </div>
-            {actor.lastActivity && (
-              <p>
-                День {actor.lastActivity.day} · {actor.lastActivity.description}
-              </p>
-            )}
-          </details>
-        )}
-      </>,
+      <p>{lines[news % lines.length]}</p>,
       <>
         <button onClick={() => turn(news + 1)}>Что ещё слышно?</button>
         {actor && active(actor) && (
@@ -473,7 +447,7 @@ export function Conversation({
       <>
         {rematch
           ? "Отработаем ответ на один приём. Подготовка заменяет предыдущую и действует до следующего настоящего боя с этим соперником."
-          : "Бой на меньшем из ваших уровней. Без травм, наград и изменений рейтинга."}
+          : "Сравняем уровни по младшему и сойдёмся в учебном бою. Без травм, наград и изменений рейтинга."}
         {prep && (
           <p>
             План · {prep.coach} против{" "}
@@ -509,7 +483,6 @@ export function Conversation({
             </select>
           )}
           <div className="spar-target">
-            <FighterArt fighter={f} view="visitor" />
             <span>
               {f.name} · {CLASS_DEFINITIONS[f.classId].name} · ур. {f.level}
               <br />
@@ -577,6 +550,7 @@ export function Conversation({
             : "Здесь пока никого нет."}
         </p>
       ),
+      f,
     );
   }
   if (tab === "master" && school && offer) {
@@ -601,11 +575,11 @@ export function Conversation({
           {own
             ? "Вы — основатель. Можно отработать приёмы против собственной тени."
             : life?.school === school.id
-              ? "Вы в нашей школе."
+              ? "Ты уже один из нас. Пора отточить технику."
               : trial
                 ? life?.school
-                  ? "Победите ученика, чтобы сменить школу. Изученное сохранится."
-                  : "Для вступления победите ученика."
+                  ? "Победи моего ученика, и я приму тебя в школу. Старые приёмы останутся с тобой."
+                  : "Хочешь учиться у меня? Покажи, что справишься с моим учеником."
                 : "Действующих учеников нет."}
         </p>
       </>,
@@ -813,7 +787,11 @@ export function Conversation({
       game.nextTournamentDay(arena.id);
     return say(
       "Разведка",
-      arena.name + " · день " + day,
+      "Я разузнал условия турнира на арене «" +
+        arena.name +
+        "». Начало — день " +
+        day +
+        ".",
       <>
         {game.tournamentRules(arena.id, day).map((r) => (
           <p key={r.id}>
@@ -848,7 +826,7 @@ export function Conversation({
     return say(
       "Проводник",
       housePerk(s, "free-company")
-        ? "Вольная рота добавила припас в дорогу."
+        ? "Держи ещё один припас от Вольной роты. В глубине он тебе пригодится."
         : "Вольная рота выдаёт своим бойцам дополнительный припас.",
       <>
         {factions}

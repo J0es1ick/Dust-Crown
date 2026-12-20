@@ -159,6 +159,7 @@ function head(id: HeroClass, appearance: HeroAppearance, covered: boolean) {
     box(34, 12, 1, 1, "e") +
     "</g>" +
     beard(id, appearance) +
+    '<g class="speaking-mouth" opacity="0"><path fill="#622f32" d="M30 16h4v2h-4z"/><path fill="#df8b74" d="M31 17h2v1h-2z"/></g>' +
     (appearance.faceStyle === 1
       ? box(29, 12, 2, 1, "H") + box(33, 12, 2, 1, "H")
       : appearance.faceStyle === 2
