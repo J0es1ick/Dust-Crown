@@ -52,7 +52,7 @@
       "^.+\\.js$": ["ts-jest", { "tsconfig": { "allowJs": true, "isolatedModules": true } }]
     },
     "transformIgnorePatterns": [
-      "/node_modules/(?!three/src/)"
+      "/node_modules/(?!(three/src|parse5|entities)/)"
     ],
     "testPathIgnorePatterns": [
       "/node_modules/",
@@ -67,6 +67,7 @@
       "js-yaml": "^4.3.2"
     },
     "glob": "^14.0.9",
+    "parse5": "^8.1.1",
     "test-exclude": {
       "minimatch": "^11.0.13"
     }
