@@ -93,6 +93,54 @@ function fittedSleevePaths(markup: string): string[] {
 }
 
 describe("2D character illustration contracts", () => {
+  it("draws the equipped main and off hand once in both practice directions", () => {
+    const projections = makeProjection();
+    const look = { hairStyle: 0, faceStyle: 0 } as const;
+    for (const id of Object.keys(CLASS_DEFINITIONS) as HeroClass[]) {
+      const slots = {
+        weapon: equipment("weapon", "wanderer", "epic"),
+        offhand: equipment("offhand", "ink-marshal", "legendary"),
+      };
+      for (const view of ["side", "right"] as const) {
+        const pose = projections[view]!(id, slots, look, [], "practice");
+        const art = heroFigure(id, slots, look, "preview", undefined, [], pose);
+        for (const item of Object.values(slots))
+          expect(art.split("<title>" + item.name + "</title>")).toHaveLength(2);
+        expect(art).toContain("drill-grip");
+        expect(art).not.toContain('data-mount="back"');
+        const empty = projections[view]!(id, {}, look, [], "practice");
+        expect(
+          heroFigure(id, {}, look, "preview", undefined, [], empty),
+        ).not.toContain("drill-grip");
+      }
+    }
+  });
+  it("changes faces for banter in either direction and keeps the helmet above the face", () => {
+    const projections = makeProjection();
+    const look = { hairStyle: 0, faceStyle: 0 } as const;
+    const slots = { head: equipment("head", "wanderer") };
+    for (const view of ["diagonal", "quarterRight"] as const) {
+      const expressions = ["laugh", "angry", "talk"] as const;
+      const poses = expressions.map((mood) =>
+        heroFigure(
+          "Knight",
+          slots,
+          look,
+          "preview",
+          undefined,
+          [],
+          projections[view]!("Knight", slots, look, [], mood),
+        ),
+      );
+      expect(new Set(poses).size).toBe(3);
+      for (const pose of poses) {
+        expect(pose).toMatch(/guest-expression|speaking-lips/);
+        expect(pose.search(/guest-expression|speaking-lips/)).toBeLessThan(
+          pose.indexOf('data-slot="head"'),
+        );
+      }
+    }
+  });
   it("keeps all hairstyles and beards distinct in both three-quarter views", () => {
     const projections = makeProjection();
     for (const view of ["diagonal", "quarterRight"] as const) {

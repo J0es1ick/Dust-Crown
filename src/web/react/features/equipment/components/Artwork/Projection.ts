@@ -15,7 +15,7 @@ import {
 import { box, sigils, tile } from "../../artwork/Pixels";
 import { coatLength, type FigureProjection } from "../../artwork/HeroFigure";
 import { headTrim, tailoring } from "../../artwork/Tailoring";
-import type { Direction, Facing } from "./useProjection";
+import type { Direction, Facing, VisitorAction } from "./useProjection";
 
 import { turnedHead } from "./TurnedHead";
 import { arm, angledLegs, doublet, previewBody, hemLayers } from "./TurnedBody";
@@ -421,6 +421,7 @@ type Projector = (
   slots: DollSlots,
   a: HeroAppearance,
   marks: readonly string[],
+  visitorAction?: VisitorAction,
 ) => FigureProjection;
 export function makeProjection(): Record<Direction, Projector | undefined> {
   const angles = [turn(0), turn(46), turn(84)];
@@ -429,8 +430,11 @@ export function makeProjection(): Record<Direction, Projector | undefined> {
     .join(";");
   const project =
     (direction: Facing): Projector =>
-    (id, slots, a, marks) => {
-      const mounts = stowed(id, slots, direction);
+    (id, slots, a, marks, visitorAction) => {
+      const practicing =
+        visitorAction === "practice" &&
+        (direction === "right" || direction === "side");
+      const mounts = stowed(id, slots, direction, practicing);
       if (direction === "back")
         return ({ lead, rear, cape, legs }) =>
           shadow +
@@ -472,9 +476,10 @@ export function makeProjection(): Record<Direction, Projector | undefined> {
               slots,
               side,
               right,
-              turnedHead(id, slots, a, marks, side, right),
+              turnedHead(id, slots, a, marks, side, right, visitorAction),
               marks,
               mounts,
+              practicing ? id : undefined,
             ));
       return wrap(
         "fighter-frame",

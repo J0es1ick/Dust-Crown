@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { makeProjection } from "./Projection";
 
 export type Facing = import("../../artwork/CharacterIllustration").Bearing;
+export type VisitorAction = "practice" | "laugh" | "angry" | "talk";
 export type Direction = Facing | "combat";
 type Projectors = ReturnType<typeof makeProjection>;
 let loaded: Projectors | undefined;

@@ -1,4 +1,8 @@
-import { useProjection, type Facing } from "./useProjection";
+import {
+  useProjection,
+  type Facing,
+  type VisitorAction,
+} from "./useProjection";
 import { equipmentIconMarkup, sprite } from "./SmallArt";
 import { heroFigure } from "../../artwork/HeroFigure";
 import { useMemo, type ComponentProps } from "react";
@@ -81,6 +85,7 @@ export function CharacterModel({
   view = "preview",
   marks = [],
   facing = "front",
+  visitorAction,
   id,
 }: {
   classId: HeroClass;
@@ -90,10 +95,11 @@ export function CharacterModel({
   id?: string;
   marks?: readonly string[];
   facing?: Facing;
-  view?: "preview" | "portrait" | "map" | "arena";
+  visitorAction?: VisitorAction;
+  view?: "preview" | "portrait" | "map" | "arena" | "speaker";
 }) {
   const project = useProjection(view === "arena" ? "combat" : facing);
-  const portrait = view === "portrait";
+  const portrait = view === "portrait" || view === "speaker";
   const slots = Object.fromEntries(
     items
       .filter(
@@ -110,10 +116,14 @@ export function CharacterModel({
             classId,
             slots,
             appearance,
-            view,
+            portrait ? "portrait" : view,
             undefined,
             marks,
-            project?.(classId, slots, appearance, marks),
+            project?.(classId, slots, appearance, marks, visitorAction),
+            facing === "front" &&
+              (visitorAction === "angry" || visitorAction === "laugh")
+              ? visitorAction
+              : undefined,
           );
     return view === "portrait" || view === "map"
       ? {
@@ -131,6 +141,8 @@ export function CharacterModel({
     view,
     classId,
     signature,
+    visitorAction,
+    facing,
     project,
     marks.join(),
     appearance.hairStyle,
@@ -171,32 +183,40 @@ export function FighterArt({
   fighter,
   view = "portrait",
   facing,
+  visitorAction,
 }: {
   facing?: Facing;
+  visitorAction?: VisitorAction;
   fighter: HeroProfile | EnemyProfile;
-  view?: "portrait" | "arena" | "dossier" | "visitor";
+  view?: "portrait" | "arena" | "dossier" | "visitor" | "speaker";
 }) {
   const look = "mentorLook" in fighter ? fighter.mentorLook : undefined;
   const equipped = equipmentIndex(fighter).equipped;
   const appearance =
     "appearance" in fighter
       ? fighter.appearance
-      : look?.appearance ?? fighterAppearance(fighter.id);
+      : (look?.appearance ?? fighterAppearance(fighter.id));
   const Model = fighter.id === "hero" ? CharacterArt : CharacterModel;
   const classes = {
     portrait: "class-art",
     arena: "class-art full-body",
     dossier: "rival-figure",
     visitor: "place-sprite",
+    speaker: "speaker-portrait",
   };
   return (
     <Model
       className={classes[view]}
       facing={facing}
+      visitorAction={visitorAction}
       classId={fighter.classId}
       appearance={look?.silver ? { ...appearance, hairColor: 4 } : appearance}
       marks={fighter.scarIds}
-      items={look ? equipped.filter(item => item.slot !== "head") : equipped}
+      items={
+        look || view === "speaker"
+          ? equipped.filter((item) => item.slot !== "head")
+          : equipped
+      }
       view={view === "visitor" || view === "dossier" ? "preview" : view}
     />
   );

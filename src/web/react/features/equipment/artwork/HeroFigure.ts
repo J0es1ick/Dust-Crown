@@ -62,7 +62,13 @@ function beard(id: HeroClass, appearance: HeroAppearance) {
             ],
   );
 }
-function head(id: HeroClass, appearance: HeroAppearance, covered: boolean) {
+type Expression = "angry" | "laugh";
+function head(
+  id: HeroClass,
+  appearance: HeroAppearance,
+  covered: boolean,
+  mood?: Expression,
+) {
   const hair =
     appearance.hairStyle === 5
       ? []
@@ -159,6 +165,33 @@ function head(id: HeroClass, appearance: HeroAppearance, covered: boolean) {
     box(34, 12, 1, 1, "e") +
     "</g>" +
     beard(id, appearance) +
+    (mood
+      ? tile(
+          27,
+          10,
+          mood === "laugh"
+            ? [
+                ".sssvvsss.",
+                "sssvvvvsss",
+                ".nnsvvsnn.",
+                "nssnvsnssn",
+                "ppssvssspp",
+                ".unccccnu.",
+                "..unnnnu..",
+                "...uppu...",
+              ]
+            : [
+                "nsavvvvasn",
+                "nnsavvasnn",
+                "ccnnvvnncc",
+                "snssvsssns",
+                "ssasvsssas",
+                "..unnnnu..",
+                ".unccccnu.",
+              ],
+          "speaker-expression",
+        )
+      : "") +
     '<g class="speaking-mouth" opacity="0"><path fill="#622f32" d="M30 16h4v2h-4z"/><path fill="#df8b74" d="M31 17h2v1h-2z"/></g>' +
     (appearance.faceStyle === 1
       ? box(29, 12, 2, 1, "H") + box(33, 12, 2, 1, "H")
@@ -669,6 +702,7 @@ export function heroFigure(
   costume?: { mask: string; mantle: string },
   marks: readonly string[] = [],
   project?: FigureProjection,
+  mood?: Expression,
 ) {
   const armed = view === "arena";
   const [dark, main, light, gold] = looks[id];
@@ -681,7 +715,7 @@ export function heroFigure(
       : joint(
           "fighter-head",
           costume?.mask ??
-            head(id, appearance, Boolean(covered)) +
+            head(id, appearance, Boolean(covered), mood) +
               (marks.includes("scar-brow")
                 ? tile(28, 9, ["..u", ".up", "u..", "...", "u.."], "brow-mark")
                 : "") +

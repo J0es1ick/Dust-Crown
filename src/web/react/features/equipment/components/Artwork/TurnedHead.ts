@@ -1,3 +1,4 @@
+import type { VisitorAction } from "./useProjection";
 import type {
   HeroAppearance,
   HeroClass,
@@ -346,6 +347,7 @@ export function turnedHead(
   marks: readonly string[],
   side: boolean,
   right: boolean,
+  mood?: VisitorAction,
 ) {
   const helmet = slots.head;
   const type = helmet && profileFor(helmet).head;
@@ -410,8 +412,39 @@ export function turnedHead(
     scar +
     (covered ? "" : hair(a.hairStyle, side)) +
     beard(a.beardStyle ?? (id === "Gunsmith" ? 2 : 0), side) +
+    (side || !mood || mood === "practice" ? "" : expressionArt(mood)) +
     "</g>" +
     (helmet ? helm(helmet, side) : "") +
+    "</g>"
+  );
+}
+
+// Draw over hair and beard but under the helmet, in the turned head's pixel grid.
+function expressionArt(mood: Exclude<VisitorAction, "practice">) {
+  if (mood === "talk")
+    return tile(27, 15, [".uuu.", "unnnu", ".upu."], "speaking-lips");
+  const laugh = mood === "laugh";
+  return (
+    '<g class="guest-expression">' +
+    (laugh
+      ? tile(24, 11, [
+          "sssvvsss",
+          ".nnsvvnnn",
+          "nssnvsasn",
+          "ppssvsspp",
+          ".unccccnu",
+          "..unnnnu.",
+          "...uppu..",
+        ])
+      : tile(24, 10, [
+          "nssvvsssn",
+          "nnsavvann",
+          "cnnsvnncn",
+          "snsavssns",
+          "ssasvssas",
+          "..unnnnu.",
+          ".uncccnu.",
+        ])) +
     "</g>"
   );
 }

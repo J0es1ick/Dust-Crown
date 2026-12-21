@@ -1,4 +1,6 @@
+import type { HeroClass } from "../../../../../../gameplay/core/WorldTypes";
 import {
+  carried,
   dressed,
   engraving,
   itemStyle,
@@ -478,21 +480,83 @@ export function previewBody(
   head: string,
   marks: readonly string[],
   mounts: ReturnType<typeof stowed>,
+  practice?: HeroClass,
 ) {
-  const near =
-    '<g class="rear-arm">' + arm(slots, side, true, right, marks) + "</g>";
-  const far = side
-    ? ""
-    : '<g class="lead-arm">' + arm(slots, false, false, !right, marks) + "</g>";
+  const near = practice
+    ? drillArm(slots, practice, "weapon", marks)
+    : '<g class="rear-arm">' + arm(slots, side, true, right, marks) + "</g>";
+  const far = practice
+    ? drillArm(slots, practice, "offhand", marks)
+    : side
+      ? ""
+      : '<g class="lead-arm">' +
+        arm(slots, false, false, !right, marks) +
+        "</g>";
   const cloth = hemLayers(slots, side);
   const lower = cloth.back + angledLegs(slots, side) + cloth.front;
   const upper = far + doublet(slots, side) + head + mounts.over + near;
   return (
     mounts.behind +
     mounts.far +
+    (practice ? mounts.beltLayer : "") +
     lower +
     '<g class="sprite-upper">' +
     upper +
     "</g>"
+  );
+}
+
+// The hand and its equipped item rotate about the same shoulder. No inventory mutation.
+function drillArm(
+  slots: DollSlots,
+  id: HeroClass,
+  slot: "weapon" | "offhand",
+  marks: readonly string[],
+) {
+  const primary = slot === "weapon";
+  const item = slots[slot];
+  const owner = item?.visualClassId ?? id;
+  if (!primary && !item) return "";
+  if (item && !primary && owner === "Archer")
+    return shift(41, 25, dressed(slot, item, carried(slot, owner, item).art));
+  const limb = arm(slots, true, primary, primary, marks);
+  const sword = owner === "Swordsman" || (owner === "Knight" && primary);
+  const mirror = owner === "Gunsmith" || owner === "Archer";
+  const angle = sword
+    ? -115
+    : primary && (owner === "Wizard" || owner === "Monk")
+      ? -104
+      : -76;
+  const grip = item
+    ? dressed(
+        slot,
+        item,
+        '<g class="drill-grip"><g transform="rotate(' +
+          angle +
+          ") scale(" +
+          (mirror ? -1 : 1) +
+          ' 1)">' +
+          carried(slot, owner, item).art +
+          "</g></g>",
+      )
+    : "";
+  const hand =
+    item && (primary || sword || mirror)
+      ? tile(
+          -1,
+          -1,
+          slots.hands ? [".ggg", "dmmm", "ddd."] : [".vss", "assa", "uuu."],
+        )
+      : "";
+  const parts =
+    shift(-34, primary ? -22 : -21, limb) + shift(-2, 16, grip + hand);
+  return shift(
+    primary ? (owner === "Archer" ? 30 : 34) : 30,
+    primary ? 22 : 25,
+    '<g class="drill-arm ' +
+      (primary ? "near-hand" : "far-hand") +
+      '">' +
+      parts +
+      "</g>",
   );
 }
