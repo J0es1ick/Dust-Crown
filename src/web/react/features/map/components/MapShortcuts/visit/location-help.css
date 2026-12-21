@@ -1,0 +1,100 @@
+#main-content
+  .visit
+  :is(.visit-tools, .conversation > header)
+  button.place-help {
+  width: 39px;
+  min-height: 38px;
+  flex: none;
+  padding: 2px;
+  color: #ffda80;
+  background: #44324a;
+  border-color: #dfab5d;
+  font: 24px/1 var(--pixel);
+}
+#main-content .visit button.place-help:is(:hover, :focus-visible) {
+  background: #ffdf92;
+  color: #342538;
+}
+#location-help .react-modal-paper {
+  width: min(650px, 95vw);
+}
+#location-help .react-modal-body {
+  padding: clamp(12px, 2.4vw, 25px);
+  font-size: clamp(15px, 1.35vw, 17px);
+  line-height: 1.45;
+}
+#location-help .react-modal-body p {
+  margin: 0;
+  font-weight: 600;
+}
+#location-help dl {
+  margin: 12px 0;
+}
+#location-help dl div {
+  position: relative;
+  padding: 11px 0 11px 65px;
+  border-top: 2px solid #ac795053;
+}
+#location-help dt {
+  font: clamp(19px, 2.2vw, 24px)/1.1 var(--pixel);
+  margin-bottom: 5px;
+}
+#location-help .visit-prop {
+  position: absolute;
+  left: 2px;
+  top: 13px;
+  width: 50px;
+  height: 53px;
+}
+#location-help dd {
+  margin: 0;
+}
+#location-help small {
+  display: block;
+  padding: 9px 11px;
+  background: #a5774c22;
+  border-left: 3px solid #ac7950;
+  font: inherit;
+}
+@media (max-width: 520px) {
+  #main-content .visit .visit-tools {
+    gap: 3px;
+  }
+  #main-content .visit .visit-header {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  #main-content .visit .visit-header button:not(.poi, .road-arrow) {
+    padding: 4px;
+  }
+  #main-content
+    .visit
+    :is(.visit-tools, .conversation > header)
+    button.place-help {
+    width: 33px;
+    min-height: 36px;
+    font-size: 21px;
+  }
+  #main-content .visit .conversation > header {
+    gap: 5px;
+  }
+  #main-content .visit .conversation > header :is(h1, h2) {
+    font-size: 16px;
+  }
+  #location-help dl div {
+    padding-left: 45px;
+  }
+  #location-help .visit-prop {
+    width: 36px;
+    height: 40px;
+  }
+}
+@media (max-height: 500px) {
+  #main-content
+    .visit
+    :is(.visit-tools, .conversation > header)
+    button.place-help {
+    min-height: 30px;
+    width: 30px;
+  }
+}

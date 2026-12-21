@@ -34,6 +34,8 @@ import { SetDesign, Prop } from "./Set";
 import { Conversation } from "./Conversation";
 import { strideMs, useWalk } from "./useWalk";
 import "./visit.css";
+import { LocationHelp } from "./LocationHelp";
+import "./location-help.css";
 
 const Services = lazy(() => import("./Services"));
 const Visitor = memo(FighterArt);
@@ -142,10 +144,16 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
     return 1;
   });
   const [service, setService] = useState<string>();
+  const [help, setHelp] = useState(false);
   const [menu, setMenu] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
 
-  const modal = useAppSelector((s) => !!s.dialogs.length);
+  const covered = useAppSelector((s) =>
+    s.dialogs.some(
+      (d) => d.kind !== "story" || game.save.story?.chapter !== "tour",
+    ),
+  );
+  const modal = help || covered;
   const s = game.save,
     hero = s.hero;
   const halls = useMemo(() => {
@@ -318,6 +326,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
       if (
         e.key !== "Escape" ||
         e.repeat ||
+        (e.target instanceof Element && e.target.closest("#city-tour")) ||
         document.querySelector(".react-modal-layer:not([hidden])")
       )
         return;
@@ -350,6 +359,19 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
           ? "Лавка Ионы"
           : places[place]);
 
+  const helpButton = (
+    <button
+      type="button"
+      className="place-help"
+      aria-label={"О локации · " + caption}
+      title="Что здесь делать?"
+      aria-haspopup="dialog"
+      onClick={() => setHelp(true)}
+    >
+      ?
+    </button>
+  );
+
   const serviceTitles: Record<string, string> = {
     contracts: "Доска заказов",
     territory: "Борьба за территории",
@@ -380,6 +402,14 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
       data-menu={menu || undefined}
       data-direct={(direct && talk !== undefined) || undefined}
     >
+      {help && (
+        <LocationHelp
+          place={place}
+          inside={!!inside}
+          caption={caption}
+          close={() => setHelp(false)}
+        />
+      )}
       {menu && (
         <button
           className="visit-shade"
@@ -417,6 +447,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
             )}
             {inside && <button onClick={() => setTalk(-2)}>Архив</button>}
             {tavern && <button onClick={() => setTalk(-3)}>Фракции</button>}
+            {talk === undefined && helpButton}
             <button
               ref={menuToggle}
               type="button"
@@ -648,6 +679,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
                     : ""}
                   День {s.worldDay}
                 </span>
+                {helpButton}
                 <button aria-label="Закрыть разговор" onClick={close}>
                   ×
                 </button>
