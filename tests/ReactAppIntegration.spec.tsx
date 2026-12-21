@@ -67,12 +67,14 @@ describe("React application integration", () => {
   }
 
   async function createHero(ui: RenderResult) {
-    expect(
-      await ui.findByRole("heading", { name: "Кем вас запомнит арена?" }),
-    ).toBeTruthy();
+    fireEvent.click(await ui.findByRole("button", { name: /К имени/ }));
     fireEvent.change(ui.getByRole("textbox", { name: "Имя героя" }), {
       target: { value: "Проверка пути" },
     });
+    fireEvent.click(ui.getByRole("button", { name: /Это моё имя/ }));
+    expect(
+      ui.getByRole("heading", { name: "Кем вас запомнит арена?" }),
+    ).toBeTruthy();
     fireEvent.click(ui.getByRole("radio", { name: /Мечник/ }));
     fireEvent.click(ui.getByRole("button", { name: "Начать путь" }));
     await ui.findByRole("button", { name: "Пропустить" }, { timeout: 5000 });

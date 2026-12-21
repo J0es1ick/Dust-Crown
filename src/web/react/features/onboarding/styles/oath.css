@@ -1,0 +1,593 @@
+.first-ink,
+#hero-oath {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  overflow: auto;
+  isolation: isolate;
+  font: 20px/1.26 var(--pixel);
+  color: #ffedc8;
+  --gold: #ffd081;
+  --line: #876045;
+}
+body :is(.first-ink, #hero-oath) :is(button, input, select) {
+  border-radius: 0;
+  font: inherit;
+  min-width: 0;
+  min-height: 42px;
+  background: #251f30;
+  color: inherit;
+  padding: 7px 12px;
+  border: 2px solid #795845;
+  box-shadow: inset 0 0 0 2px #151320;
+}
+body :is(.first-ink, #hero-oath) button:enabled:hover {
+  border-color: var(--gold);
+  background: #473042;
+}
+body :is(.first-ink, #hero-oath) :is(button, input, select):focus-visible {
+  outline: 2px solid #ffdc80;
+  outline-offset: 2px;
+}
+body :is(.first-ink, #hero-oath) :is(input, select) {
+  color-scheme: dark;
+  font: 16px/1.3 var(--ui-font);
+  padding: 8px 11px;
+  background: #13111f;
+}
+.first-ink {
+  place-items: center;
+  background: #030305;
+  padding: 55px 20px 82px;
+  text-align: center;
+}
+.first-ink .watch-seal {
+  width: 120px;
+  margin-bottom: clamp(16px, 4vh, 58px);
+}
+.ink-script {
+  max-width: 740px;
+  font-size: clamp(20px, 2.4vw, 32px);
+  min-height: min(67dvh, 520px);
+}
+.ink-script p {
+  margin: 0 auto 1em;
+  text-wrap: balance;
+  color: #e5dfd1;
+}
+.first-ink h1 {
+  font: 400 clamp(26px, 3vw, 42px)/1.1 var(--pixel);
+  color: var(--gold);
+  margin: 1.2em 0 0.65em;
+  grid-column: 1/-1;
+}
+.first-ink form {
+  width: min(420px, 100%);
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  max-width: 100%;
+}
+body .first-ink form input {
+  border: 0;
+  border-bottom: 2px solid var(--gold);
+  background: #0d0c12;
+  box-shadow: none;
+  text-align: center;
+}
+body .first-ink form button {
+  font-size: 20px;
+  padding: 8px;
+  color: #ffdd98;
+}
+.first-ink footer {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 18px;
+  padding: 12px clamp(4px, 2vw, 40px);
+  background: #030305;
+}
+body .first-ink footer button {
+  background: transparent;
+  color: #cebfa7;
+  border-color: transparent;
+  box-shadow: none;
+}
+#hero-oath {
+  grid-template-columns: 54% 46%;
+  grid-template-rows: 100%;
+  background: #231b2d;
+  overflow: hidden;
+}
+.oath-hall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.oath-hall .night-watch {
+  left: -23%;
+  overflow: visible;
+}
+.oath-hall:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 35%,
+      #110f2066 50%,
+      #120d1bb3 63%,
+      #1811208f
+    ),
+    linear-gradient(transparent 71%, #110e1dd9),
+    radial-gradient(ellipse at 29% 42%, transparent 25%, #140e2380 96%);
+}
+.oath-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 0;
+}
+#hero-oath .watch-dust {
+  z-index: 2;
+}
+.oath-effigy {
+  position: absolute;
+  height: 71%;
+  bottom: 18%;
+  inset-inline: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+}
+.oath-effigy::before {
+  content: "";
+  position: absolute;
+  width: min(43%, 40vh);
+  height: 4%;
+  bottom: 1%;
+  background: #160f22a6;
+  clip-path: polygon(
+    9% 0,
+    91% 0,
+    91% 25%,
+    100% 25%,
+    100% 80%,
+    87% 80%,
+    87% 100%,
+    13% 100%,
+    13% 80%,
+    0 80%,
+    0 25%,
+    9% 25%
+  );
+}
+#hero-oath .oath-effigy .class-art {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 5px #1e122b77);
+}
+#hero-oath .oath-effigy svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.oath-inscription {
+  position: absolute;
+  bottom: 5%;
+  width: 100%;
+  text-align: center;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  text-shadow: 0 3px #18101e;
+}
+.oath-inscription small {
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+.oath-inscription strong {
+  min-width: 0;
+  font: clamp(30px, 4vw, 56px)/1 var(--pixel);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-inline: 16px;
+}
+.oath-panel {
+  position: relative;
+  min-width: 0;
+  overflow: auto;
+  display: flex;
+  padding: clamp(16px, 3vw, 60px);
+  scrollbar-color: #956a47 #1b1423;
+  z-index: 3;
+  text-shadow: 0 2px 2px #0e0818;
+}
+.oath-folio h1,
+.oath-folio h2,
+.oath-inscription {
+  filter: drop-shadow(0 2px 0 #150d1c);
+}
+.oath-folio {
+  width: min(100%, 620px);
+  min-width: 0;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(14px, 2.6vh, 36px);
+}
+.oath-folio header span,
+.oath-name label span {
+  font-size: 16px;
+  color: #edbc7b;
+  text-transform: uppercase;
+  letter-spacing: 1.8px;
+}
+.oath-folio header span:before {
+  content: "◆";
+  color: #cc6743;
+  margin-right: 10px;
+}
+.oath-folio h1 {
+  margin: 6px 0 0;
+  font: 400 clamp(26px, 2.65vw, 44px)/1.05 var(--pixel);
+  color: #fff1d2;
+}
+.oath-name {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+.oath-name label {
+  display: grid;
+  gap: 5px;
+}
+#hero-oath .oath-name button {
+  background: #393045;
+  color: #ffdfa1;
+}
+.oath-classes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+body #hero-oath .oath-class {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 3px;
+  color: #eedbbb;
+  line-height: 1;
+  background: linear-gradient(#151321, #372c39);
+  border-color: #5e4750;
+}
+#hero-oath .oath-class .class-art {
+  background: transparent;
+  height: clamp(40px, 7.1vh, 75px);
+  width: auto;
+  aspect-ratio: 1;
+  display: block;
+}
+#hero-oath .oath-class .class-art img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body #hero-oath .oath-class.selected {
+  border-color: #ffce81;
+  color: #ffe1a0;
+  box-shadow:
+    inset 0 0 0 2px #482736,
+    0 2px #100f17;
+  background: radial-gradient(ellipse at 50% 60%, #aa5437, #5d3136);
+}
+#hero-oath .class-copy {
+  position: static;
+  padding: 0;
+  line-height: 1;
+  font-size: 17px;
+}
+.oath-class i {
+  position: absolute;
+  right: 4px;
+  top: 3px;
+  color: #ffdf91;
+}
+.oath-folio h2 {
+  margin: 0;
+  font: 26px/1.1 var(--pixel);
+  color: var(--gold);
+}
+.oath-folio h2 small {
+  color: #d7bda0;
+  font-size: 19px;
+}
+#hero-oath .oath-skill p {
+  font: 15px/1.4 var(--ui-font);
+  color: #fff3dc;
+  min-height: 2.8em;
+  margin: 8px 0;
+}
+#hero-oath .oath-skill dl {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-block: 1px solid #715345;
+  padding: 9px 0;
+  margin: 0;
+  text-align: center;
+}
+.oath-skill dl div + div {
+  border-left: 1px solid #5b4441;
+}
+#hero-oath .oath-skill dt {
+  font: clamp(13px, 1.48vw, 17px)/1 var(--pixel);
+  color: #ffebc6;
+}
+#hero-oath .oath-skill dd {
+  font: 24px/1 var(--pixel);
+  margin: 4px 0 0;
+  color: #ffda90;
+}
+.oath-folio footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#hero-oath .save-recovery-actions {
+  display: contents;
+}
+#hero-oath footer button {
+  font-size: 17px;
+}
+#hero-oath footer .oath-begin {
+  grid-column: 1/-1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  min-height: 51px;
+  font-size: 24px;
+  color: #2c1822;
+  background: linear-gradient(#ffdc93, #e9a954);
+  border: 2px solid #efbd78;
+  box-shadow:
+    inset 0 0 0 2px #8f5035,
+    0 3px #0f0d17;
+}
+#hero-oath footer .oath-begin:enabled:hover {
+  background: #ffe5a7;
+}
+#hero-oath .look-editor {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  color: #ffebc5;
+  background: none;
+  padding: 0;
+  border: 0;
+}
+#hero-oath .look-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+#hero-oath .look-options label {
+  display: grid;
+  gap: 4px;
+  font: 18px var(--pixel);
+  color: #ffe7b0;
+}
+#hero-oath .look-options select {
+  width: 100%;
+  color: #fff3dc;
+}
+#hero-oath .look-portrait {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  height: clamp(78px, 15vh, 185px);
+  width: auto;
+  aspect-ratio: 1;
+  justify-self: center;
+}
+#hero-oath .look-portrait svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (min-width: 801px) and (max-height: 740px) {
+  .oath-panel {
+    padding: 16px 3.2vw;
+  }
+  .oath-folio {
+    gap: 12px;
+  }
+  #hero-oath .oath-class .class-art {
+    height: 40px;
+  }
+  body #hero-oath .oath-class {
+    padding: 5px;
+  }
+  .oath-folio header span {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  #hero-oath {
+    grid-template-columns: 1fr;
+    grid-template-rows: 32dvh minmax(0, 1fr);
+  }
+  .oath-hall .night-watch {
+    width: max(100%, 48dvh);
+    left: 50%;
+    transform: translateX(-50%);
+    height: 34dvh;
+  }
+  .oath-hall {
+    background: repeating-linear-gradient(#372635 0 28px, #211826 28px 31px);
+  }
+  .oath-hall:after {
+    background: linear-gradient(transparent 19%, #1d1223ba 32%, #150e1c66);
+  }
+  .oath-panel {
+    padding: 9px 16px 16px;
+  }
+  .oath-folio {
+    gap: 12px;
+  }
+  .oath-folio header span,
+  .oath-name label span,
+  .oath-inscription small {
+    display: none;
+  }
+  .oath-folio h1 {
+    font-size: 24px;
+  }
+  .oath-inscription {
+    bottom: 3%;
+  }
+  .oath-inscription strong {
+    font-size: 22px;
+  }
+  .oath-classes {
+    gap: 5px;
+  }
+  body #hero-oath .oath-class {
+    font-size: 18px;
+    gap: 0;
+    padding: 4px;
+  }
+  #hero-oath .oath-class .class-art {
+    height: 37px;
+  }
+  #hero-oath .oath-skill p {
+    font-size: 14px;
+    margin: 6px 0;
+  }
+  #hero-oath .oath-skill dt {
+    font-size: 14px;
+  }
+  #hero-oath .oath-skill dl {
+    padding: 7px 0;
+  }
+  #hero-oath .oath-skill dd {
+    font-size: 19px;
+  }
+  #hero-oath footer .oath-begin {
+    min-height: 42px;
+    font-size: 21px;
+  }
+  #hero-oath footer button {
+    padding: 6px 3px;
+  }
+  #hero-oath .look-options {
+    gap: 10px;
+  }
+  #hero-oath .look-options select {
+    font-size: 14px;
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 800px) and (orientation: landscape) {
+  #hero-oath {
+    grid-template-columns: 44% 56%;
+    grid-template-rows: 100dvh;
+  }
+  .oath-hall .night-watch {
+    width: 100%;
+    left: -28%;
+    transform: none;
+    height: 100%;
+  }
+  .oath-hall:after {
+    background:
+      linear-gradient(90deg, transparent 33%, #150d1c88 54%, #150d1c99),
+      linear-gradient(transparent 75%, #130b1cd9);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"])
+    :is(.ink-script p span, .first-ink form, .oath-effigy) {
+    animation: first-light 0.65s ease-out both;
+  }
+}
+@keyframes first-light {
+  from {
+    opacity: 0;
+    filter: brightness(0.5);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+
+@media (min-width: 801px), (orientation: landscape) {
+  .oath-hall .watch-banner,
+  .oath-hall .watch-lamp {
+    display: none;
+  }
+}
+@media (min-width: 801px) and (max-width: 950px) {
+  .oath-panel {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 360px) {
+  #hero-oath .oath-skill dt,
+  #hero-oath .class-copy {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .first-ink form {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .first-ink form input,
+  .first-ink form button {
+    width: 100%;
+  }
+  .first-ink {
+    padding: 24px 18px 78px;
+  }
+  .first-ink footer {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 500px) {
+  .first-ink {
+    padding: 18px 18px 64px;
+  }
+  .first-ink .watch-seal {
+    width: 72px;
+    margin: 0;
+  }
+  .ink-script {
+    font-size: 17px;
+  }
+  .ink-script p {
+    margin-bottom: 6px;
+  }
+  .first-ink h1 {
+    font-size: 24px;
+    margin: 7px auto;
+  }
+}
