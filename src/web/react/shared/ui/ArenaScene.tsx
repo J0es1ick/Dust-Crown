@@ -50,6 +50,8 @@ export function ArenaScene({
   speed,
   ending,
   banners,
+  speech,
+  opponentRemark,
   backdrop,
   place = "arena",
 }: {
@@ -61,6 +63,8 @@ export function ArenaScene({
   speed: number;
   ending?: "victory" | "defeat" | "death" | "coronation";
   banners?: ReactNode;
+  speech?: ReactNode;
+  opponentRemark?: ReactNode;
   backdrop?: ReactNode;
   place?:
     | "arena"
@@ -88,6 +92,7 @@ export function ArenaScene({
     >
       {backdrop ?? <Scenery place={place} />}
       {banners}
+      {speech}
       {(["left", "right"] as const).map((side) => {
         const id = side === "left" ? left : right;
         const won = (side === "left") === (ending !== "defeat");
@@ -167,6 +172,7 @@ export function ArenaScene({
                 </svg>
               )}
               <div className="arena-motion">
+                {side === "right" && opponentRemark}
                 <div className="arena-model">
                   {(side === "left" ? actor : opponent) ?? (
                     <ArenaPortrait id={id} />

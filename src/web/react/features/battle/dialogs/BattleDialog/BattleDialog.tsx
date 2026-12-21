@@ -1,3 +1,4 @@
+import { Challenge, BattleRemark, openingWords } from "./BattleSpeech";
 import { Battlefront, ClashLedger } from "./Battlefront";
 import { CaveBackground } from "../DungeonDialog/CaveBackground";
 import { Icon } from "../../../../shared/ui/Emblem";
@@ -72,7 +73,8 @@ export function BattleDialog() {
   const manual = !spectator && game.save.hero.combatMode === "manual";
   const [paused, setPaused] = useState(
     () =>
-      (!store.preferences.getSnapshot().autoStartBattle &&
+      (game.save.story?.chapter !== "cup" &&
+        !store.preferences.getSnapshot().autoStartBattle &&
         !field?.rounds.length) ||
       playback.snapshot.turns.length > 0,
   );
@@ -155,6 +157,23 @@ export function BattleDialog() {
       ? (result as ExpeditionStepReport)
       : undefined;
   const turn = playback.turn;
+  const reply = playback.context?.answeredChallenge === true;
+  const challenge =
+    !turn &&
+    !playback.finished &&
+    !completion &&
+    !playback.context?.heardChallenge
+      ? openingWords(playback.kind, report.activity.id, playback.context)
+      : undefined;
+  const speak = (line: "answeredChallenge" | "heardChallenge") => {
+    const saved = act((w) => {
+      const pending = w.currentPendingBattle();
+      if (!pending) return false;
+      (pending.context ??= {})[line] = true;
+      return true;
+    });
+    if (saved && line === "heardChallenge") setPaused(false);
+  };
   const heroTurn = snapshot.nextActorId === "hero";
   const pressure = combatPressure(
     snapshot.hero.actionsTaken ?? snapshot.hero.attackCounter,
@@ -266,7 +285,8 @@ export function BattleDialog() {
   );
 
   useEffect(() => {
-    if (!active || completion || skipping || leaving || entering) return;
+    if (!active || challenge || completion || skipping || leaving || entering)
+      return;
     if (playback.finished) {
       if (finishing && !reduced) {
         const timer = window.setTimeout(finalize, Math.min(speed, 880));
@@ -282,6 +302,7 @@ export function BattleDialog() {
   }, [
     active,
     tick,
+    challenge,
     completion,
     skipping,
     finishing,
@@ -342,7 +363,9 @@ export function BattleDialog() {
     if (playback.awaitingNextRound) {
       playback.nextRound();
       if (schoolsAtStart !== undefined) setSchoolsAtStart(schoolsNow);
-      setPaused(!preferences.autoStartBattle);
+      setPaused(
+        game.save.story?.chapter !== "cup" && !preferences.autoStartBattle,
+      );
       setTick((value) => value + 1);
       return;
     }
@@ -352,6 +375,7 @@ export function BattleDialog() {
     }
     const loot = playback.takeLoot();
     closeDialog();
+    store.presentLandmark();
     if (game.save.activeExpedition) openDialog({ kind: "dungeon" });
     if (loot) queueLoot(loot.items, loot.equipmentBefore);
   };
@@ -470,7 +494,28 @@ export function BattleDialog() {
       }
       onClose={finish}
       footer={
-        completion ? (
+        challenge ? (
+          <div className="challenge-actions" inert={!!drawer}>
+            <span className="battle-script" aria-live="polite">
+              {reply ? snapshot.hero.name : playback.enemy.name} говорит.{" "}
+              {challenge[reply ? 1 : 0]}
+            </span>
+            {!reply && (
+              <button
+                className="button"
+                onClick={() => speak("answeredChallenge")}
+              >
+                Ответить
+              </button>
+            )}
+            <button
+              className="button primary"
+              onClick={() => speak("heardChallenge")}
+            >
+              Начать бой
+            </button>
+          </div>
+        ) : completion ? (
           <>
             <span className="battle-finished">{title}</span>
             <button
@@ -624,6 +669,24 @@ export function BattleDialog() {
           }
         />
         <ArenaScene
+          speech={
+            !drawer &&
+            challenge && <Challenge lines={challenge} reply={reply} />
+          }
+          opponentRemark={
+            !completion &&
+            !drawer &&
+            !challenge &&
+            !skipping &&
+            !finishing &&
+            !paused && (
+              <BattleRemark
+                key={playback.id}
+                playback={playback}
+                turn={turn === initialTurn.current ? undefined : turn}
+              />
+            )
+          }
           backdrop={
             field ? (
               <Battlefront
@@ -707,6 +770,7 @@ export function BattleDialog() {
           }
         />
         {!completion &&
+          !challenge &&
           paused &&
           !turn &&
           !drawer &&

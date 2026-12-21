@@ -329,10 +329,27 @@ test("dungeon boss retains its costume and the cave interior across reload", asy
     await expect(
       arena.locator('.scenery[data-dungeon="cellar"]'),
     ).toBeVisible();
+    await expect(page.locator(".battle-words")).toContainText("зарубки");
     await expect(enemy.locator(".warden-mask")).toBeVisible();
     await expect(enemy.locator(".hand-prop").first()).toBeVisible();
     await noOverflow(page);
   }
+  await page
+    .locator(".challenge-actions")
+    .getByRole("button", { name: "Ответить" })
+    .click();
+  await expect(page.locator(".battle-words")).toContainText("пробиться");
+  await page.reload();
+  await expect(page.locator(".battle-words")).toHaveAttribute(
+    "data-from",
+    "hero",
+  );
+  await expect(page.locator(".battle-words")).toContainText("пробиться");
+  await page
+    .locator(".challenge-actions")
+    .getByRole("button", { name: "Начать бой" })
+    .click();
+  await expect(page.locator("#skip-battle")).toBeVisible();
 });
 
 async function checkMap(page: Page) {
