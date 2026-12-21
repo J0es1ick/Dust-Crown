@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { startChapter } from "../../src/gameplay/progression/FirstChronicle";
 import { WorldGame } from "../../src/gameplay/core/WorldGame";
 import { exportWorldSave } from "../../src/gameplay/save/WorldSaveStorage";
 import { createItem } from "../../src/factories/ItemFactory";
@@ -47,6 +48,21 @@ async function noOverflow(page: Page) {
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.width);
 }
 
+async function answerName(page: Page, name: string) {
+  const input = page.getByRole("textbox", { name: "Имя героя" });
+  const skip = page.getByRole("button", { name: /К имени/ });
+  await input.or(skip).first().waitFor();
+  if (await skip.isVisible()) await skip.click();
+  await expect(
+    page.getByRole("heading", { name: "Как тебя зовут, герой?" }),
+  ).toBeVisible();
+  await input.fill(name);
+  await page.getByRole("button", { name: /Это моё имя/ }).click();
+  await expect(
+    page.locator("#hero-oath input[aria-label='Имя героя']"),
+  ).toHaveValue(name);
+}
+
 async function createHero(
   page: Page,
   finishTutorial = false,
@@ -54,9 +70,7 @@ async function createHero(
 ) {
   await page.goto("./");
   await page.getByRole("button", { name: "Начать новую игру" }).click();
-  await page
-    .getByRole("textbox", { name: "Имя героя" })
-    .fill("Проверка браузера");
+  await answerName(page, "Проверка браузера");
   await page.getByRole("radio", { name: /Мечник/ }).click();
   if (customize) {
     await page.locator(".look-creation").click();
@@ -80,9 +94,9 @@ async function createHero(
     for (let step = 0; step < 3; step++) {
       await page.getByRole("button", { name: "Далее", exact: true }).click();
     }
-    await page
-      .getByRole("button", { name: "Начать игру", exact: true })
-      .click();
+    await page.getByRole("button", { name: "На арену", exact: true }).click();
+    await expect(page.locator("#battle-overlay")).toBeVisible();
+    return;
   } else {
     await page.getByRole("button", { name: "Пропустить", exact: true }).click();
   }
@@ -620,29 +634,182 @@ test("a second tab waits and resumes the latest campaign after the first closes"
 test("the short introduction leads directly to the first fight and then tournament progress", async ({
   page,
 }) => {
+  test.setTimeout(120000);
   await createHero(page, true);
-  const firstFight = page.getByRole("button", {
-    name: "Первая дуэль",
-    exact: true,
-  });
-  await expect(firstFight).toBeInViewport();
+  const battle = page.locator("#battle-overlay");
+  await expect(battle).toContainText("Кубок Нижнего города");
+  await expect(
+    battle.locator(".arena-side.right .battle-remark"),
+  ).toBeVisible();
+  await noOverflow(page);
+  for (let i = 0; i < 3; i++) {
+    const done = battle.locator("#close-battle");
+    const skip = battle.locator("#skip-battle");
+    await skip.or(done).waitFor();
+    if (await skip.isVisible()) await skip.click();
+    await expect(done).toBeVisible();
+    const last = await done.innerText();
+    await done.click();
+    if (!last.includes("Следующий бой")) break;
+  }
+  const story = page.locator("#story-scene");
+  await expect(story).toContainText("У ворот арены");
   await noOverflow(page);
   await accessible(page);
-  await firstFight.click();
-  const battle = page.locator("#battle-overlay");
-  await expect(
-    battle.getByRole("heading", { name: "Оцените соперника" }),
-  ).toBeVisible();
-  await battle
-    .getByRole("button", { name: "Пропустить бой", exact: true })
-    .click();
-  await battle
-    .getByRole("button", { name: "Продолжить игру", exact: true })
-    .click();
-  await expect(firstFight).toHaveCount(0);
-  await expect(page.locator("#next-goal")).toContainText(
-    "Чемпионства на этой арене",
+  await story.locator(".story-next").click();
+  await expect(story.locator("#tutorial-progress")).toHaveText("2 / 5");
+  await page.reload();
+  await expect(story.locator("#tutorial-progress")).toHaveText("2 / 5");
+  const guide = await story.locator(".story-letter header strong").innerText();
+  for (let i = 1; i < 5; i++) await story.locator(".story-next").click();
+  const tour = page.locator("#city-tour");
+  await expect(tour).toBeVisible();
+  await noOverflow(page);
+  await accessible(page);
+  const stops = [
+    ".hero-summary",
+    '#worn-designs [data-slot="weapon"]',
+    ".game-header .resources",
+    '.realm-pin[data-place="daily-actions-section"]',
+    "#daily-actions-section .yard-actions",
+    '.realm-pin[data-place="duels-section"]',
+    "#duel-route .activity-button",
+    '.realm-pin[data-place="tournaments-section"]',
+    ".notice-register .activity-button",
+    ".ranking-search",
+    "#battle-settings .setting-row",
+    '.realm-pin[data-place="shop"]',
+    "#next-goal",
+  ];
+  for (const [i, selector] of stops.entries()) {
+    if (i === 4) await page.reload();
+    await expect(tour.locator("#tutorial-progress")).toHaveText(
+      i + 1 + " / " + stops.length,
+    );
+    await expect(tour.locator("header strong")).toHaveText(guide);
+    await expect(tour.locator(".tour-face .speaking-mouth")).toHaveCount(1);
+    await expect(tour.locator(".tour-face svg")).toBeInViewport({
+      ratio: 0.98,
+    });
+    await expect(page.locator(selector).first()).toBeVisible();
+    await expect
+      .poll(
+        () =>
+          page.evaluate((query) => {
+            const mark = document
+              .querySelector(".tour-mark")
+              ?.getBoundingClientRect();
+            const panel = document
+              .querySelector(".tour-dialog")
+              ?.getBoundingClientRect();
+            const target = document
+              .querySelector(query)
+              ?.getBoundingClientRect();
+            return !!(
+              mark &&
+              target &&
+              panel &&
+              mark.bottom <= panel.top &&
+              mark.left <= target.left + 1 &&
+              mark.right >= target.right - 1 &&
+              mark.top <= target.top + 1 &&
+              mark.bottom >= target.bottom - 1
+            );
+          }, selector),
+        { message: selector },
+      )
+      .toBe(true);
+    const target = page.locator(selector).first();
+    if ([0, 3, 5, 7].includes(i)) {
+      await target.click();
+      continue;
+    }
+    if (i === 1) {
+      await target.locator(".worn-item-choice").click();
+      await expect(page.locator("#equipment-picker")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#equipment-picker")).toBeHidden();
+    }
+    if (i === 4) {
+      await page.locator(".place-help").click();
+      await expect(page.locator("#location-help")).toContainText("Реванш");
+      await page.keyboard.press("Escape");
+      await page.locator("#training-btn").click();
+      await expect(page.locator(".visit-wallet")).toContainText("День 3");
+    }
+    if (i === 6) {
+      await target.click();
+      await expect(battle).toBeVisible();
+      await expect(tour).toBeHidden();
+      await battle.locator("#skip-battle").click();
+      await battle.locator("#close-battle").click();
+      await expect(tour.locator("#tutorial-progress")).toHaveText("7 / 13");
+      await expect(page.locator(".visit-wallet")).toContainText("День 4");
+    }
+    if (i === 8) {
+      const day = (await target.innerText()).match(/\d+/)?.[0];
+      await target.click();
+      await expect(target).toHaveText("Записан на день " + day);
+      await page.reload();
+      await expect(target).toHaveText("Записан на день " + day);
+    }
+    if (i === 9) await page.locator(".ranking-search input").fill("Торен");
+    if (i === 10) {
+      const toggle = target.locator("input");
+      const checked = await toggle.isChecked();
+      await toggle.click();
+      await expect(toggle).toBeChecked({ checked: !checked });
+    }
+    if (i === 11) {
+      await target.click();
+      await expect(page.locator("#place-locked")).toBeVisible();
+      await page.keyboard.press("Escape");
+    }
+    await tour.locator("#tutorial-next").click();
+  }
+  await expect(tour).toHaveCount(0);
+  await expect(page.locator('.game-header [data-term="day"] + dd')).toHaveText(
+    "4",
   );
+  await expect(
+    page.getByRole("heading", { name: "Карта окрестностей" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Как играть", exact: true }).click();
+  await expect(page.locator("#tutorial-layer")).toBeVisible();
+  await page.locator("#tutorial-skip").click();
+  await expect(page.locator("#tutorial-layer,#city-tour")).toHaveCount(0);
+});
+
+test("recognition in the second era ends on the map without a compulsory tournament", async ({
+  page,
+}) => {
+  const game = WorldGame.create("Ивар", "Knight", Date.now());
+  game.save.legacy.cycle = 2;
+  startChapter(game, "recognition");
+  await page.goto("./");
+  await page.evaluate(({ key, save }) => localStorage.setItem(key, save), {
+    key: SAVE_KEY,
+    save: encodeWorldSaveStorage(JSON.stringify(game.save)),
+  });
+  await page.goto("./#/map");
+  await page.reload();
+  const story = page.locator("#story-scene");
+  await expect(story).toContainText("Эпоха 2");
+  await story.locator(".story-next").click();
+  await expect(story).toContainText("лицо");
+  await story.locator(".story-next").click();
+  await expect(story).toContainText("Ты и без меня всё знаешь");
+  await story.locator(".story-next").click();
+  await expect(
+    page.getByRole("heading", { name: "Карта окрестностей" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Карта окрестностей" }),
+  ).toBeVisible();
+  await expect(
+    page.locator("#story-scene,#city-tour,#battle-overlay,#tutorial-layer"),
+  ).toHaveCount(0);
 });
 
 test("settings persist, dark screens remain readable and autostart can be paused", async ({
@@ -801,12 +968,12 @@ test("cancelling a new campaign preserves the hero in the main menu", async ({
     .getByRole("region", { name: "Летопись", exact: true })
     .getByRole("button", { name: "Начать новую игру" })
     .click();
-  await expect(page.getByRole("textbox", { name: "Имя героя" })).toBeVisible();
+  await answerName(page, "Новичок");
   await page.getByRole("button", { name: "Главное меню" }).click();
   const resume = page.getByRole("button", { name: "Продолжить игру" });
   await expect(resume).toBeEnabled();
   await page.getByRole("button", { name: "Начать новую игру" }).click();
-  await page.getByRole("textbox", { name: "Имя героя" }).fill("Новый герой");
+  await answerName(page, "Новый герой");
   const confirm = page.waitForEvent("dialog");
   const starting = page.getByRole("button", { name: "Начать путь" }).click();
   const prompt = await confirm;
@@ -833,7 +1000,7 @@ test("direct character creation and class selection works with the keyboard", as
   await page.getByLabel("Меньше анимаций").check();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Начать новую игру" }).click();
-  await expect(page.getByRole("textbox", { name: "Имя героя" })).toBeVisible();
+  await answerName(page, "Новичок");
   await expect(page.getByText("Выберите режим")).toHaveCount(0);
   const radios = page.getByRole("radio");
   await expect(radios).toHaveCount(6);
@@ -1671,8 +1838,14 @@ test("walk through the tavern, a school and the training yard", async ({
   await page.keyboard.press("Escape");
   await home();
   await pin("contracts");
+  await page.locator(".place-help").click();
+  await expect(page.locator("#location-help")).toContainText("Розыск");
+  await page.keyboard.press("Escape");
   await expect(page.locator(".tap-guest").nth(4)).toBeVisible();
   await page.locator(".tap-guest").first().click();
+  await page.locator(".conversation .place-help").click();
+  await expect(page.locator("#location-help")).toContainText("Фракции");
+  await page.keyboard.press("Escape");
   await expect(page.getByText("Что ещё слышно?")).toBeVisible();
   await expect(page.locator(".dialogue .speaker")).toHaveCount(2);
   const guest = page.locator('.speaker[data-side="right"]');
@@ -1681,6 +1854,11 @@ test("walk through the tavern, a school and the training yard", async ({
   const dimensions = () =>
     panel.evaluate((node) => [node.offsetWidth, node.offsetHeight]);
   const frame = await dimensions();
+  await page.getByText("Что привело тебя на арену?").click();
+  await expect(page.getByText("Ещё один вопрос")).toBeVisible();
+  await page.getByText("Как пробить твою защиту?").click();
+  await expect(page.getByText("Как пробить твою защиту?")).toHaveCount(0);
+  await page.getByText("Ещё один вопрос").click();
   await page.getByText("Что ещё слышно?").click();
   expect(await dimensions()).toEqual(frame);
   const words = await reply.innerText();
@@ -1745,11 +1923,22 @@ test("walk through the tavern, a school and the training yard", async ({
   await page.getByText("К дверям").click();
   await home();
   await pin("daily-actions-section");
+  for (const activity of ["range", "strike"]) {
+    const guest = page.locator('.tap-guest[data-activity="' + activity + '"]');
+    await expect(guest.locator('[data-slot="weapon"] .drill-grip')).toHaveCount(
+      1,
+    );
+    await expect(guest.locator(".near-hand")).not.toHaveCSS(
+      "animation-name",
+      "none",
+    );
+  }
+  await page.mouse.move(1, 1);
+  await expect(page.locator(".tap-guest.is-walking").first()).toBeVisible();
   await page.keyboard.down("ArrowLeft");
-  await expect(page.locator(".walker.is-walking .lead-leg")).toHaveCSS(
-    "animation-name",
-    "travel-step",
-  );
+  await expect(
+    page.locator(".traveller .walker.is-walking .lead-leg"),
+  ).toHaveCSS("animation-name", "travel-step");
   await page.keyboard.up("ArrowLeft");
   await talk("Спарринг");
   await page.getByText("Спарринг · 1 день").click();
