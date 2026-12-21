@@ -1208,7 +1208,14 @@ export class WorldGame {
   }
 
   public simulateElapsed(now = Date.now()): number {
-    if (this.save.pendingBattle || this.save.activeExpedition) return 0;
+    const chapter = this.save.story?.chapter;
+    if (
+      this.save.pendingBattle ||
+      this.save.activeExpedition ||
+      chapter === "recognition" ||
+      (this.save.legacy.cycle === 1 &&
+        (chapter === "barracks" || chapter === "debrief" || chapter === "tour"))
+    ) return 0;
     const elapsedDays = Math.min(
       14,
       Math.max(0, Math.floor((now - this.save.lastSimulatedAt) / 600_000)),
@@ -1255,6 +1262,26 @@ export class WorldGame {
     const existing = this.save.tournamentRegistrations[arenaId];
     if (existing && existing >= this.save.worldDay) return existing;
     const day = this.nextTournamentDay(arenaId);
+    return this.recordSignup(arena, day);
+  }
+
+  public beginOpeningCup(): PendingBattle {
+    const story = this.save.story;
+    if (this.save.legacy.cycle !== 1 || this.save.worldDay !== 1 ||
+        story?.chapter !== "barracks" || this.save.pendingBattle ||
+        this.save.activeExpedition)
+      throw new Error("Сбор на первый турнир уже окончен.");
+    const arena = ARENAS[0];
+    this.recordSignup(arena, this.save.worldDay);
+    const battle = this.beginTournament(arena.id);
+    story.chapter = "cup";
+    story.line = 0;
+    this.save.tutorialCompleted = true;
+    return battle;
+  }
+
+  private recordSignup(arena: (typeof ARENAS)[number], day: number): number {
+    const arenaId = arena.id;
     const state = community(this.save);
     const banner =
       state.banner === state.faction ||
@@ -1839,7 +1866,15 @@ export class WorldGame {
   }
 
   public finalizePendingBattle(): PendingBattleFinalization {
-    return this.battleFinalization.finalizePendingBattle();
+    const result = this.battleFinalization.finalizePendingBattle();
+    const story = this.save.story;
+    if (story?.chapter === "cup" && result.status === "complete" &&
+        result.result && "matches" in result.result) {
+      story.placement = result.result.heroPlacement;
+      story.chapter = "debrief";
+      story.line = 0;
+    }
+    return result;
   }
 
   public abortPendingBattle(): PendingBattleFinalization | undefined {
@@ -1851,6 +1886,8 @@ export class WorldGame {
       !pending.tournament?.heroBattles.length
     ) {
       this.save.pendingBattle = undefined;
+      if (this.save.story?.chapter === "cup")
+        this.save.story.chapter = "barracks";
       return undefined;
     }
     const session = new BattleSession(pending.session);

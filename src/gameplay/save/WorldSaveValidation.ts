@@ -1122,6 +1122,24 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
   const itemIds: string[] = [];
   if (!isRecord(value)) return { valid: false, issues: [{ path: "$", message: "Сохранение должно быть объектом." }] };
 
+  if (value.story !== undefined) {
+    const story = value.story;
+    const chapters = ["recognition", "barracks", "cup", "debrief", "tour", "road", "royal", "forge", "equipment-legacy", "contracts", "adaptation", "world", "crown-league"];
+    if (!isRecord(story) || !isNonNegativeInteger(story.line) ||
+        !isNonNegativeInteger(story.stage) || story.stage >= ARENAS.length ||
+        typeof story.royal !== "boolean" ||
+        (story.guideId !== undefined && !isNonEmptyString(story.guideId)) ||
+        (story.firstGuideId !== undefined && !isNonEmptyString(story.firstGuideId)) ||
+        (story.chapter !== undefined && (typeof story.chapter !== "string" || !chapters.includes(story.chapter))) ||
+        (story.placement !== undefined && (!isNonNegativeInteger(story.placement) || !story.placement || story.placement > ARENAS[0].participants)) ||
+        (story.chapter === "cup" && (!isRecord(value.pendingBattle) || value.pendingBattle.kind !== "arena-tournament" || value.pendingBattle.activityId !== ARENAS[0].id)) ||
+        (story.chapter === "barracks" && (value.worldDay !== 1 || !!value.pendingBattle || !!value.activeExpedition)) ||
+        (story.chapter === "recognition" && (!isRecord(value.legacy) || value.legacy.cycle === 1)) ||
+        ((story.chapter === "debrief" || story.chapter === "tour") && story.placement === undefined)) {
+      issues.push({ path: "$.story", message: "Повреждён ход знакомства с миром." });
+    }
+  }
+
   if (value.journey !== undefined) {
     issues.push({ path: "$.journey", message: "Сохранение экспериментальной версии несовместимо с обычной кампанией." });
   }

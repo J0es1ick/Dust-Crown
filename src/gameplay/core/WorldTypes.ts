@@ -680,7 +680,20 @@ export interface WorldFeatureUnlock {
   tutorialId: Extract<ContextualTutorialId, WorldFeatureId>;
 }
 
+export type StoryChapter = "recognition" | "barracks" | "cup" | "debrief" | "tour" | "road" | "royal" | ContextualTutorialId;
+
+export interface FirstChronicle {
+  guideId?: string;
+  firstGuideId?: string;
+  chapter?: StoryChapter;
+  line: number;
+  stage: number;
+  royal: boolean;
+  placement?: number;
+}
+
 export interface GameSave {
+  story?: FirstChronicle;
   community?: Community;
   version: 2 | 3;
   migrations?: string[];
