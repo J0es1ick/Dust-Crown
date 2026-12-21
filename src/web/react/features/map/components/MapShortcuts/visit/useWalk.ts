@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import type { Facing } from "../../../../equipment/components/Artwork/useProjection";
 import { useUiPreferences } from "../../../../../app/state/GameContext";
 
@@ -10,7 +16,7 @@ import {
   type Stop,
 } from "./floorPlan";
 export const strideMs = 720;
-const strideHeights = 0.76;
+export const strideHeights = 0.76;
 const directions: Facing[] = [
   "right",
   "quarterRight",
@@ -21,6 +27,9 @@ const directions: Facing[] = [
   "back",
   "rearRight",
 ];
+export function directionFor(dx: number, dy: number) {
+  return directions[(8 + Math.round((Math.atan2(dy, dx) * 4) / Math.PI)) % 8];
+}
 const keys: Record<string, [number, number]> = {
   KeyA: [-1, 0],
   ArrowLeft: [-1, 0],
@@ -50,6 +59,13 @@ export function useWalk(
   const latest = useRef({ spots, props, onReach });
   latest.current = { spots, props, onReach };
   const { reducedMotion } = useUiPreferences();
+  const moving = useRef(new Map<number, Position | null>());
+  const updateNear = useRef(() => {});
+  const track = useCallback((index: number, p?: Position | null) => {
+    if (p !== undefined) moving.current.set(index, p);
+    else moving.current.delete(index);
+    updateNear.current();
+  }, []);
   const previousRoom = useRef(roomKey);
   useEffect(() => {
     if (
@@ -101,7 +117,10 @@ export function useWalk(
     function closest() {
       let index = -1,
         dist = 10;
-      latest.current.spots.forEach((s, i) => {
+      latest.current.spots.forEach((stop, i) => {
+        const live = moving.current.get(i);
+        if (live === null) return;
+        const s = live ?? stop;
         const d = Math.hypot(s.x - p.x, s.y - p.y);
         if (d < dist) {
           dist = d;
@@ -110,6 +129,15 @@ export function useWalk(
       });
       return index;
     }
+    let nearest = closest();
+    approach(nearest);
+    updateNear.current = () => {
+      const current = closest();
+      if (nearest !== current) {
+        nearest = current;
+        approach(current);
+      }
+    };
     const stop = () => {
       cancelAnimationFrame(frame);
       frame = 0;
@@ -137,8 +165,7 @@ export function useWalk(
         goal && (size <= step || reducedMotion || prefersReduced?.matches);
       let moved = false;
       if (size > 0) {
-        const next =
-          directions[(8 + Math.round((Math.atan2(dy, dx) * 4) / Math.PI)) % 8];
+        const next = directionFor(dx, dy);
         if (direction !== next) {
           direction = next;
           turn(next);
@@ -163,7 +190,7 @@ export function useWalk(
           avatar.current.style.top = p.y + "%";
           avatar.current.style.zIndex = String(Math.round(p.y));
         }
-        approach(closest());
+        updateNear.current();
       }
       if (done || (!goal && !held.size)) {
         if (goal && path.length) {
@@ -211,7 +238,15 @@ export function useWalk(
         const i = closest();
         if (!e.repeat && i >= 0) {
           stop();
-          turn(latest.current.spots[i].facing ?? "back");
+          const visitor = moving.current.get(i);
+          turn(
+            visitor
+              ? directionFor(
+                  (visitor.x - p.x) * width,
+                  (visitor.y - p.y) * height,
+                )
+              : (latest.current.spots[i].facing ?? "back"),
+          );
           latest.current.onReach(i);
         }
       } else if (keys[e.code]) {
@@ -229,6 +264,7 @@ export function useWalk(
     window.addEventListener("blur", stop);
     return () => {
       stop();
+      updateNear.current = () => {};
       observer?.disconnect();
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
@@ -245,6 +281,7 @@ export function useWalk(
   }
   return {
     field,
+    track,
     avatar,
     near,
     walking,

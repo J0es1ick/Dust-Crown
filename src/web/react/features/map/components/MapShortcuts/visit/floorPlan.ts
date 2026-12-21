@@ -6,20 +6,42 @@ export interface Stop extends Position {
   facing?: Facing;
 }
 export type Fixture = Position & { kind: string; w: number; h: number };
-type Guest = Stop & {
+export type Guest = Stop & {
   seated: boolean;
   target: Stop;
-  chat?: { partner: number; line: string; delay: number };
+  chat?: {
+    partner: number;
+    line: string;
+    delay: number;
+    mood: "talk" | "laugh" | "angry";
+  };
+  practice?: {
+    kind: "spar" | "range" | "strike";
+    reach: number;
+    partner?: number;
+  };
+  trip?: { path: Position[]; exit: boolean; delay: number };
 };
 
 const topics: Partial<Record<PlaceId, readonly [string, string]>> = {
   forge: ["Сталь?", "Булат."],
+  contracts: ["Кто платит?", "Заказчик!"],
+  "duels-section": ["Без обид?", "До гонга."],
+  "daily-actions-section": ["Ещё круг?", "Два!"],
+  "bosses-section": ["Он один?", "Надеюсь…"],
+  "endgame-section": ["Письмо?", "С печатью."],
+  chronicle: ["Чья земля?", "Пока наша."],
   legacy: ["Сияет!", "Тише…"],
   "dungeons-section": ["Слышишь?", "Шаги…"],
   "tournaments-section": ["В финал?", "Конечно."],
 };
 const exchanges = [
   ["Слышал?", "Говори…"],
+  ["Твой брат?", "В финале!"],
+  ["С утра тут?", "С ночи."],
+  ["За честь?", "За ужин!"],
+  ["Тихо…", "Колокол?"],
+  ["Есть след?", "На пристани."],
   ["Ещё бой?", "Давай!"],
   ["Как рука?", "Зажила."],
   ["На что спор?", "На монету!"],
@@ -56,7 +78,7 @@ export function plan(
       ["targets", 15, 54],
       ["quiver", 26, 55, 9],
       ["targets", 14, 76],
-      ["quiver", 25, 78, 8],
+      ["quiver", 14, 89, 8],
       ["blades", 74, 55, 15],
       ["armory", 90, 55, 14],
       ["dummy", 75, 78, 14],
@@ -333,11 +355,70 @@ export function plan(
         ),
     );
   }
+  // Reserve the practice lane before filling the yard with bystanders.
+  function practice(
+    x: number,
+    y: number,
+    facing: Facing,
+    drill: NonNullable<Guest["practice"]>,
+  ) {
+    const target = approach({ x, y });
+    if (!target || !clear(x, y, props)) return false;
+    seats.push({ x, y, facing, seated: false, target, practice: drill });
+    return true;
+  }
+  if (place === "daily-actions-section") {
+    const range = props.find((p) => p.kind === "targets" && p.y > 65)!;
+    const dummy = props.find((p) => p.kind === "dummy")!;
+    const x = small ? 40 : 33;
+    practice(x, range.y, "side", {
+      kind: "range",
+      reach: x - range.x - range.w / 4,
+    });
+    const distance = small ? 16 : 11;
+    practice(dummy.x - distance, dummy.y, "right", {
+      kind: "strike",
+      reach: distance,
+    });
+  }
+  if (place === "duels-section" || place === "tournaments-section" || inside) {
+    const gap = small ? 20 : 13;
+    for (const mid of random.shuffle([44, 54, 49, 60, 39])) {
+      const y = random.int(60, 70);
+      const left = Math.round(mid - gap / 2);
+      if (
+        !practice(left, y, "right", {
+          kind: "spar",
+          reach: gap / 2,
+          partner: 1,
+        })
+      )
+        continue;
+      if (
+        practice(left + gap, y, "side", {
+          kind: "spar",
+          reach: gap / 2,
+          partner: 0,
+        })
+      )
+        break;
+      seats.pop();
+    }
+  }
   const count = inn
     ? random.int(2, small ? 3 : 4)
     : random.int(small ? 4 : 7, small ? 6 : 10);
   const zone = (x: number) => (x < 34 ? 0 : x > 66 ? 2 : 1);
-  let candidates = random.shuffle(spaces);
+  let candidates = random.shuffle(spaces).filter(
+    ({ x, y }) =>
+      !seats.some((s) => {
+        if (!s.practice || Math.abs(y - s.y) > height) return false;
+        const end = s.x + (s.facing === "right" ? 1 : -1) * s.practice.reach;
+        return (
+          x >= Math.min(s.x, end) - width && x <= Math.max(s.x, end) + width
+        );
+      }),
+  );
   for (let i = 0; i < count; i++) {
     candidates = candidates.filter(available);
     if (!candidates.length) break;
@@ -366,6 +447,8 @@ export function plan(
     seats.forEach((right, j) => {
       const dx = right.x - left.x;
       if (
+        left.practice ||
+        right.practice ||
         left.seated !== right.seated ||
         dx < (small ? 9 : 7) ||
         dx > (small ? 23 : 15) ||
@@ -387,20 +470,108 @@ export function plan(
   );
   const topic = inside ? ["Твой ход.", "Смотри!"] : topics[place];
   const lines = random.shuffle(topic ? [...exchanges, topic] : exchanges);
-  const amount = random.int(0, Math.min(3, Math.floor(seats.length / 2)));
+  const amount = random.int(0, Math.min(3, Math.floor((seats.length - 1) / 2)));
+  const moods = random.shuffle(["laugh", "angry", "talk"] as const);
   let chats = 0;
   for (const [i, j] of random.shuffle(pairs)) {
     if (chats >= amount) break;
     const left = seats[i],
       right = seats[j];
     if (left.chat || right.chat) continue;
-    const [ask, reply] = lines[chats];
+    if (
+      !left.seated &&
+      seats.filter((s) => !s.seated && !s.chat && !s.practice).length <= 2
+    )
+      continue;
+    const mood = moods[chats];
+    const [ask, reply] =
+      mood === "laugh"
+        ? random.pick([
+            ["Опять за ужин?", "Ха-ха! За два!"],
+            ["Я ему — бац!", "Ха-ха-ха!"],
+            ["Сдался щиту?", "А он крепче!"],
+          ])
+        : mood === "angry"
+          ? random.pick([
+              ["Ты жульничал!", "Докажи!"],
+              ["Верни долг!", "Не кричи!"],
+              ["Подножка?!", "Сам упал!"],
+            ])
+          : lines[chats];
     const delay = random.int(5, 18) / 10 + chats * 3.1;
     left.facing = "quarterRight";
     right.facing = "diagonal";
-    left.chat = { partner: j, line: ask, delay };
-    right.chat = { partner: i, line: reply, delay: delay + 2.3 };
+    left.chat = { partner: j, line: ask, mood, delay };
+    right.chat = { partner: i, line: reply, mood, delay: delay + 2.3 };
     chats++;
+  }
+  // A visitor reads a notice, or slips out through the bottom of the scene.
+  const boards: Partial<Record<PlaceId, number[]>> = {
+    contracts: [15, 85],
+    "duels-section": [15, 85],
+    "daily-actions-section": [85],
+    "tournaments-section": [50],
+    "endgame-section": [15],
+    "bosses-section": [15],
+    forge: [85],
+    legacy: [85],
+    chronicle: [50],
+    fighters: inside ? [15] : [29, 71],
+    "dungeons-section": [85],
+  };
+  const free = random.shuffle(
+    seats.filter((s) => !s.seated && !s.practice && !s.chat),
+  );
+  const jobs = [
+    { x: random.pick(boards[place] ?? [50]), y: 42, exit: false },
+    { x: random.pick([43, 57]), y: 96, exit: true },
+  ];
+  // Keep onlookers out of the firing line and between the two duelists.
+  const lanes = seats.flatMap((s) => {
+    if (!s.practice) return [];
+    const reach = s.practice.reach;
+    const sign = s.facing === "right" ? 1 : -1;
+    return [
+      {
+        x: s.x + (sign * reach) / 2,
+        y: s.y,
+        w: reach,
+        h: 12,
+        kind: "practice",
+      },
+    ];
+  });
+  for (const job of jobs) {
+    if (!free.length) break;
+    const { x, y, exit } = job;
+    const goal = { x, y };
+    if (!clear(x, y, props)) continue;
+    for (const actor of free) {
+      if (Math.hypot(actor.x - x, actor.y - y) < 12) continue;
+      const obstacles = props.concat(
+        lanes,
+        seats
+          .filter((s) => s !== actor && !s.seated)
+          .map((s) => ({
+            x: s.x,
+            y: s.y,
+            w: small ? 10 : 6,
+            h: 10,
+            kind: "visitor",
+          })),
+      );
+      if (!clear(x, y, obstacles)) continue;
+      const path = route(actor, goal, obstacles);
+      const end = path[path.length - 1];
+      if (!end || end.x !== x || end.y !== y) continue;
+      actor.trip = {
+        path,
+        exit,
+        delay: random.int(500, 1800) + (exit ? 4700 : 0),
+      };
+      free.splice(free.indexOf(actor), 1);
+      break;
+    }
   }
   return { props, seats };
 }

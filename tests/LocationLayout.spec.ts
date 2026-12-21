@@ -9,6 +9,49 @@ import {
 } from "../src/web/react/features/map/components/MapShortcuts/places";
 
 describe("location layouts", () => {
+  it.each([true, false])(
+    "keeps sparring pairs together, directs practice and routes visitors around furniture (mobile %s)",
+    (small) => {
+      for (const place of [
+        "daily-actions-section",
+        "duels-section",
+        "tournaments-section",
+        "contracts",
+        "fighters",
+      ] as const) {
+        const { props, seats } = plan(
+          place,
+          place === "fighters" ? "school" : undefined,
+          small,
+          5,
+        );
+        if (place === "daily-actions-section") {
+          expect(seats[0].practice?.kind).toBe("range");
+          expect(seats[1].practice?.kind).toBe("strike");
+          for (const [i, kind] of ["targets", "dummy"].entries()) {
+            expect(
+              props.some((p) => p.kind === kind && p.y === seats[i].y),
+            ).toBe(true);
+          }
+        } else if (place !== "contracts") {
+          expect(seats[0].practice).toMatchObject({ kind: "spar", partner: 1 });
+          expect(seats[1].practice).toMatchObject({ kind: "spar", partner: 0 });
+          expect(seats[1].y).toBe(seats[0].y);
+        }
+        for (const guest of seats) {
+          if (!guest.trip) continue;
+          expect(guest.chat || guest.seated || guest.practice).toBeFalsy();
+          let start = { x: guest.x, y: guest.y };
+          for (const end of guest.trip.path) {
+            expect(route(start, end, props)).toEqual([end]);
+            start = end;
+          }
+          expect(start.y).toBe(guest.trip.exit ? 96 : 42);
+        }
+      }
+    },
+  );
+
   it.each([false, true])(
     "keeps every spare tavern chair beside its table (mobile %s)",
     (small) => {

@@ -1,13 +1,5 @@
 import { schoolMaster } from "../../../../../../../gameplay/world/SchoolMaster";
-import {
-  Suspense,
-  lazy,
-  memo,
-  useState,
-  useRef,
-  useMemo,
-  useEffect,
-} from "react";
+import { Suspense, lazy, useState, useRef, useMemo, useEffect } from "react";
 import { useAppSelector, useGame } from "../../../../../app/state/GameContext";
 import { css } from "../../../../../shared/ui/common";
 import { isWorldPageAvailable } from "../../../../../app/routing/WorldPageCatalog";
@@ -36,9 +28,10 @@ import { strideMs, useWalk } from "./useWalk";
 import "./visit.css";
 import { LocationHelp } from "./LocationHelp";
 import "./location-help.css";
+import { AmbientGuest, rangedPractice } from "./AmbientGuest";
 
 const Services = lazy(() => import("./Services"));
-const Visitor = memo(FighterArt);
+
 const stations: Partial<Record<PlaceId, string[][]>> = {
   contracts: [
     ["Доска", "board", "contracts"],
@@ -242,6 +235,28 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
         if (local.length >= room.seats.length) break;
       }
     }
+    if (place === "daily-actions-section") {
+      // Match the stations to real visitors. Do not lend a swordsman a bow.
+      const selected = new Set(local.map((f) => f.id));
+      for (const [index, range] of [true, false].entries()) {
+        const matches = (f: (typeof local)[number]) =>
+          f.equipped.weapon && rangedPractice(f) === range;
+        const at = local.findIndex((f, i) => i >= index && matches(f));
+        if (at >= 0) [local[index], local[at]] = [local[at], local[index]];
+        else {
+          const visitor = s.enemies.find(
+            (f) =>
+              f.alive &&
+              f.retiredDay === undefined &&
+              !selected.has(f.id) &&
+              f.id !== host?.id &&
+              f.id !== s.pendingBattle?.enemyId &&
+              matches(f),
+          );
+          if (visitor) local.splice(index, 0, visitor);
+        }
+      }
+    }
     return local.slice(0, room.seats.length);
   }, [actors, needHost, host?.id, room, s, revision, place, inside?.id]);
   const mainSpots =
@@ -270,10 +285,11 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
     }
     if (points[n]) setTalk(n);
   }
+  const paused = modal || menu || talk !== undefined;
   const w = useWalk(
     spots,
     room.props,
-    modal || menu || talk !== undefined,
+    paused,
     interact,
     (inside?.id ?? "hall") + ":" + offset,
   );
@@ -462,6 +478,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
         </header>
         <div
           className="street"
+          data-paused={paused || undefined}
           inert={talk !== undefined}
           aria-hidden={talk !== undefined || undefined}
           ref={w.field}
@@ -523,43 +540,21 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
             const seat = room.seats[i];
             const index = points.length + i;
             return (
-              <button
-                className="tap-guest"
-                data-seated={seat.seated || undefined}
-                data-near={index === w.near || undefined}
-                disabled={talk !== undefined}
+              <AmbientGuest
                 key={fighter.id}
-                aria-label={"Поговорить · " + fighter.name}
-                title={fighter.name}
-                ref={(el) => {
+                fighter={fighter}
+                index={index}
+                seat={seat}
+                population={seated.length}
+                paused={paused}
+                near={index === w.near}
+                disabled={talk !== undefined}
+                track={w.track}
+                register={(el) => {
                   buttons.current[index] = el;
                 }}
-                style={{
-                  left: seat.x + "%",
-                  top: seat.y + "%",
-                  zIndex: seat.y,
-                }}
-                onClick={() => interact(index)}
-              >
-                {seat.chat && seated[seat.chat.partner] && (
-                  <span
-                    aria-hidden="true"
-                    className="guest-banter"
-                    data-edge={
-                      seat.x < 16 ? "left" : seat.x > 84 ? "right" : undefined
-                    }
-                    style={{ animationDelay: seat.chat.delay + "s" }}
-                  >
-                    {seat.chat.line}
-                  </span>
-                )}
-                {seat.seated && <span className="tap-chair" />}
-                <Visitor
-                  fighter={fighter}
-                  facing={seat.facing}
-                  view="visitor"
-                />
-              </button>
+                interact={() => interact(index)}
+              />
             );
           })}
           <div
