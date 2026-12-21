@@ -311,3 +311,23 @@ body #speaker-inspect .react-modal-body {
     padding: 9px 8px;
   }
 }
+
+.dialogue .speaker-expression + .speaking-mouth {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"])
+    .dialogue[data-speaking]
+    .speaker-expression {
+    animation: speaker-feeling 3s steps(1) forwards;
+  }
+}
+@keyframes speaker-feeling {
+  0% {
+    opacity: 1;
+  }
+  86%,
+  100% {
+    opacity: 0;
+  }
+}

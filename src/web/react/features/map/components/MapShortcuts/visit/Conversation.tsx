@@ -76,6 +76,7 @@ export function Conversation({
     }
   }, [pupil, tab]);
   const [news, turn] = useState(0);
+  const [topic, ask] = useState<"past" | "tactics" | "duel" | "bell">();
   const fighters = s.enemies.filter(active);
   const fights = Object.values(hero.rivalries).sort(
     (a, b) => b.lastMetDay - a.lastMetDay,
@@ -103,7 +104,18 @@ export function Conversation({
   ) =>
     speaker ? (
       <Speakers
-        line={news}
+        line={topic ? -1 : news}
+        mood={
+          topic === "bell" ||
+          (topic === "past" &&
+            speaker.goal === "champion" &&
+            !!speaker.tournamentWins)
+            ? "laugh"
+            : topic === "duel" ||
+                (topic === "past" && speaker.goal === "vengeance")
+              ? "angry"
+              : undefined
+        }
         key={tab + speaker.id}
         actor={speaker}
         tab={tab}
@@ -332,6 +344,73 @@ export function Conversation({
     );
   }
   if (tab === "rumours") {
+    const rival = actor && hero.rivalries[actor.id];
+    const guide =
+      actor && actor.id === s.story?.firstGuideId && s.story.placement;
+    if (topic && actor) {
+      const ambition = {
+        wealth:
+          "У отца отобрали кузню за долги. Писарь смеётся, что я считаю монеты ещё до боя. Пусть. Я уже выкупил наковальню.",
+        champion: actor.tournamentWins
+          ? "Помнишь свой первый выход? Я тогда забыл даже поклониться. Теперь, когда вручают кубок, кланяюсь мальчишкам на последней скамье."
+          : "По утрам я подметал трибуны. Хотел хоть раз услышать, как оттуда кричат моё имя. Теперь вот стою по другую сторону ограды.",
+        relic:
+          "Мой учитель погиб в походе. Его клинок кто-то вынес. Пока не увижу клеймо на гарде, буду проверять каждую лавку.",
+        vengeance:
+          "Я ищу человека. За маской лица не разглядел, а вот как он дважды стукнул по щиту перед ударом, помню до сих пор.",
+        elite:
+          "Однажды на моих глазах первому в топе вручили письмо без подписи. Наутро его имени в списке уже не было. Хочу знать, куда он ушёл.",
+      };
+      const tactics = {
+        Knight:
+          "Щит у меня крепкий. А вот бегать за тобой в таком железе тяжело. Попробуй опередить меня и не отдавай первый ход.",
+        Swordsman:
+          "Первый клинок отвлекает. Второй ищет брешь. Если я уже ранен, не давай мне времени на ответ.",
+        Wizard:
+          "Все следят за моими руками. Зря. Смотри на запас арканы. Если он почти полон, прибереги защиту.",
+        Archer:
+          "С первой стрелой я проверяю ветер. Если задержишься на одном месте, следующую выпущу уже без промаха.",
+        Monk: "Видишь, как я переношу вес? Ещё миг, и я ударю. Сломай мой ритм, пока я не разогнался.",
+        Gunsmith:
+          "После выстрела я на миг опускаю ствол. Не лезь сразу. У меня есть вторая рука.",
+      };
+      const answer =
+        topic === "tactics"
+          ? tactics[actor.classId]
+          : topic === "bell"
+            ? s.story?.placement === 1
+              ? "Как забыть? Ты едва держался на ногах со сна, а к полудню держал кубок. У писаря от удивления перо сломалось."
+              : "Ты тогда чуть не проспал первый бой. С тех пор каждый раз, как бьёт колокол, смотрю, вышел ли ты на песок."
+            : topic === "duel" && rival
+              ? "Это было на " +
+                rival.lastMetDay +
+                "-й день. " +
+                (rival.wins > rival.losses
+                  ? "Чаще на песке оставался я. Только не думай, что снова застанешь меня врасплох."
+                  : rival.wins === rival.losses
+                    ? "Пока поровну. Хочешь решить, кто из нас лучше, без зрителей?"
+                    : "Я побеждал чаще. Попробуй сменить порядок приёмов до новой встречи. Я ведь тоже запоминаю твои удары.")
+              : actor.carriedFromCycle
+                ? "Я помню старые арены. Там на камнях ещё можно найти наши имена. Остался ради тех, кому некому передать ремесло."
+                : ambition[actor.goal ?? "champion"];
+      return say(
+        actor.name,
+        <p>{answer}</p>,
+        <>
+          <button onClick={() => ask(undefined)}>Ещё один вопрос</button>
+          {topic !== "tactics" && (
+            <button onClick={() => ask("tactics")}>
+              Как пробить твою защиту?
+            </button>
+          )}
+          {active(actor) && (
+            <button onClick={() => fight((w) => w.beginPractice(actor.id))}>
+              Проверим на спарринге · 1 день
+            </button>
+          )}
+        </>,
+      );
+    }
     const leaders = s.eliteLeagueMemberIds
       .map((id) => (id === "hero" ? hero : fighters.find((f) => f.id === id)))
       .filter(Boolean);
@@ -368,6 +447,21 @@ export function Conversation({
       <p>{lines[news % lines.length]}</p>,
       <>
         <button onClick={() => turn(news + 1)}>Что ещё слышно?</button>
+        {actor && (
+          <button onClick={() => ask("past")}>
+            Что привело тебя на арену?
+          </button>
+        )}
+        {!!guide && (
+          <button onClick={() => ask("bell")}>
+            Помнишь то утро в казарме?
+          </button>
+        )}
+        {rival && (
+          <button onClick={() => ask("duel")}>
+            Помнишь наш последний бой?
+          </button>
+        )}
         {actor && active(actor) && (
           <button onClick={() => fight((w) => w.beginPractice(actor.id))}>
             Предложить спарринг · 1 день

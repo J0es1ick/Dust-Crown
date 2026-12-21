@@ -119,7 +119,9 @@ export function Speakers({
   words,
   children,
   line,
+  mood,
 }: {
+  mood?: "laugh" | "angry";
   line: number;
   actor: EnemyProfile;
   tab: string;
@@ -149,6 +151,7 @@ export function Speakers({
           view="visitor"
           key={right ? line : 0}
           facing="front"
+          visitorAction={right ? mood : undefined}
         />
         <span>
           {person.name} <i>i</i>
