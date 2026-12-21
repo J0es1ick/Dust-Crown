@@ -4,7 +4,11 @@ import type { WorldGame } from "../../../../gameplay/core/WorldGame";
 import type { WorldRelicRecord } from "../../../../gameplay/core/WorldTypes";
 import { EquipmentArt } from "../../features/equipment/components/Artwork/Artwork";
 import { gameAudio } from "../audio/GameAudio";
-import { useGame, useUiPreferences } from "../state/GameContext";
+import {
+  useAppSelector,
+  useGame,
+  useUiPreferences,
+} from "../state/GameContext";
 import "./worldMoments.css";
 
 function standing(game: WorldGame) {
@@ -154,6 +158,9 @@ function RelicBirth({
 }
 
 export function WorldMoments() {
+  const talking = useAppSelector((state) =>
+    state.dialogs.some((dialog) => dialog.kind === "story"),
+  );
   const { game, revision } = useGame();
   const last = useRef<
     | { created: number; day: number; position: Standing; ids: Set<string> }
@@ -200,15 +207,16 @@ export function WorldMoments() {
     };
   }, [game, revision]);
   useEffect(() => {
-    if (!move) return;
+    if (!move || talking) return;
     const timer = window.setTimeout(() => setMove(undefined), 3700);
     return () => window.clearTimeout(timer);
-  }, [move]);
+  }, [move, talking]);
   useEffect(() => {
-    if (!birth) return;
+    if (!birth || talking) return;
     const timer = window.setTimeout(() => setBirth(undefined), 4300);
     return () => window.clearTimeout(timer);
-  }, [birth]);
+  }, [birth, talking]);
+  if (talking) return null;
   return createPortal(
     <>
       {move && <RankingReel key={move.day} {...move} />}

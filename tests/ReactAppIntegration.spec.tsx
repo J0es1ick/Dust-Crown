@@ -82,8 +82,10 @@ describe("React application integration", () => {
     await ui.findByRole("heading", { name: "Карта окрестностей" });
   }
 
-  async function loadedWorld() {
+  async function loadedWorld(highestArena = 0, royal = false) {
     const game = WorldGame.create("Готовый герой", "Knight", 54801);
+    game.save.hero.highestArena = highestArena;
+    if (royal) game.save.hero.arenaWins[ARENAS.length - 1] = 1;
     game.save.tutorialCompleted = true;
     game.save.seenContextualTutorialIds = [
       "world",
@@ -223,12 +225,7 @@ describe("React application integration", () => {
   }, 15000);
 
   test("hero controls share their state between equipment pages and settings", async () => {
-    const { game, ui } = await loadedWorld();
-    act(() =>
-      store.act((current) => {
-        current.save.hero.highestArena = 1;
-      }),
-    );
+    const { game, ui } = await loadedWorld(1);
     await openSection(ui, "Снаряжение", "Инвентарь");
     const equipment = ui.getByRole("checkbox", {
       name: "Автоматически надевать лучшее",
@@ -368,15 +365,13 @@ describe("React application integration", () => {
   }, 15000);
 
   test("navigates the main groups, equipment pages, skills, both rankings and the epoch archive", async () => {
-    const { game, ui } = await loadedWorld();
+    const { game, ui } = await loadedWorld(ARENAS.length - 1, true);
     const veteranId = game.leaderboard()[0].id;
     game.save.enemies.find(
       (fighter) => fighter.id === veteranId,
     )!.carriedFromCycle = 7;
     act(() =>
       store.act((current) => {
-        current.save.hero.highestArena = ARENAS.length - 1;
-        current.save.hero.arenaWins[ARENAS.length - 1] = 1;
         current.save.hero.rating = 100_000;
       }),
     );
@@ -429,12 +424,7 @@ describe("React application integration", () => {
   }, 15000);
 
   test("opens the epoch archive before completing an anchored navigation", async () => {
-    const { ui } = await loadedWorld();
-    act(() =>
-      store.act((current) => {
-        current.save.hero.highestArena = 2;
-      }),
-    );
+    const { ui } = await loadedWorld(2);
     const scrolled: HTMLElement[] = [];
     jest
       .spyOn(HTMLElement.prototype, "scrollIntoView")

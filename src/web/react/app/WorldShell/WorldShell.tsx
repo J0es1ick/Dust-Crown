@@ -22,7 +22,11 @@ import {
   visitingFromHash,
 } from "../routing/UiRuntime";
 import { followScore } from "../audio/Score";
-import { useAppSelector, useGame, useUiPreferences } from "../state/GameContext";
+import {
+  useAppSelector,
+  useGame,
+  useUiPreferences,
+} from "../state/GameContext";
 
 const Terrain = lazy(
   () => import("../../features/map/components/MapShortcuts/Terrain"),
@@ -102,14 +106,10 @@ export function WorldShell() {
   useEffect(() => {
     if (dialogs.length) return;
     const timer = window.setTimeout(() => {
-      if (
-        WORLD_PAGE_NAV_GROUP[page] === "world" &&
-        !game.hasSeenTutorial("world")
-      )
-        store.openDialog({ kind: "tutorial", id: "world" });
-      else if (campaignStage(game.save) >= 2 && game.pendingNarrativeEvent())
+      if (store.presentLandmark()) return;
+      if (campaignStage(game.save) >= 2 && game.pendingNarrativeEvent())
         store.openDialog({ kind: "narrative" });
-      else store.presentNextTutorial();
+      else store.presentNextTutorial(WORLD_PAGE_NAV_GROUP[page] === "world");
     }, 500);
     return () => window.clearTimeout(timer);
   }, [game, revision, page, dialogs.length, store]);
@@ -118,6 +118,11 @@ export function WorldShell() {
     <div
       className="campaign-layout"
       data-window={inWindow || undefined}
+      data-tour={
+        (game.save.story?.chapter === "tour" &&
+          dialogs[dialogs.length - 1]?.kind === "story") ||
+        undefined
+      }
       onPointerDown={(event) => {
         backgroundPress.current =
           inWindow &&

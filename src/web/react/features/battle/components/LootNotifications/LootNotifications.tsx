@@ -28,6 +28,7 @@ export function LootNotifications() {
       dialog.kind === "dungeon" ||
       dialog.kind === "new-chronicle" ||
       dialog.kind === "tutorial" ||
+      dialog.kind === "story" ||
       dialog.kind === "narrative",
   );
   const notice = state.loot[0];

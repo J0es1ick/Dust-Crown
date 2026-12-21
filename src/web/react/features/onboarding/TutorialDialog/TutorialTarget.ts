@@ -8,8 +8,14 @@ interface Spotlight {
   height: number;
 }
 
-function visible(element: HTMLElement | null): element is HTMLElement {
-  if (!element || element.closest('[hidden], [aria-hidden="true"]'))
+function visible(
+  element: HTMLElement | null,
+  behindModal = false,
+): element is HTMLElement {
+  if (
+    !element ||
+    element.closest(behindModal ? "[hidden]" : '[hidden], [aria-hidden="true"]')
+  )
     return false;
   const style = window.getComputedStyle(element);
   return (
@@ -19,9 +25,13 @@ function visible(element: HTMLElement | null): element is HTMLElement {
   );
 }
 
-function findTarget(step: TutorialStep): HTMLElement | null {
+function findTarget(
+  step: Pick<TutorialStep, "page" | "target">,
+  guided: boolean,
+): HTMLElement | null {
   const preferred = document.querySelector<HTMLElement>(step.target);
-  if (visible(preferred)) return preferred;
+  if (visible(preferred, guided)) return preferred;
+  if (guided) return null;
   const navigation = document.querySelector<HTMLElement>(
     `.main-nav button[data-page="${step.page}"]`,
   );
@@ -31,11 +41,11 @@ function findTarget(step: TutorialStep): HTMLElement | null {
 }
 
 export function useTutorialTarget(
-  step: TutorialStep | undefined,
+  step: Pick<TutorialStep, "page" | "target"> | undefined,
   page: string,
   active: boolean,
   panel: RefObject<HTMLElement | null>,
-  onAction: () => void,
+  onAction?: () => void,
 ) {
   const [spotlight, setSpotlight] = useState<Spotlight | null>(null);
   useEffect(() => {
@@ -43,6 +53,7 @@ export function useTutorialTarget(
       setSpotlight(null);
       return;
     }
+    if (!onAction) setSpotlight(null);
     let frame: number | null = null;
     let target: HTMLElement | null = null;
     let scrolled = false;
@@ -54,11 +65,12 @@ export function useTutorialTarget(
     const measure = () => {
       frame = null;
       if (disposed) return;
-      const next = findTarget(step);
+      const next = findTarget(step, !onAction);
       if (next !== target) {
         if (target) resizeObserver?.unobserve(target);
         target = next;
         if (target) resizeObserver?.observe(target);
+        scrolled = false;
       }
       if (!target) {
         setSpotlight(null);
@@ -66,7 +78,13 @@ export function useTutorialTarget(
       }
       if (!scrolled && page === step.page) {
         scrolled = true;
-        if (target.closest(".main-nav"))
+        if (!onAction) {
+          target.scrollIntoView({
+            behavior: "instant",
+            block: "center",
+            inline: "nearest",
+          });
+        } else if (target.closest(".main-nav"))
           target.scrollIntoView({
             behavior: "auto",
             block: "nearest",
@@ -107,10 +125,11 @@ export function useTutorialTarget(
         }
       }
       const bounds = target.getBoundingClientRect();
-      const left = Math.max(6, bounds.left - 8);
-      const top = Math.max(6, bounds.top - 8);
-      const right = Math.min(window.innerWidth - 6, bounds.right + 8);
-      const bottom = Math.min(window.innerHeight - 6, bounds.bottom + 8);
+      const edge = onAction ? 6 : 2;
+      const left = Math.max(edge, bounds.left - 8);
+      const top = Math.max(edge, bounds.top - 8);
+      const right = Math.min(window.innerWidth - edge, bounds.right + 8);
+      const bottom = Math.min(window.innerHeight - edge, bounds.bottom + 8);
       const nextSpotlight =
         right <= left || bottom <= top
           ? null
@@ -139,7 +158,7 @@ export function useTutorialTarget(
         control.hasAttribute("disabled")
       )
         return;
-      if (target?.contains(control) || control === target) onAction();
+      if (target?.contains(control) || control === target) onAction?.();
     };
     const changes = new MutationObserver((records) => {
       if (
@@ -151,25 +170,36 @@ export function useTutorialTarget(
       )
         schedule();
     });
-    changes.observe(document.getElementById("app") ?? document.body, {
-      childList: true,
-      subtree: true,
-    });
+    changes.observe(
+      document.getElementById("root") ??
+        document.getElementById("app") ??
+        document.body,
+      {
+        childList: true,
+        subtree: true,
+      },
+    );
+    const resize = () => {
+      if (!onAction) scrolled = false;
+      schedule();
+    };
     if (panel.current) resizeObserver?.observe(panel.current);
-    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("scroll", schedule, {
       passive: true,
       capture: true,
     });
-    document.addEventListener("click", interaction, true);
-    document.addEventListener("change", interaction, true);
+    if (onAction) {
+      document.addEventListener("click", interaction, true);
+      document.addEventListener("change", interaction, true);
+    }
     schedule();
     return () => {
       disposed = true;
       if (frame !== null) window.cancelAnimationFrame(frame);
       resizeObserver?.disconnect();
       changes.disconnect();
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", schedule, true);
       document.removeEventListener("click", interaction, true);
       document.removeEventListener("change", interaction, true);

@@ -1,3 +1,8 @@
+import {
+  existingChronicle,
+  nextLandmark,
+  startChapter,
+} from "../../../../gameplay/progression/FirstChronicle";
 import { campaignStage } from "../../../../gameplay/progression/CampaignProgression";
 import { WorldGame } from "../../../../gameplay/core/WorldGame";
 import {
@@ -43,6 +48,7 @@ export type GameDialog =
   | { kind: "equipment"; slot: EquipmentSlot }
   | { kind: "comparison"; itemId: string; shopIndex?: number }
   | { kind: "battle" }
+  | { kind: "story" }
   | { kind: "settings" }
   | { kind: "dungeon" }
   | { kind: "new-chronicle" }
@@ -304,6 +310,8 @@ export class GameStore {
     this.generation += 1;
     this.writer.cancel();
     this.game = game;
+    if (game.save.legacy.cycle === 1)
+      game.save.story ??= existingChronicle(game.save);
     this.seasons.reset(game.save);
     this.publish();
   }
@@ -330,6 +338,8 @@ export class GameStore {
         typeof appearance === "number"
           ? { hairStyle: appearance, faceStyle: 0 }
           : { ...appearance };
+      startChapter(game, "barracks");
+      this.tutorialQueue = [];
       this.repository.save(game.save);
       this.attach(game);
       this.clearRankingSnapshots();
@@ -343,7 +353,7 @@ export class GameStore {
       });
       if (typeof window !== "undefined")
         history.replaceState(null, "", "#/map");
-      this.openDialog({ kind: "tutorial", firstVisit: true });
+      this.openDialog({ kind: "story" });
     } catch (error) {
       this.fail(error);
     }
@@ -367,6 +377,7 @@ export class GameStore {
     this.persist();
     if (typeof window !== "undefined" && location.hash !== "#/map")
       history.replaceState(null, "", "#/map");
+    if (game.save.story?.chapter === "recognition") this.presentLandmark();
   };
 
   public async importSave(
@@ -428,8 +439,7 @@ export class GameStore {
     if (this.game.currentPendingBattle()) this.openDialog({ kind: "battle" });
     else if (this.game.save.activeExpedition)
       this.openDialog({ kind: "dungeon" });
-    else if (!this.game.save.tutorialCompleted)
-      this.openDialog({ kind: "tutorial", firstVisit: true });
+    else this.presentLandmark();
     this.queueAvailableTutorials();
   }
 
@@ -604,25 +614,7 @@ export class GameStore {
           },
         }),
       );
-    unlocks
-      .filter((unlock) => this.tutorialAvailable(unlock.tutorialId))
-      .forEach((unlock) => {
-        this.queueTutorial(unlock.tutorialId);
-        this.notify({
-          eyebrow: `НОВАЯ ВОЗМОЖНОСТЬ · ДЕНЬ ${unlock.day}`,
-          title: unlock.title,
-          description: unlock.description,
-          symbol: "✦",
-          tone: "legendary",
-          sound: "reputation",
-          duration: 8000,
-          action: {
-            label: "Открыть обучение",
-            run: () =>
-              this.openDialog({ kind: "tutorial", id: unlock.tutorialId }),
-          },
-        });
-      });
+    for (const unlock of unlocks) this.queueTutorial(unlock.tutorialId);
     const defense = this.game.consumeAutomaticLegendDefense();
     if (defense)
       this.notify({
@@ -779,7 +771,8 @@ export class GameStore {
   }
 
   public queueTutorial(id: ContextualTutorialId): void {
-    if (!this.tutorialAvailable(id)) return;
+    if (this.game?.save.legacy.cycle !== 1 || !this.tutorialAvailable(id))
+      return;
     if (this.disposed) return;
     if (!this.game?.hasSeenTutorial(id) && !this.tutorialQueue.includes(id))
       this.tutorialQueue.push(id);
@@ -800,7 +793,23 @@ export class GameStore {
       this.queueTutorial("adaptation");
   }
 
-  public presentNextTutorial(): void {
+  public presentLandmark(): boolean {
+    if (!this.game || this.disposed || this.snapshot.dialogs.length)
+      return false;
+    const chapter = nextLandmark(this.game.save);
+    if (!chapter) return false;
+    this.tellStory(chapter);
+    return true;
+  }
+
+  private tellStory(chapter: Parameters<typeof startChapter>[1]): void {
+    if (!this.game) return;
+    startChapter(this.game, chapter);
+    this.enqueueSave();
+    this.openDialog({ kind: "story" });
+  }
+
+  public presentNextTutorial(world = false): void {
     if (
       this.disposed ||
       this.snapshot.mode !== "world" ||
@@ -808,9 +817,20 @@ export class GameStore {
       !this.game
     )
       return;
+    if (
+      this.game.save.legacy.cycle !== 1 ||
+      this.game.save.pendingBattle ||
+      this.game.save.activeExpedition ||
+      this.presentLandmark()
+    )
+      return;
+    if (world && !this.game.hasSeenTutorial("world")) {
+      this.tellStory("world");
+      return;
+    }
     this.queueAvailableTutorials();
     let id = this.tutorialQueue.shift();
     while (id && this.game.hasSeenTutorial(id)) id = this.tutorialQueue.shift();
-    if (id) this.openDialog({ kind: "tutorial", id });
+    if (id) this.tellStory(id);
   }
 }

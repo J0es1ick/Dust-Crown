@@ -1,0 +1,386 @@
+body:has(#city-tour) {
+  --tour-gap: max(14px, env(safe-area-inset-bottom));
+  --tour-height: clamp(155px, 21dvh, 194px);
+  --tour-space: calc(var(--tour-gap) + var(--tour-height) + 16px);
+}
+body .campaign-layout[data-tour] {
+  --world-height: 100dvh;
+  --hud-floor: var(--tour-space);
+  --map-bottom: calc(var(--hud-floor) + var(--tools-height) + 12px);
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+}
+body .campaign-layout[data-tour][data-window] #main-content {
+  top: var(--map-top);
+  bottom: var(--tour-space);
+  padding-block: 5px 8px;
+}
+body
+  .campaign-layout[data-tour][data-window]
+  #main-content.game-shell:has(.visit-page:not([data-direct])) {
+  inset: 0 0 var(--tour-space);
+  height: auto;
+}
+.campaign-layout[data-tour][data-window] .main-nav {
+  visibility: hidden;
+}
+body .campaign-layout[data-tour] #main-content > .page.active,
+body
+  .campaign-layout[data-tour]
+  #main-content
+  :is(
+    .conversation,
+    .location-scene,
+    .activity-card,
+    .hero-visual-layout,
+    .leader-summary,
+    .worn-item
+  ) {
+  animation: none;
+  scroll-behavior: auto;
+}
+#city-tour {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  overflow: hidden;
+}
+#city-tour .tour-dialog {
+  pointer-events: auto;
+}
+body:has(.react-modal-layer:not([hidden])) #city-tour {
+  visibility: hidden;
+}
+.tour-mark {
+  pointer-events: none;
+  position: absolute;
+  border: 3px solid #ffdc84;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 2px #402131,
+    0 0 18px 4px #ffbd414f,
+    0 0 0 150vmax #100d2066;
+}
+.tour-mark i {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: calc(50% - 13px);
+  width: 26px;
+  height: 24px;
+  transform: rotate(180deg);
+  background: #402131;
+  clip-path: polygon(
+    25% 0,
+    75% 0,
+    75% 40%,
+    100% 40%,
+    100% 60%,
+    80% 60%,
+    80% 80%,
+    60% 80%,
+    60% 100%,
+    40% 100%,
+    40% 80%,
+    20% 80%,
+    20% 60%,
+    0 60%,
+    0 40%,
+    25% 40%
+  );
+}
+.tour-mark[data-above] i {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform: none;
+}
+.tour-mark i:before {
+  content: "";
+  display: block;
+  clip-path: inherit;
+  position: absolute;
+  inset: 3px;
+  background: #ffdf86;
+}
+#city-tour .tour-dialog {
+  --face: calc(var(--tour-height) - 36px);
+  position: absolute;
+  left: 50%;
+  bottom: var(--tour-gap);
+  width: min(94vw, 990px);
+  height: var(--tour-height);
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: var(--face) minmax(0, 1fr);
+  column-gap: 20px;
+  row-gap: 6px;
+  align-items: center;
+  border: 3px solid #f6c575;
+  padding: 11px 22px 10px 15px;
+  background: var(--grain), linear-gradient(117deg, #352538, #191625);
+  box-shadow:
+    0 0 0 3px #20131e,
+    inset 0 0 0 3px #704642,
+    0 7px #160f1bcc;
+  color: #fff1d2;
+  font: clamp(18px, min(2.2vw, 3.2dvh), 25px)/1.14 var(--pixel);
+}
+#city-tour .tour-face {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 50% 95%,
+    #ffbf64,
+    #a75834 57%,
+    #462839
+  );
+  border: 2px solid #da9b59;
+  box-shadow: 0 0 0 3px #18101e;
+  grid-row: 1/-1;
+}
+#city-tour .tour-face :is(.speaker-portrait, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+#city-tour .tour-dialog :is(header, footer) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#city-tour .tour-dialog :is(header, footer, p) {
+  grid-column: 2;
+}
+#city-tour .tour-dialog header strong {
+  color: #ffd27c;
+  font: inherit;
+  white-space: nowrap;
+}
+#city-tour .tour-dialog header :is(small, span) {
+  font: 17px/1.1 var(--pixel);
+  color: #d5bba6;
+}
+#city-tour .tour-dialog header small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+#city-tour .tour-dialog header span {
+  border-left: 2px solid #93624b;
+  padding-left: 12px;
+}
+#city-tour .tour-dialog p {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: 100%;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  scrollbar-width: thin;
+}
+#city-tour .tour-dialog button {
+  min-height: 36px;
+  padding: 5px 14px;
+  border: 2px solid #926547;
+  box-shadow: 0 2px #0f0b18;
+  background: #33283b;
+  color: #fff0d6;
+  font: 19px/1 var(--pixel);
+}
+#city-tour #tutorial-skip {
+  margin-right: auto;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  padding-left: 0;
+  color: #dbc0a3;
+}
+#city-tour #tutorial-next {
+  background: #ffda8f;
+  border-color: #ac754b;
+  color: #301e2a;
+}
+#city-tour .tour-dialog button:focus-visible {
+  outline: 2px solid #ffecbc;
+  outline-offset: 2px;
+}
+#city-tour .tour-dialog button:hover:enabled {
+  filter: brightness(1.2);
+}
+#city-tour .tour-dialog button:disabled {
+  opacity: 0.55;
+}
+@media (max-width: 800px) {
+  body:has(#city-tour) {
+    --tour-height: 189px;
+  }
+  body .campaign-layout[data-tour] {
+    --map-bottom: calc(var(--hud-floor) + var(--tools-height) + 84px);
+  }
+  #city-tour .tour-dialog {
+    --face: clamp(68px, 19vw, 108px);
+    padding: 12px;
+    column-gap: 11px;
+    font-size: 18px;
+  }
+  #city-tour .tour-face {
+    grid-row: 1/3;
+  }
+  #city-tour .tour-dialog footer {
+    grid-column: 1/-1;
+    gap: 6px;
+  }
+  #city-tour .tour-dialog header {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #city-tour .tour-dialog header span {
+    border: 0;
+    padding: 0;
+  }
+  #city-tour .tour-dialog header :is(small, span) {
+    font-size: 15px;
+  }
+  #city-tour .tour-dialog button {
+    font-size: 17px;
+    min-height: 40px;
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 490px) {
+  body:has(#city-tour) {
+    --tour-height: 202px;
+  }
+  #city-tour .tour-dialog {
+    font-size: 17px;
+  }
+  #city-tour .tour-dialog header span {
+    order: 1;
+    flex-basis: 100%;
+  }
+  #city-tour .tour-dialog :is(header, p) {
+    align-self: start;
+  }
+}
+@media (max-width: 490px) and (min-height: 521px) {
+  #city-tour .tour-dialog {
+    font-size: 16px;
+    row-gap: 4px;
+  }
+  #city-tour .tour-dialog header {
+    row-gap: 2px;
+  }
+}
+@media (min-width: 801px) and (max-width: 1040px) {
+  #city-tour .tour-dialog {
+    font-size: 19px;
+  }
+}
+@media (max-height: 660px) {
+  body:has(#city-tour) {
+    --tour-height: 155px;
+    --tour-gap: max(8px, env(safe-area-inset-bottom));
+  }
+  #city-tour .tour-dialog {
+    padding: 8px 12px;
+    font-size: 16px;
+    row-gap: 3px;
+  }
+  #city-tour .tour-dialog button {
+    min-height: 33px;
+    padding: 4px 7px;
+    font-size: 16px;
+  }
+}
+@media (min-height: 521px) and (max-height: 660px) and (max-width: 490px) {
+  body:has(#city-tour) {
+    --tour-height: 176px;
+  }
+  #city-tour .tour-dialog {
+    font-size: 15px;
+    --face: 59px;
+    column-gap: 8px;
+  }
+  #city-tour .tour-dialog header span {
+    display: none;
+  }
+}
+@media (max-height: 520px) {
+  body:has(#city-tour) {
+    --tour-height: 117px;
+    --tour-space: calc(var(--tour-gap) + var(--tour-height) + 8px);
+  }
+  #city-tour .tour-dialog {
+    --face: 81px;
+    width: 97vw;
+    column-gap: 12px;
+    line-height: 1.125;
+    row-gap: 2px;
+  }
+  #city-tour .tour-dialog header span {
+    display: none;
+  }
+  #city-tour .tour-dialog footer {
+    grid-column: 2;
+  }
+  #city-tour .tour-face {
+    grid-row: 1/-1;
+  }
+  body .campaign-layout[data-tour] {
+    --map-bottom: var(--tour-space);
+  }
+  body .campaign-layout[data-tour] .main-nav {
+    display: none;
+  }
+  body .campaign-layout[data-tour] #page-map .campaign-map .realm-goal {
+    bottom: calc(var(--tour-space) + 10px);
+    z-index: 5;
+  }
+  body:not(:has(.tour-dialog[data-goal]))
+    .campaign-layout[data-tour]
+    #page-map
+    .realm-goal {
+    visibility: hidden;
+  }
+  body .campaign-layout[data-tour][data-window] #main-content {
+    top: 5px;
+  }
+  body .campaign-layout[data-tour][data-window] .game-header {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .tour-mark i {
+    animation: beckon 0.8s steps(4) infinite alternate;
+  }
+  :root:not([data-motion="reduced"]) .tour-face .speaking-mouth {
+    animation: guide-voice 1.15s steps(1) 3;
+  }
+  :root:not([data-motion="reduced"]) #city-tour .tour-dialog p {
+    animation: ink-arrive 0.18s ease-out both;
+  }
+}
+@keyframes beckon {
+  to {
+    translate: 0 -4px;
+  }
+}
+@keyframes guide-voice {
+  0%,
+  24%,
+  50%,
+  74%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  38%,
+  60%,
+  86% {
+    opacity: 1;
+  }
+}

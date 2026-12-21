@@ -39,6 +39,7 @@ const NewChronicleDialog = lazy(() =>
     (module) => ({ default: module.NewChronicleDialog }),
   ),
 );
+const StoryDialog = lazy(() => import("../../features/onboarding/StoryDialog"));
 const TutorialDialog = lazy(() =>
   import("../../features/onboarding/TutorialDialog/TutorialDialog").then(
     (module) => ({ default: module.TutorialDialog }),
@@ -70,6 +71,8 @@ export function DialogStack() {
               />
             ) : dialog.kind === "new-chronicle" ? (
               <NewChronicleDialog />
+            ) : dialog.kind === "story" ? (
+              <StoryDialog />
             ) : dialog.kind === "tutorial" ? (
               <TutorialDialog id={dialog.id} firstVisit={dialog.firstVisit} />
             ) : dialog.kind === "season" ? (

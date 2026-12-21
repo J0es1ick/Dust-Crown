@@ -241,6 +241,7 @@ describe("React new chronicle", () => {
       .calls[0][0] as WorldGame;
     expect(replacement).not.toBe(previous);
     expect(replacement.save.legacy.cycle).toBe(2);
+    expect(replacement.save.story?.chapter).toBe("recognition");
     expect(replacement.save.legacy.archives[0].name).toBe("Хронист");
     expect(replacement.save.hero.level).toBe(1);
     expect(replacement.save.legacy.inheritedItemId).toBeDefined();

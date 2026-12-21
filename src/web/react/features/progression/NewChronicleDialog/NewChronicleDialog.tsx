@@ -1,3 +1,4 @@
+import { startChapter } from "../../../../../gameplay/progression/FirstChronicle";
 import { ArrivalScene } from "../../onboarding/Arrival";
 import {
   useLayoutEffect,
@@ -296,6 +297,7 @@ export function NewChronicleDialog() {
         .map((id) => ERA_LAWS.find((law) => law.id === id)?.name)
         .filter((law): law is string => Boolean(law))
         .join(", ");
+      startChapter(next, "recognition");
       store.replaceGame(next);
       store.navigate("map");
       notify({

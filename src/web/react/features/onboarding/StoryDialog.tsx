@@ -1,0 +1,204 @@
+import { useRef, useEffect, useMemo } from "react";
+import { ARENAS } from "../../../../catalogs/WorldCatalog";
+import { finishChapter } from "../../../../gameplay/progression/FirstChronicle";
+import { useGame } from "../../app/state/GameContext";
+import { Modal, useDialogActive } from "../../shared/ui/common";
+import { Scenery } from "../../shared/ui/Courtyard";
+import { FighterArt } from "../equipment/components/Artwork/Artwork";
+import { Archway, Dust } from "./NightWatch";
+import { CityTour } from "./CityTour";
+import { storyLines } from "./Stories";
+import "./styles/story.css";
+
+export default function StoryDialog() {
+  const { game, act, closeDialog, openDialog } = useGame();
+  const active = useDialogActive();
+  const { story, hero, enemies } = game.save;
+  const next = useRef<HTMLButtonElement>(null);
+  const text = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (active) {
+      next.current?.focus({ preventScroll: true });
+      if (text.current) text.current.scrollTop = 0;
+    }
+  }, [active, story?.chapter, story?.line]);
+  const guideId = story?.guideId;
+  const elite = guideId
+    ? game.save.eliteLeagueMemberIds.includes(guideId)
+    : false;
+  const rank = useMemo(
+    () =>
+      guideId
+        ? (elite
+            ? game.eliteLeaderboard()
+            : game.leaderboard(Infinity)
+          ).findIndex((row) => row.id === guideId) + 1
+        : 0,
+    [game, guideId, elite],
+  );
+  if (!story?.chapter || story.chapter === "cup") return null;
+  const chapter = story.chapter;
+  const waking = chapter === "barracks";
+  const guide = enemies.find((f) => f.id === story.guideId && f.alive);
+  const name = guide?.name ?? "Глашатай";
+  if (chapter === "tour") return <CityTour guide={guide} />;
+  const returning = chapter === "recognition";
+  const lines = [...storyLines(game.save, chapter, name)];
+  const oldGuide =
+    story.firstGuideId !== story.guideId &&
+    enemies.find((e) => e.id === story.firstGuideId);
+  if (oldGuide && !oldGuide.alive && chapter === "road" && story.stage === 0) {
+    lines.unshift(
+      "Я знал того, кто встретил тебя в казарме. " +
+        oldGuide.name.replace(/\.$/, "") +
+        " просил присмотреть за тобой, если не вернётся. Теперь буду встречать тебя я.",
+    );
+  }
+  const index = Math.min(story.line, lines.length - 1);
+  const last = index === lines.length - 1;
+  const place = returning
+    ? "Казармы · Эпоха " + game.save.legacy.cycle
+    : waking
+      ? "Казармы · Двор новичков"
+      : chapter === "debrief"
+        ? "У ворот арены"
+        : chapter === "world"
+          ? "Ратуша"
+          : chapter === "crown-league"
+            ? "Письмо без подписи"
+            : chapter === "adaptation"
+              ? "Тренировочный двор"
+              : ARENAS[hero.highestArena].place;
+  function finish() {
+    const advanced = act((w) => {
+      finishChapter(w);
+      return true;
+    });
+    if (advanced && chapter !== "debrief") closeDialog();
+  }
+  const advance = () => {
+    if (!last) {
+      act(() => {
+        story.line = index + 1;
+      });
+    } else if (waking) {
+      if (act((w) => w.beginOpeningCup(), { deferFeatureUnlocks: true })) {
+        closeDialog();
+        openDialog({ kind: "battle" });
+      }
+    } else finish();
+  };
+  return (
+    <Modal
+      id="story-scene"
+      className="story-layer"
+      title={place}
+      dismissible={false}
+      onClose={finish}
+    >
+      <div className="story-frame" data-chapter={chapter}>
+        <div className="story-landscape" aria-hidden="true">
+          {waking || returning ? (
+            <Archway room />
+          ) : (
+            <Scenery
+              place={
+                chapter === "world"
+                  ? "guild"
+                  : chapter === "road"
+                    ? "yard"
+                    : chapter === "adaptation"
+                      ? "training"
+                      : chapter === "debrief"
+                        ? "arena"
+                        : "palace"
+              }
+            />
+          )}
+          <Dust />
+          <div className="story-cast">
+            <div className="story-player">
+              <FighterArt fighter={hero} view="visitor" facing="quarterRight" />
+            </div>
+            {guide && (
+              <div className="story-guide" key={index} data-step={index}>
+                <div
+                  className={
+                    returning && (index === 0 || last)
+                      ? "walker is-walking"
+                      : undefined
+                  }
+                >
+                  <FighterArt
+                    fighter={guide}
+                    view="visitor"
+                    facing="diagonal"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+        <section className="story-letter">
+          <header>
+            <strong>{name}</strong>
+            {rank > 0 && (
+              <span>
+                {elite ? "Элита" : "Общий топ"} · #{rank}
+              </span>
+            )}
+            <small id="tutorial-progress">
+              {index + 1} / {lines.length}
+            </small>
+          </header>
+          <p ref={text} key={index} aria-live="polite" tabIndex={0}>
+            {lines[index]}
+          </p>
+          <footer>
+            <button
+              type="button"
+              className="story-skip"
+              onClick={finish}
+              title={
+                waking
+                  ? "Пропустить вступление и начать на карте"
+                  : "Завершить разговор"
+              }
+            >
+              Пропустить
+            </button>
+            <div>
+              {index > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    act(() => {
+                      story.line = index - 1;
+                    })
+                  }
+                >
+                  Назад
+                </button>
+              )}
+              <button
+                type="button"
+                ref={next}
+                className="story-next"
+                onClick={advance}
+              >
+                {!last
+                  ? "Далее"
+                  : waking
+                    ? "На арену"
+                    : chapter === "debrief" || returning
+                      ? "На карту"
+                      : "До встречи"}{" "}
+                <i aria-hidden="true">▸</i>
+              </button>
+            </div>
+          </footer>
+        </section>
+      </div>
+    </Modal>
+  );
+}

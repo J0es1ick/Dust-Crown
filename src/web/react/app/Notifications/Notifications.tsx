@@ -89,9 +89,14 @@ function EffectCard({ effect }: { effect: EffectNotice }) {
 
 export function NotificationDeck() {
   const { effects, mode, dialogs } = useAppState();
+  const touring = useGameStore().game?.save.story?.chapter === "tour";
   const visible =
     mode === "world" &&
-    !dialogs.some((dialog) => dialog.kind === "new-chronicle");
+    !dialogs.some(
+      (dialog) =>
+        dialog.kind === "new-chronicle" ||
+        (dialog.kind === "story" && !touring),
+    );
   const fighting = dialogs.some((dialog) => dialog.kind === "battle");
   const ready = effects.filter((effect) => !fighting || !effect.action);
   const banner = ready.find((entry) => effectChannel(entry) === "banner");
