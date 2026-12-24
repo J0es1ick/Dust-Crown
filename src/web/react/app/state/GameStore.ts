@@ -49,6 +49,7 @@ export type GameDialog =
   | { kind: "comparison"; itemId: string; shopIndex?: number }
   | { kind: "battle" }
   | { kind: "story" }
+  | { kind: "farewell" }
   | { kind: "settings" }
   | { kind: "dungeon" }
   | { kind: "new-chronicle" }

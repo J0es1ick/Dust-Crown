@@ -1,0 +1,63 @@
+body #farewell-scene .react-modal-paper {
+  width: min(580px, 100%);
+}
+.vigil {
+  display: grid;
+  gap: 12px;
+  line-height: 1.45;
+}
+.vigil p,
+.vigil blockquote {
+  margin: 0;
+}
+.vigil blockquote {
+  padding: 10px 12px;
+  border-left: 4px solid #925137;
+  background: #77422918;
+}
+.vigil-art {
+  position: relative;
+  background: #302b48;
+  overflow: hidden;
+  border: 3px solid #4d3332;
+  box-shadow: 0 2px #ac7648;
+}
+.vigil-art > svg {
+  display: block;
+  width: 100%;
+}
+.vigil-art .place-sprite {
+  position: absolute;
+  left: 22%;
+  bottom: 5%;
+  height: 68%;
+  width: 21%;
+  image-rendering: pixelated;
+}
+.vigil-art .place-sprite ~ .place-sprite {
+  left: 58%;
+}
+.vigil-art .place-sprite img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vigil-flame {
+    animation: vigil-light 0.48s steps(3) infinite alternate;
+  }
+  .vigil-rain {
+    animation: vigil-rain 1s linear infinite;
+  }
+  @keyframes vigil-light {
+    to {
+      opacity: 0.68;
+      transform: translateY(-1px);
+    }
+  }
+  @keyframes vigil-rain {
+    to {
+      transform: translate(-3px, 12px);
+    }
+  }
+}

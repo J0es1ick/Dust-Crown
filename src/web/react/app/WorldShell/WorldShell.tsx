@@ -52,6 +52,7 @@ export function WorldShell() {
   }, [store, soundMuted, musicMuted]);
   const page = useAppSelector((state) => state.page);
   const dialogs = useAppSelector((state) => state.dialogs);
+  const notices = useAppSelector((state) => state.effects.length + state.loot.length);
   const mapPlace = useAppSelector((state) => state.mapPlace);
   const backgroundPress = useRef<EventTarget | null>(null);
   const inWindow = page !== "map" || Boolean(mapPlace);
@@ -107,12 +108,17 @@ export function WorldShell() {
     if (dialogs.length) return;
     const timer = window.setTimeout(() => {
       if (store.presentLandmark()) return;
+      if (!inWindow && !game.save.pendingBattle && !game.save.activeExpedition &&
+          game.save.farewells?.some(entry=>!entry.answer)) {
+        if (!notices) store.openDialog({kind:"farewell"});
+        return;
+      }
       if (campaignStage(game.save) >= 2 && game.pendingNarrativeEvent())
         store.openDialog({ kind: "narrative" });
       else store.presentNextTutorial(WORLD_PAGE_NAV_GROUP[page] === "world");
     }, 500);
     return () => window.clearTimeout(timer);
-  }, [game, revision, page, dialogs.length, store]);
+  }, [game, revision, page, inWindow, notices, dialogs.length, store]);
 
   return (
     <div
