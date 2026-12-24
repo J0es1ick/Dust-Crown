@@ -1,3 +1,4 @@
+import { isGuidedTour } from "../../../../gameplay/progression/FirstChronicle";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ARENAS } from "../../../../catalogs/WorldCatalog";
@@ -89,7 +90,7 @@ function EffectCard({ effect }: { effect: EffectNotice }) {
 
 export function NotificationDeck() {
   const { effects, mode, dialogs } = useAppState();
-  const touring = useGameStore().game?.save.story?.chapter === "tour";
+  const touring = isGuidedTour(useGameStore().game?.save.story);
   const visible =
     mode === "world" &&
     !dialogs.some(

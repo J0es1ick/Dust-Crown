@@ -129,6 +129,39 @@ describe("the first chronicle", () => {
     finishChapter(game);
     expect(nextLandmark(game.save)).toBeUndefined();
   });
+  test("keeps a road tour in the save while actions advance the day", () => {
+    const game = WorldGame.create("Путник", "Knight", 9);
+    game.save.story = existingChronicle(game.save);
+    game.save.hero.highestArena = 1;
+    game.save.hero.arenaWins[0] = ARENAS[0].winsToAdvance;
+    startChapter(game, "road");
+    game.save.story.line = 1;
+    startChapter(game, "road-tour");
+    expect(game.save.story.line).toBe(0);
+    game.save.story.line = 4;
+    const saved = reload(game);
+    expect(nextLandmark(saved.save)).toBe("road-tour");
+    expect(saved.save.story).toMatchObject({
+      stage: 1,
+      line: 4,
+      guideId: game.save.story.guideId,
+    });
+    expect(saved.simulateElapsed(saved.save.lastSimulatedAt + 1_200_001)).toBe(
+      0,
+    );
+    saved.save.hero.highestArena = 2;
+    finishChapter(saved);
+    expect(saved.hasSeenTutorial("forge")).toBe(true);
+    expect(nextLandmark(saved.save)).toBe("road");
+    startChapter(saved, "road");
+    startChapter(saved, "road-tour");
+    saved.save.hero.arenaWins[1] = ARENAS[1].winsToAdvance;
+    finishChapter(saved);
+    expect(saved.hasSeenTutorial("contracts")).toBe(true);
+    expect(saved.hasSeenTutorial("equipment-legacy")).toBe(true);
+    expect(nextLandmark(saved.save)).toBeUndefined();
+  });
+
   test("keeps older saves at their existing landmark and leaves later eras alone", () => {
     const game = WorldGame.create("Роланд", "Knight", 42);
     game.save.hero.highestArena = 3;

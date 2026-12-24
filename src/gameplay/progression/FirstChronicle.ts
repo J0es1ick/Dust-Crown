@@ -7,6 +7,10 @@ import type {
 } from "../core/WorldTypes";
 import { campaignStage } from "./CampaignProgression";
 
+export function isGuidedTour(story?: FirstChronicle) {
+  return story?.chapter === "tour" || story?.chapter === "road-tour";
+}
+
 export function existingChronicle(save: GameSave): FirstChronicle {
   return {
     stage: campaignStage(save),
@@ -46,6 +50,12 @@ export function startChapter(
     story.guideId = successor?.id ?? save.enemies.find((f) => f.alive)?.id;
     if (chapter === "barracks") story.firstGuideId = story.guideId;
   }
+  if (chapter === "road-tour" && story.chapter !== chapter) {
+    // Pin the destination while actions during the tour may unlock another arena.
+    const stage = campaignStage(save);
+    if (!stage) return;
+    story.stage = stage;
+  }
   if (story.chapter !== chapter) story.line = 0;
   story.chapter = chapter;
 }
@@ -78,7 +88,9 @@ export function finishChapter(game: WorldGame) {
       save.tutorialCompleted = true;
       break;
     case "road":
-      story.stage = campaignStage(save);
+    case "road-tour":
+      if (story.chapter === "road") story.stage = campaignStage(save);
+      save.lastSimulatedAt = Date.now();
       if (story.stage === 1 && game.isFeatureUnlocked("forge"))
         game.markTutorialSeen("forge");
       if (story.stage === 2) {

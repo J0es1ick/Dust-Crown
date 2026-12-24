@@ -1171,7 +1171,7 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
 
   if (value.story !== undefined) {
     const story = value.story;
-    const chapters = ["recognition", "barracks", "cup", "debrief", "tour", "road", "royal", "forge", "equipment-legacy", "contracts", "adaptation", "world", "crown-league"];
+    const chapters = ["recognition", "barracks", "cup", "debrief", "tour", "road", "road-tour", "royal", "forge", "equipment-legacy", "contracts", "adaptation", "world", "crown-league"];
     if (!isRecord(story) || !isNonNegativeInteger(story.line) ||
         !isNonNegativeInteger(story.stage) || story.stage >= ARENAS.length ||
         typeof story.royal !== "boolean" ||
@@ -1181,6 +1181,8 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
         (story.placement !== undefined && (!isNonNegativeInteger(story.placement) || !story.placement || story.placement > ARENAS[0].participants)) ||
         (story.chapter === "cup" && (!isRecord(value.pendingBattle) || value.pendingBattle.kind !== "arena-tournament" || value.pendingBattle.activityId !== ARENAS[0].id)) ||
         (story.chapter === "barracks" && (value.worldDay !== 1 || !!value.pendingBattle || !!value.activeExpedition)) ||
+        (story.chapter === "road-tour" &&
+          (!story.stage || !isRecord(value.hero) || !isNonNegativeInteger(value.hero.highestArena) || story.stage > value.hero.highestArena)) ||
         (story.chapter === "recognition" && (!isRecord(value.legacy) || value.legacy.cycle === 1)) ||
         ((story.chapter === "debrief" || story.chapter === "tour") && story.placement === undefined)) {
       issues.push({ path: "$.story", message: "Повреждён ход знакомства с миром." });

@@ -1,6 +1,7 @@
 import { recordNpcAlliance } from "../../src/gameplay/world/NpcLifeSimulation";
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { arenaRoute } from "../../src/web/react/features/onboarding/ArenaTours";
 import { startChapter } from "../../src/gameplay/progression/FirstChronicle";
 import { BattleSession } from "../../src/gameplay/combat/AdvancedBattle";
 import { ledger } from "../../src/gameplay/duels/Ratings";
@@ -822,6 +823,108 @@ test("Daily duels: other fighters can pass the hero during a training day", asyn
   await expect(page.locator(".rank-reel")).toHaveCount(1);
   await page.screenshot({ path: info.outputPath("duels.png"), scale: "css" });
 });
+
+for (let stage = 1; stage < ARENAS.length; stage++) {
+  test(
+    "Arena guide: interactive stops for " + ARENAS[stage].name,
+    async ({ page }, info) => {
+      const game = WorldGame.create("Путник", "Knight", Date.now());
+      const s = game.save;
+      s.tutorialCompleted = true;
+      s.hero.highestArena = stage;
+      s.hero.level = 30;
+      s.hero.arenaWins = ARENAS.map((a, i) =>
+        i < stage ? a.winsToAdvance : 0,
+      );
+      s.story = { stage: stage - 1, line: 0, royal: false };
+      s.seenContextualTutorialIds = ["world", "adaptation"];
+      game.consumeFeatureUnlocks();
+      await loadMap(page, game);
+      const story = page.locator("#story-scene");
+      await expect(story).toBeVisible();
+      const guide = await story
+        .locator(".story-letter header strong")
+        .innerText();
+      await story.locator(".story-next").click();
+      await story.locator(".story-next").click();
+      const tour = page.locator("#city-tour");
+      const steps = arenaRoute(game, stage);
+      for (const [index, stop] of steps.entries()) {
+        await expect(tour.locator("#tutorial-progress")).toHaveText(
+          index + 1 + " / " + steps.length,
+        );
+        await expect(tour.locator("header strong")).toHaveText(guide);
+        const target = page.locator(stop.target).first();
+        await expect(target, stop.title).toBeVisible();
+        await expect
+          .poll(
+            async () => {
+              const rect = await target.boundingBox();
+              const mark = await tour
+                .locator(".tour-mark")
+                .boundingBox({ timeout: 2000 });
+              const panel = await tour.locator(".tour-dialog").boundingBox();
+              return !!(
+                mark &&
+                rect &&
+                panel &&
+                mark.y + mark.height <= panel.y &&
+                mark.x <= rect.x + 1 &&
+                mark.x + mark.width >= rect.x + rect.width - 1 &&
+                mark.y <= rect.y + 1 &&
+                mark.y + mark.height >= rect.y + rect.height - 1
+              );
+            },
+            { message: stop.title + " · " + stop.target, timeout: 4500 },
+          )
+          .toBe(true);
+        if (index === 1) {
+          await page.screenshot({
+            path: info.outputPath("guide.png"),
+            scale: "css",
+            animations: "disabled",
+          });
+          if (stage === 1) {
+            await page.reload();
+            await expect(tour.locator("#tutorial-progress")).toHaveText(
+              "2 / " + steps.length,
+            );
+          }
+          if (stage === 2) {
+            await target.click();
+            await expect(
+              page.locator('.conversation[data-action="contracts"]'),
+            ).toBeVisible();
+            await expect(tour.locator(".tour-mark")).toHaveCount(0);
+            await page
+              .getByRole("button", { name: "Закрыть разговор" })
+              .click();
+            await expect(tour.locator(".tour-mark")).toBeVisible();
+          }
+        }
+        if (
+          stop.target.startsWith(".realm-pin") &&
+          (index === 0 || info.project.name === "desktop")
+        ) {
+          await target.click();
+          continue;
+        }
+        if (index === steps.length - 1) {
+          await expect(
+            page.locator(".notice-register .activity-card"),
+          ).toHaveAttribute("data-activity-id", ARENAS[stage].id);
+          if (stage === 1) {
+            await target.click();
+            await expect(target).toContainText("Записан");
+          }
+        }
+        await tour.locator("#tutorial-next").click();
+      }
+      await expect(page.locator(".realm-map")).toBeVisible();
+      await expect(tour).toHaveCount(0);
+    },
+  );
+}
 
 test("recognition in the second era ends on the map without a compulsory tournament", async ({
   page,

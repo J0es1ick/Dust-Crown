@@ -14,7 +14,7 @@ function visible(
 ): element is HTMLElement {
   if (
     !element ||
-    element.closest(behindModal ? "[hidden]" : '[hidden], [aria-hidden="true"]')
+    element.closest(behindModal ? "[hidden], [inert]" : '[hidden], [aria-hidden="true"]')
   )
     return false;
   const style = window.getComputedStyle(element);

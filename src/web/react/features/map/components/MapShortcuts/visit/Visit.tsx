@@ -1,3 +1,4 @@
+import { isGuidedTour } from "../../../../../../../gameplay/progression/FirstChronicle";
 import { Purse } from "./BladesWall";
 import { localClue } from "../../../../../../../gameplay/duels/Masters";
 import { specialty } from "../../../../../../../gameplay/duels/Arts";
@@ -167,7 +168,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
 
   const covered = useAppSelector((s) =>
     s.dialogs.some(
-      (d) => d.kind !== "story" || game.save.story?.chapter !== "tour",
+      (d) => d.kind !== "story" || !isGuidedTour(game.save.story),
     ),
   );
   const modal = help || covered;
@@ -535,7 +536,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
               <button onClick={() => setTalk(-1)}>Моя школа</button>
             )}
             {inside && <button onClick={() => setTalk(-2)}>Архив</button>}
-            {tavern && <button onClick={() => setTalk(-3)}>Фракции</button>}
+            {tavern && <button data-factions="" onClick={() => setTalk(-3)}>Фракции</button>}
             {talk === undefined && helpButton}
             <button
               ref={menuToggle}

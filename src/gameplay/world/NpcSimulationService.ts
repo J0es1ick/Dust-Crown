@@ -1,3 +1,4 @@
+import { isGuidedTour } from "../progression/FirstChronicle";
 import { scoreBout } from "../duels/Ratings";
 import { markItem } from "../equipment/ItemAnnals";
 import { progressDream, rememberDeath, remember } from "./FighterStories";
@@ -198,7 +199,7 @@ export class NpcSimulationService {
     const eliteIds = new Set(this.save.eliteLeagueMemberIds);
     // The guide is accompanying the hero while tour actions advance the day.
     const story = this.save.story;
-    const escortId = story?.chapter === "tour" ? story.guideId : undefined;
+    const escortId = isGuidedTour(story) ? story?.guideId : undefined;
     for (let index = 0; index < count; index += 1) {
       const arenaIndex =
         fixedArenaIndex ?? this.random.world.int(0, ARENAS.length - 1);

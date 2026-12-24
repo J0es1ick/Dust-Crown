@@ -1,3 +1,4 @@
+import { isGuidedTour } from "../../../../gameplay/progression/FirstChronicle";
 import { campaignStage } from "../../../../gameplay/progression/CampaignProgression";
 import "./CampaignLayout.css";
 import { WorldMoments } from "./WorldMoments";
@@ -161,7 +162,7 @@ export function WorldShell() {
       className="campaign-layout"
       data-window={inWindow || undefined}
       data-tour={
-        (game.save.story?.chapter === "tour" &&
+        (isGuidedTour(game.save.story) &&
           dialogs[dialogs.length - 1]?.kind === "story") ||
         undefined
       }

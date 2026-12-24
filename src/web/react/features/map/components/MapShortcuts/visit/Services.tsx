@@ -50,6 +50,14 @@ function Register({ dungeon }: { dungeon: boolean }) {
       : a.id === save.activeExpedition?.dungeonId,
   );
   const [selection, choose] = useState(() => {
+    const guide = save.story;
+    if (guide?.chapter === "road-tour") {
+      const route = dungeon
+        ? (guide.stage === 5 ? "vault" : "catacombs")
+        : ARENAS[guide.stage].id;
+      const guided = events.findIndex((event) => event.id === route);
+      if (guided >= 0) return guided;
+    }
     if (current >= 0) return current;
     for (let i = events.length - 1; i >= 0; i--)
       if (game.availability(events[i]).unlocked) return i;
@@ -70,6 +78,7 @@ function Register({ dungeon }: { dungeon: boolean }) {
             return (
               <button
                 key={a.id}
+                data-route={a.id}
                 aria-pressed={i === index}
                 onClick={() => choose(i)}
               >

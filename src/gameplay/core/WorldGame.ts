@@ -1,3 +1,4 @@
+import { isGuidedTour } from "../progression/FirstChronicle";
 import { bladeSets } from "../../catalogs/BladeSets";
 import { board, points, leagueDay, seasonClose, first } from "../duels/Ratings";
 import { arm, learn, signature, specialty, type Art } from "../duels/Arts";
@@ -1257,7 +1258,7 @@ export class WorldGame {
       this.save.activeExpedition ||
       chapter === "recognition" ||
       (this.save.legacy.cycle === 1 &&
-        (chapter === "barracks" || chapter === "debrief" || chapter === "tour"))
+        (chapter === "barracks" || chapter === "debrief" || isGuidedTour(this.save.story)))
     )
       return 0;
     const elapsedDays = Math.min(

@@ -1,6 +1,9 @@
 import { useRef, useEffect, useMemo } from "react";
 import { ARENAS } from "../../../../catalogs/WorldCatalog";
-import { finishChapter } from "../../../../gameplay/progression/FirstChronicle";
+import {
+  finishChapter,
+  startChapter,
+} from "../../../../gameplay/progression/FirstChronicle";
 import { useGame } from "../../app/state/GameContext";
 import { Modal, useDialogActive } from "../../shared/ui/common";
 import { Scenery } from "../../shared/ui/Courtyard";
@@ -41,7 +44,8 @@ export default function StoryDialog() {
   const waking = chapter === "barracks";
   const guide = enemies.find((f) => f.id === story.guideId && f.alive);
   const name = guide?.name ?? "Глашатай";
-  if (chapter === "tour") return <CityTour guide={guide} />;
+  if (chapter === "tour" || chapter === "road-tour")
+    return <CityTour guide={guide} />;
   const returning = chapter === "recognition";
   const lines = [...storyLines(game.save, chapter, name)];
   const oldGuide =
@@ -81,6 +85,8 @@ export default function StoryDialog() {
       act(() => {
         story.line = index + 1;
       });
+    } else if (chapter === "road") {
+      act((world) => startChapter(world, "road-tour"));
     } else if (waking) {
       if (act((w) => w.beginOpeningCup(), { deferFeatureUnlocks: true })) {
         closeDialog();
@@ -162,7 +168,9 @@ export default function StoryDialog() {
               title={
                 waking
                   ? "Пропустить вступление и начать на карте"
-                  : "Завершить разговор"
+                  : chapter === "road"
+                    ? "Пропустить знакомство с новой ареной"
+                    : "Завершить разговор"
               }
             >
               Пропустить
@@ -188,11 +196,13 @@ export default function StoryDialog() {
               >
                 {!last
                   ? "Далее"
-                  : waking
-                    ? "На арену"
-                    : chapter === "debrief" || returning
-                      ? "На карту"
-                      : "До встречи"}{" "}
+                  : chapter === "road"
+                    ? "Покажи мне"
+                    : waking
+                      ? "На арену"
+                      : chapter === "debrief" || returning
+                        ? "На карту"
+                        : "До встречи"}{" "}
                 <i aria-hidden="true">▸</i>
               </button>
             </div>

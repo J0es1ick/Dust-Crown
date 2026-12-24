@@ -4,23 +4,16 @@ import type { EnemyProfile } from "../../../../gameplay/core/WorldTypes";
 import { ARENAS } from "../../../../catalogs/WorldCatalog";
 import { finishChapter } from "../../../../gameplay/progression/FirstChronicle";
 import type { WorldGame } from "../../../../gameplay/core/WorldGame";
-import type { WorldPageId } from "../../app/routing/WorldPageCatalog";
+import { arenaRoute, type Stop } from "./ArenaTours";
 import { useAppState, useGame } from "../../app/state/GameContext";
 import { useDialogActive } from "../../shared/ui/common";
 import { FighterArt } from "../equipment/components/Artwork/Artwork";
 import { useTutorialTarget } from "./TutorialDialog/TutorialTarget";
 import "./styles/tour.css";
 
-interface Stop {
-  page: WorldPageId;
-  place?: string;
-  target: string;
-  title: string;
-  line: string;
-}
-
 function route(game: WorldGame): Stop[] {
-  const { hero, worldDay } = game.save;
+  const { hero, worldDay, story } = game.save;
+  if (story?.chapter === "road-tour") return arenaRoute(game, story.stage);
   const cup = ARENAS[0];
   const remaining = cup.winsToAdvance - hero.arenaWins[0];
   const registered = game.registeredTournamentDay(cup.id);
@@ -152,11 +145,13 @@ export function CityTour({ guide }: { guide?: EnemyProfile }) {
   const step = stops[index];
   const last = index === stops.length - 1;
   const here =
-    app.page === step.page && app.mapPlace === step.place && !app.visiting;
+    app.page === step.page &&
+    app.mapPlace === step.place &&
+    !!app.visiting === !!step.walk;
   const rect = useTutorialTarget(step, app.page, active && here, panel);
 
   function showStep() {
-    store.setPage(step.page, step.place);
+    store.setPage(step.page, step.place, step.walk);
     window.history.replaceState(null, "", "#/map");
     window.scrollTo({ top: 0, behavior: "instant" });
     next.current?.focus({ preventScroll: true });
@@ -186,7 +181,14 @@ export function CityTour({ guide }: { guide?: EnemyProfile }) {
   }, [active, index]);
 
   useLayoutEffect(() => {
-    if (!active || here || !app.navigation) return;
+    // showStep may have already consumed the navigation on this render.
+    if (
+      !active ||
+      here ||
+      !app.navigation ||
+      store.getSnapshot().navigation !== app.navigation
+    )
+      return;
     const destination = stops[index + 1];
     if (last) finish(true);
     else if (
@@ -201,7 +203,11 @@ export function CityTour({ guide }: { guide?: EnemyProfile }) {
   return createPortal(
     <aside
       id="city-tour"
-      aria-label="По Нижнему городу"
+      aria-label={
+        story.chapter === "road-tour"
+          ? ARENAS[story.stage].place
+          : "По Нижнему городу"
+      }
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           e.preventDefault();

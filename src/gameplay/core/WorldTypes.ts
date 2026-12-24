@@ -763,6 +763,7 @@ export type StoryChapter =
   | "debrief"
   | "tour"
   | "road"
+  | "road-tour"
   | "royal"
   | ContextualTutorialId;
 
