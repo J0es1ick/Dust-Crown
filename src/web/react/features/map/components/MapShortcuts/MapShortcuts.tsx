@@ -1,3 +1,5 @@
+import "./clues.css";
+import { traceAt } from "../../../../../../gameplay/progression/Traces";
 import "./realm.css";
 import { CharacterArt } from "../../../equipment/components/Artwork/Artwork";
 import { equipmentIndex } from "../../../equipment/utils/model";
@@ -129,6 +131,7 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
         const title = places[id];
         const banner = !reason ? localBanner(game.save, id) : undefined;
         const owner = factionById(banner)?.name;
+        const trace = !reason && traceAt(game.save,id);
         return (
           <button
             type="button"
@@ -142,7 +145,7 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
               "--tall-x": mx + "%",
               "--tall-y": my + "%",
             })}
-            aria-description={owner}
+            aria-description={[owner,trace && (trace==="archive"?"Королевский архив":"Следы прошлого")].filter(Boolean).join(" · ")}
             aria-label={[
               id === "contracts" ? "Таверна · Контракты" : title,
               reason ? "Закрыто" : status,
@@ -163,6 +166,7 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
                   : navigate(id, undefined, true)
             }
           >
+            {trace && <i aria-hidden="true" className="trace-sigil" />}
             {banner && <Standard id={banner} className="map-standard" />}
             {!reason && id === destination && (
               <div className="map-guide" aria-hidden="true">

@@ -1,0 +1,64 @@
+.trace-stop i,
+.realm-map .realm-pin i.trace-sigil {
+  display: block;
+  width: 16px;
+  height: 20px;
+  flex-shrink: 0;
+  background: linear-gradient(
+    to bottom,
+    #ffefac 45%,
+    #daa05c 46% 80%,
+    transparent 80% 88%,
+    #ffea94 88%
+  );
+  clip-path: polygon(
+    36% 0,
+    64% 0,
+    64% 12%,
+    81% 12%,
+    81% 24%,
+    88% 24%,
+    88% 60%,
+    100% 60%,
+    100% 80%,
+    64% 80%,
+    64% 100%,
+    36% 100%,
+    36% 80%,
+    0 80%,
+    0 60%,
+    12% 60%,
+    12% 24%,
+    19% 24%,
+    19% 12%,
+    36% 12%
+  );
+}
+
+.realm-pin .trace-sigil {
+  position: absolute;
+  right: 6%;
+  top: 5%;
+  pointer-events: none;
+  z-index: 3;
+  transform-origin: top;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .realm-pin .trace-sigil {
+    animation: quivering-bell 5s infinite steps(4);
+  }
+  @keyframes quivering-bell {
+    0%,
+    12%,
+    100% {
+      rotate: 0deg;
+    }
+    3%,
+    9% {
+      rotate: 20deg;
+    }
+    6% {
+      rotate: -20deg;
+    }
+  }
+}

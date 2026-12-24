@@ -39,6 +39,7 @@ const NewChronicleDialog = lazy(() =>
     (module) => ({ default: module.NewChronicleDialog }),
   ),
 );
+const TraceDialog = lazy(() => import("../../features/traces/TraceDialog"));
 const FarewellDialog = lazy(() => import("../../features/world/components/FighterStories/FarewellDialog"));
 const StoryDialog = lazy(() => import("../../features/onboarding/StoryDialog"));
 const TutorialDialog = lazy(() =>
@@ -72,6 +73,8 @@ export function DialogStack() {
               />
             ) : dialog.kind === "new-chronicle" ? (
               <NewChronicleDialog />
+            ) : dialog.kind === "trace" ? (
+              <TraceDialog {...dialog} />
             ) : dialog.kind === "farewell" ? (
               <FarewellDialog />
             ) : dialog.kind === "story" ? (

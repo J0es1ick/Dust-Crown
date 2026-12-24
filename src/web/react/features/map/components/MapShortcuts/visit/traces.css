@@ -1,0 +1,31 @@
+.street .trace-stop {
+  position: absolute;
+  z-index: 101;
+  top: 56%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #301e2aef;
+  color: #ffdc94;
+  border: 2px solid #c48850;
+  padding: 6px 9px;
+  box-shadow:
+    0 0 0 3px #201523,
+    0 6px #21182678;
+  font: clamp(14px, 1.5vw, 19px)/1.1 var(--pixel);
+}
+.street .trace-stop:hover,
+.street .trace-stop[data-near] {
+  background: #764039;
+  color: white;
+}
+@media (max-width: 600px) {
+  .street .trace-stop {
+    padding: 5px;
+    font-size: 14px;
+    max-width: 54%;
+  }
+}

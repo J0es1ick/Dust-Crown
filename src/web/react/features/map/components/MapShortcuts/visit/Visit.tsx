@@ -1,3 +1,5 @@
+import { traceAt, traces } from "../../../../../../../gameplay/progression/Traces";
+import "./traces.css";
 import { overheard } from "../../../../world/components/FighterStories/Voices";
 import { schoolMaster } from "../../../../../../../gameplay/world/SchoolMaster";
 import { Suspense, lazy, useState, useRef, useMemo, useEffect } from "react";
@@ -120,7 +122,7 @@ export default function Visit({
   return <District place={id} direct={direct} />;
 }
 function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
-  const { game, revision, navigate } = useGame();
+  const { game, revision, navigate, openDialog } = useGame();
   const [page, setPage] = useState(0);
   const [door, enter] = useState<string>();
   const anchor = useAppSelector((s) => s.navigation?.anchor);
@@ -281,9 +283,14 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
     ...mainSpots.map((x) => ({ x, y: tavern && x === 50 ? 45 : 38 })),
     ...seated.map((_, i) => room.seats[i].target),
   ];
+  const trace = traceAt(s, place, inside?.id);
+  const traceLabel = trace === "archive" ? "Королевский архив" : trace && traces[trace];
+  const storyStop = spots.length;
+  if(trace) spots.push({x:50,y:56});
   const panel = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   function interact(n: number) {
+    if(n===storyStop && trace) return openDialog({kind:"trace", scene:trace, school:inside?.id, speaker:inside?.master});
     const action = points[n]?.[2];
     if (
       action === "collections" &&
@@ -501,6 +508,9 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
           onClick={w.floor}
         >
           <SetDesign place={place} banner={banner} inside={!!inside} />
+          {trace && <button className="trace-stop" data-near={w.near===storyStop||undefined} onClick={()=>interact(storyStop)}>
+            <i aria-hidden="true"/>{traceLabel}
+          </button>}
           {points.map(([label, kind], i) => (
             <button
               type="button"
@@ -638,11 +648,11 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
             ) : (
               <>
                 {w.near >= 0 &&
-                (points[w.near] || seated[w.near - points.length]) ? (
+                (points[w.near] || seated[w.near - points.length] || (trace && w.near === storyStop)) ? (
                   <button onClick={() => interact(w.near)}>
                     Открыть ·{" "}
                     {points[w.near]?.[0] ??
-                      seated[w.near - points.length]?.name}
+                      seated[w.near - points.length]?.name ?? traceLabel}
                   </button>
                 ) : (
                   <span>

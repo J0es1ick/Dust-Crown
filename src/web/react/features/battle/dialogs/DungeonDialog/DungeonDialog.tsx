@@ -1,3 +1,4 @@
+import { traceAt, traces } from "../../../../../../gameplay/progression/Traces";
 import { useState } from "react";
 import { DUNGEONS } from "../../../../../../catalogs/WorldCatalog";
 import {
@@ -52,6 +53,7 @@ export function DungeonDialog() {
   const [chartOpen, setChartOpen] = useState(false);
   const [chosen, select] = useState<string>();
   const expedition = game.save.activeExpedition;
+  const clue = traceAt(game.save, "dungeons-section");
   const dungeon = DUNGEONS.find((entry) => entry.id === expedition?.dungeonId);
 
   const advance = (
@@ -279,7 +281,9 @@ export function DungeonDialog() {
             </button>
           )}
           <span role="status">
-            {chartOpen ? (
+            {!chartOpen && !chosen && !message && clue && clue!=="archive" ? (
+              <button onClick={()=>openDialog({kind:"trace", scene:clue})}>Осмотреть · {traces[clue]}</button>
+            ) : chartOpen ? (
               "Выберите знак на схеме, чтобы изучить проход."
             ) : message ? (
               <b>{message}</b>

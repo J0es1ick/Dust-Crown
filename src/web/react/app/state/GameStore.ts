@@ -1,3 +1,4 @@
+import type { StopId } from "../../../../gameplay/progression/Traces";
 import {
   existingChronicle,
   nextLandmark,
@@ -49,6 +50,7 @@ export type GameDialog =
   | { kind: "comparison"; itemId: string; shopIndex?: number }
   | { kind: "battle" }
   | { kind: "story" }
+  | { kind: "trace"; scene: StopId; school?: string; speaker?: string }
   | { kind: "farewell" }
   | { kind: "settings" }
   | { kind: "dungeon" }

@@ -113,6 +113,11 @@ export function WorldShell() {
         if (!notices) store.openDialog({kind:"farewell"});
         return;
       }
+      const {traces,legacy,pendingBattle,activeExpedition} = game.save;
+      if (legacy.cycle === 1 && traces?.summitDay && !traces.read.finale && !traces.declined && !pendingBattle && !activeExpedition) {
+        if (!notices) store.openDialog({kind:"trace", scene:"finale"});
+        return;
+      }
       if (campaignStage(game.save) >= 2 && game.pendingNarrativeEvent())
         store.openDialog({ kind: "narrative" });
       else store.presentNextTutorial(WORLD_PAGE_NAV_GROUP[page] === "world");

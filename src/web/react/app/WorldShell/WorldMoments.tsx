@@ -159,7 +159,7 @@ function RelicBirth({
 
 export function WorldMoments() {
   const talking = useAppSelector((state) =>
-    state.dialogs.some((dialog) => dialog.kind === "story" || dialog.kind === "farewell"),
+    state.dialogs.some((dialog) => dialog.kind === "story" || dialog.kind === "farewell" || dialog.kind === "trace"),
   );
   const { game, revision } = useGame();
   const last = useRef<
