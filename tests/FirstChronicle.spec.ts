@@ -78,6 +78,32 @@ describe("the first chronicle", () => {
     },
     20000,
   );
+  test("the guide survives background fights only while leading the city tour", () => {
+    // At seed 29 the guide loses a lethal bout during the training day.
+    function beginTour() {
+      const game = WorldGame.create("Роланд", "Swordsman", 29);
+      startChapter(game, "barracks");
+      game.beginOpeningCup();
+      game.runPendingBattleAutomatically();
+      finishChapter(game);
+      expect(game.save.story?.chapter).toBe("tour");
+      return game;
+    }
+    const game = beginTour();
+    const id = game.save.story!.guideId;
+    const guide = (world: WorldGame) =>
+      world.save.enemies.find((f) => f.id === id);
+    const unescorted = beginTour();
+    finishChapter(unescorted);
+    unescorted.train();
+    expect(guide(unescorted)?.alive).toBe(false);
+
+    game.train();
+    expect(guide(game)?.alive).toBe(true);
+    game.duel();
+    expect(guide(game)?.alive).toBe(true);
+    expect(game.save.story?.guideId).toBe(id);
+  });
   test("changes the speaker only when the guide dies and acknowledges each road once", () => {
     const game = WorldGame.create("Роланд", "Knight", 1);
     startChapter(game, "barracks");

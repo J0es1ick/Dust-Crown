@@ -196,6 +196,9 @@ export class NpcSimulationService {
     fixedArenaIndex?: number,
   ): void {
     const eliteIds = new Set(this.save.eliteLeagueMemberIds);
+    // The guide is accompanying the hero while tour actions advance the day.
+    const story = this.save.story;
+    const escortId = story?.chapter === "tour" ? story.guideId : undefined;
     for (let index = 0; index < count; index += 1) {
       const arenaIndex =
         fixedArenaIndex ?? this.random.world.int(0, ARENAS.length - 1);
@@ -258,7 +261,7 @@ export class NpcSimulationService {
             lethalMultiplier,
         ),
       );
-      if (lethal) {
+      if (lethal && loser.id !== escortId) {
         winner.kills += 1;
         this.hooks.recordEquipmentDeeds(winner, "lethal", loser.name);
         loser.alive = false;
