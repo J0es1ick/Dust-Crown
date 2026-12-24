@@ -277,13 +277,12 @@ describe("React application integration", () => {
     ).toBe("true");
   }, 15000);
 
-  test("the next goal follows due tournaments, first place and the league invitation", async () => {
-    const { game, ui } = await loadedWorld();
+  test("the next goal opens the tournament due today", async () => {
+    const { ui } = await loadedWorld(1);
     const goal = () =>
       within(ui.getByRole("region", { name: "Ближайшая цель" }));
     act(() =>
       store.act((current) => {
-        current.save.hero.highestArena = 1;
         current.save.tournamentRegistrations[ARENAS[0].id] =
           current.save.worldDay;
       }),
@@ -294,14 +293,12 @@ describe("React application integration", () => {
     fireEvent.click(goal().getByRole("button", { name: "К событию" }));
     expect(store.getSnapshot().navigation?.anchor).toBe("tournaments-section");
     act(() => store.navigate("map"));
-    act(() =>
-      store.act((current) => {
-        current.save.tournamentRegistrations = {};
-        current.save.hero.highestArena = ARENAS.length - 1;
-        current.save.hero.highestArena = ARENAS.length - 1;
-        current.save.hero.arenaWins[ARENAS.length - 1] = 1;
-      }),
-    );
+  });
+
+  test("the next goal follows first place, the league invitation and the new epoch", async () => {
+    const { game, ui } = await loadedWorld(ARENAS.length - 1, true);
+    const goal = () =>
+      within(ui.getByRole("region", { name: "Ближайшая цель" }));
     expect(goal().getByRole("heading").textContent).toBe(
       "Первое место в мировом рейтинге",
     );
@@ -338,7 +335,7 @@ describe("React application integration", () => {
       { name: "Начать новую летопись" },
       { timeout: 5000 },
     );
-  });
+  }, 15000);
 
   test("creates a hero on first launch, skips onboarding and reloads the saved campaign", async () => {
     const ui = application();
