@@ -2,6 +2,7 @@ import { recordNpcAlliance } from "../../src/gameplay/world/NpcLifeSimulation";
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { startChapter } from "../../src/gameplay/progression/FirstChronicle";
+import { BattleSession } from "../../src/gameplay/combat/AdvancedBattle";
 import { WorldGame } from "../../src/gameplay/core/WorldGame";
 import { exportWorldSave } from "../../src/gameplay/save/WorldSaveStorage";
 import { createItem } from "../../src/factories/ItemFactory";
@@ -169,6 +170,7 @@ async function importProgressedCampaign(
   await expect(page.locator(".hero-summary strong")).toHaveText(
     game.save.hero.name,
   );
+  if (game.save.blades?.awaiting) return;
   await page
     .getByRole("navigation", { name: "Разделы игры" })
     .getByRole("button", { name: "Карта", exact: true })
@@ -2128,4 +2130,152 @@ test("Traces: clues, a return to the archive and the final bell", async ({
   if (await resume.isVisible()) await resume.click();
   await expect(page.locator(".realm-map")).toBeVisible();
   await expect(room).toHaveCount(0);
+});
+
+test("First Blade: open the House, watch the exhibition, negotiate and fight", async ({
+  page,
+}, info) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    game.save.hero.duelWins = 40;
+    game.save.hero.wins += 40;
+  });
+  await page.locator('.realm-pin[data-place="duels-section"]').click();
+  const street = page.locator(".street");
+  const board = street.getByRole("button", {
+    name: "Доска славы",
+    exact: true,
+  });
+  await expect(board).toBeVisible();
+  const shot = (name: string) =>
+    page.screenshot({
+      path: info.outputPath(name + ".png"),
+      scale: "css",
+      animations: "disabled",
+    });
+  await page
+    .getByText("Летопись загружена", { exact: true })
+    .waitFor({ state: "hidden" });
+  await shot("house");
+  await board.click();
+  const hall = page.locator("#blade-hall");
+  const click = (name: string) =>
+    hall.getByRole("button", { name, exact: true }).click();
+  await expect(
+    hall.locator("#blade-leader-table .blade-challenge").first(),
+  ).toBeVisible();
+  const table = hall.locator("#blade-leader-table");
+  await expect(table.locator(".rank-change")).toHaveCount(0);
+  const oldRank = await table.locator(".is-hero .rank-place").innerText();
+  await hall
+    .getByRole("searchbox", { name: "Поиск по рейтингу" })
+    .fill("Чемпион браузера");
+  await expect(table.locator("tr")).toHaveCount(1);
+  await expect(table.locator(".is-hero .rank-place")).toHaveText(oldRank);
+  await click("Моё место");
+  await expect(table.locator(".is-hero")).toBeFocused();
+  await click("Закрыть окно");
+  // Simulate the last visit with the two leaders in reverse order.
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) =>
+      k.startsWith("dust-and-crown-blade-snapshot-v1-"),
+    )!;
+    const last = JSON.parse(localStorage.getItem(key)!) as Record<
+      string,
+      number
+    >;
+    for (const id in last) if (last[id] <= 2) last[id] = 3 - last[id];
+    localStorage.setItem(key, JSON.stringify(last));
+  });
+  await board.click();
+  await expect(
+    table.locator("tr").nth(0).locator(".rank-change.up"),
+  ).toHaveText("↑1");
+  await expect(
+    table.locator("tr").nth(1).locator(".rank-change.down"),
+  ).toHaveText("↓1");
+  await expect(table.locator("tr").first()).toHaveClass(/leader-row-visible/);
+  await shot("board");
+  await table.locator("tr").first().locator(".blade-challenge").click();
+  await expect(hall.locator(".blade-duo")).toBeVisible();
+  await click("← Доска славы");
+  await noOverflow(page);
+  await click("Смотреть бой");
+  await expect(hall.locator(".arena-scene")).toBeVisible();
+  await click("К исходу");
+  await hall
+    .getByRole("button", { name: /Поговорить/ })
+    .first()
+    .click();
+  await click("На ставку");
+  await expect(hall.getByLabel("Сумма ставки")).toBeVisible();
+  await shot("stake");
+  await click("До первой крови");
+  await shot("agreement");
+  await click("Принять условия");
+  const fight = page.locator("#battle-overlay");
+  await expect(fight).toBeVisible();
+  await expect(fight.locator(".bout-tip")).toContainText("75%");
+  await fight
+    .getByRole("button", { name: "Пропустить бой", exact: true })
+    .click();
+  await expect(fight.locator(".bout-news")).toContainText("Дуэльный рейтинг");
+  expect(errors).toEqual([]);
+});
+
+test("First Blade: resolve a master's fate after reloading the victory", async ({
+  page,
+}, info) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    const s = game.save;
+    s.hero.duelWins = 40;
+    s.hero.wins += 40;
+    s.dungeonClears.catacombs = 1;
+    game.findClue("forge", "Осколок щита");
+    game.findClue("daily-actions-section", "Свидетель");
+    const p = game.beginBoss("iron-widow");
+    const fight = new BattleSession(p.session);
+    fight.forfeit(p.enemyId);
+    p.session = fight.snapshot();
+    game.finalizePendingBattle();
+  });
+  const modal = page.locator("#masters-verdict");
+  await expect(modal).toBeVisible();
+  await expect(modal.locator(".blade-spoils>span")).toHaveCount(5);
+  await page
+    .getByText("Летопись загружена", { exact: true })
+    .waitFor({ state: "hidden" });
+  await page.screenshot({
+    path: info.outputPath("trophy.png"),
+    scale: "css",
+    animations: "disabled",
+  });
+  await modal.getByRole("button", { name: /Забрать оружие/ }).click();
+  await expect(page.locator("#masters-result")).toBeVisible();
+});
+
+test("First Blade: veterans can claim their missing armour once from the boss list", async ({
+  page,
+}) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    game.save.hero.bossWins = 1;
+    game.save.hero.wins += 1;
+    game.save.defeatedBosses.push("iron-widow");
+  });
+  await page.locator('.realm-pin[data-place="bosses-section"]').click();
+  await page
+    .locator(".street")
+    .getByRole("button", { name: "Вызов", exact: true })
+    .click();
+  const claim = page.getByRole("button", { name: "Получить доспех и технику" });
+  await expect(claim).toBeVisible();
+  await claim.click();
+  await expect(claim).toHaveCount(0);
+  await expect(page.locator("#boss-route .boss").first()).toContainText(
+    "История завершена",
+  );
 });
