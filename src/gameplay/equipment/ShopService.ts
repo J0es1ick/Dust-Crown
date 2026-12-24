@@ -50,6 +50,7 @@ export class ShopService {
                 (template) =>
                   template.allowedClasses === "all" &&
                   !template.exclusiveToElite &&
+                  !template.prize &&
                   !template.exclusiveToBoss &&
                   !template.exclusiveToFaction,
               ),

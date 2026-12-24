@@ -208,6 +208,7 @@ function compatibleSets(enemy: EnemyProfile): EquipmentSetDefinition[] {
         const template = itemTemplate(id);
         return (
           template &&
+          !template.prize &&
           !template.exclusiveToBoss &&
           !template.exclusiveToElite &&
           !template.exclusiveToFaction
@@ -242,7 +243,12 @@ function setMissingPiece(
   set: EquipmentSetDefinition,
 ): { templateId: string; slot: EquipmentSlot } | undefined {
   const owned = ownedSetPieces(enemy, set.id);
-  const templateId = set.pieces.find((id) => !owned.has(id));
+  const templateId = set.pieces.find((id) => {
+    const allowed = itemTemplate(id)?.allowedClasses;
+    return (
+      !owned.has(id) && (allowed === "all" || allowed?.includes(enemy.classId))
+    );
+  });
   if (!templateId) return undefined;
   const template = itemTemplate(templateId);
   return template ? { templateId, slot: template.slot } : undefined;

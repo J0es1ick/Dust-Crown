@@ -102,6 +102,7 @@ export class HeroEquipmentService {
         (!target.setId || template.setId === target.setId) &&
         (template.allowedClasses === "all" ||
           template.allowedClasses.includes(this.save.hero.classId)) &&
+        !template.prize &&
         !template.exclusiveToBoss &&
         !template.exclusiveToElite &&
         !template.exclusiveToFaction,
@@ -695,18 +696,29 @@ export class HeroEquipmentService {
   }
 
   public addItem(item: EquipmentItem): void {
-    this.save.hero.inventory.push(item);
-    recordDiscovery(this.save, item);
-    if (
-      item.grantedSkillId &&
-      !this.save.legacy.discoveredSkillIds.includes(item.grantedSkillId)
-    ) {
-      this.save.legacy.discoveredSkillIds.push(item.grantedSkillId);
+    this.addItems([item]);
+  }
+
+  public addItems(items:EquipmentItem[]):void{
+    for (const item of items) {
+      this.save.hero.inventory.push(item);
+      recordDiscovery(this.save, item);
+      if (
+        item.grantedSkillId &&
+        !this.save.legacy.discoveredSkillIds.includes(item.grantedSkillId)
+      ) {
+        this.save.legacy.discoveredSkillIds.push(item.grantedSkillId);
+      }
     }
-    const compatible =
-      item.allowedClasses === "all" ||
-      item.allowedClasses.includes(this.save.hero.classId);
-    if (!this.save.hero.autoEquipBest || !compatible) return;
+    if (
+      !this.save.hero.autoEquipBest ||
+      !items.some(
+        (item) =>
+          item.allowedClasses === "all" ||
+          item.allowedClasses.includes(this.save.hero.classId),
+      )
+    )
+      return;
     this.equipBest();
   }
 

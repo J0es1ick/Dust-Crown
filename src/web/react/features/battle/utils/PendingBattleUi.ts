@@ -1,3 +1,4 @@
+import { forms } from "../../../../../gameplay/duels/Pact";
 import { practiceTitle } from "../../../../../gameplay/world/Community";
 import {
   BattleSession,
@@ -91,7 +92,7 @@ function fallbackActivity(pending: PendingBattle): ActivityDefinition {
       place: "Дуэльный круг",
       description: "Незавершённая дуэль.",
       minLevel: 1,
-      requiredDuelWins: 0,
+      requiredRating: 0,
       requiredArena: 0,
       enemyLevelOffset: [0, 0],
       rewardGold: 0,
@@ -109,7 +110,7 @@ function fallbackActivity(pending: PendingBattle): ActivityDefinition {
       classId: pending.enemy.classId,
       level: pending.enemy.level,
       requiredLevel: 1,
-      requiredDuelWins: 0,
+      requiredRating: 0,
       requiredArena: 0,
       rewardGold: 0,
       rewardExperience: 0,
@@ -164,6 +165,12 @@ export function pendingBattleActivity(
     );
   }
   if (pending.kind === "duel") {
+    if (pending.pact)
+      return {
+        ...DUEL_TIERS[0],
+        name: forms[pending.pact.form][0],
+        place: "Дом секундантов",
+      };
     if (pending.context?.practice) return { ...DUEL_TIERS[0], name: practiceTitle(pending.context) };
     const arena = ARENAS.find((a) => a.id === pending.context?.contestArenaId);
     if (arena)

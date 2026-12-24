@@ -802,6 +802,8 @@ export function newGamePlusRequirements(
 export function newGamePlusStatus(save: GameSave): NewGamePlusStatus {
   const legacy = normalizeLegacyState(save.legacy);
   const requirements = newGamePlusRequirements(save);
+  if (save.blades?.death)
+    requirements.push({ id: "fallen", label: "Карьера завершена", met: false });
   const unlocked = requirements.every((requirement) => requirement.met);
   const firstMissing = requirements.find((requirement) => !requirement.met);
   const sealsAwarded =

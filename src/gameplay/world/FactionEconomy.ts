@@ -308,6 +308,7 @@ export function factionDungeonReward<TItem = unknown>(
 
 export function isPublicShopTemplate(template: ItemTemplate): boolean {
   return (
+    !template.prize &&
     !template.exclusiveToBoss &&
     !template.exclusiveToElite &&
     !template.exclusiveToFaction

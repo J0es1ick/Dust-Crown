@@ -1,4 +1,21 @@
-import { progressDream, heroMoment, remember, settlePromise } from "../world/FighterStories";
+import { bladeSets } from "../../catalogs/BladeSets";
+import { board, points, leagueDay, seasonClose, first } from "../duels/Ratings";
+import { arm, learn, signature, specialty, type Art } from "../duels/Arts";
+import {
+  gear,
+  lesson,
+  contract,
+  type Offer,
+  type Pact,
+  type Fate,
+} from "../duels/Pact";
+import { decide, track, takeClue } from "../duels/Masters";
+import {
+  progressDream,
+  heroMoment,
+  remember,
+  settlePromise,
+} from "../world/FighterStories";
 import { schoolMaster } from "../world/SchoolMaster";
 import { completedDeed } from "../world/Deeds";
 import {
@@ -329,6 +346,8 @@ export class WorldGame {
     });
     this.battleFinalization = new BattleFinalizationService(save, this.random, {
       requirePendingBattle: (...args) => this.requirePendingBattle(...args),
+      nextBout: (op, pact) => this.startBout(op, pact),
+      grantMasterArmor: (boss) => this.grantMasterArmor(boss),
       nextClash: (pending, formation) => {
         const enemy = this.enemyById(formation.right[0])!;
         const arena = ARENAS.find(
@@ -835,9 +854,17 @@ export class WorldGame {
       const fighter = id && this.enemyById(id);
       if (fighter && active(fighter)) {
         if (event.id === "rival-mercy")
-          heroMoment(this.save, fighter, choiceId === "mercy" ? "mercy" : "ransom");
+          heroMoment(
+            this.save,
+            fighter,
+            choiceId === "mercy" ? "mercy" : "ransom",
+          );
         if (event.id === "champions-table")
-          heroMoment(this.save, fighter, choiceId === "toast" ? "toast" : "challenge");
+          heroMoment(
+            this.save,
+            fighter,
+            choiceId === "toast" ? "toast" : "challenge",
+          );
       }
       if (rivalry)
         rivalry.intensity = Math.max(
@@ -965,6 +992,7 @@ export class WorldGame {
     options: NewGamePlusOptions,
     now = Date.now(),
   ): WorldGame {
+    this.assertNoPendingBattle();
     return beginNewChronicle(this.save, options, now, {
       heirloomCandidates: (classId) => this.heirloomCandidates(classId),
       create: (name, classId, createdAt) => {
@@ -1093,6 +1121,12 @@ export class WorldGame {
     );
     if (!profile) throw new Error("Тактический профиль не найден.");
     this.save.hero.activeTacticalProfileId = profile.id;
+    const pending = this.save.pendingBattle;
+    if (pending?.pact?.form === "series" && !pending.session.turns.length) {
+      pending.session.hero.tactics = { ...profile };
+      pending.session.hero.tacticalStyle = profile.style;
+      pending.session.heroBefore.tacticalStyle = profile.style;
+    }
     return profile;
   }
 
@@ -1216,6 +1250,7 @@ export class WorldGame {
   }
 
   public simulateElapsed(now = Date.now()): number {
+    if (this.save.blades?.death || this.save.blades?.awaiting) return 0;
     const chapter = this.save.story?.chapter;
     if (
       this.save.pendingBattle ||
@@ -1223,7 +1258,8 @@ export class WorldGame {
       chapter === "recognition" ||
       (this.save.legacy.cycle === 1 &&
         (chapter === "barracks" || chapter === "debrief" || chapter === "tour"))
-    ) return 0;
+    )
+      return 0;
     const elapsedDays = Math.min(
       14,
       Math.max(0, Math.floor((now - this.save.lastSimulatedAt) / 600_000)),
@@ -1275,9 +1311,13 @@ export class WorldGame {
 
   public beginOpeningCup(): PendingBattle {
     const story = this.save.story;
-    if (this.save.legacy.cycle !== 1 || this.save.worldDay !== 1 ||
-        story?.chapter !== "barracks" || this.save.pendingBattle ||
-        this.save.activeExpedition)
+    if (
+      this.save.legacy.cycle !== 1 ||
+      this.save.worldDay !== 1 ||
+      story?.chapter !== "barracks" ||
+      this.save.pendingBattle ||
+      this.save.activeExpedition
+    )
       throw new Error("Сбор на первый турнир уже окончен.");
     const arena = ARENAS[0];
     this.recordSignup(arena, this.save.worldDay);
@@ -1664,11 +1704,18 @@ export class WorldGame {
   public talkToFighter(id: string, choice: "greeting" | "taunt" | "promise") {
     const s = this.save;
     const f = this.enemyById(id);
-    if (!f || !active(f) || s.pendingBattle) throw new Error("Сейчас поговорить не получится.");
+    if (!f || !active(f) || s.pendingBattle)
+      throw new Error("Сейчас поговорить не получится.");
     if (choice === "promise") {
       if (s.rendezvous) throw new Error("Вы уже договорились о встрече.");
-      s.rendezvous = {fighterId:id,until:s.worldDay + 3};
-      this.event("system", f.name + " ждёт вас на спарринге до дня " + s.rendezvous.until + " включительно.");
+      s.rendezvous = { fighterId: id, until: s.worldDay + 3 };
+      this.event(
+        "system",
+        f.name +
+          " ждёт вас на спарринге до дня " +
+          s.rendezvous.until +
+          " включительно.",
+      );
     } else if (f.relationships?.hero?.lastTalk === s.worldDay) {
       throw new Error("Сегодня вы уже высказались.");
     }
@@ -1795,7 +1842,7 @@ export class WorldGame {
     state.school = id;
     state.heir = studentId;
     state.initialCups = student.tournamentWins;
-    heroMoment(s,student,"oath");
+    heroMoment(s, student, "oath");
     this.event(
       "system",
       hero.name +
@@ -1853,6 +1900,146 @@ export class WorldGame {
     );
   }
 
+  public bladeTable() {
+    return board(this.save);
+  }
+  public equipArt(art: Art) {
+    this.assertNoPendingBattle();
+    arm(this.save.hero, art);
+  }
+  public findClue(place: string, name: string) {
+    this.assertNoPendingBattle();
+    takeClue(this.save, place, name);
+  }
+  // Before the league, a one-time victory gave just the class weapon.
+  // Let veterans collect the missing pieces without reopening a defeated boss.
+  public recoverMasterArmor(id: string) {
+    this.assertNoPendingBattle();
+    const s = this.save;
+    const boss = DUEL_BOSSES.find((b) => b.id === id);
+    if (!boss || !s.defeatedBosses.includes(id) || s.blades?.fates?.[id])
+      throw new Error("Нет невручённых наград.");
+    const weapons = Object.values(boss.lootTemplateIds);
+    for (const item of s.hero.inventory) {
+      if (weapons.includes(item.templateId)) item.setId = id;
+    }
+    const count = this.grantMasterArmor(boss, true);
+    const learned = learn(s.hero, signature[id]);
+    const league: NonNullable<GameSave["blades"]> = (s.blades ??= {});
+    (league.fates ??= {})[id] = "claim";
+    this.event(
+      "loot",
+      boss.name +
+        " · вручено предметов за прежнюю победу " +
+        count +
+        "." +
+        learned,
+    );
+  }
+
+  private grantMasterArmor(boss: BossDefinition, recover = false) {
+    const hero = this.save.hero;
+    const trophySet = bladeSets.find((set) => set.id === boss.id)!;
+    const rarity = this.minimumRewardRarity(
+      boss.id === "nameless-duke" ? "mythic" : "legendary",
+      "boss",
+    );
+    const pieces = trophySet.pieces.filter(
+      (id) =>
+        !recover || !hero.inventory.some((item) => item.templateId === id),
+    );
+    const items = pieces.map((templateId) =>
+      createItem(Math.min(hero.level + 1, boss.level + 2), {
+        classId: hero.classId,
+        templateId,
+        rarity,
+        randomSource: this.random.loot,
+      }),
+    );
+    this.equipment.addItems(items);
+    return items.length;
+  }
+
+  public resolveMaster(fate: Fate) {
+    const s = this.save;
+    const b = DUEL_BOSSES.find((m) => m.id === s.blades?.awaiting);
+    if (!b || s.pendingBattle)
+      throw new Error("Нет решения для этого мастера.");
+    const msg = decide(s, b, fate, () => {
+      const trophy = createItem(Math.min(s.hero.level + 2, b.level + 3), {
+        classId: s.hero.classId,
+        templateId: b.lootTemplateIds[s.hero.classId],
+        rarity: this.minimumRewardRarity(
+          b.id === "nameless-duke" ? "mythic" : "legendary",
+          "boss",
+        ),
+        randomSource: this.random.loot,
+      });
+      this.addItem(trophy);
+      return trophy;
+    });
+    this.event("system", b.name + " · " + msg);
+    return msg;
+  }
+  public acceptLesson(id: string) {
+    this.assertNoPendingBattle();
+    const f = this.enemyById(id);
+    if (
+      !f ||
+      !active(f) ||
+      f.arenaIndex > this.save.hero.highestArena ||
+      !lesson(this.save, f).free
+    )
+      throw new Error("Мастер не дал согласия.");
+    return learn(this.save.hero, specialty(f));
+  }
+  public beginPact(id: string, terms: Offer): PendingBattle {
+    this.assertNoPendingBattle();
+    const f = this.enemyById(id);
+    if (!f) throw new Error("Боец покинул круг.");
+    const deal = contract(this.save, f, terms);
+    if (deal.form === "friendly") return this.beginPractice(id);
+    this.prepareDayActivity();
+    return this.startBout(f, deal);
+  }
+  private startBout(f: EnemyProfile, pact: Pact) {
+    const s = this.save,
+      h = s.hero;
+    const cap = pact.form === "equal" ? Math.min(f.level, h.level) : undefined;
+    const tier =
+      DUEL_TIERS.filter(
+        (t) =>
+          this.duelAvailability(t).unlocked &&
+          t.requiredArena <= f.arenaIndex &&
+          f.level >= t.minLevel,
+      ).pop() ?? DUEL_TIERS[0];
+    const pending = this.createPendingBattle(
+      "duel",
+      tier.id,
+      gear({ ...f, arts: [specialty(f)] }, pact.form),
+      { heroLevelCap: cap, enemyLevelCap: cap },
+      "duel",
+      undefined,
+      undefined,
+      gear(h, pact.form),
+    );
+    pending.pact = pact;
+    const { hero, enemy, heroBefore, enemyBefore } = pending.session;
+    if (pact.form === "blood") {
+      hero.firstBlood = true;
+      heroBefore.firstBlood = true;
+    }
+    if (pact.form === "basic")
+      for (const actor of [hero, enemy, heroBefore, enemyBefore]) {
+        actor.skills = [];
+        actor.arts = [];
+        actor.lesson = undefined;
+      }
+    if (pact.assist) hero.usedMechanics.push("second:" + pact.assist);
+    if (pact.otherAssist)
+      enemy.usedMechanics.push("second:" + pact.otherAssist);
+    return pending;
+  }
   public beginDuel(tierId = DUEL_TIERS[0].id): PendingBattle {
     this.assertNoPendingBattle();
     const tier = DUEL_TIERS.find((candidate) => candidate.id === tierId);
@@ -1892,8 +2079,12 @@ export class WorldGame {
   public finalizePendingBattle(): PendingBattleFinalization {
     const result = this.battleFinalization.finalizePendingBattle();
     const story = this.save.story;
-    if (story?.chapter === "cup" && result.status === "complete" &&
-        result.result && "matches" in result.result) {
+    if (
+      story?.chapter === "cup" &&
+      result.status === "complete" &&
+      result.result &&
+      "matches" in result.result
+    ) {
       story.placement = result.result.heroPlacement;
       story.chapter = "debrief";
       story.line = 0;
@@ -1906,6 +2097,7 @@ export class WorldGame {
     if (!pending) return undefined;
     if (
       pending.session.turns.length === 0 &&
+      !(pending.pact?.wins || pending.pact?.losses) &&
       !pending.clash?.rounds.length &&
       !pending.tournament?.heroBattles.length
     ) {
@@ -1917,7 +2109,10 @@ export class WorldGame {
     const session = new BattleSession(pending.session);
     if (pending.clash && pending.session.hero.id !== "hero")
       session.runToWinner();
-    else session.forfeit("hero");
+    else {
+      if (pending.pact) pending.pact.forfeit = true;
+      session.forfeit("hero");
+    }
     pending.session = session.snapshot();
     return this.finalizePendingBattle();
   }
@@ -2750,7 +2945,8 @@ export class WorldGame {
   ): void {
     enemy.tournamentWins += 1;
     progressDream(enemy, "cup", this.save.worldDay);
-    if (enemy.tournamentWins === 1) remember(enemy, this.save.worldDay, "cup", ARENAS[arenaIndex].name);
+    if (enemy.tournamentWins === 1)
+      remember(enemy, this.save.worldDay, "cup", ARENAS[arenaIndex].name);
     enemy.arenaTournamentWins ??= ARENAS.map(() => 0);
     enemy.arenaTournamentWins[arenaIndex] =
       (enemy.arenaTournamentWins[arenaIndex] ?? 0) + 1;
@@ -2856,6 +3052,7 @@ export class WorldGame {
     }
     const targetTemplates = ITEM_TEMPLATES.filter(
       (template) =>
+        !template.prize &&
         !template.exclusiveToBoss &&
         !template.exclusiveToElite &&
         !template.exclusiveToFaction &&
@@ -2939,8 +3136,8 @@ export class WorldGame {
 
   private recentRival() {
     return Object.values(this.save.hero.rivalries)
-      .sort((a,b)=>b.lastMetDay - a.lastMetDay)
-      .find(record => {
+      .sort((a, b) => b.lastMetDay - a.lastMetDay)
+      .find((record) => {
         const f = this.enemyById(record.enemyId);
         return f && active(f);
       });
@@ -2965,7 +3162,8 @@ export class WorldGame {
     if (candidates.length === 0) return;
     this.save.pendingNarrativeEventId = this.random.world.pick(candidates).id;
     const event = this.pendingNarrativeEvent()!;
-    if (event.requiresRivalry) this.save.narrativeRivalId = this.recentRival()?.enemyId;
+    if (event.requiresRivalry)
+      this.save.narrativeRivalId = this.recentRival()?.enemyId;
     this.event("system", `Новое событие: ${event.title}.`, {
       kind: "system",
       code: "narrative-pending",
@@ -3257,6 +3455,9 @@ export class WorldGame {
   }
 
   private assertNoPendingBattle(): void {
+    if (this.save.blades?.death) throw new Error("Карьера завершена.");
+    if (this.save.blades?.awaiting)
+      throw new Error("Сначала решите судьбу мастера.");
     if (this.save.pendingBattle)
       throw new Error("Сначала завершите или отмените уже начатый бой.");
   }
@@ -3419,7 +3620,8 @@ export class WorldGame {
     record.countermeasureIds = [...observation.memory.countermeasureIds];
     hero.rivalries[enemy.id] = record;
     const opponent = this.enemyById(enemy.id);
-    if (opponent) heroMoment(this.save, opponent, heroWon ? "defeat" : "victory");
+    if (opponent)
+      heroMoment(this.save, opponent, heroWon ? "defeat" : "victory");
 
     if (observation.update.stage !== observation.update.previousStage) {
       const stage = memoryStageDefinition(observation.update.stage);
@@ -3910,7 +4112,7 @@ export class WorldGame {
     const minLevel = Math.max(1, this.save.hero.level + minOffset);
     const maxLevel = Math.max(minLevel, this.save.hero.level + maxOffset);
     const localFighters = this.save.enemies.filter(
-      (enemy) => enemy.alive && enemy.arenaIndex === arenaIndex,
+      (enemy) => active(enemy) && enemy.arenaIndex === arenaIndex,
     );
     const eligible = localFighters.filter(
       (enemy) => enemy.level >= minLevel && enemy.level <= maxLevel,
@@ -3946,6 +4148,7 @@ export class WorldGame {
     enemy.id = `boss-${boss.id}`;
     enemy.name = boss.name;
     enemy.classId = boss.classId;
+    enemy.arts = [signature[boss.id]];
     enemy.level = boss.level;
     enemy.title = "уникальный дуэльный противник";
     enemy.origin = boss.place;
@@ -3983,7 +4186,7 @@ export class WorldGame {
       classId: enemy.classId,
       level: enemy.level,
       requiredLevel: 1,
-      requiredDuelWins: 0,
+      requiredRating: 0,
       requiredArena: Math.max(0, Math.min(ARENAS.length - 1, enemy.arenaIndex)),
       rewardGold,
       rewardExperience,
@@ -3993,6 +4196,7 @@ export class WorldGame {
           ITEM_TEMPLATES.find(
             (template) =>
               !template.exclusiveToElite &&
+              !template.prize &&
               !template.exclusiveToBoss &&
               !template.exclusiveToFaction &&
               (template.allowedClasses === "all" ||
@@ -4008,10 +4212,11 @@ export class WorldGame {
     const hero = this.save.hero;
     if (hero.level < duel.minLevel)
       return { unlocked: false, reason: `Требуется ${duel.minLevel} уровень.` };
-    if (hero.duelWins < duel.requiredDuelWins)
+    const required = duel.requiredRating;
+    if ((hero.blade?.peak ?? points(hero)) < required)
       return {
         unlocked: false,
-        reason: `Нужно побед в дуэлях: ${hero.duelWins}/${duel.requiredDuelWins}.`,
+        reason: `Лучший дуэльный рейтинг · ${hero.blade?.peak ?? points(hero)}/${required}.`,
       };
     if (hero.highestArena < duel.requiredArena)
       return {
@@ -4026,20 +4231,16 @@ export class WorldGame {
 
   private bossAvailability(boss: BossDefinition): ActivityAvailability {
     const hero = this.save.hero;
-    const requirementMultiplier =
-      this.save.legacy.activeBoonId === "hunters-notes" ? 0.8 : 1;
-    const requiredLevel = Math.ceil(boss.requiredLevel * requirementMultiplier);
-    const requiredDuelWins = Math.ceil(
-      boss.requiredDuelWins * requirementMultiplier,
-    );
+    const path = track(this.save, boss);
+    const requiredLevel = path.level;
     if (this.save.defeatedBosses.includes(boss.id))
       return { unlocked: false, reason: "Побеждён. Повторный бой невозможен." };
     if (hero.level < requiredLevel)
       return { unlocked: false, reason: `Требуется ${requiredLevel} уровень.` };
-    if (hero.duelWins < requiredDuelWins)
+    if ((hero.blade?.peak ?? points(hero)) < path.need)
       return {
         unlocked: false,
-        reason: `Нужно побед в дуэлях: ${hero.duelWins}/${requiredDuelWins}.`,
+        reason: `Лучший дуэльный рейтинг · ${hero.blade?.peak ?? points(hero)}/${path.need}.`,
       };
     if (hero.highestArena < boss.requiredArena)
       return {
@@ -4064,9 +4265,11 @@ export class WorldGame {
         reason: `Сначала победите: ${DUEL_BOSSES.find((candidate) => candidate.id === boss.requiredBoss)?.name}.`,
       };
     }
+    if (path.next)
+      return { unlocked: false, reason: path.next[1] + " · " + path.next[2] };
     return {
       unlocked: true,
-      reason: `Одноразовая награда: уникальный предмет. Уровень босса ${boss.level}.`,
+      reason: "Вызов принят · победитель решит судьбу мастера.",
     };
   }
 
@@ -4217,6 +4420,15 @@ export class WorldGame {
     this.simulateDailyWorld(skipTournamentArenaId);
     if (this.save.community)
       this.save.community.deed ??= completedDeed(this.save);
+    const previous = this.save.blades?.champion;
+    leagueDay(this.save);
+    seasonClose(this.save);
+    if (
+      previous &&
+      previous !== this.save.blades?.champion &&
+      (previous === "hero" || this.save.blades?.champion === "hero")
+    )
+      this.event("system", "Первый клинок · " + first(this.save)?.name + ".");
     this.healDailyInjuries();
     this.save.worldDay += 1;
     this.syncWorldSeason();
@@ -4269,6 +4481,9 @@ export class WorldGame {
   }
 
   private prepareDayActivity(): void {
+    if (this.save.blades?.death) throw new Error("Карьера завершена.");
+    if (this.save.blades?.awaiting)
+      throw new Error("Сначала решите судьбу мастера.");
     if (this.save.pendingBattle)
       throw new Error("Сначала завершите или отмените уже начатый бой.");
     if (this.save.activeExpedition)

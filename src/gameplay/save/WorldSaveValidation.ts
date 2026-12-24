@@ -1,3 +1,4 @@
+import { validBlades } from "../duels/Checks";
 import { isTraceLog } from "../progression/Traces";
 import { memoryKinds } from "../core/WorldTypes";
 import { ARENAS } from "../../catalogs/WorldCatalog";
@@ -1135,6 +1136,11 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
   const itemIds: string[] = [];
   if (!isRecord(value)) return { valid: false, issues: [{ path: "$", message: "Сохранение должно быть объектом." }] };
 
+  if (!validBlades(value))
+    issues.push({
+      path: "$.blades",
+      message: "Запись Дома секундантов повреждена.",
+    });
   if (value.traces !== undefined && !isTraceLog(value.traces))
     issues.push({ path: "$.traces", message: "История расследования повреждена." });
   if (value.rendezvous !== undefined && (!isRecord(value.rendezvous) ||

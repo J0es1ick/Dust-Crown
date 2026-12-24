@@ -437,6 +437,7 @@ function toRuntime(
     speed: Math.round(stats.speed),
     crit: Math.round(stats.crit),
     critBeforeCap,
+    arts: profile.arts,
     lesson: profile.lesson,
     preparation: "preparation" in profile ? profile.preparation : undefined,
     relicMemory: items
@@ -947,6 +948,137 @@ function attackDamage(
   };
 }
 
+// Effects travel with the combat snapshot. No random calls, including when previewing an action.
+function bladeExchange(
+  a: RuntimeFighter,
+  b: RuntimeFighter,
+  hit: number,
+  skill: string | undefined,
+) {
+  const notes: string[] = [];
+  const once = (f: RuntimeFighter, key: string) => {
+    if (f.usedMechanics.has(key)) return false;
+    f.usedMechanics.add(key);
+    return true;
+  };
+  const previous = (f: RuntimeFighter, key: string) =>
+    [...f.usedMechanics].find((mark) => mark.startsWith(key));
+  const am = a.usedMechanics,
+    bm = b.usedMechanics;
+  let damage = hit;
+  if (skill && a.arts?.includes("clock") && once(a, "clock")) {
+    a.cooldowns[skill] = Math.max(1, a.cooldowns[skill] - 2);
+    notes.push("Украденная секунда");
+  }
+  const last = previous(a, "blade:last:");
+  if (damage > 0) {
+    if (am.delete("guard:cost")) damage *= 0.8;
+    if (am.delete("second:student")) {
+      damage *= 1.12;
+      notes.push("секундант настроил оружие");
+    }
+    if (
+      skill &&
+      last === "blade:last:basic" &&
+      a.arts?.includes("feint") &&
+      once(a, "feint")
+    ) {
+      damage *= 1.25;
+      notes.push("Обманный замах");
+    }
+    const mirror = previous(a, "mirror:");
+    if (mirror) {
+      const reflected = Number(mirror.slice(7));
+      if (Number.isSafeInteger(reflected) && reflected > 0) damage += reflected;
+      am.delete(mirror);
+      notes.push("Зеркальный приём");
+    }
+    if (
+      skill &&
+      (b.arts?.includes("read") || bm.has("second:rival")) &&
+      once(b, "read")
+    ) {
+      damage *= 0.8;
+      notes.push("Чтение противника");
+    }
+    if (
+      last === "blade:last:" + (skill ?? "basic") &&
+      b.arts?.includes("abbot") &&
+      once(b, "abbot")
+    ) {
+      damage *= 0.35;
+      notes.push("Прерывание серии");
+    }
+    if (
+      b.arts?.includes("guard") &&
+      b.health / b.maxHealth < 0.45 &&
+      once(b, "guard")
+    ) {
+      damage *= 0.5;
+      bm.add("guard:cost");
+      notes.push("Глухая защита");
+    }
+    damage = Math.max(
+      1,
+      Math.min(
+        Math.round(damage),
+        Math.round(b.maxHealth * MAX_DIRECT_DAMAGE_SHARE),
+      ),
+    );
+    if (
+      b.arts?.includes("widow") &&
+      damage >= 0.18 * b.maxHealth &&
+      once(b, "widow")
+    ) {
+      damage = 0;
+      notes.push("Абсолютный блок");
+    }
+    if (damage && skill && b.arts?.includes("mirror") && once(b, "mirror"))
+      bm.add("mirror:" + Math.ceil(damage / 2));
+    if (
+      damage &&
+      a.arts?.includes("disrupt") &&
+      b.resource.current > 0 &&
+      once(a, "disrupt")
+    ) {
+      b.resource.current = Math.max(0, b.resource.current - 2);
+      notes.push("Срыв концентрации");
+    }
+    if (
+      b.arts?.includes("riposte") &&
+      (damage === 0 ||
+        b.statuses.some((st) => st.id === "guarded") ||
+        b.classId === "Knight") &&
+      once(b, "riposte")
+    ) {
+      a.health = Math.max(1, a.health - Math.ceil(0.06 * a.maxHealth));
+      notes.push("Ответный выпад");
+    }
+    if (
+      damage >= b.health &&
+      b.health > 0.1 * b.maxHealth &&
+      b.arts?.includes("last") &&
+      once(b, "last")
+    ) {
+      damage = b.health - 1;
+      notes.push("Последний рубеж");
+    }
+    if (
+      damage < b.health &&
+      b.health - damage < b.maxHealth / 2 &&
+      bm.delete("second:friend")
+    ) {
+      damage = Math.max(0, damage - Math.ceil(0.06 * b.maxHealth));
+      notes.push("помощь друга");
+    }
+  }
+  if (a.arts?.includes("feint") || b.arts?.includes("abbot")) {
+    if (last) am.delete(last);
+    am.add("blade:last:" + (skill ?? "basic"));
+  }
+  return { damage, detail: notes.length ? "; " + notes.join(" · ") : "" };
+}
+
 function performTurn(
   turn: number,
   actor: RuntimeFighter,
@@ -1224,6 +1356,17 @@ function performTurn(
   );
 
   if (
+    actor.arts?.length ||
+    target.arts?.length ||
+    target.usedMechanics.has("second:friend") ||
+    target.usedMechanics.has("second:rival") ||
+    actor.usedMechanics.has("second:student")
+  ) {
+    const exchange = bladeExchange(actor, target, damage, skill?.id);
+    damage = exchange.damage;
+    detail += exchange.detail;
+  }
+  if (
     damage > 0 &&
     target.health / target.maxHealth < 0.4 &&
     target.equipmentResonance?.path === "guard" &&
@@ -1331,6 +1474,8 @@ function runtimeSnapshot(runtime: RuntimeFighter): CombatantSnapshot {
     speed: runtime.speed,
     crit: runtime.crit,
     critBeforeCap: runtime.critBeforeCap,
+    arts: runtime.arts,
+    firstBlood: runtime.firstBlood,
     lesson: runtime.lesson,
     preparation: runtime.preparation,
     relicMemory: runtime.relicMemory,
@@ -1633,9 +1778,18 @@ export class BattleSession {
     );
     this.actionCount += 1;
     if (this.recordTurns) this.turnLog.push(turn);
-    actor.nextActionAt += this.actionInterval(actor);
+    const early = actor.actionsTaken === 2 && actor.arts?.includes("tempo");
+    if (early) turn.detail += "; Смена ритма";
+    actor.nextActionAt += this.actionInterval(actor) * (early ? 0.55 : 1);
     if (this.hero.health <= 0 || this.enemy.health <= 0) {
       this.winner = this.hero.health > 0 ? this.hero : this.enemy;
+    } else if (
+      this.hero.firstBlood &&
+      (actor.health <= actor.maxHealth * 0.75 ||
+        target.health <= target.maxHealth * 0.75)
+    ) {
+      this.winner = actor.health <= actor.maxHealth * 0.75 ? target : actor;
+      turn.detail += "; первая кровь";
     } else if (this.actionCount >= this.maximumActions) {
       this.winner =
         this.hero.health / this.hero.maxHealth >=

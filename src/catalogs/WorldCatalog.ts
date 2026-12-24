@@ -1,3 +1,4 @@
+import { bladeSets, bladeTemplates } from "./BladeSets";
 import {
   ArenaDefinition,
   BossDefinition,
@@ -578,7 +579,7 @@ export const DUEL_TIERS: DuelDefinition[] = [
     description:
       "Нелетальный бой с соперником близкой силы. Основной способ набрать опыт дуэлянта.",
     minLevel: 1,
-    requiredDuelWins: 0,
+    requiredRating: 0,
     requiredArena: 0,
     enemyLevelOffset: [-1, 1],
     rewardGold: 55,
@@ -593,7 +594,7 @@ export const DUEL_TIERS: DuelDefinition[] = [
     description:
       "Более опытные противники, лучшие выплаты и строгий подбор по снаряжению.",
     minLevel: 6,
-    requiredDuelWins: 8,
+    requiredRating: 200,
     requiredArena: 1,
     enemyLevelOffset: [0, 2],
     rewardGold: 150,
@@ -608,7 +609,7 @@ export const DUEL_TIERS: DuelDefinition[] = [
     description:
       "Сильные дуэлянты с редкой экипировкой и полным набором классовых навыков.",
     minLevel: 12,
-    requiredDuelWins: 24,
+    requiredRating: 700,
     requiredArena: 3,
     enemyLevelOffset: [1, 4],
     rewardGold: 360,
@@ -623,7 +624,7 @@ export const DUEL_TIERS: DuelDefinition[] = [
     description:
       "Предельные постоянные дуэли против бойцов королевского уровня.",
     minLevel: 20,
-    requiredDuelWins: 55,
+    requiredRating: 1400,
     requiredArena: 4,
     enemyLevelOffset: [3, 7],
     rewardGold: 820,
@@ -652,7 +653,7 @@ export const DUEL_BOSSES: BossDefinition[] = [
     classId: "Knight",
     level: 9,
     requiredLevel: 7,
-    requiredDuelWins: 10,
+    requiredRating: 200,
     requiredArena: 1,
     requiredDungeon: "catacombs",
     rewardGold: 900,
@@ -670,7 +671,7 @@ export const DUEL_BOSSES: BossDefinition[] = [
     classId: "Monk",
     level: 15,
     requiredLevel: 12,
-    requiredDuelWins: 25,
+    requiredRating: 400,
     requiredArena: 2,
     requiredBoss: "iron-widow",
     rewardGold: 2100,
@@ -688,7 +689,7 @@ export const DUEL_BOSSES: BossDefinition[] = [
     classId: "Gunsmith",
     level: 22,
     requiredLevel: 18,
-    requiredDuelWins: 45,
+    requiredRating: 700,
     requiredArena: 3,
     requiredDungeon: "archive",
     requiredBoss: "red-abbot",
@@ -707,7 +708,7 @@ export const DUEL_BOSSES: BossDefinition[] = [
     classId: "Swordsman",
     level: 34,
     requiredLevel: 27,
-    requiredDuelWins: 80,
+    requiredRating: 1000,
     requiredArena: 5,
     requiredDungeon: "vault",
     requiredBoss: "clockmaker",
@@ -1864,35 +1865,12 @@ const bossClassLootTemplates: ItemTemplate[] = DUEL_BOSSES.flatMap((boss) =>
     allowedClasses: [classId],
     primaryStat: "attack" as const,
     exclusiveToBoss: boss.id,
+    setId: boss.id,
   })),
 );
 
 export const ITEM_TEMPLATES: ItemTemplate[] = [
   ...bossClassLootTemplates,
-  {
-    id: "boss-widow-mantle",
-    name: "Траурная бронемантия",
-    slot: "chest",
-    allowedClasses: "all",
-    primaryStat: "health",
-    exclusiveToBoss: "iron-widow",
-  },
-  {
-    id: "boss-abbot-gauntlets",
-    name: "Ладони немого колокола",
-    slot: "hands",
-    allowedClasses: "all",
-    primaryStat: "attack",
-    exclusiveToBoss: "red-abbot",
-  },
-  {
-    id: "boss-clockmaker-eye",
-    name: "Око тринадцатого часа",
-    slot: "head",
-    allowedClasses: "all",
-    primaryStat: "crit",
-    exclusiveToBoss: "clockmaker",
-  },
   {
     id: "boss-duke-blade",
     name: "Клинок утраченного имени",
@@ -2245,6 +2223,7 @@ export const ITEM_TEMPLATES: ItemTemplate[] = [
   },
   ...additionalItemTemplates,
   ...FACTION_ITEM_TEMPLATES,
+  ...bladeTemplates,
 ];
 
 const statBonusLabels: Record<keyof Stats, string> = {
@@ -2415,6 +2394,10 @@ export const EQUIPMENT_SETS: EquipmentSetDefinition[] = [
     ],
   })),
   ...FACTION_EQUIPMENT_SETS,
+  ...bladeSets.map((set) => ({
+    ...set,
+    pieces: ITEM_TEMPLATES.filter((t) => t.setId === set.id).map((t) => t.id),
+  })),
 ];
 
 export function addStats(base: Stats, bonus: Partial<Stats>): Stats {

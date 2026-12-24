@@ -129,6 +129,7 @@ export function createItem(
   const candidates = ITEM_TEMPLATES.filter(
     (template) =>
       isAllowed(template.allowedClasses, options.classId) &&
+      (!template.prize || options.templateId === template.id) &&
       (!template.exclusiveToBoss || options.templateId === template.id) &&
       (!template.exclusiveToElite || options.templateId === template.id) &&
       (!template.exclusiveToFaction || options.templateId === template.id) &&
@@ -136,7 +137,17 @@ export function createItem(
       (!options.templateId || template.id === options.templateId),
   );
   const template = random.pick(
-    candidates.length > 0 ? candidates : ITEM_TEMPLATES,
+    candidates.length > 0
+      ? candidates
+      : ITEM_TEMPLATES.filter(
+          (t) =>
+            isAllowed(t.allowedClasses, options.classId) &&
+            !t.exclusiveToBoss &&
+            !t.exclusiveToElite &&
+            !t.exclusiveToFaction &&
+            !t.prize &&
+            (!options.slot || options.slot === t.slot),
+        ),
   );
   const rarity = options.rarity ?? rollRarity(options.minimumRarity, random);
   const multiplier = rarityMultipliers[rarity];
@@ -216,6 +227,7 @@ export function createStarterItems(
   const definition = CLASS_DEFINITIONS[classId];
   const compatible = ITEM_TEMPLATES.filter(
     (item) =>
+      !item.prize &&
       !item.exclusiveToBoss &&
       !item.exclusiveToElite &&
       !item.exclusiveToFaction &&

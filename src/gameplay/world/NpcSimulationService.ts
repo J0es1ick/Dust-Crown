@@ -1,3 +1,4 @@
+import { scoreBout } from "../duels/Ratings";
 import { markItem } from "../equipment/ItemAnnals";
 import { progressDream, rememberDeath, remember } from "./FighterStories";
 import {arenaRisk} from "./Community";
@@ -314,6 +315,7 @@ export class NpcSimulationService {
   }
 
   public recordNpcRivalry(winner: EnemyProfile, loser: EnemyProfile, kind: "arena" | "tournament" | "duel" = "tournament"): void {
+    if (kind === "duel") scoreBout(winner, loser, this.save.worldDay);
     const friendly = winner.factionId === loser.factionId && this.random.world.chance(0.14);
     recordNpcEncounter(this.save.npcLife!, winner, loser, {
       day: this.save.worldDay, kind, friendly,

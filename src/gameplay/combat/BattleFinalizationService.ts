@@ -1,9 +1,18 @@
+import { bladeSets, nextPrize } from "../../catalogs/BladeSets";
+import { ledger, points, rankHero } from "../duels/Ratings";
+import { masterWon } from "../duels/Masters";
+import { awardStake, finishLesson, forms, type Pact } from "../duels/Pact";
 import { markItem } from "../equipment/ItemAnnals";
 import { recordSummit } from "../progression/Traces";
 import { heroMoment, settlePromise } from "../world/FighterStories";
 import { survivors } from "./BannerClash";
-import { community, lessons, practiceTitle, type Lesson } from "../world/Community";
-import {transferWorldRelic} from "../equipment/WorldRelics";
+import {
+  community,
+  lessons,
+  practiceTitle,
+  type Lesson,
+} from "../world/Community";
+import { transferWorldRelic } from "../equipment/WorldRelics";
 import type { DungeonNodeKind } from "../dungeons/DungeonRoute";
 import { FACTIONS } from "../../catalogs/WorldExpansionCatalog";
 import { CONTEST_INFLUENCE } from "../world/ArenaContest";
@@ -54,6 +63,7 @@ import { StructuredWorldEventPayload } from "../world/WorldEvents";
 import { BattleSession, unlockedSkills } from "./AdvancedBattle";
 
 interface BattleFinalizationServiceHooks {
+  nextBout(enemy: EnemyProfile, pact: Pact): PendingBattle;
   requirePendingBattle(): PendingBattle;
   nextClash(
     pending: PendingBattle,
@@ -93,6 +103,7 @@ interface BattleFinalizationServiceHooks {
   minimumRewardRarity(rarity: Rarity, context: RewardContext): Rarity;
   controlledDungeonMinimum(dungeonId: string, rarity: Rarity): Rarity;
   addItem(item: EquipmentItem): void;
+  grantMasterArmor(boss: BossDefinition): void;
   eventsSince(cursor?: string): WorldEvent[];
   factionAdjustedReward(
     reward: { experience: number; gold: number },
@@ -175,6 +186,27 @@ export class BattleFinalizationService {
     throw new Error(`Финализация ${pending.kind} ещё не поддержана.`);
   }
 
+  private classTrophy(
+    source: "circle" | "depths",
+    level: number,
+    minimumRarity: Rarity,
+  ) {
+    const { hero, discoveredItems, worldDay } = this.save;
+    const template = nextPrize(
+      hero.classId,
+      source,
+      discoveredItems,
+      hero.inventory.map((i) => i.templateId),
+      worldDay,
+    );
+    return createItem(level, {
+      classId: hero.classId,
+      templateId: template.id,
+      minimumRarity,
+      randomSource: this.random.loot,
+    });
+  }
+
   public finalizePendingDuel(
     pending: PendingBattle,
     session: BattleSession,
@@ -184,9 +216,128 @@ export class BattleFinalizationService {
     );
     if (!tier)
       throw new Error("Ступень сохранённой дуэли больше не существует.");
-    const enemy = pending.context?.practice ? pending.enemy : this.hooks.enemyById(pending.enemyId) ?? pending.enemy;
+    const enemy = pending.context?.practice
+      ? pending.enemy
+      : (this.hooks.enemyById(pending.enemyId) ?? pending.enemy);
     const combat = session.resolution();
     const heroWon = combat.winnerId === "hero";
+    const pact = pending.pact;
+    const rated =
+      !pending.context?.practice &&
+      !pending.clash &&
+      !pending.context?.contestArenaId &&
+      !pending.context?.warrant &&
+      pact?.form !== "lesson";
+    const killed = pact?.form === "mortal" && heroWon;
+    const name = pact ? forms[pact.form][0] : tier.name;
+    let bladeNews = "";
+    let prize: EquipmentItem | undefined;
+    if (pact?.form === "series") {
+      const next = {
+        ...pact,
+        wins: pact.wins + Number(heroWon),
+        losses: pact.losses + Number(!heroWon),
+      };
+      bladeNews = "Счёт " + next.wins + " : " + next.losses + ". ";
+      if (next.wins < 2 && next.losses < 2 && !pact.forfeit) {
+        const battle: BattleReport = {
+          activity: { ...tier, name },
+          heroBefore: combat.hero,
+          enemyBefore: combat.enemy,
+          winnerId: combat.winnerId,
+          loserId: heroWon ? enemy.id : "hero",
+          heroWon,
+          enemyDied: false,
+          turns: combat.turns,
+          analysis: combat.analysis,
+          worldEvents: [],
+          bladeNews,
+          rewards: {
+            experience: 0,
+            gold: 0,
+            levelsGained: 0,
+            unlockedSkills: [],
+          },
+        };
+        return {
+          status: "next-battle",
+          battle,
+          pendingBattle: this.hooks.nextBout(enemy, next),
+        };
+      }
+    }
+    if (pact?.form === "lesson") {
+      bladeNews = finishLesson(
+        this.save,
+        enemy,
+        heroWon,
+        combat.turns,
+        session.fighterState("hero").health / combat.hero.maxHealth,
+      );
+      heroMoment(this.save, enemy, "practice");
+      const battle: BattleReport = {
+        activity: { ...tier, name },
+        heroBefore: combat.hero,
+        enemyBefore: combat.enemy,
+        winnerId: combat.winnerId,
+        loserId: heroWon ? enemy.id : "hero",
+        heroWon,
+        enemyDied: false,
+        turns: combat.turns,
+        analysis: combat.analysis,
+        worldEvents: [],
+        bladeNews,
+        rewards: {
+          experience: 0,
+          gold: 0,
+          levelsGained: 0,
+          unlockedSkills: [],
+        },
+      };
+      this.save.pendingBattle = undefined;
+      this.hooks.completeDay();
+      return {
+        status: "complete",
+        battle,
+        result: {
+          kind: "duel",
+          title: name,
+          description: bladeNews,
+          battle,
+          experience: 0,
+          gold: 0,
+          levelsGained: 0,
+        },
+      };
+    }
+    if (rated) {
+      if (pact?.form === "stake")
+        bladeNews =
+          awardStake(this.save, enemy, pact, heroWon, this.hooks.addItem) + " ";
+      const before = points(this.save.hero);
+      bladeNews += rankHero(this.save, enemy, heroWon);
+      if (heroWon && points(this.save.hero) > before) {
+        const league = this.save.blades!;
+        league.qualifyingWins = (league.qualifyingWins ?? 0) + 1;
+        if (league.qualifyingWins % 2 === 0) {
+          prize = this.classTrophy(
+            "circle",
+            Math.min(this.save.hero.level, enemy.level),
+            before >= 1000 ? "legendary" : before >= 400 ? "epic" : "rare",
+          );
+          this.hooks.addItem(prize);
+          bladeNews += " Дар Дома · " + prize.name + ".";
+        } else bladeNews += " До дара Дома ещё одна победа с ростом рейтинга.";
+      }
+      if (pact?.form === "mortal" && !heroWon) {
+        (this.save.blades ??= {}).death = {
+          day: this.save.worldDay,
+          killer: enemy.name,
+        };
+        enemy.kills++;
+        bladeNews += " Карьера завершена.";
+      }
+    }
     if (pending.context?.practice) {
       const schoolId = pending.context.schoolId;
       const challenge = pending.context.challenge;
@@ -277,10 +428,22 @@ export class BattleFinalizationService {
       worldEvents: [],
       clashRounds: field?.rounds,
     };
-    if (arena && combat.hero.id === "hero" && (!field || field.rounds.length === 1)) {
+    if (
+      arena &&
+      combat.hero.id === "hero" &&
+      (!field || field.rounds.length === 1)
+    ) {
       const worn = new Set(Object.values(this.save.hero.equipped));
       for (const item of this.save.hero.inventory)
-        if (worn.has(item.id)) markItem(this.save, item, this.save.hero.name + " вышел на битву за знамя · " + arena.place + ".");
+        if (worn.has(item.id))
+          markItem(
+            this.save,
+            item,
+            this.save.hero.name +
+              " вышел на битву за знамя · " +
+              arena.place +
+              ".",
+          );
     }
     if (field && combat.hero.id === "hero") {
       this.hooks.recordNpcDuelWithHero(enemy, heroWon);
@@ -334,6 +497,8 @@ export class BattleFinalizationService {
     );
     const levelsGained = this.hooks.gainHeroExperience(experience);
     this.save.hero.gold += gold;
+    // A war or bounty changes legacy counters, but never a provisional league rating.
+    if (!rated) ledger(this.save.hero);
     if (victory) {
       this.save.hero.wins += 1;
       this.save.hero.duelWins += 1;
@@ -374,8 +539,10 @@ export class BattleFinalizationService {
       }
     }
     if (!field) {
-      this.hooks.recordNpcDuelWithHero(enemy, heroWon);
-      this.hooks.recordHeroEncounter(enemy, heroWon, combat.turns);
+      if (!killed) this.hooks.recordNpcDuelWithHero(enemy, heroWon);
+      this.hooks.recordHeroEncounter(enemy, heroWon, combat.turns, killed);
+      if (killed)
+        this.hooks.updateEnemyAfterPlayerBattle(enemy, true, true, false);
       this.hooks.recordMutationVictory(enemy, heroWon);
     }
     const personal = field?.rounds.flatMap((r) =>
@@ -399,7 +566,7 @@ export class BattleFinalizationService {
       "battle",
       contest && arena && winner
         ? `Битва за знамя · ${arena.place}. ${winner.name} · +${contest.influence} влияния. Раундов: ${field?.rounds.length ?? 1}.`
-        : `${this.save.hero.name} ${heroWon ? "победил" : "проиграл"} ${enemy.name} в дуэли «${tier.name}».`,
+        : `${this.save.hero.name} ${heroWon ? "победил" : "проиграл"} ${enemy.name} в дуэли «${name}».`,
       {
         kind: "battle",
         actorId: "hero",
@@ -413,28 +580,31 @@ export class BattleFinalizationService {
     );
     const battle: BattleReport = {
       ...bout,
-      activity: contest ? bout.activity : tier,
+      activity: contest ? bout.activity : pact ? { ...tier, name } : tier,
+      bladeNews: bladeNews || undefined,
+      enemyDied: killed,
       contest,
       rewards: {
         experience,
         gold,
         levelsGained,
         unlockedSkills: [],
-        item: undefined,
+        item: prize,
       },
       worldEvents: [],
     };
     this.save.pendingBattle = undefined;
-    this.hooks.completeDay();
+    if (!this.save.blades?.death) this.hooks.completeDay();
     const result: DailyActivityReport = {
       kind: "duel",
       title: battle.activity.name,
       description:
-        contest && winner
+        bladeNews ||
+        (contest && winner
           ? `${winner.name} · +${contest.influence} влияния · ${battle.activity.place}`
           : heroWon
             ? "Победа в подобранном по силе поединке."
-            : "Поражение без риска для жизни.",
+            : "Поражение без риска для жизни."),
       battle,
       experience,
       gold,
@@ -606,7 +776,7 @@ export class BattleFinalizationService {
     );
     const levelsGained = this.hooks.gainHeroExperience(experience);
     this.save.hero.gold += gold;
-    let item: EquipmentItem | undefined;
+    let news = "";
     let temperingMarks = 0;
     if (heroWon) {
       this.save.hero.wins += 1;
@@ -621,28 +791,11 @@ export class BattleFinalizationService {
           "boss",
         ).bonusTemperingMarks;
       this.save.hero.temperingMarks += temperingMarks;
-      const rarity = this.hooks.minimumRewardRarity(
-        boss.id === "nameless-duke" ? "mythic" : "legendary",
-        "boss",
-      );
-      item = createItem(Math.min(this.save.hero.level + 2, boss.level + 2), {
-        classId: this.save.hero.classId,
-        templateId: boss.lootTemplateIds[this.save.hero.classId],
-        rarity,
-        randomSource: this.random.loot,
-      });
-      this.hooks.addItem(item);
-      this.hooks.event(
-        "loot",
-        `${this.save.hero.name} победил ${boss.name} и получил уникальный предмет «${item.name}».`,
-        {
-          kind: "loot",
-          fighterId: "hero",
-          fighterName: this.save.hero.name,
-          itemId: item.id,
-          itemName: item.name,
-        },
-      );
+      news = "Судьба мастера в ваших руках." + masterWon(this.save, boss);
+      const trophySet = bladeSets.find((set) => set.id === boss.id)!;
+      this.hooks.grantMasterArmor(boss);
+      news += " Комплект «" + trophySet.name + "» · получено 5 из 6 частей.";
+      this.hooks.event("battle", boss.name + " · " + news);
       this.hooks.advanceContract("boss");
     } else {
       this.save.hero.losses += 1;
@@ -651,6 +804,7 @@ export class BattleFinalizationService {
     this.hooks.recordMutationVictory(enemy, heroWon);
     const battle: BattleReport = {
       activity: boss,
+      bladeNews: news || undefined,
       heroBefore: combat.hero,
       enemyBefore: combat.enemy,
       winnerId: combat.winnerId,
@@ -662,7 +816,7 @@ export class BattleFinalizationService {
       rewards: {
         experience,
         gold,
-        item,
+
         levelsGained,
         unlockedSkills: [],
         temperingMarks,
@@ -675,7 +829,7 @@ export class BattleFinalizationService {
       kind: "duel",
       title: boss.name,
       description: heroWon
-        ? "Уникальный противник побеждён навсегда."
+        ? news
         : "Босс останется доступен для новой попытки.",
       battle,
       experience,
@@ -758,7 +912,7 @@ export class BattleFinalizationService {
       classId: archive.classId,
       level: archive.level,
       requiredLevel: 24,
-      requiredDuelWins: 0,
+      requiredRating: 0,
       requiredArena: ARENAS.length - 2,
       rewardGold: baseGold,
       rewardExperience: baseExperience,
@@ -858,6 +1012,7 @@ export class BattleFinalizationService {
     this.save.hero.gold += gold;
     let item: EquipmentItem | undefined;
     let temperingMarks = 0;
+    if (encounterType === "faction-hunter") ledger(this.save.hero);
     if (heroWon) {
       this.save.hero.wins += 1;
       if (encounterType === "future-boss") this.save.hero.bossWins += 1;
@@ -1295,6 +1450,14 @@ export class BattleFinalizationService {
           );
           expedition.loot.push(item);
         }
+      }
+      if (heroWon && boss) {
+        const gift = this.classTrophy(
+          "depths",
+          Math.min(this.save.hero.level + 1, dungeon.enemyLevel[1] + 1),
+          alternateBoss ? "legendary" : dungeon.minimumRarity,
+        );
+        expedition.loot.push(gift);
       }
       successMessage = boss
         ? `${alternateBoss ? "Тайный владыка" : "Хранитель"} «${dungeon.name}» повержен. Маршрут завершён, все трофеи сохранены.`

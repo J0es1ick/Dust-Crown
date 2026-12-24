@@ -1,3 +1,6 @@
+import type { Standing } from "../duels/Ratings";
+import type { Art } from "../duels/Arts";
+import type { Pact, League } from "../duels/Pact";
 import type { TraceLog } from "../progression/Traces";
 import type { Community, Lesson, Preparation } from "../world/Community";
 import type { IEquipment } from "../../equipment/IEquipment";
@@ -95,7 +98,7 @@ export interface EquipmentItem extends IEquipment<Partial<Stats>> {
   relicPath?: "might" | "guard" | "tempo";
   relicName?: string;
   relicHistory?: string[];
-  annals?: {cycle:number;day:number;detail:string}[];
+  annals?: { cycle: number; day: number; detail: string }[];
   relicFeats?: string[];
   relicProperties?: ItemAffix[];
   appearanceVariant?: string;
@@ -110,10 +113,31 @@ export type NpcActivity =
   "training" | "arena" | "dungeon" | "shopping" | "forging" | "rest";
 
 export const memoryKinds = [
-  "greeting", "taunt", "promise", "kept", "broken", "practice",
-  "gift", "lesson", "mercy", "ransom", "victory", "defeat",
-  "rematch", "training", "expedition", "friends", "foes", "loss",
-  "mourning", "tribute", "mentor", "cup", "oath", "toast", "challenge",
+  "greeting",
+  "taunt",
+  "promise",
+  "kept",
+  "broken",
+  "practice",
+  "gift",
+  "lesson",
+  "mercy",
+  "ransom",
+  "victory",
+  "defeat",
+  "rematch",
+  "training",
+  "expedition",
+  "friends",
+  "foes",
+  "loss",
+  "mourning",
+  "tribute",
+  "mentor",
+  "cup",
+  "oath",
+  "toast",
+  "challenge",
 ] as const;
 export type MemoryKind = (typeof memoryKinds)[number];
 export interface PersonalMemory {
@@ -259,6 +283,7 @@ export interface ItemTemplate {
   primaryStat: keyof Stats;
   setId?: string;
   exclusiveToBoss?: string;
+  prize?: "circle" | "depths";
   exclusiveToElite?: boolean;
   exclusiveToFaction?: string;
 }
@@ -297,6 +322,9 @@ export interface HeroAppearance {
 }
 
 export interface HeroProfile {
+  arts?: Art[];
+  blade?: Standing;
+  mastery?: Art[];
   lesson?: Lesson;
   preparation?: Preparation;
   id: "hero";
@@ -346,6 +374,8 @@ export interface HeroProfile {
 }
 
 export interface EnemyProfile {
+  arts?: Art[];
+  blade?: Standing;
   mentorLook?: { appearance?: HeroAppearance; silver: boolean };
   lesson?: Lesson;
   id: string;
@@ -635,7 +665,7 @@ export interface DuelDefinition {
   place: string;
   description: string;
   minLevel: number;
-  requiredDuelWins: number;
+  requiredRating: number;
   requiredArena: number;
   enemyLevelOffset: [number, number];
   rewardGold: number;
@@ -652,7 +682,7 @@ export interface BossDefinition {
   classId: HeroClass;
   level: number;
   requiredLevel: number;
-  requiredDuelWins: number;
+  requiredRating: number;
   requiredArena: number;
   requiredDungeon?: string;
   requiredBoss?: string;
@@ -718,7 +748,15 @@ export interface WorldFeatureUnlock {
   tutorialId: Extract<ContextualTutorialId, WorldFeatureId>;
 }
 
-export type StoryChapter = "recognition" | "barracks" | "cup" | "debrief" | "tour" | "road" | "royal" | ContextualTutorialId;
+export type StoryChapter =
+  | "recognition"
+  | "barracks"
+  | "cup"
+  | "debrief"
+  | "tour"
+  | "road"
+  | "royal"
+  | ContextualTutorialId;
 
 export interface FirstChronicle {
   guideId?: string;
@@ -731,6 +769,7 @@ export interface FirstChronicle {
 }
 
 export interface GameSave {
+  blades?: League;
   story?: FirstChronicle;
   traces?: TraceLog;
   rendezvous?: { fighterId: string; until: number };
@@ -792,9 +831,11 @@ export interface GameSave {
 }
 
 export interface CombatantSnapshot {
+  arts?: Art[];
+  firstBlood?: boolean;
   lesson?: Lesson;
   preparation?: Preparation;
-  relicMemory?: "blood"|"journey"|"conquest";
+  relicMemory?: "blood" | "journey" | "conquest";
   id: string;
   name: string;
   classId: HeroClass;
@@ -871,6 +912,7 @@ export interface BattleRewards {
 }
 
 export interface BattleReport {
+  bladeNews?: string;
   clashRounds?: ClashRound[];
   contest?: { arenaId: string; factionId: string; influence: number };
   activity: ActivityDefinition;
@@ -1002,6 +1044,7 @@ export interface BannerClash {
 }
 
 export interface PendingBattle {
+  pact?: Pact;
   clash?: BannerClash;
   version: 1;
   id: string;

@@ -10,20 +10,23 @@ export function campaignMapSectionAvailable(
   save: GameSave,
 ): boolean {
   const stage = campaignStage(save);
-  if (section === "bosses-section") return stage >= 4;
+  if (section === "bosses-section") return stage >= 1;
   if (section === "dungeons-section")
     return stage >= 1 || Boolean(save.activeExpedition);
   return true;
 }
 
 export const CAMPAIGN_STAGES = [
-  { title: "Нижний город", opens: "Лавка, кузница и первые экспедиции" },
+  {
+    title: "Нижний город",
+    opens: "Лавка, кузница, экспедиции и первый мастер",
+  },
   {
     title: "Каменная дорога",
     opens: "Фракции, контракты и наследие снаряжения",
   },
   { title: "Медный берег", opens: "Школы и смена класса" },
-  { title: "Красный зал", opens: "Мировые реликвии и особые противники" },
+  { title: "Красный зал", opens: "Мировые реликвии и Чёрная печать" },
   {
     title: "Стеклянный город",
     opens: "Королевское испытание и древнее хранилище",
