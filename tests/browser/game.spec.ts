@@ -1,3 +1,4 @@
+import { recordNpcAlliance } from "../../src/gameplay/world/NpcLifeSimulation";
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { startChapter } from "../../src/gameplay/progression/FirstChronicle";
@@ -1945,4 +1946,88 @@ test("walk through the tavern, a school and the training yard", async ({
   await expect(
     page.getByRole("button", { name: "Пропустить бой", exact: true }),
   ).toBeVisible();
+});
+
+test("Faces of the Lower City: visits, memories and an appointment", async ({
+  page,
+}, info) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    const roster = game.save.enemies;
+    roster.forEach((f, i) => {
+      const friend = roster[(i + 1) % roster.length];
+      for (let d = 0; d < 3; d++)
+        recordNpcAlliance(game.save.npcLife!, f, friend, game.save.worldDay);
+    });
+  });
+  await page.locator('.realm-pin[data-place="contracts"]').click();
+  await page.locator(".tap-guest").first().click();
+  await page.getByText("Поговорить по душам").click();
+  await page.getByText("С кем ты здесь водишься?").click();
+  await page.getByText("Подбодрить", { exact: true }).click();
+  await page.getByText(/Обещать спарринг/).click();
+  await expect(page.getByText(/Сдержать слово/)).toBeVisible();
+  await page.locator('.speaker[data-side="right"]').click();
+  const sheet = page.locator("#speaker-inspect");
+  await expect(sheet.locator(".story-bond")).toContainText("+10");
+  await sheet.locator(".story-memories summary").click();
+  await expect(sheet).toContainText("Дал слово выйти на спарринг");
+  await noOverflow(page);
+  await expect(
+    page.getByText("Летопись загружена", { exact: true }),
+  ).toHaveCount(0);
+  await sheet
+    .locator(".fighter-story")
+    .evaluate((node) => node.scrollIntoView({ block: "start" }));
+  await page.screenshot({ path: info.outputPath("profile.png") });
+  await sheet.locator(".story-contacts button").first().click();
+  await expect(sheet.locator(".story-back").first()).toBeInViewport({
+    ratio: 0.98,
+  });
+  await expect(sheet.locator(".story-pair div")).toHaveCount(2);
+  await page.screenshot({ path: info.outputPath("friends.png") });
+  await sheet.locator(".story-back").first().click();
+  await expect(sheet.locator(".story-pair")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByText(/Сдержать слово/)).toBeVisible();
+  await page.screenshot({ path: info.outputPath("conversation.png") });
+  await page.getByText(/Сдержать слово/).click();
+  await expect(page.locator("#skip-battle")).toBeVisible();
+});
+
+test("Faces of the Lower City: a fallen friend", async ({ page }, info) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    const [fallen, other, killer] = game.save.enemies;
+    game.save.farewells = [
+      {
+        id: fallen.id,
+        name: fallen.name,
+        killer: killer.name,
+        day: 1,
+        role: "friend",
+        byHero: false,
+        witness: other.name,
+        witnessId: other.id,
+        memory: { day: 1, name: game.save.hero.name, kind: "kept" },
+      },
+    ];
+  });
+  const scene = page.locator("#farewell-scene");
+  await expect(scene).toBeVisible();
+  await noOverflow(page);
+  await expect(scene.locator(".vigil-art .place-sprite")).toHaveCount(2);
+  await page.screenshot({
+    path: info.outputPath("farewell.png"),
+    animations: "disabled",
+  });
+  await scene.getByRole("button", { name: "Зажечь свечу" }).click();
+  await expect(scene).toHaveCount(0);
+  await page.reload();
+  const resume = page.getByRole("button", { name: "Продолжить игру" });
+  await resume.or(page.locator(".realm-map")).first().waitFor();
+  if (await resume.isVisible()) await resume.click();
+  await expect(page.locator(".realm-map")).toBeVisible();
+  await expect(scene).toHaveCount(0);
 });
