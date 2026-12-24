@@ -129,6 +129,7 @@ describe("Faces of the Lower City", () => {
     expect(save.farewells?.[0]).toMatchObject({
       name: a.name,
       witness: b.name,
+      killerId: killer.id,
       role: "friend",
     });
     expect(acknowledgeLoss(save, a.id, "honor")).toBe(true);

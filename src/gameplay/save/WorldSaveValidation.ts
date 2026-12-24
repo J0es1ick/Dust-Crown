@@ -1,3 +1,4 @@
+import { isTraceLog } from "../progression/Traces";
 import { memoryKinds } from "../core/WorldTypes";
 import { ARENAS } from "../../catalogs/WorldCatalog";
 import { lessons, counters } from "../world/Community";
@@ -136,6 +137,11 @@ function validateItem(value: unknown, path: string, issues: WorldSaveValidationI
   }
   if (value.relicPath !== undefined && !["might", "guard", "tempo"].includes(String(value.relicPath))) {
     issues.push({ path: `${path}.relicPath`, message: "Путь развития предмета повреждён." });
+  }
+  if (value.annals !== undefined && (!Array.isArray(value.annals) || value.annals.length > 24 ||
+    value.annals.some(e => !isRecord(e) || !isNonNegativeInteger(e.day) || !e.day ||
+      !isNonNegativeInteger(e.cycle) || !e.cycle || !isNonEmptyString(e.detail)))) {
+    issues.push({ path: path + ".annals", message: "Биография предмета повреждена." });
   }
   ["relicHistory", "relicFeats"].forEach((field) => {
     if (value[field] !== undefined) validateStringList(value[field], `${path}.${field}`, issues);
@@ -1129,6 +1135,8 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
   const itemIds: string[] = [];
   if (!isRecord(value)) return { valid: false, issues: [{ path: "$", message: "Сохранение должно быть объектом." }] };
 
+  if (value.traces !== undefined && !isTraceLog(value.traces))
+    issues.push({ path: "$.traces", message: "История расследования повреждена." });
   if (value.rendezvous !== undefined && (!isRecord(value.rendezvous) ||
     !isNonEmptyString(value.rendezvous.fighterId) || !isNonNegativeInteger(value.rendezvous.until))) {
     issues.push({ path: "$.rendezvous", message: "Обещание спарринга повреждено." });
@@ -1137,6 +1145,7 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
     issues.push({ path: "$.narrativeRivalId", message: "Неизвестный соперник." });
   if (value.farewells !== undefined && (!Array.isArray(value.farewells) || value.farewells.length > 32 ||
     value.farewells.some(e => !isRecord(e) || !isNonEmptyString(e.id) || !isNonEmptyString(e.name) ||
+      (e.killerId !== undefined && !isNonEmptyString(e.killerId)) ||
       !isNonEmptyString(e.killer) || typeof e.byHero !== "boolean" || !isNonNegativeInteger(e.day) ||
       !["guide","student","rival","friend","teacher"].some(role => role === e.role) ||
       (e.memory !== undefined && !isMemory(e.memory)) ||

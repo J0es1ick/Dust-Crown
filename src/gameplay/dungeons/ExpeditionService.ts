@@ -1,3 +1,4 @@
+import { markItem } from "../equipment/ItemAnnals";
 import {housePerk} from "../world/Community";
 import { transferWorldRelic } from "../equipment/WorldRelics";
 import { DUNGEONS } from "../../catalogs/WorldCatalog";
@@ -811,7 +812,10 @@ export class ExpeditionService {
       ? Math.ceil(expedition.loot.length / 2)
       : expedition.loot.length;
     const items = expedition.loot.slice(0, keptCount);
-    items.forEach((item) => this.hooks.addItem(item));
+    items.forEach((item) => {
+      if (!item.worldRelicId) markItem(this.save, item, this.save.hero.name + " вынес из подземелья «" + dungeon.name + "».");
+      this.hooks.addItem(item);
+    });
     this.save.hero.gold += gold;
     const levelsGained = this.hooks.gainHeroExperience(experience);
     if (retreated) {

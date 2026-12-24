@@ -345,6 +345,13 @@ export class WorldPopulationService {
         this.save.enemies.map((enemy) => enemy.id),
       );
       const encounteredIds = new Set(Object.keys(this.save.hero.rivalries));
+      // Keep actors available for the full-screen scene, even after a long absence.
+      for (const loss of this.save.farewells ?? []) {
+        if (loss.answer) continue;
+        encounteredIds.add(loss.id);
+        if (loss.killerId) encounteredIds.add(loss.killerId);
+        if (loss.witnessId) encounteredIds.add(loss.witnessId);
+      }
       if (this.save.rendezvous) encounteredIds.add(this.save.rendezvous.fighterId);
       if (this.save.story?.guideId) encounteredIds.add(this.save.story.guideId);
       for (const f of this.save.enemies) {

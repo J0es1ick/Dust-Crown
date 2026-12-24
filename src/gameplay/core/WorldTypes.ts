@@ -1,3 +1,4 @@
+import type { TraceLog } from "../progression/Traces";
 import type { Community, Lesson, Preparation } from "../world/Community";
 import type { IEquipment } from "../../equipment/IEquipment";
 import type { RandomSnapshot } from "./RandomSource";
@@ -94,6 +95,7 @@ export interface EquipmentItem extends IEquipment<Partial<Stats>> {
   relicPath?: "might" | "guard" | "tempo";
   relicName?: string;
   relicHistory?: string[];
+  annals?: {cycle:number;day:number;detail:string}[];
   relicFeats?: string[];
   relicProperties?: ItemAffix[];
   appearanceVariant?: string;
@@ -127,6 +129,7 @@ export interface Farewell {
   day: number;
   role: "guide" | "student" | "rival" | "friend" | "teacher";
   killer: string;
+  killerId?: string;
   byHero: boolean;
   memory?: PersonalMemory;
   witnessId?: string;
@@ -729,6 +732,7 @@ export interface FirstChronicle {
 
 export interface GameSave {
   story?: FirstChronicle;
+  traces?: TraceLog;
   rendezvous?: { fighterId: string; until: number };
   farewells?: Farewell[];
   narrativeRivalId?: string;

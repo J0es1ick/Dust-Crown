@@ -474,6 +474,7 @@ export function rememberDeath(
     id: fallen.id,
     name: fallen.name,
     killer: killer.name,
+    killerId: killer.id,
     byHero,
     role,
     memory,

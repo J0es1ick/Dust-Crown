@@ -1,3 +1,4 @@
+import { markItem } from "./ItemAnnals";
 import { heroMoment } from "../world/FighterStories";
 import { recordDiscovery } from "./Collection";
 import {
@@ -612,6 +613,7 @@ export class HeroEquipmentService {
       throw new Error("Недостаточно монет.");
     this.save.hero.gold -= offer.item.price;
     offer.sold = true;
+    if (!offer.item.worldRelicId) markItem(this.save, offer.item, this.save.hero.name + " приобрёл в лавке Ионы.");
     this.addItem(offer.item);
     if (offer.item.worldRelicId) {
       const recordIndex = (this.save.worldRelics ?? []).findIndex(
@@ -670,6 +672,7 @@ export class HeroEquipmentService {
       throw new Error(`Нужно печатей закалки: ${cost}.`);
     this.save.hero.temperingMarks -= cost;
     item.enhancement = current + 1;
+    if (!item.worldRelicId) markItem(this.save, item, this.save.hero.name + " закалил в кузнице до +" + item.enhancement + ".");
     item.level += 1;
     item.stats = Object.fromEntries(
       Object.entries(item.stats).map(([stat, value]) => [

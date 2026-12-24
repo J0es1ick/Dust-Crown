@@ -1,3 +1,5 @@
+import { markItem } from "../equipment/ItemAnnals";
+import { recordSummit } from "../progression/Traces";
 import { heroMoment, settlePromise } from "../world/FighterStories";
 import { survivors } from "./BannerClash";
 import { community, lessons, practiceTitle, type Lesson } from "../world/Community";
@@ -275,6 +277,11 @@ export class BattleFinalizationService {
       worldEvents: [],
       clashRounds: field?.rounds,
     };
+    if (arena && combat.hero.id === "hero" && (!field || field.rounds.length === 1)) {
+      const worn = new Set(Object.values(this.save.hero.equipped));
+      for (const item of this.save.hero.inventory)
+        if (worn.has(item.id)) markItem(this.save, item, this.save.hero.name + " вышел на битву за знамя · " + arena.place + ".");
+    }
     if (field && combat.hero.id === "hero") {
       this.hooks.recordNpcDuelWithHero(enemy, heroWon);
       this.hooks.recordHeroEncounter(enemy, heroWon, combat.turns);
@@ -1014,6 +1021,7 @@ export class BattleFinalizationService {
       this.save.hero.wins += 1;
       this.save.hero.legendHuntWins += 1;
       this.hooks.swapEliteMembers("hero", enemy.id);
+      recordSummit(this.save);
       temperingMarks = 4;
       this.save.hero.temperingMarks += temperingMarks;
       item = this.hooks.createRewardItem(this.save.hero.level + 2, {

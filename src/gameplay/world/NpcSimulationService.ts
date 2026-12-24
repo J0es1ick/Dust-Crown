@@ -1,3 +1,4 @@
+import { markItem } from "../equipment/ItemAnnals";
 import { progressDream, rememberDeath, remember } from "./FighterStories";
 import {arenaRisk} from "./Community";
 import { ARENAS, DUNGEONS, RARITY_ORDER } from "../../catalogs/WorldCatalog";
@@ -501,6 +502,7 @@ export class NpcSimulationService {
         if ((enemy.gold ?? 0) >= price && considerNpcLoot(enemy, candidate)) {
           enemy.gold = (enemy.gold ?? 0) - price;
           acquiredTemplateId = candidate.templateId;
+          markItem(this.save, candidate, enemy.name + " купил в лавке.");
           description = `${enemy.name} купил в лавке предмет «${candidate.name}».`;
           if (
             RARITY_ORDER.indexOf(candidate.rarity) >=
@@ -524,6 +526,7 @@ export class NpcSimulationService {
           if ((enemy.gold ?? 0) >= cost) {
             enemy.gold = (enemy.gold ?? 0) - cost;
             item.enhancement = (item.enhancement ?? 0) + 1;
+            markItem(this.save, item, enemy.name + " закалил в кузнице до +" + item.enhancement + ".");
             progressDream(enemy, "forge", this.save.worldDay);
             item.stats = Object.fromEntries(
               Object.entries(item.stats).map(([stat, value]) => [
