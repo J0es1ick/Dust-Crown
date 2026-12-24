@@ -8,6 +8,7 @@ import { CONTRACT_LIFETIME } from "../core/WorldGameConfig";
 import {
   ContractObjective,
   ContractOffer,
+  ContractRecord,
   GameSave,
   WorldEvent,
   WorldFeatureId,
@@ -44,6 +45,14 @@ export class ContractService {
     private readonly save: GameSave,
     private readonly hooks: ContractHooks,
   ) {}
+  private closeContract(contract: ContractOffer, result: ContractRecord["result"]) {
+    const { title, factionId, description } = contract;
+    const history = (this.save.contractHistory ??= []);
+    history.unshift({ title, factionId, description, day: this.save.worldDay, result });
+    if (history.length > 30) history.length = 30;
+    this.save.activeContract = undefined;
+  }
+
   public acceptContract(
     contractId: string,
     approach: "honor" | "profit",
@@ -88,7 +97,7 @@ export class ContractService {
       "system",
       `${this.save.hero.name} отказался от контракта «${contract.title}».`,
     );
-    this.save.activeContract = undefined;
+    this.closeContract(contract, "abandoned");
   }
 
   public refreshContracts(force: boolean): void {
@@ -103,7 +112,8 @@ export class ContractService {
         "system",
         "Розыск прекращён без штрафа. Боец недоступен или реликвия сменила владельца.",
       );
-      active = this.save.activeContract = undefined;
+      this.closeContract(active, "withdrawn");
+      active = undefined;
     }
     const trainingAvailable =
       this.save.hero.level < this.hooks.trainingLevelCap();
@@ -112,12 +122,12 @@ export class ContractService {
         "system",
         `Контракт «${active.title}» отозван без штрафа: герой достиг предела тренировок текущей арены.`,
       );
-      this.save.activeContract = undefined;
+      this.closeContract(active, "withdrawn");
       active = undefined;
     }
     if (active && active.expiresDay < this.save.worldDay) {
       this.hooks.event("system", `Срок контракта «${active.title}» истёк.`);
-      this.save.activeContract = undefined;
+      this.closeContract(active, "expired");
     }
     const stillValid = this.save.contractOffers.filter(
       (offer) =>
@@ -263,7 +273,7 @@ export class ContractService {
       "system",
       `Контракт «${contract.title}» выполнен: +${gold} ¤, репутация +${reputation}.`,
     );
-    this.save.activeContract = undefined;
+    this.closeContract(contract, "completed");
     this.refreshContracts(true);
   }
 

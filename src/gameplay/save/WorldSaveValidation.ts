@@ -1141,6 +1141,15 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
       path: "$.blades",
       message: "Запись Дома секундантов повреждена.",
     });
+  if (value.contractHistory !== undefined && (
+    !Array.isArray(value.contractHistory) || value.contractHistory.length > 30 ||
+    !value.contractHistory.every((entry: unknown) =>
+      isRecord(entry) && isNonEmptyString(entry.title) &&
+      typeof entry.description === "string" && isNonEmptyString(entry.factionId) &&
+      isNonNegativeInteger(entry.day) && typeof entry.result === "string" &&
+      ["completed", "expired", "abandoned", "withdrawn"].includes(entry.result)
+    )
+  )) issues.push({ path: "$.contractHistory", message: "История контрактов повреждена." });
   if (value.traces !== undefined && !isTraceLog(value.traces))
     issues.push({ path: "$.traces", message: "История расследования повреждена." });
   if (value.rendezvous !== undefined && (!isRecord(value.rendezvous) ||

@@ -543,6 +543,14 @@ export interface NewGamePlusStatus {
 export type ContractObjective =
   "training" | "duel" | "dungeon" | "tournament" | "boss";
 
+export interface ContractRecord {
+  title: string;
+  factionId: string;
+  description: string;
+  day: number;
+  result: "completed" | "expired" | "abandoned" | "withdrawn";
+}
+
 export interface ContractOffer {
   fighterId?: string;
   relicId?: string;
@@ -815,6 +823,7 @@ export interface GameSave {
   contractOffers: ContractOffer[];
   activeContract?: ContractOffer;
   completedContracts: number;
+  contractHistory?: ContractRecord[];
   activeExpedition?: DungeonExpedition;
   pendingNarrativeEventId?: string;
   seenNarrativeEventIds: string[];
