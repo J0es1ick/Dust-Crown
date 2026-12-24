@@ -2279,3 +2279,95 @@ test("First Blade: veterans can claim their missing armour once from the boss li
     "История завершена",
   );
 });
+
+test("Quest book: resume a story from its notes and find the tavern bell", async ({
+  page,
+}, info) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    game.save.traces = {
+      read: {
+        roster: 1,
+        mail: 1,
+        wardens: 1,
+        "free-company": 1,
+        "red-ledger": 1,
+      },
+    };
+    game.save.hero.dungeonWins = 1;
+    game.save.hero.duelWins = 25;
+    game.save.blades = { clues: ["Осколок щита"] };
+    game.save.dungeonClears.catacombs = 1;
+  });
+  const button = page.getByRole("button", {
+    name: "Книга заданий",
+    exact: true,
+  });
+  const snap = (name: string) =>
+    page.screenshot({
+      path: info.outputPath(name + ".png"),
+      scale: "css",
+      animations: "disabled",
+    });
+  await expect(button).toBeVisible();
+  await snap("hud");
+  await button.click();
+  const book = page.locator("#quest-book");
+  await book.locator('[data-entry="story-roster"]').click();
+  await expect(book.locator(".quest-leaf")).toContainText("Клеймо колокола");
+  await noOverflow(page);
+  await snap("journal");
+  await book.getByRole("button", { name: /^Новые/ }).click();
+  await expect(
+    book.locator(".quest-index [data-entry='story-master']"),
+  ).toBeVisible();
+  await snap("new");
+  await book.getByRole("button", { name: /^В пути/ }).click();
+  await book.locator('[data-entry="story-roster"]').click();
+  await book.locator(".quest-replay").first().click();
+  await expect(page.locator("#trace-scene")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(book).toBeVisible();
+  await book.locator(".quest-go").click();
+  await expect(page.locator(".street .trace-stop")).toContainText(
+    "Клеймо колокола",
+  );
+  await snap("forge");
+  await page.getByRole("button", { name: "На карту", exact: true }).click();
+  await button.click();
+  await book.locator('[data-entry="story-wardens"]').click();
+  await book.locator(".quest-go").click();
+  const marker = page.locator(".street .trace-stop");
+  await expect(marker).toHaveText("Спор у стойки");
+  const rect = await marker.boundingBox(),
+    street = await page.locator(".street").boundingBox();
+  expect(rect!.y + rect!.height).toBeLessThan(
+    street!.y + street!.height * 0.46,
+  );
+  await expect(page.locator("#world-effect-stage .notice-close")).toHaveCount(
+    0,
+    { timeout: 7500 },
+  );
+  await snap("tavern");
+  await marker.click();
+  await expect(page.locator("#trace-scene")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Меню героя" }).click();
+  await button.click();
+  await book.getByRole("button", { name: /^Новые/ }).click();
+  await book.locator("[data-entry^='contract-']").first().click();
+  await book.locator(".quest-go").click();
+  const offer = page.locator(".conversation .posted").first();
+  await expect(offer).toBeVisible();
+  await expect(
+    offer.getByRole("button", { name: "За честь", exact: true }),
+  ).toBeVisible();
+  await snap("noticeboard");
+  await offer.getByRole("button", { name: "За честь", exact: true }).click();
+  await page.getByRole("button", { name: "Меню героя" }).click();
+  await button.click();
+  await book.locator("[data-entry^='contract-']").click();
+  await expect(book.locator(".quest-leaf")).toContainText(
+    "Продолжайте поручение",
+  );
+});

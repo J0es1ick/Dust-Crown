@@ -1,4 +1,9 @@
 const glyphs = {
+  quests: [
+    "M1 3h6v1h2V3h6v10H9v1H7v-1H1Z",
+    "M2 2h4v1h1v9H6v-1H2zm7 1h1V2h4v9h-4v1H9Z",
+    "M3 5h3v1H3zm0 3h3v1H3zm7-5h2v6h-1V8h-1Z",
+  ],
   map: [
     "M1 3h4V2h2v1h3v1h2V3h3v10h-3v1h-2v-1H6v-1H4v1H1Z",
     "M2 4h3v7H2zm5 0h2v8H7zm5 1h2v7h-2Z",

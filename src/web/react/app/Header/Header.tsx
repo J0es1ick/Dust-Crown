@@ -240,6 +240,14 @@ export function Header() {
         </dl>
         <div className="header-actions">
           <button
+            className="plain-button quest-toggle"
+            aria-label="Книга заданий"
+            title="Книга заданий"
+            onClick={() => openDialog({ kind: "quests" })}
+          >
+            <HudIcon name="quests" />
+          </button>
+          <button
             className="plain-button"
             aria-label="Как играть"
             title="Как играть"

@@ -1,0 +1,339 @@
+#quest-book .react-modal-paper {
+  width: min(990px, 95vw);
+  height: min(710px, 92dvh);
+  max-height: 96dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #472833;
+  box-shadow:
+    0 0 0 3px #241725,
+    0 0 0 5px #ca8b57,
+    0 0 0 8px #2b1d29,
+    0 15px 32px #170f23aa;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+}
+body #quest-book.react-modal-layer .react-modal-paper .react-modal-heading {
+  background: linear-gradient(#452735, #2d1e2b);
+  border: 0;
+  padding: 12px 19px;
+  min-height: 0;
+}
+#quest-book h2 {
+  color: #ffe09e;
+  font: 28px/1 var(--pixel);
+  margin: 0;
+}
+#quest-book .react-modal-body {
+  padding: 0 12px 14px;
+  display: grid;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0;
+  color: #3e252a;
+  overflow: hidden;
+  background: linear-gradient(#2d1e2b, #583238 24%, #402332);
+  font: 500 15px/1.5 var(--ui-font);
+}
+#quest-book .react-modal-body button {
+  font: 18px/1.1 var(--pixel);
+  color: inherit;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  cursor: pointer;
+  text-align: left;
+}
+#quest-book button:focus-visible {
+  outline: 3px solid #d88a32;
+  outline-offset: -3px;
+}
+#quest-book .quest-tabs {
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  padding: 0 7px;
+}
+#quest-book .quest-tabs button {
+  text-align: center;
+  padding: 9px 16px 10px;
+  color: #ffe3b4;
+  background: #643738;
+  border: 2px solid #a36944;
+  border-bottom: none;
+}
+#quest-book .quest-tabs button[aria-pressed="true"] {
+  background: #efcf97;
+  color: #40232b;
+  border-color: #ffe6ad;
+  padding-top: 12px;
+}
+#quest-book .quest-tabs span {
+  opacity: 0.82;
+  margin-left: 4px;
+}
+#quest-book .quest-tabs button:hover {
+  filter: brightness(1.13);
+}
+#quest-book .quest-tabs small {
+  margin: auto 3px auto auto;
+  color: #eab97c;
+  font: 18px var(--pixel);
+}
+#quest-book .quest-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: 39% minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  background:
+    repeating-linear-gradient(15deg, #ad752308 0 1px, transparent 1px 5px),
+    #f6dfa9;
+  border: 4px double #ab7449;
+  box-shadow:
+    inset 0 0 24px #a9663966,
+    0 3px #b57d4e,
+    0 6px #7f4936;
+  min-height: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  scrollbar-color: #a76842 #d9b47766;
+}
+#quest-book .quest-index {
+  padding: 10px 12px 12px 9px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background:
+    linear-gradient(90deg, transparent 90%, #8d542445 100%), #ebcc94a1;
+  border-right: 2px solid #a2693d;
+}
+#quest-book .quest-index button {
+  display: grid;
+  grid-template-columns: 23px 1fr;
+  width: 100%;
+  gap: 12px;
+  padding: 12px 10px;
+  border: 2px solid transparent;
+  border-bottom-color: #b5845066;
+}
+#quest-book .quest-ribbon {
+  background: #835043;
+  color: #fff1b1;
+  padding-top: 4px;
+  text-align: center;
+  height: 35px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 77%, 0 100%);
+}
+#quest-book .quest-index button:hover {
+  background: #ffedbb99;
+}
+#quest-book .quest-index button[aria-current] {
+  background: #ffe9b7;
+  border-color: #915134;
+  box-shadow:
+    inset 0 0 0 2px #e6ba71,
+    0 2px #99573555;
+}
+#quest-book .quest-index button[aria-current] .quest-ribbon {
+  background: #ab3a30;
+}
+#quest-book .quest-index b {
+  font: 21px/1.08 var(--pixel);
+  display: block;
+  margin: 3px 0 5px;
+}
+#quest-book .quest-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #6b392a;
+  gap: 4px;
+  font-size: 16px;
+}
+#quest-book .quest-spread small,
+#quest-book .quest-kind {
+  font: 16px/1.15 var(--pixel);
+  color: #803f2c;
+}
+#quest-book .quest-leaf {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: linear-gradient(90deg, #a16a3788, transparent 7%);
+}
+#quest-book .quest-leaf > div {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px clamp(16px, 2.4vw, 27px) 8px;
+}
+#quest-book .quest-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+#quest-book .quest-kind {
+  margin-right: auto;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+#quest-book .quest-leaf h3 {
+  font: clamp(26px, 3vw, 34px)/1.08 var(--pixel);
+  color: #492634;
+  margin: 7px 0 11px;
+}
+#quest-book .quest-spread p {
+  margin: 5px 0 6px;
+  color: inherit;
+  font: inherit;
+}
+#quest-book .quest-progress,
+#quest-book .quest-leaf .quest-due {
+  font: 18px var(--pixel);
+  color: #774033;
+  display: inline-block;
+  margin: 0;
+}
+#quest-book .quest-goal {
+  margin: 12px 0;
+  background: #ffefc477;
+  border-left: 4px solid #8a442e;
+  padding: 12px 14px 6px;
+}
+#quest-book .quest-leaf b,
+#quest-book .quest-leaf h4 {
+  display: block;
+  font: 21px/1.1 var(--pixel);
+  color: #663127;
+}
+#quest-book .quest-leaf h4 {
+  margin: 12px 0 8px;
+  border-bottom: 3px double #af794e;
+  padding-bottom: 8px;
+}
+#quest-book .quest-leaf ol {
+  list-style: none;
+  padding: 0 0 0 19px;
+  margin: 10px 0 0 6px;
+  border-left: 2px solid #b37b44;
+}
+#quest-book .quest-leaf li {
+  position: relative;
+  padding: 0 0 10px;
+}
+#quest-book .quest-leaf li:last-child {
+  padding-bottom: 0;
+}
+#quest-book .quest-leaf li:before {
+  content: "";
+  position: absolute;
+  left: -25px;
+  top: 6px;
+  transform: rotate(45deg);
+  width: 10px;
+  height: 10px;
+  background: #90402e;
+  box-shadow: 0 0 0 2px #f7dd9f;
+}
+#quest-book .quest-leaf li small {
+  float: right;
+  margin: 2px 0 4px 8px;
+}
+#quest-book .quest-leaf .quest-replay {
+  border-bottom: 1px dotted currentColor;
+  color: #753523;
+  min-height: 28px;
+}
+#quest-book .quest-leaf .quest-replay:hover {
+  color: #a72917;
+}
+#quest-book .quest-leaf .quest-back {
+  display: none;
+}
+#quest-book .quest-leaf .quest-go {
+  flex-shrink: 0;
+  margin: 10px 20px 18px;
+  padding: 11px 16px;
+  background: #365040;
+  color: #fff1c1;
+  border: 2px solid #352628;
+  box-shadow:
+    inset 0 0 0 2px #88a16d,
+    0 3px #8f593c;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 21px;
+}
+#quest-book .quest-go .hud-icon {
+  width: 24px;
+  height: 24px;
+}
+#quest-book .quest-go span {
+  margin-left: auto;
+}
+#quest-book .quest-leaf .quest-go:hover {
+  background: #45664c;
+}
+#quest-book .quest-empty {
+  display: grid;
+  place-items: center;
+  opacity: 0.5;
+}
+#quest-book .quest-empty svg {
+  width: 110px;
+  height: 110px;
+  filter: sepia(1) brightness(0.66);
+}
+@media (max-width: 700px) {
+  #quest-book .react-modal-paper {
+    width: 94vw;
+    height: 91dvh;
+  }
+  body #quest-book.react-modal-layer .react-modal-paper .react-modal-heading {
+    padding: 8px 12px;
+  }
+  #quest-book h2 {
+    font-size: 23px;
+  }
+  #quest-book .react-modal-body {
+    padding: 0 7px 10px;
+  }
+  #quest-book .quest-tabs {
+    padding: 0;
+    gap: 2px;
+  }
+  #quest-book .quest-tabs button {
+    font-size: 16px;
+    padding: 10px 1px;
+    flex: 1;
+  }
+  #quest-book .quest-tabs small,
+  #quest-book .quest-empty,
+  #quest-book .quest-spread:not([data-open]) .quest-leaf,
+  #quest-book .quest-spread[data-open] .quest-index {
+    display: none;
+  }
+  #quest-book .quest-spread {
+    grid-template-columns: 100%;
+  }
+  #quest-book .quest-index {
+    border: 0;
+    padding: 5px;
+  }
+  #quest-book .quest-leaf .quest-back {
+    display: block;
+    padding: 12px 16px;
+    border-bottom: 1px solid #bc9158;
+  }
+  #quest-book .quest-leaf .quest-go {
+    margin: 4px 8px 10px;
+    font-size: 18px;
+  }
+}

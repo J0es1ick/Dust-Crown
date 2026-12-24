@@ -50,6 +50,7 @@ export type GameDialog =
   | { kind: "comparison"; itemId: string; shopIndex?: number }
   | { kind: "battle" }
   | { kind: "story" }
+  | { kind: "quests" }
   | { kind: "trace"; scene: StopId; school?: string; speaker?: string }
   | {
       kind: "blade";

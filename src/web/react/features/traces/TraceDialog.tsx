@@ -18,32 +18,11 @@ import {
   EquipmentArt,
 } from "../equipment/components/Artwork/Artwork";
 import { SetDesign } from "../map/components/MapShortcuts/visit/Set";
-import type { PlaceId } from "../map/components/MapShortcuts/places";
+import { tracePlaces, opinions } from "./locations";
 import { cast, script } from "./Script";
 import { Scene, Dialogue } from "./Scene";
 import { Archive, Book, Hall, Scribe } from "./Archive";
 
-const background: Partial<Record<Trace, PlaceId>> = {
-  roster: "tournaments-section",
-  mail: "dungeons-section",
-  brand: "forge",
-  wardens: "contracts",
-  "free-company": "contracts",
-  "red-ledger": "contracts",
-  verdict: "contracts",
-  master: "fighters",
-  trust: "fighters",
-  portrait: "dungeons-section",
-  engraving: "legacy",
-  iona: "shop",
-  elite: "endgame-section",
-};
-const opinions: Record<Opinion, string> = {
-  wardens: "За мир",
-  "free-company": "За свободный мост",
-  "red-ledger": "За правду",
-  none: "Промолчать",
-};
 function Bell() {
   return (
     <svg className="royal-bell" viewBox="0 0 42 46" shapeRendering="crispEdges">
@@ -98,7 +77,7 @@ function Tableau({
         <Hall />
       ) : (
         <SetDesign
-          place={background[id] ?? "bosses-section"}
+          place={tracePlaces[id]}
           inside={id === "trust" || id === "master"}
           banner={person?.factionId}
         />

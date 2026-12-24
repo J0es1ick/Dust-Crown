@@ -95,6 +95,7 @@ export function NotificationDeck() {
     !dialogs.some(
       (dialog) =>
         dialog.kind === "new-chronicle" ||
+        dialog.kind === "quests" ||
         (dialog.kind === "story" && !touring),
     );
   const fighting = dialogs.some((dialog) => dialog.kind === "battle");

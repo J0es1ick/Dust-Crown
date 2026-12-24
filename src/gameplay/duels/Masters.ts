@@ -94,13 +94,14 @@ export function track(s: GameSave, b: BossDefinition) {
   const need = Math.ceil(b.requiredRating * mult);
   const level = Math.ceil(b.requiredLevel * mult);
   const next = q.steps.find((step) => !s.blades?.clues?.includes(step[2]));
+  const hasRating = (s.hero.blade?.peak ?? points(s.hero)) >= need;
   const eligible =
     s.hero.highestArena >= b.requiredArena &&
     (!b.requiredBoss || s.defeatedBosses.includes(b.requiredBoss)) &&
     (!b.requiredDungeon || !!s.dungeonClears[b.requiredDungeon]) &&
     !s.defeatedBosses.includes(b.id) &&
-    (s.hero.blade?.peak ?? points(s.hero)) >= need;
-  return { next, eligible, need, level, ...q };
+    hasRating;
+  return { next, eligible, hasRating, need, level, ...q };
 }
 export function localClue(s: GameSave, place: string) {
   for (const b of DUEL_BOSSES) {

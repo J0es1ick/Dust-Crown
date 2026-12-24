@@ -457,9 +457,6 @@ html:has(.campaign-layout) {
     width: 36px;
     height: 36px;
   }
-  .campaign-layout .header-actions > .plain-button:nth-child(2) {
-    display: none;
-  }
   .campaign-layout .main-nav {
     left: var(--hud-edge);
   }
@@ -511,8 +508,13 @@ html:has(.campaign-layout) {
     font-size: 15px;
   }
   .campaign-layout .game-header .header-actions {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, 32px);
     gap: 8px;
+  }
+  .campaign-layout .game-header .header-actions > .quest-toggle {
+    grid-row: span 2;
+    height: 60px;
   }
   .campaign-layout .header-actions > .plain-button,
   .campaign-layout .header-save-menu > summary {
@@ -597,10 +599,19 @@ html:has(.campaign-layout) {
 @media (max-width: 390px) {
   .campaign-layout .game-header button.hero-summary {
     width: 37vw;
-    min-width: 118px;
+    flex-shrink: 1;
+    min-width: 0;
   }
   .campaign-layout .game-header .resources {
-    column-gap: 4px;
+    column-gap: 6px;
+    grid-template-columns: max-content auto;
+    justify-content: space-evenly;
+    flex-shrink: 0;
+    min-width: max-content;
+  }
+  .campaign-layout .game-header .resources dt .hud-icon {
+    width: 15px;
+    height: 15px;
   }
   .campaign-layout .game-header .resources div:last-child dd:before {
     content: "Д.";
