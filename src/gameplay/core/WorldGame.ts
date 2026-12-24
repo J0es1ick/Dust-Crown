@@ -1,3 +1,4 @@
+import { progressDream, heroMoment, remember, settlePromise } from "../world/FighterStories";
 import { schoolMaster } from "../world/SchoolMaster";
 import { completedDeed } from "../world/Deeds";
 import {
@@ -829,9 +830,15 @@ export class WorldGame {
       });
     }
     if (effect.rivalryIntensity) {
-      const rivalry = Object.values(this.save.hero.rivalries).sort(
-        (first, second) => second.lastMetDay - first.lastMetDay,
-      )[0];
+      const id = this.save.narrativeRivalId ?? this.recentRival()?.enemyId;
+      const rivalry = id && this.save.hero.rivalries[id];
+      const fighter = id && this.enemyById(id);
+      if (fighter && active(fighter)) {
+        if (event.id === "rival-mercy")
+          heroMoment(this.save, fighter, choiceId === "mercy" ? "mercy" : "ransom");
+        if (event.id === "champions-table")
+          heroMoment(this.save, fighter, choiceId === "toast" ? "toast" : "challenge");
+      }
       if (rivalry)
         rivalry.intensity = Math.max(
           0,
@@ -842,6 +849,7 @@ export class WorldGame {
       ...new Set([...this.save.seenNarrativeEventIds, event.id]),
     ];
     this.save.pendingNarrativeEventId = undefined;
+    delete this.save.narrativeRivalId;
     this.syncDerivedEraProgress();
     this.event("system", `${event.title}: ${choice.label}.`, {
       kind: "narrative",
@@ -1653,6 +1661,20 @@ export class WorldGame {
     );
     this.completeDay();
   }
+  public talkToFighter(id: string, choice: "greeting" | "taunt" | "promise") {
+    const s = this.save;
+    const f = this.enemyById(id);
+    if (!f || !active(f) || s.pendingBattle) throw new Error("Сейчас поговорить не получится.");
+    if (choice === "promise") {
+      if (s.rendezvous) throw new Error("Вы уже договорились о встрече.");
+      s.rendezvous = {fighterId:id,until:s.worldDay + 3};
+      this.event("system", f.name + " ждёт вас на спарринге до дня " + s.rendezvous.until + " включительно.");
+    } else if (f.relationships?.hero?.lastTalk === s.worldDay) {
+      throw new Error("Сегодня вы уже высказались.");
+    }
+    heroMoment(s, f, choice);
+  }
+
   public beginPractice(
     enemyId: string,
     schoolId?: string,
@@ -1773,6 +1795,7 @@ export class WorldGame {
     state.school = id;
     state.heir = studentId;
     state.initialCups = student.tournamentWins;
+    heroMoment(s,student,"oath");
     this.event(
       "system",
       hero.name +
@@ -1796,6 +1819,7 @@ export class WorldGame {
     )
       throw new Error("Выберите ученика своей школы.");
     this.prepareDayActivity();
+    heroMoment(s, pupil, "lesson");
     pupil.experience += Math.max(12, pupil.level * 6);
     pupil.lesson = s.hero.lesson ?? pupil.lesson;
     this.event(
@@ -2725,6 +2749,8 @@ export class WorldGame {
     arenaIndex: number,
   ): void {
     enemy.tournamentWins += 1;
+    progressDream(enemy, "cup", this.save.worldDay);
+    if (enemy.tournamentWins === 1) remember(enemy, this.save.worldDay, "cup", ARENAS[arenaIndex].name);
     enemy.arenaTournamentWins ??= ARENAS.map(() => 0);
     enemy.arenaTournamentWins[arenaIndex] =
       (enemy.arenaTournamentWins[arenaIndex] ?? 0) + 1;
@@ -2911,6 +2937,15 @@ export class WorldGame {
     return this.seasons.syncCrownSeason();
   }
 
+  private recentRival() {
+    return Object.values(this.save.hero.rivalries)
+      .sort((a,b)=>b.lastMetDay - a.lastMetDay)
+      .find(record => {
+        const f = this.enemyById(record.enemyId);
+        return f && active(f);
+      });
+  }
+
   private syncNarrativeEvent(): void {
     if (this.save.pendingNarrativeEventId) return;
     const candidates = availableNarrativeEvents(
@@ -2923,13 +2958,14 @@ export class WorldGame {
         injuries: this.save.hero.injuries.filter(
           (injury) => injury.remainingDays > 0,
         ).length,
-        rivalries: Object.keys(this.save.hero.rivalries).length,
+        rivalries: this.recentRival() ? 1 : 0,
       },
       this.save.seenNarrativeEventIds,
     );
     if (candidates.length === 0) return;
     this.save.pendingNarrativeEventId = this.random.world.pick(candidates).id;
     const event = this.pendingNarrativeEvent()!;
+    if (event.requiresRivalry) this.save.narrativeRivalId = this.recentRival()?.enemyId;
     this.event("system", `Новое событие: ${event.title}.`, {
       kind: "system",
       code: "narrative-pending",
@@ -3382,6 +3418,8 @@ export class WorldGame {
     record.memorySimilarity = observation.memory.currentSimilarity;
     record.countermeasureIds = [...observation.memory.countermeasureIds];
     hero.rivalries[enemy.id] = record;
+    const opponent = this.enemyById(enemy.id);
+    if (opponent) heroMoment(this.save, opponent, heroWon ? "defeat" : "victory");
 
     if (observation.update.stage !== observation.update.previousStage) {
       const stage = memoryStageDefinition(observation.update.stage);
@@ -4182,6 +4220,8 @@ export class WorldGame {
     this.healDailyInjuries();
     this.save.worldDay += 1;
     this.syncWorldSeason();
+    const missed = settlePromise(this.save);
+    if (missed) this.event("system", missed);
     this.syncFactionHunter();
     this.syncCrownSeason();
     this.syncNarrativeEvent();

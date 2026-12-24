@@ -107,7 +107,39 @@ export type NpcGoal = "champion" | "wealth" | "relic" | "vengeance" | "elite";
 export type NpcActivity =
   "training" | "arena" | "dungeon" | "shopping" | "forging" | "rest";
 
+export const memoryKinds = [
+  "greeting", "taunt", "promise", "kept", "broken", "practice",
+  "gift", "lesson", "mercy", "ransom", "victory", "defeat",
+  "rematch", "training", "expedition", "friends", "foes", "loss",
+  "mourning", "tribute", "mentor", "cup", "oath", "toast", "challenge",
+] as const;
+export type MemoryKind = (typeof memoryKinds)[number];
+export interface PersonalMemory {
+  fighterId?: string;
+  day: number;
+  kind: MemoryKind;
+  name: string;
+}
+
+export interface Farewell {
+  id: string;
+  name: string;
+  day: number;
+  role: "guide" | "student" | "rival" | "friend" | "teacher";
+  killer: string;
+  byHero: boolean;
+  memory?: PersonalMemory;
+  witnessId?: string;
+  witness?: string;
+  answer?: "honor" | "leave";
+}
+
 export interface NpcRelationship {
+  affinity?: number;
+  respect?: number;
+  lastBoutWon?: boolean;
+  lastMeeting?: MemoryKind;
+  lastTalk?: number;
   fighterId: string;
   kind: "rival" | "ally" | "mentor";
   intensity: number;
@@ -349,6 +381,9 @@ export interface EnemyProfile {
   joinedDay?: number;
   lastActivity?: NpcActivityRecord;
   relationships?: Record<string, NpcRelationship>;
+  memories?: PersonalMemory[];
+  ambitionDay?: number;
+  ambitionProgress?: number;
   mentorId?: string;
   legendSinceDay?: number;
   retiredDay?: number;
@@ -694,6 +729,9 @@ export interface FirstChronicle {
 
 export interface GameSave {
   story?: FirstChronicle;
+  rendezvous?: { fighterId: string; until: number };
+  farewells?: Farewell[];
+  narrativeRivalId?: string;
   community?: Community;
   version: 2 | 3;
   migrations?: string[];

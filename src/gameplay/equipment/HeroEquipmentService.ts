@@ -1,3 +1,4 @@
+import { heroMoment } from "../world/FighterStories";
 import { recordDiscovery } from "./Collection";
 import {
   ARENAS,
@@ -364,13 +365,7 @@ export class HeroEquipmentService {
       (candidate) => candidate.id !== item.id,
     );
     this.save.worldRelics![recordIndex] = transfer.record;
-    recipient.relationships ??= {};
-    recipient.relationships.hero = {
-      fighterId: "hero",
-      kind: "ally",
-      intensity: 65,
-      lastChangedDay: this.save.worldDay,
-    };
+    heroMoment(this.save, recipient, "gift");
     this.hooks.recordEnemyHistory(
       recipient,
       `Получил от ${this.save.hero.name} реликвию «${transfer.item.relicName ?? item.name}».`,

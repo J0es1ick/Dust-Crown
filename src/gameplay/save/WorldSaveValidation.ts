@@ -1,3 +1,4 @@
+import { memoryKinds } from "../core/WorldTypes";
 import { ARENAS } from "../../catalogs/WorldCatalog";
 import { lessons, counters } from "../world/Community";
 import {
@@ -1117,10 +1118,32 @@ function validatePendingBattle(value: unknown, issues: WorldSaveValidationIssue[
   }
 }
 
+function isMemory(value: unknown) {
+  return isRecord(value) && isNonNegativeInteger(value.day) && isNonEmptyString(value.name)
+    && (value.fighterId === undefined || isNonEmptyString(value.fighterId))
+    && memoryKinds.some(kind => kind === value.kind);
+}
+
 export function validateWorldSave(value: unknown): WorldSaveValidationResult {
   const issues: WorldSaveValidationIssue[] = [];
   const itemIds: string[] = [];
   if (!isRecord(value)) return { valid: false, issues: [{ path: "$", message: "Сохранение должно быть объектом." }] };
+
+  if (value.rendezvous !== undefined && (!isRecord(value.rendezvous) ||
+    !isNonEmptyString(value.rendezvous.fighterId) || !isNonNegativeInteger(value.rendezvous.until))) {
+    issues.push({ path: "$.rendezvous", message: "Обещание спарринга повреждено." });
+  }
+  if (value.narrativeRivalId !== undefined && !isNonEmptyString(value.narrativeRivalId))
+    issues.push({ path: "$.narrativeRivalId", message: "Неизвестный соперник." });
+  if (value.farewells !== undefined && (!Array.isArray(value.farewells) || value.farewells.length > 32 ||
+    value.farewells.some(e => !isRecord(e) || !isNonEmptyString(e.id) || !isNonEmptyString(e.name) ||
+      !isNonEmptyString(e.killer) || typeof e.byHero !== "boolean" || !isNonNegativeInteger(e.day) ||
+      !["guide","student","rival","friend","teacher"].some(role => role === e.role) ||
+      (e.memory !== undefined && !isMemory(e.memory)) ||
+      (e.witness !== undefined && (!isNonEmptyString(e.witness) || !isNonEmptyString(e.witnessId))) ||
+      (e.answer !== undefined && e.answer !== "honor" && e.answer !== "leave")))) {
+    issues.push({ path: "$.farewells", message: "История прощаний повреждена." });
+  }
 
   if (value.story !== undefined) {
     const story = value.story;
@@ -1260,11 +1283,22 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
         || !isFiniteNumber(candidate.lastActivity.day))) {
         issues.push({ path: `${path}.lastActivity`, message: "Последнее действие бойца повреждено." });
       }
+      if ((candidate.memories !== undefined && (!Array.isArray(candidate.memories) ||
+        candidate.memories.length > 8 || !candidate.memories.every(isMemory))) ||
+        (candidate.ambitionProgress !== undefined && !isNonNegativeInteger(candidate.ambitionProgress)) ||
+        (candidate.ambitionDay !== undefined && !isNonNegativeInteger(candidate.ambitionDay))) {
+        issues.push({ path, message: "Личная история бойца повреждена." });
+      }
       if (candidate.relationships !== undefined) {
         if (!isRecord(candidate.relationships)) issues.push({ path: `${path}.relationships`, message: "Связи бойца повреждены." });
         else Object.entries(candidate.relationships).forEach(([fighterId, relationship]) => {
           if (!isRecord(relationship) || relationship.fighterId !== fighterId
             || !["rival", "ally", "mentor"].includes(String(relationship.kind))
+            || (relationship.affinity !== undefined && (!isFiniteNumber(relationship.affinity) || Math.abs(relationship.affinity) > 100))
+            || (relationship.respect !== undefined && (!isNonNegativeInteger(relationship.respect) || relationship.respect > 100))
+            || (relationship.lastTalk !== undefined && !isNonNegativeInteger(relationship.lastTalk))
+            || (relationship.lastMeeting !== undefined && !memoryKinds.some(kind => kind === relationship.lastMeeting))
+            || (relationship.lastBoutWon !== undefined && typeof relationship.lastBoutWon !== "boolean")
             || !isFiniteNumber(relationship.intensity)) {
             issues.push({ path: `${path}.relationships.${fighterId}`, message: "Связь бойца повреждена." });
           }

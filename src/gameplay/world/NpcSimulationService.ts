@@ -1,3 +1,4 @@
+import { progressDream, rememberDeath, remember } from "./FighterStories";
 import {arenaRisk} from "./Community";
 import { ARENAS, DUNGEONS, RARITY_ORDER } from "../../catalogs/WorldCatalog";
 import {
@@ -140,6 +141,7 @@ export class NpcSimulationService {
       if (!arenaMatch) enemy.duelLosses = (enemy.duelLosses ?? 0) + 1;
       if (died) {
         enemy.alive = false;
+        rememberDeath(this.save, enemy, this.save.hero);
         const mentor = this.save.mentors?.find(
           (candidate) => candidate.fighterId === enemy.id,
         );
@@ -212,7 +214,7 @@ export class NpcSimulationService {
       winner.experience += this.npcExperienceReward(70 + arenaIndex * 22);
       winner.gold = (winner.gold ?? 0) + 24 + arenaIndex * 12;
       loser.losses += 1;
-      this.recordNpcRivalry(winner, loser);
+      this.recordNpcRivalry(winner, loser, "arena");
       this.addFactionInfluence(winner, arenaIndex, 1);
       awardWorldSeasonPoints(
         this.save.worldSeason!,
@@ -258,6 +260,7 @@ export class NpcSimulationService {
         winner.kills += 1;
         this.hooks.recordEquipmentDeeds(winner, "lethal", loser.name);
         loser.alive = false;
+        rememberDeath(this.save, loser, winner);
         const mentor = this.save.mentors?.find(
           (candidate) => candidate.fighterId === loser.id,
         );
@@ -309,28 +312,11 @@ export class NpcSimulationService {
     }
   }
 
-  public recordNpcRivalry(winner: EnemyProfile, loser: EnemyProfile): void {
-    winner.relationships ??= {};
-    loser.relationships ??= {};
-    const respectedAlly =
-      winner.factionId === loser.factionId && this.random.world.chance(0.14);
-    const update = (owner: EnemyProfile, rival: EnemyProfile): void => {
-      const current = owner.relationships?.[rival.id];
-      owner.relationships![rival.id] = {
-        fighterId: rival.id,
-        kind: respectedAlly ? "ally" : "rival",
-        intensity: Math.min(100, (current?.intensity ?? 0) + 6),
-        lastChangedDay: this.save.worldDay,
-      };
-    };
-    update(winner, loser);
-    update(loser, winner);
-    if (
-      loser.relationships[winner.id]?.kind === "rival" &&
-      (loser.relationships[winner.id]?.intensity ?? 0) >= 30
-    ) {
-      loser.goal = "vengeance";
-    }
+  public recordNpcRivalry(winner: EnemyProfile, loser: EnemyProfile, kind: "arena" | "tournament" | "duel" = "tournament"): void {
+    const friendly = winner.factionId === loser.factionId && this.random.world.chance(0.14);
+    recordNpcEncounter(this.save.npcLife!, winner, loser, {
+      day: this.save.worldDay, kind, friendly,
+    });
   }
 
   public addFactionInfluence(
@@ -458,6 +444,26 @@ export class NpcSimulationService {
         planNpcDay(enemy, life, planningContext),
       ]),
     );
+    // A rotating part of the barracks stays for evening drills, including
+    // newcomers who don't yet know anybody to invite on an expedition.
+    const partners = new Map<string, EnemyProfile>();
+    const day = this.save.worldDay;
+    for (const group of planningContext.index!.arenas.values()) {
+      const yard = group.filter((f, index) => !f.retiredDay && plans.get(f.id)?.activity !== "rest" &&
+        (plans.get(f.id)?.activity === "training" || (index + Math.floor(day / 4)) % 4 === 0));
+      for (const first of yard) {
+        if (partners.has(first.id)) continue;
+        const available = yard.filter(other => other !== first && !partners.has(other.id) &&
+          (first.relationships?.[other.id]?.affinity ?? 0) > -20 &&
+          (other.relationships?.[first.id]?.affinity ?? 0) > -20);
+        const second = available.find(other => first.relationships?.[other.id]?.kind === "ally")
+          ?? available.find(other => other.factionId === first.factionId) ?? available[0];
+        if (!second) continue;
+        partners.set(first.id, second);
+        partners.set(second.id, first);
+        recordNpcAlliance(life, first, second, day, 6, "training");
+      }
+    }
     const resolvedFighters = new Set<string>();
     active.forEach((enemy) => {
       const plan = plans.get(enemy.id)!;
@@ -476,6 +482,8 @@ export class NpcSimulationService {
         );
         if (mentor)
           description = `${enemy.name} тренировался в школе наставника ${mentor.name}. ${plan.reason}`;
+        const partner = partners.get(enemy.id);
+        if (partner) description = enemy.name + " и " + partner.name + " вместе отрабатывали приёмы во дворе.";
         this.progressEnemy(enemy, false);
       } else if (activity === "shopping" && (enemy.gold ?? 0) >= 120) {
         const candidate = createItem(enemy.level + this.random.loot.int(0, 1), {
@@ -516,6 +524,7 @@ export class NpcSimulationService {
           if ((enemy.gold ?? 0) >= cost) {
             enemy.gold = (enemy.gold ?? 0) - cost;
             item.enhancement = (item.enhancement ?? 0) + 1;
+            progressDream(enemy, "forge", this.save.worldDay);
             item.stats = Object.fromEntries(
               Object.entries(item.stats).map(([stat, value]) => [
                 stat,
@@ -684,11 +693,7 @@ export class NpcSimulationService {
     winner.experience += this.npcExperienceReward(28 + winner.arenaIndex * 9);
     winner.gold = (winner.gold ?? 0) + 12 + winner.arenaIndex * 7;
     loser.losses += 1;
-    recordNpcEncounter(this.save.npcLife!, winner, loser, {
-      day: this.save.worldDay,
-      kind: targeted ? "duel" : "arena",
-    });
-    this.recordNpcRivalry(winner, loser);
+    this.recordNpcRivalry(winner, loser, targeted ? "duel" : "arena");
     if (!targeted) {
       this.addFactionInfluence(winner, winner.arenaIndex, 1);
       awardWorldSeasonPoints(
@@ -1024,10 +1029,6 @@ export class NpcSimulationService {
         loser.losses += 1;
         this.recordNpcRivalry(winner, loser);
         this.addFactionInfluence(winner, arenaIndex, 1);
-        recordNpcEncounter(this.save.npcLife!, winner, loser, {
-          day: this.save.worldDay,
-          kind: "tournament",
-        });
         awardWorldSeasonPoints(
           this.save.worldSeason!,
           arena.id,
@@ -1204,6 +1205,7 @@ export class NpcSimulationService {
         );
         winner.wins += 1;
         loser.losses += 1;
+        recordNpcEncounter(this.save.npcLife!, winner, loser, {day: this.save.worldDay, kind:"tournament"});
         this.hooks.adjustEliteRating(winner.id, 8);
         this.hooks.adjustEliteRating(loser.id, -3);
         this.hooks.awardCrownSeason(winner.id, "win");
@@ -1220,6 +1222,8 @@ export class NpcSimulationService {
       `Лига короны, день ${this.save.worldDay}`,
     );
     champion.tournamentWins += 1;
+    progressDream(champion, "cup", this.save.worldDay);
+    remember(champion, this.save.worldDay, "cup", "Лига короны");
     this.save.eliteCrownWins[champion.id] =
       (this.save.eliteCrownWins[champion.id] ?? 0) + 1;
     const { placement, qualified } = crownQualification(

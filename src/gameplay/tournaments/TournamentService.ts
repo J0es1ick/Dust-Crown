@@ -1,3 +1,4 @@
+import { progressDream, remember } from "../world/FighterStories";
 import { arenaRisk, registeredOwner } from "../world/Community";
 import { ARENAS, ENDGAME_ACTIVITIES } from "../../catalogs/WorldCatalog";
 import { TOURNAMENT_RULES } from "../../catalogs/WorldExpansionCatalog";
@@ -674,6 +675,8 @@ export class TournamentService {
     if (!heroWon) {
       const npc = champion as EnemyProfile;
       npc.tournamentWins += 1;
+      progressDream(npc, "cup", this.save.worldDay);
+      remember(npc, this.save.worldDay, "cup", "Лига короны");
       this.save.eliteCrownWins[npc.id] =
         (this.save.eliteCrownWins[npc.id] ?? 0) + 1;
     }

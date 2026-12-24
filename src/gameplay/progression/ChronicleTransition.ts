@@ -1,3 +1,4 @@
+import { remember, trimRelationships } from "../world/FighterStories";
 import { heroSchoolFounder, openLegacySchool } from "./LegacySchools";
 import { restoreSchoolLessons } from "../world/Community";
 import { considerNpcLoot } from "../equipment/NpcEquipment";
@@ -312,12 +313,14 @@ export function beginNewChronicle<T>(
       student.heroMemory.familiarity *= 0.5;
       student.heroMemory.stage = memoryStageFor(student.heroMemory.familiarity);
       student.relationships ??= {};
+      remember(student, 1, "mentor", mentor.name, mentor.fighterId);
       student.relationships[mentor.fighterId] = {
         fighterId: mentor.fighterId,
         kind: "mentor",
         intensity: 80,
         lastChangedDay: 1,
       };
+      trimRelationships(student, mentor.fighterId);
       student.history.push(
         `С начала эпохи обучается в школе «${archiveInfluence.mentor!.schoolName}».`,
       );

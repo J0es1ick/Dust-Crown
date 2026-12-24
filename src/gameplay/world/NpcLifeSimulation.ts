@@ -1,3 +1,4 @@
+import { MAX_RELATIONSHIPS, relationshipRank, trimRelationships, ambition, rememberBout, sharedDay, remember, temperament } from "./FighterStories";
 import {teaching} from "./Community";
 import { EQUIPMENT_SETS, ITEM_TEMPLATES } from "../../catalogs/WorldCatalog";
 import { FACTIONS, FIGHTER_TRAITS } from "../../catalogs/WorldExpansionCatalog";
@@ -94,6 +95,7 @@ export interface NpcPlanningIndex {
 }
 
 export interface NpcEncounterContext {
+  friendly?: boolean;
   day: number;
   kind: "arena" | "tournament" | "duel" | "dungeon";
   lethal?: boolean;
@@ -138,7 +140,7 @@ const EQUIPMENT_SLOTS: EquipmentSlot[] = [
   "hands",
   "feet",
 ];
-const MAX_RELATIONSHIPS = 24;
+
 let templatesById: ReadonlyMap<string, ItemTemplate> | undefined;
 const compatibleSetCache = new Map<
   EnemyProfile["classId"],
@@ -300,12 +302,14 @@ function activeRival(
   Object.values(enemy.relationships ?? {}).forEach((relationship) => {
     if (
       relationship.kind !== "rival" ||
+      (relationship.lastMeeting === "mourning" && active.get(relationship.fighterId)?.arenaIndex !== enemy.arenaIndex) ||
       !active.get(relationship.fighterId)?.alive
     )
       return;
     if (
       !best ||
-      relationship.intensity > best.intensity ||
+      (relationship.lastMeeting === "mourning" && best.lastMeeting !== "mourning") ||
+      (best.lastMeeting !== "mourning" && relationship.intensity > best.intensity) ||
       (relationship.intensity === best.intensity &&
         relationship.lastChangedDay > best.lastChangedDay)
     )
@@ -397,6 +401,15 @@ function activityScores(
     scores.forging += 22;
   }
   if (profile.career === "legend") scores.arena += 22;
+  if (!enemy.ambitionDay) {
+    const focus = ambition(enemy).focus;
+    if (focus === "forging" && improvable > 0 && (enemy.gold ?? 0) >= 180)
+      scores.forging += 48;
+    else if (focus !== "forging") scores[focus] += 12;
+  }
+  const nature = temperament(enemy);
+  if (nature === "Открытый" || nature === "Заботливый") scores.training += 6;
+  if (rival && (nature === "Злопамятный" || nature === "Гордый")) scores.arena += 8;
   return scores;
 }
 
@@ -448,30 +461,6 @@ function strategicFocus(
   return enemy.goal ?? "champion";
 }
 
-function relationshipRank(relationship: NpcRelationship): number {
-  const kind =
-    relationship.kind === "mentor"
-      ? 300
-      : relationship.kind === "rival"
-        ? 200
-        : 100;
-  return kind + relationship.intensity;
-}
-
-function trimRelationships(
-  enemy: EnemyProfile,
-  maximum = MAX_RELATIONSHIPS,
-): void {
-  const entries = Object.entries(enemy.relationships ?? {})
-    .sort(
-      ([, first], [, second]) =>
-        relationshipRank(second) - relationshipRank(first) ||
-        second.lastChangedDay - first.lastChangedDay,
-    )
-    .slice(0, maximum);
-  enemy.relationships = Object.fromEntries(entries);
-}
-
 function updateRelationship(
   owner: EnemyProfile,
   target: EnemyProfile,
@@ -488,13 +477,14 @@ function updateRelationship(
         ? "rival"
         : kind;
   const relationship: NpcRelationship = {
+    ...current,
     fighterId: target.id,
     kind: protectedKind,
     intensity: clamp((current?.intensity ?? 0) + increase, 1, 100),
     lastChangedDay: day,
   };
   owner.relationships[target.id] = relationship;
-  trimRelationships(owner);
+  if (!current) trimRelationships(owner, target.id);
   return relationship;
 }
 
@@ -692,7 +682,7 @@ export function planNpcDay(
     enemy.goal = "vengeance";
   } else if (
     profile.revengeTargetId &&
-    !index.activeById.get(profile.revengeTargetId)?.alive
+    (!index.activeById.get(profile.revengeTargetId)?.alive || enemy.relationships?.[profile.revengeTargetId]?.kind !== "rival")
   ) {
     profile.revengeTargetId = undefined;
   }
@@ -706,7 +696,7 @@ export function planNpcDay(
       : undefined;
   const ally = Object.values(enemy.relationships ?? {})
     .filter((relationship) => relationship.kind === "ally")
-    .sort((first, second) => second.intensity - first.intensity)
+    .sort((first, second) => (second.affinity ?? 0) - (first.affinity ?? 0) || second.intensity - first.intensity)
     .map((relationship) => index.activeById.get(relationship.fighterId))
     .find((candidate): candidate is EnemyProfile => Boolean(candidate?.alive));
   const dynastyCompanion = profile.dynastyId
@@ -787,19 +777,21 @@ export function recordNpcEncounter(
   const loserRelation = updateRelationship(
     loser,
     winner,
-    "rival",
+    context.friendly ? "ally" : "rival",
     context.day,
     increase + (context.lethal ? 10 : 0),
   );
-  updateRelationship(
+  const winnerRelation = updateRelationship(
     winner,
     loser,
-    "rival",
+    context.friendly ? "ally" : "rival",
     context.day,
     Math.max(3, increase - 2),
   );
+  rememberBout(loser, winner, loserRelation, context.day, false, context.friendly);
+  rememberBout(winner, loser, winnerRelation, context.day, true, context.friendly);
   const loserProfile = profileFor(state, loser.id);
-  if (loserRelation.intensity >= 30 && loser.alive) {
+  if (loserRelation.kind === "rival" && loserRelation.intensity >= 30 && loser.alive) {
     loser.goal = "vengeance";
     loserProfile.revengeTargetId = winner.id;
   }
@@ -813,9 +805,10 @@ export function recordNpcAlliance(
   second: EnemyProfile,
   day: number,
   intensity = 12,
+  kind: "training" | "expedition" = "expedition",
 ): void {
-  updateRelationship(first, second, "ally", day, intensity);
-  updateRelationship(second, first, "ally", day, intensity);
+  sharedDay(first, second, updateRelationship(first, second, "ally", day, intensity), day, kind);
+  sharedDay(second, first, updateRelationship(second, first, "ally", day, intensity), day, kind);
   profileFor(state, first.id);
   profileFor(state, second.id);
 }
@@ -846,7 +839,7 @@ export function evolveNpcRelationships(
           profile.dynastyId && profile.dynastyId === targetProfile?.dynastyId,
         );
         const decay =
-          relationship.kind === "mentor" || sameDynasty
+          id === "hero" || relationship.kind === "mentor" || sameDynasty
             ? 0
             : Math.floor(age / 28);
         const dynastyBond = relationship.kind === "ally" && sameDynasty ? 2 : 0;
@@ -872,7 +865,7 @@ export function evolveNpcRelationships(
       fighter.goal = "vengeance";
     } else if (
       profile.revengeTargetId &&
-      !active.has(profile.revengeTargetId)
+      (!active.has(profile.revengeTargetId) || fighter.relationships[profile.revengeTargetId]?.kind !== "rival")
     ) {
       profile.revengeTargetId = undefined;
     }
@@ -1191,12 +1184,15 @@ export function advanceNpcCareerSeason(
       student.mentorId = mentor.id;
       student.lesson = mentor.lesson;
       student.relationships ??= {};
+      remember(student, context.day, "mentor", fighter.name, fighter.id);
       student.relationships[fighter.id] = {
+        ...student.relationships[fighter.id],
         fighterId: fighter.id,
         kind: "mentor",
         intensity: 70,
         lastChangedDay: context.day,
       };
+      trimRelationships(student, fighter.id);
     });
     mentors.unshift(mentor);
     state.dynasties.unshift(dynasty);

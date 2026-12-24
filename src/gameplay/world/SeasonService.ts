@@ -1,3 +1,4 @@
+import { remember } from "./FighterStories";
 import { ARENAS } from "../../catalogs/WorldCatalog";
 import { TOURNAMENT_RULES } from "../../catalogs/WorldExpansionCatalog";
 import { SeededRandom } from "../core/RandomSource";
@@ -222,6 +223,7 @@ export class SeasonService {
           .sort((first, second) => second.rating - first.rating)[0];
         if (mentor) {
           newcomer.mentorId = mentor.id;
+          remember(newcomer, this.save.worldDay, "mentor", mentor.name, mentor.fighterId);
           mentor.studentIds = [...new Set([...mentor.studentIds, newcomer.id])];
           newcomer.relationships ??= {};
           newcomer.relationships[mentor.fighterId] = {

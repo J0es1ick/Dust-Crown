@@ -345,6 +345,11 @@ export class WorldPopulationService {
         this.save.enemies.map((enemy) => enemy.id),
       );
       const encounteredIds = new Set(Object.keys(this.save.hero.rivalries));
+      if (this.save.rendezvous) encounteredIds.add(this.save.rendezvous.fighterId);
+      if (this.save.story?.guideId) encounteredIds.add(this.save.story.guideId);
+      for (const f of this.save.enemies) {
+        if (f.alive && f.relationships?.hero) encounteredIds.add(f.id);
+      }
       this.save.eliteLeagueMemberIds.forEach((id) => encounteredIds.add(id));
       const life = (this.save.npcLife = normalizeNpcLifeWorldState(
         this.save.npcLife,
@@ -460,6 +465,8 @@ export class WorldPopulationService {
       : previousCycle;
     const fighter: EnemyProfile = {
       ...source,
+      memories: undefined,
+      ambitionDay: source.ambitionDay ? 1 : undefined,
       level,
       experience: Math.min(
         Math.max(0, source.experience),

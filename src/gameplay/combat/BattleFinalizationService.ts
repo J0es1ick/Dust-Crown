@@ -1,3 +1,4 @@
+import { heroMoment, settlePromise } from "../world/FighterStories";
 import { survivors } from "./BannerClash";
 import { community, lessons, practiceTitle, type Lesson } from "../world/Community";
 import {transferWorldRelic} from "../equipment/WorldRelics";
@@ -212,6 +213,12 @@ export class BattleFinalizationService {
           this.save.hero.lesson = lesson;
           message += " Изучена традиция «" + lessons[lesson][0] + "».";
         }
+      }
+      const partner = this.hooks.enemyById(enemy.id);
+      if (partner && !pending.context.mentorPractice) {
+        const kept = settlePromise(this.save, partner.id);
+        if (kept) message += " " + kept;
+        else heroMoment(this.save, partner, "practice");
       }
       this.hooks.event("system", message);
       const battle: BattleReport = {

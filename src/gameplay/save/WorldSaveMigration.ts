@@ -1,3 +1,4 @@
+import { trimRelationships } from "../world/FighterStories";
 import { restoreLegacySchools } from "../progression/LegacySchools";
 import { restoreSchoolLessons } from "../world/Community";
 import { recordDiscovery } from "../equipment/Collection";
@@ -935,7 +936,20 @@ export function normalizeWorldSave(save: GameSave): GameSave {
   }
   const enemiesById = new Map(save.enemies.map((enemy) => [enemy.id, enemy]));
   Object.values(hero.rivalries).forEach((record) => {
-    const memory = enemiesById.get(record.enemyId)?.heroMemory;
+    const opponent = enemiesById.get(record.enemyId);
+    if (opponent?.alive && !opponent.relationships?.hero) {
+      const links = (opponent.relationships ??= {});
+      const encounters = record.meetings ?? record.wins + record.losses;
+      links.hero = {
+        fighterId: "hero", kind: "rival", encounters,
+        intensity: Math.max(1, Math.min(100, encounters * 5)),
+        respect: Math.min(100, record.wins * 11 + record.losses * 4),
+        outcomeBalance: record.losses - record.wins,
+        lastChangedDay: record.lastMetDay,
+      };
+      trimRelationships(opponent, "hero");
+    }
+    const memory = opponent?.heroMemory;
     if (!memory) return;
     record.memoryStage ??= memory.stage;
     record.memoryFamiliarity ??= memory.familiarity;
