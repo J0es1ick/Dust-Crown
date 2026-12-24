@@ -64,7 +64,10 @@ export function CollectionsPage() {
   const pieces = (set: EquipmentSetDefinition) =>
     set.pieces.flatMap((id) => {
       const template = itemTemplates.get(id);
-      return template
+      return template &&
+        (!template.exclusiveToBoss ||
+          template.slot !== "weapon" ||
+          template.allowedClasses.includes(hero.classId))
         ? [
             {
               template,

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import {
   EQUIPMENT_SETS,
+  ITEM_TEMPLATES,
   SLOT_LABELS,
 } from "../../../../../../catalogs/WorldCatalog";
 import type { EquipmentSlot } from "../../../../../../gameplay/core/WorldTypes";
@@ -27,7 +28,15 @@ export function LootTarget() {
   const targetSet = EQUIPMENT_SETS.find((set) => set.id === target?.setId);
   const validSets = EQUIPMENT_SETS.filter(
     (set) =>
-      set.classes === "all" || set.classes.includes(game.save.hero.classId),
+      (set.classes === "all" || set.classes.includes(game.save.hero.classId)) &&
+      ITEM_TEMPLATES.some(
+        (t) =>
+          t.setId === set.id &&
+          !t.prize &&
+          !t.exclusiveToBoss &&
+          !t.exclusiveToElite &&
+          !t.exclusiveToFaction,
+      ),
   );
   const effectiveSet = validSets.some((set) => set.id === setId) ? setId : "";
   const reset = () => {

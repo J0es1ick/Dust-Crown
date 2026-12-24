@@ -86,6 +86,15 @@ function blade(p: VisualProfile, tier: number, short: boolean): Piece {
         rows(9, (i) => (i % 3 ? "hbd" : "gmd")),
       ) +
       guard +
+      (p.variant === 78
+        ? tile(-6, -9, [
+            ".g.........g.",
+            ".lg.......gl.",
+            "..g.g...g.g..",
+            "..dlgggggld..",
+            "...ddmmmdd...",
+          ])
+        : "") +
       jewel +
       pommel +
       trim +
@@ -421,6 +430,7 @@ function staff(p: VisualProfile, tier: number, arcane: boolean): Piece {
       ["..g..", ".glg.", "gldlg", ".ggg."],
       ["g...g", "lgggl", ".gmg.", ".ggg."],
       [".ggg.", "glmlg", ".gmg.", "glmlg", "ggggg"],
+      ["ggggg", "lg.gl", "g...g", "lg.gl", "ggggg", "..g.."],
     ][Math.floor(rank / 4)],
   );
   return {
@@ -537,6 +547,7 @@ export function armament(
             [".ggg.", "glrlg", ".gdg."],
             ["g...g", "lg.gl", ".ggg."],
             ["..g..", ".glg.", "ggggg"],
+            ["gg.gg", ".glg.", "..r..", "..g.."],
           ][Math.floor(p.variant / 12)],
         ) +
         tile(-r - 1, -1, [".g.", "gl.", "..g"].slice(0, 1 + (p.variant % 3))) +

@@ -352,7 +352,22 @@ describe("2D character illustration contracts", () => {
           : set.classes;
       const pieces = ITEM_TEMPLATES.filter((piece) => piece.setId === set.id);
       for (const id of classes) {
-        for (const { slot } of pieces) {
+        // Each master has six different weapons, one for each class.
+        const usable = pieces.filter(
+          (p) =>
+            !p.exclusiveToBoss ||
+            p.slot !== "weapon" ||
+            p.allowedClasses.includes(id),
+        );
+        expect(usable.map((p) => p.slot).sort()).toEqual([
+          "chest",
+          "feet",
+          "hands",
+          "head",
+          "offhand",
+          "weapon",
+        ]);
+        for (const { slot } of usable) {
           const tiers = new Set<string>();
           for (const rarity of Object.keys(rarityTier) as Rarity[]) {
             const icon = equipmentIconMarkup(

@@ -351,6 +351,10 @@ export function headTrim(
 ) {
   const style = p.cut;
   const metal = p.head === "helmet" || p.head === "mask";
+  const crestDetail =
+    p.variant === 77
+      ? tile(17, 2, [".g.g.", "glwlg", ".gmg.", "..g..", "..g.."])
+      : "";
   const side = tile(
     9,
     5,
@@ -438,8 +442,13 @@ export function headTrim(
   }
   const clasp = tile(11, 6 + (Math.floor(p.variant / 6) % 3), sigils[p.motif]);
   return (
-    (tier >= 2 ? trim : p.variant % 2 ? side : "") +
+    (tier >= 2
+      ? trim
+      : p.variant % 2 && p.shoulders !== "asymmetric"
+        ? side
+        : "") +
     crest +
+    crestDetail +
     clasp +
     gem +
     tassel +
