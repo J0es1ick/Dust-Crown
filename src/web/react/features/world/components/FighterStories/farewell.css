@@ -1,63 +1,214 @@
-body #farewell-scene .react-modal-paper {
-  width: min(580px, 100%);
-}
 .vigil {
-  display: grid;
-  gap: 12px;
-  line-height: 1.45;
-}
-.vigil p,
-.vigil blockquote {
-  margin: 0;
-}
-.vigil blockquote {
-  padding: 10px 12px;
-  border-left: 4px solid #925137;
-  background: #77422918;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#2b2339 50%, #201e31 72%, #100e19);
 }
 .vigil-art {
-  position: relative;
-  background: #302b48;
-  overflow: hidden;
-  border: 3px solid #4d3332;
-  box-shadow: 0 2px #ac7648;
+  position: absolute;
+  inset: 0 0 28%;
+  isolation: isolate;
 }
-.vigil-art > svg {
+.vigil-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vigil-title {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  font: clamp(23px, 3vw, 39px)/1.2 var(--pixel);
+  text-align: center;
+  color: #fff4d2;
+  text-shadow: 0 3px #24182d;
+}
+.vigil-title small {
+  display: block;
+  color: #ffcf94;
+  font-size: 0.64em;
+}
+.vigil-stone {
+  position: absolute;
+  width: min(22vw, 18dvh);
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.vigil-stone svg {
   display: block;
   width: 100%;
 }
-.vigil-art .place-sprite {
+.vigil-art > .place-sprite,
+.vigil-echo {
   position: absolute;
-  left: 22%;
-  bottom: 5%;
-  height: 68%;
-  width: 21%;
+  bottom: 2%;
+  left: calc(50% - min(25vw, 23dvh));
+  transform: translateX(-50%);
+  height: min(40vw, 32dvh);
+  width: min(43vw, 41dvh);
   image-rendering: pixelated;
 }
-.vigil-art .place-sprite ~ .place-sprite {
-  left: 58%;
+.vigil-art > .place-sprite ~ .place-sprite {
+  left: calc(50% + min(25vw, 23dvh));
 }
-.vigil-art .place-sprite img {
+.vigil-art > .place-sprite:before,
+.vigil-stone:before {
+  content: "";
+  position: absolute;
+  inset: 94% 19% 0;
+  background: #171323aa;
+  z-index: -1;
+}
+.vigil-art img,
+.vigil-echo > div {
   height: 100%;
   width: 100%;
   object-fit: contain;
+  display: block;
+}
+.vigil-echo {
+  pointer-events: none;
+  left: 50%;
+  bottom: 21%;
+  opacity: 0;
+  filter: sepia(1) brightness(1.7);
+  z-index: -1;
+}
+.vigil-sky {
+  z-index: -2;
+}
+.vigil-flame {
+  opacity: 0;
+}
+.vigil[data-lit] .vigil-flame {
+  opacity: 1;
+  filter: drop-shadow(0 0 3px #ffae28);
+}
+.vigil[data-lit] .vigil-stone:after {
+  content: "";
+  position: absolute;
+  inset: 20% -25% -15% 29%;
+  background: radial-gradient(#ffab4b66, transparent 71%);
+}
+@media (max-width: 560px) {
+  .vigil-art {
+    bottom: 33%;
+  }
+}
+@media (max-height: 570px) {
+  .vigil-art {
+    bottom: 34%;
+  }
+  .vigil-title {
+    top: 3%;
+    font-size: 20px;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .vigil-flame {
+  .vigil-art {
+    animation: twilight 1.6s ease-out;
+  }
+  .vigil-echo {
+    animation: last-look 4.8s 0.3s ease-in-out both;
+  }
+  .vigil[data-lit] .vigil-flame {
     animation: vigil-light 0.48s steps(3) infinite alternate;
   }
-  .vigil-rain {
-    animation: vigil-rain 1s linear infinite;
+  @keyframes twilight {
+    from {
+      opacity: 0;
+      transform: scale(1.045);
+    }
+  }
+  @keyframes last-look {
+    0% {
+      opacity: 0;
+    }
+    32%,
+    51% {
+      opacity: 0.55;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -24%);
+    }
   }
   @keyframes vigil-light {
     to {
-      opacity: 0.68;
       transform: translateY(-1px);
     }
   }
-  @keyframes vigil-rain {
-    to {
-      transform: translate(-3px, 12px);
+}
+
+.vigil-flash {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  background: #100d1c;
+  pointer-events: none;
+  overflow: hidden;
+}
+.vigil-flash .arena-scene.courtyard {
+  height: 100%;
+  --unit: min(65cqw, 63cqh);
+  --spread: min(20cqw, 29cqh);
+  border-radius: 0;
+  overflow: hidden;
+}
+.vigil-flash .arena-actor {
+  bottom: 30%;
+}
+.vigil-flash .arena-scene .scenery {
+  filter: grayscale(0.85) brightness(0.46);
+  object-fit: cover;
+}
+.vigil-flash .arena-model .hero-figure {
+  height: 100%;
+  width: 100%;
+  image-rendering: pixelated;
+}
+.vigil-flash .arena-side.left {
+  filter: brightness(0.62) sepia(0.35);
+}
+.vigil-flash .victory-sparks {
+  display: none;
+}
+.vigil-flash .arena-side.left [data-pose="winner"] .lead-arm .arm {
+  animation: none;
+  transform: rotate(5deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vigil-flash {
+    animation: last-breath 2.45s both;
+  }
+  .vigil-flash .arena-side.right .arena-motion {
+    animation-delay: 0.24s;
+    animation-duration: 1.04s;
+  }
+  .vigil-flash + .vigil-title {
+    animation: quill-in 0.4s 2s both;
+  }
+  .vigil-art .vigil-echo {
+    animation-delay: 2.1s;
+  }
+  @keyframes last-breath {
+    0% {
+      opacity: 0;
     }
+    9%,
+    62% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.05);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vigil-flash {
+    display: none;
   }
 }
