@@ -20,6 +20,7 @@ describe("quest book", () => {
     const find = () => questEntries(game).find((e) => e.id === "story-roster");
     expect(find()).toMatchObject({
       chapter: "new",
+      category: "story",
       place: "tournaments-section",
     });
     s.hero.dungeonWins = 1;
@@ -57,7 +58,7 @@ describe("quest book", () => {
     expect(
       completeTrace(game.save, "verdict", undefined, undefined, "red-ledger"),
     ).toBe(true);
-    expect(find()?.chapter).toBe("archive");
+    expect(find()).toMatchObject({ chapter: "archive", category: "side" });
     expect(find()?.notes?.[3].text).toContain("за правду");
   });
 
@@ -66,9 +67,13 @@ describe("quest book", () => {
       s = game.save;
     const offer = s.contractOffers[0];
     const find = () => questEntries(game).find((e) => e.id === offer.id);
-    expect(find()?.chapter).toBe("new");
+    expect(find()).toMatchObject({ chapter: "new", category: "contracts" });
     game.acceptContract(offer.id, "honor");
-    expect(find()).toMatchObject({ chapter: "active", due: offer.expiresDay });
+    expect(find()).toMatchObject({
+      chapter: "active",
+      category: "contracts",
+      due: offer.expiresDay,
+    });
     game.abandonContract();
     expect(find()).toBeUndefined();
     const restored = WorldGame.restore(parseWorldSave(exportWorldSave(s)));
@@ -76,6 +81,7 @@ describe("quest book", () => {
       expect.objectContaining({
         chapter: "archive",
         title: offer.title,
+        category: "contracts",
         progress: "Отказ",
       }),
     );
@@ -101,7 +107,11 @@ describe("quest book", () => {
     s.dungeonClears.catacombs = 1;
     const find = () =>
       questEntries(game).find((e) => e.id === "master-iron-widow");
-    expect(find()).toMatchObject({ chapter: "new", place: "forge" });
+    expect(find()).toMatchObject({
+      chapter: "new",
+      category: "duels",
+      place: "forge",
+    });
     s.blades = { clues: ["Осколок щита"] };
     expect(find()).toMatchObject({
       chapter: "active",
@@ -125,6 +135,7 @@ describe("quest book", () => {
     expect(questEntries(game)).toContainEqual(
       expect.objectContaining({
         id: "meeting",
+        category: "side",
         title: fighter.name,
         due: s.worldDay,
       }),

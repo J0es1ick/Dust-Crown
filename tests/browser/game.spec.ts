@@ -2313,6 +2313,15 @@ test("Quest book: resume a story from its notes and find the tavern bell", async
   await snap("hud");
   await button.click();
   const book = page.locator("#quest-book");
+  const category = book.getByRole("combobox", { name: "Тип задания" });
+  await expect(category).toBeVisible();
+  await snap("types");
+  await category.selectOption("side");
+  await expect(book.locator('[data-entry="story-roster"]')).toHaveCount(0);
+  await expect(book.locator('[data-category="side"]')).toContainText(
+    "Спор у стойки",
+  );
+  await category.selectOption("story");
   await book.locator('[data-entry="story-roster"]').click();
   await expect(book.locator(".quest-leaf")).toContainText("Клеймо колокола");
   await noOverflow(page);
@@ -2321,6 +2330,9 @@ test("Quest book: resume a story from its notes and find the tavern bell", async
   await expect(
     book.locator(".quest-index [data-entry='story-master']"),
   ).toBeVisible();
+  await expect(category).toHaveValue("");
+  await category.selectOption("contracts");
+  await expect(book.locator("[data-category]")).toHaveCount(1);
   await snap("new");
   await book.getByRole("button", { name: /^В пути/ }).click();
   await book.locator('[data-entry="story-roster"]').click();

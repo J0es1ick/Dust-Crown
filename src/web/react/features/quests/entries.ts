@@ -34,7 +34,18 @@ import { tracePlaces, opinions } from "../traces/locations";
 
 type Note = { title: string; text?: string; day?: number; replay?: Trace };
 export type Chapter = "active" | "new" | "archive";
+export const categories = {
+  story: "Сюжет",
+  side: "Второстепенные",
+  contracts: "Контракты",
+  factions: "Фракции",
+  duels: "Дуэли и мастера",
+  tournaments: "Турниры",
+  expeditions: "Экспедиции",
+} as const;
+export type Category = keyof typeof categories;
 export interface Entry {
+  category: Category;
   id: string;
   chapter: Chapter;
   title: string;
@@ -50,43 +61,50 @@ export interface Entry {
   anchor?: string;
 }
 
-const stories: [string, string, Trace[]][] = [
+const stories: ["story" | "side", string, string, Trace[]][] = [
   [
+    "story",
     "Знак колокола",
     "Кто вписал моё имя в турнирный список ещё до того, как я проснулся?",
     ["roster", "mail", "brand"],
   ],
   [
+    "side",
     "Спор у стойки",
     "В таверне рассказывают три разные истории об одном поединке на мосту.",
     [...factions, "verdict"],
   ],
   [
+    "story",
     "Старый знакомый",
     "Кого наставник узнал по моей стойке?",
     ["master", "trust"],
   ],
   [
+    "story",
     "Галерея чемпионов",
     "Под ареной сохранились портреты былых чемпионов.",
     ["portrait", "engraving"],
   ],
   [
+    "side",
     "Знакомая работа",
     "В старой книге Ионы может найтись прежний владелец реликвии.",
     ["iona"],
   ],
   [
+    "story",
     "Королевский архив",
     "У победителя Королевского турнира есть право попросить ключ в ратуше.",
     [...archiveStops],
   ],
   [
+    "story",
     "Вторая строка",
     "Что удерживает ветерана на второй ступени элиты?",
     ["elite"],
   ],
-  ["Последний звон", "На вершине элиты меня ждёт писарь.", ["finale"]],
+  ["story", "Последний звон", "На вершине элиты меня ждёт писарь.", ["finale"]],
 ];
 const findings: Partial<Record<Trace, string>> = {
   roster: "В списке рядом с моим именем нарисован колокол.",
@@ -130,7 +148,7 @@ function investigations(s: GameSave, list: Entry[]) {
             : h.id !== s.community?.founded,
         )
       : undefined;
-  for (const [title, detail, steps] of stories) {
+  for (const [category, title, detail, steps] of stories) {
     const read = steps.filter((id) => s.traces?.read[id]);
     const remaining = steps.filter((id) => !s.traces?.read[id]);
     const ready = remaining.find((id) => canRead(s, id, school?.id));
@@ -139,6 +157,7 @@ function investigations(s: GameSave, list: Entry[]) {
     const notes = read.map((id) => note(s, id)).sort((a, b) => a.day! - b.day!);
     const entry: Entry = {
       id: "story-" + steps[0],
+      category,
       title,
       detail,
       notes,
@@ -205,6 +224,7 @@ function masters(game: WorldGame, list: Entry[]) {
       continue;
     const entry: Entry = {
       id: "master-" + boss.id,
+      category: "duels",
       title: boss.name,
       detail: boss.description,
       kind: "Первый клинок · " + path.hall,
@@ -271,6 +291,7 @@ function contract(c: ContractOffer, accepted: boolean): Entry {
   const hunt = !!c.fighterId;
   return {
     id: c.id,
+    category: "contracts",
     title: c.title,
     chapter: accepted ? "active" : "new",
     kind: (hunt ? "Розыск" : "Контракт") + " · " + faction(c.factionId),
@@ -333,6 +354,7 @@ function business(game: WorldGame, list: Entry[]) {
           : contractDestinations[current.event];
       list.push({
         id: "campaign-" + id,
+        category: "factions",
         title: faction(id),
         kind: "Кампания фракции",
         chapter: completed
@@ -373,6 +395,7 @@ function business(game: WorldGame, list: Entry[]) {
   s.contractHistory?.forEach((c, i) =>
     list.push({
       id: "history-" + i,
+      category: "contracts",
       chapter: "archive",
       kind: faction(c.factionId),
       title: c.title,
@@ -393,6 +416,7 @@ export function questEntries(game: WorldGame): Entry[] {
     if (fighter)
       list.push({
         id: "meeting",
+        category: "side",
         title: fighter.name,
         kind: "Договорённость",
         chapter: "active",
@@ -412,6 +436,7 @@ export function questEntries(game: WorldGame): Entry[] {
         continue;
       list.push({
         id: "promise-" + f.id + "-" + index,
+        category: "side",
         chapter: "archive",
         title: f.name,
         kind: "Договорённость",
@@ -429,6 +454,7 @@ export function questEntries(game: WorldGame): Entry[] {
   if (guest)
     list.push({
       id: "envoy",
+      category: "duels",
       title: "Две вершины",
       kind: "Приглашение",
       chapter: "active",
@@ -440,6 +466,7 @@ export function questEntries(game: WorldGame): Entry[] {
   if (crownDay && crownDay >= s.worldDay)
     list.push({
       id: "crown",
+      category: "tournaments",
       title: "Лига короны",
       chapter: "active",
       kind: "Турнир",
@@ -454,6 +481,7 @@ export function questEntries(game: WorldGame): Entry[] {
     if (day && day >= s.worldDay)
       list.push({
         id: arena.id,
+        category: "tournaments",
         title: arena.name,
         chapter: "active",
         kind: "Турнир",
@@ -471,6 +499,7 @@ export function questEntries(game: WorldGame): Entry[] {
   if (trip)
     list.push({
       id: "trip",
+      category: "expeditions",
       title:
         DUNGEONS.find((d) => d.id === trip.dungeonId)?.name ?? "Экспедиция",
       chapter: "active",

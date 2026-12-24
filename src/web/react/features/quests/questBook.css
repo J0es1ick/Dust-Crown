@@ -104,12 +104,76 @@ body #quest-book.react-modal-layer .react-modal-paper .react-modal-heading {
   scrollbar-color: #a76842 #d9b47766;
 }
 #quest-book .quest-index {
-  padding: 10px 12px 12px 9px;
-  overflow: auto;
-  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  padding: 10px 8px 8px 9px;
   background:
     linear-gradient(90deg, transparent 90%, #8d542445 100%), #ebcc94a1;
   border-right: 2px solid #a2693d;
+}
+#quest-book .quest-filter {
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  margin-bottom: 6px;
+  padding: 5px 30px 5px 12px;
+  font: 19px/1.1 var(--pixel);
+  color: #ffe3b4;
+  color-scheme: dark;
+  background-color: #50303a;
+  border: 2px solid #995735;
+  border-radius: 0;
+}
+#quest-book .quest-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+#quest-book [data-category] {
+  --ink: #753b32;
+}
+#quest-book [data-category="side"] {
+  --ink: #455479;
+}
+#quest-book [data-category="contracts"] {
+  --ink: #305446;
+}
+#quest-book [data-category="factions"] {
+  --ink: #663d64;
+}
+#quest-book [data-category="duels"] {
+  --ink: #35485b;
+}
+#quest-book [data-category="tournaments"] {
+  --ink: #694613;
+}
+#quest-book [data-category="expeditions"] {
+  --ink: #325359;
+}
+#quest-book .quest-index h3 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font: 21px/1.1 var(--pixel);
+  margin: 0;
+  padding: 9px 10px 7px;
+  color: var(--ink);
+  background: #d3a76845;
+  border-bottom: 2px solid var(--ink);
+}
+#quest-book .quest-index h3::after {
+  content: "";
+  height: 1px;
+  background: currentColor;
+  opacity: 0.4;
+  flex: 1;
+}
+#quest-book .quest-index h3 span {
+  order: 1;
+  font-size: 17px;
 }
 #quest-book .quest-index button {
   display: grid;
@@ -121,7 +185,7 @@ body #quest-book.react-modal-layer .react-modal-paper .react-modal-heading {
   border-bottom-color: #b5845066;
 }
 #quest-book .quest-ribbon {
-  background: #835043;
+  background: var(--ink);
   color: #fff1b1;
   padding-top: 4px;
   text-align: center;

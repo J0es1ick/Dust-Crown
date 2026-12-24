@@ -7,7 +7,13 @@ import {
   lockedReason,
   places,
 } from "../map/components/MapShortcuts/places";
-import { questEntries, type Chapter, type Entry } from "./entries";
+import {
+  categories,
+  questEntries,
+  type Category,
+  type Chapter,
+  type Entry,
+} from "./entries";
 import "./questBook.css";
 
 const chapters: [Chapter, string, string][] = [
@@ -133,9 +139,18 @@ export default function QuestBook() {
       chapters.find(([key]) => entries.some((q) => q.chapter === key))?.[0] ??
       "new",
   );
+  const [filter, setFilter] = useState<Category | "">("");
   const [current, select] = useState<string>();
   const last = useRef<HTMLButtonElement>(null);
-  const rows = entries.filter((q) => q.chapter === chapter);
+  const byType = (Object.keys(categories) as Category[])
+    .map((id) => ({
+      id,
+      items: entries.filter((q) => q.category === id && q.chapter === chapter),
+    }))
+    .filter((group) => group.items.length);
+  const selected = byType.find((group) => group.id === filter);
+  const groups = selected ? [selected] : byType;
+  const rows = groups.flatMap((group) => group.items);
   const entry = rows.find((q) => q.id === current) ?? rows[0];
   const empty = chapters.find(([id]) => id === chapter)![2];
   return (
@@ -147,6 +162,7 @@ export default function QuestBook() {
             aria-pressed={id === chapter}
             onClick={() => {
               setChapter(id);
+              setFilter("");
               select(undefined);
             }}
           >
@@ -157,43 +173,73 @@ export default function QuestBook() {
         <small>День {game.save.worldDay}</small>
       </div>
       <div className="quest-spread" data-open={!!current || undefined}>
-        <section
-          className="quest-index"
-          key={chapter}
-          aria-label="Список заданий"
-        >
-          {rows.map((q) => (
-            <button
-              key={q.id}
-              data-entry={q.id}
-              aria-current={entry === q ? "true" : undefined}
-              onClick={(e) => {
-                last.current = e.currentTarget;
-                select(q.id);
-                if (window.matchMedia("(max-width: 700px)").matches)
-                  requestAnimationFrame(() =>
-                    document
-                      .querySelector<HTMLButtonElement>(
-                        "#quest-book .quest-back",
-                      )
-                      ?.focus(),
-                  );
+        <section className="quest-index" aria-label="Список заданий">
+          {byType.length > 1 && (
+            <select
+              className="quest-filter"
+              aria-label="Тип задания"
+              value={selected?.id ?? ""}
+              onChange={(e) => {
+                setFilter(e.target.value as Category | "");
+                select(undefined);
               }}
             >
-              <span className="quest-ribbon" aria-hidden="true">
-                {chapter === "archive" ? "✓" : chapter === "new" ? "!" : "◆"}
-              </span>
-              <span>
-                <small>{q.kind}</small>
-                <b>{q.title}</b>
-                <span className="quest-info">
-                  {q.place && <span>{places[q.place]}</span>}
-                  <Stamp entry={q} />
-                </span>
-              </span>
-            </button>
-          ))}
-          {!rows.length && <p>{empty}</p>}
+              <option value="">
+                Все задания ·{" "}
+                {byType.reduce((n, group) => n + group.items.length, 0)}
+              </option>
+              {byType.map(({ id, items }) => (
+                <option key={id} value={id}>
+                  {categories[id]} · {items.length}
+                </option>
+              ))}
+            </select>
+          )}
+          <div className="quest-scroll" key={chapter + filter}>
+            {groups.map(({ id, items }) => (
+              <section key={id} data-category={id} aria-label={categories[id]}>
+                <h3>
+                  {categories[id]} <span>{items.length}</span>
+                </h3>
+                {items.map((q) => (
+                  <button
+                    key={q.id}
+                    data-entry={q.id}
+                    aria-current={entry === q ? "true" : undefined}
+                    onClick={(e) => {
+                      last.current = e.currentTarget;
+                      select(q.id);
+                      if (window.matchMedia("(max-width: 700px)").matches)
+                        requestAnimationFrame(() =>
+                          document
+                            .querySelector<HTMLButtonElement>(
+                              "#quest-book .quest-back",
+                            )
+                            ?.focus(),
+                        );
+                    }}
+                  >
+                    <span className="quest-ribbon" aria-hidden="true">
+                      {chapter === "archive"
+                        ? "✓"
+                        : chapter === "new"
+                          ? "!"
+                          : "◆"}
+                    </span>
+                    <span>
+                      <small>{q.kind}</small>
+                      <b>{q.title}</b>
+                      <span className="quest-info">
+                        {q.place && <span>{places[q.place]}</span>}
+                        <Stamp entry={q} />
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </section>
+            ))}
+            {!rows.length && <p>{empty}</p>}
+          </div>
         </section>
         {entry ? (
           <Leaf
