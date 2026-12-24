@@ -22,6 +22,18 @@
     inset 0 0 0 3px #624132;
   animation: ranking-visit 3.65s both;
 }
+.rank-reel[data-duels] {
+  border-color: #9dcbe1;
+  background: #192536f7;
+  box-shadow: 0 0 0 3px #15192b, 0 5px 0 3px #101726aa, inset 0 0 0 3px #39566a;
+}
+.rank-reel[data-duels] header {
+  color: #b7ecff;
+}
+.rank-reel[data-duels] .rank-track strong {
+  background: linear-gradient(#d7f4ff, #90bdce);
+  box-shadow: 0 2px #203448, 0 -2px #39536d;
+}
 .rank-reel .sr-only {
   position: absolute;
   width: 1px;

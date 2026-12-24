@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { startChapter } from "../../src/gameplay/progression/FirstChronicle";
 import { BattleSession } from "../../src/gameplay/combat/AdvancedBattle";
+import { ledger } from "../../src/gameplay/duels/Ratings";
 import { WorldGame } from "../../src/gameplay/core/WorldGame";
 import { exportWorldSave } from "../../src/gameplay/save/WorldSaveStorage";
 import { createItem } from "../../src/factories/ItemFactory";
@@ -781,6 +782,45 @@ test("the short introduction leads directly to the first fight and then tourname
   await expect(page.locator("#tutorial-layer")).toBeVisible();
   await page.locator("#tutorial-skip").click();
   await expect(page.locator("#tutorial-layer,#city-tour")).toHaveCount(0);
+});
+
+async function loadMap(page: Page, game: WorldGame) {
+  await page.goto("./");
+  await page.evaluate(({ key, save }) => localStorage.setItem(key, save), {
+    key: SAVE_KEY,
+    save: encodeWorldSaveStorage(JSON.stringify(game.save)),
+  });
+  await page.goto("./#/map");
+  await page.reload();
+}
+
+test("Daily duels: other fighters can pass the hero during a training day", async ({
+  page,
+}, info) => {
+  const game = WorldGame.create("Роланд", "Knight", 42);
+  const s = game.save;
+  s.lastSimulatedAt = Date.now();
+  s.tutorialCompleted = true;
+  // Start one point ahead so today's NPC bouts change our place even at rest.
+  for (const fighter of [s.hero, ...s.enemies]) {
+    const row = ledger(fighter);
+    row.score = row.peak = fighter === s.hero ? 241 : 240;
+  }
+  await loadMap(page, game);
+  await page.locator('.realm-pin[data-place="daily-actions-section"]').click();
+  await page.locator('.poi[aria-label="Тренировка"]').click();
+  await page.getByRole("button", { name: "Пропустить день" }).click();
+  const reel = page.locator(".rank-reel[data-duels]");
+  await expect(reel).toBeVisible({ timeout: 15000 });
+  await expect(reel.locator("header")).toContainText(
+    "Дуэльная лига · День 2 · с #1",
+  );
+  await expect(reel.locator("strong b")).toHaveText("Роланд");
+  await expect(reel.locator("strong em")).toHaveText(/▼ [1-9]/);
+  const delta = Number((await reel.locator("strong em").innerText()).slice(2));
+  await expect(reel.locator("strong span")).toHaveText("#" + (1 + delta));
+  await expect(page.locator(".rank-reel")).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath("duels.png"), scale: "css" });
 });
 
 test("recognition in the second era ends on the map without a compulsory tournament", async ({

@@ -12,21 +12,30 @@ import {
 } from "../state/GameContext";
 import "./worldMoments.css";
 
-function standing(game: WorldGame) {
+function standings(game: WorldGame) {
   const elite = Boolean(game.heroEliteRank());
   const board = elite ? game.eliteLeaderboard() : game.leaderboard(Infinity);
+  const duelists = game.bladeTable();
   return {
-    elite,
-    rank: board.findIndex((row) => row.isHero) + 1,
-    names: board.map((row) => row.name),
+    main: {
+      league: elite ? "Элита" : "Общий топ",
+      rank: board.findIndex((row) => row.isHero) + 1,
+      names: board.map((row) => row.name),
+    },
+    duels: {
+      league: "Дуэльная лига",
+      rank: duelists.indexOf(game.save.hero) + 1,
+      names: duelists.map((row) => row.name),
+    },
   };
 }
-type Standing = ReturnType<typeof standing>;
+type Standings = ReturnType<typeof standings>;
+type Standing = Standings["main"];
 type Move = { from: Standing; to: Standing; day: number };
 
 function RankingReel({ from, to, day }: Move) {
   const { reducedMotion } = useUiPreferences();
-  const changed = from.elite !== to.elite;
+  const changed = from.league !== to.league;
   const delta = changed ? 0 : from.rank - to.rank;
   const dir = Math.sign(delta);
   const count = Math.abs(delta);
@@ -77,10 +86,11 @@ function RankingReel({ from, to, day }: Move) {
       </div>
     );
   });
-  const label = to.elite ? "Элита" : "Общий топ";
+  const label = to.league;
   return (
     <section
       className="rank-reel"
+      data-duels={label === "Дуэльная лига" || undefined}
       role="status"
       style={
         {
@@ -107,7 +117,7 @@ function RankingReel({ from, to, day }: Move) {
             <b>{to.names[to.rank - 1]}</b>
             <em>
               {changed
-                ? to.elite
+                ? label === "Элита"
                   ? "В элите"
                   : "В топе"
                 : delta
@@ -172,10 +182,11 @@ export function WorldMoments() {
   );
   const { game, revision } = useGame();
   const last = useRef<
-    | { created: number; day: number; position: Standing; ids: Set<string> }
+    | { created: number; day: number; position: Standings; ids: Set<string> }
     | undefined
   >(undefined);
-  const [move, setMove] = useState<Move>();
+  const [moves, setMoves] = useState<Move[]>([]);
+  const move = moves[0];
   const [birth, setBirth] = useState<WorldRelicRecord[]>();
   useEffect(() => {
     const { hero, worldDay: day, worldRelics = [] } = game.save;
@@ -183,20 +194,21 @@ export function WorldMoments() {
     const created = hero.createdAt;
     const reset =
       !prev || prev.created !== created || day < prev.day || day > prev.day + 1;
-    const next = reset || day !== prev.day ? standing(game) : prev.position;
+    const next = reset || day !== prev.day ? standings(game) : prev.position;
     if (reset || game.save.pendingBattle) {
       setBirth(undefined);
-      setMove(undefined);
+      setMoves((pending) => (pending.length ? [] : pending));
     } else {
       if (day > prev.day) {
-        const moved =
-          next.rank !== prev.position.rank ||
-          next.elite !== prev.position.elite;
-        setMove(
-          next.rank && moved
-            ? { from: prev.position, to: next, day }
-            : undefined,
-        );
+        // Replace stale notices on a new day, then play both tables in order.
+        const changes: Move[] = [];
+        for (const key of ["main", "duels"] as const) {
+          const from = prev.position[key];
+          const to = next[key];
+          if (to.rank && (from.rank !== to.rank || from.league !== to.league))
+            changes.push({ from, to, day });
+        }
+        setMoves(changes);
       }
       const fresh = worldRelics.filter((r) => !prev.ids.has(r.id));
       if (fresh.length)
@@ -217,7 +229,10 @@ export function WorldMoments() {
   }, [game, revision]);
   useEffect(() => {
     if (!move || talking) return;
-    const timer = window.setTimeout(() => setMove(undefined), 3700);
+    const timer = window.setTimeout(
+      () => setMoves((queue) => queue.slice(1)),
+      3700,
+    );
     return () => window.clearTimeout(timer);
   }, [move, talking]);
   const showBirth = birth && !talking && !move && !notices;
@@ -229,7 +244,7 @@ export function WorldMoments() {
   if (talking) return null;
   return createPortal(
     <>
-      {move && <RankingReel key={move.day} {...move} />}
+      {move && <RankingReel key={move.day + move.to.league} {...move} />}
       {showBirth && (
         <RelicBirth
           key={birth[0].id}

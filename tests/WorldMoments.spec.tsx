@@ -1,4 +1,5 @@
 import { act, cleanup, render } from "@testing-library/react/pure";
+import { ledger } from "../src/gameplay/duels/Ratings";
 import { WorldGame } from "../src/gameplay/core/WorldGame";
 import { GameStore } from "../src/web/react/app/state/GameStore";
 import { GameProvider } from "../src/web/react/app/state/GameContext";
@@ -92,6 +93,40 @@ describe("daily ranking and relic notices", () => {
     expect(reel().textContent).toContain("Элита");
     expect(reel().textContent).toContain("Место 2");
     expect(reel().textContent).not.toContain("▲");
+  });
+  it("uses duel standings independently and queues them after the main ranking", () => {
+    jest.useFakeTimers();
+    try {
+      const { game, nextDay, mount } = setup();
+      const { hero, enemies } = game.save;
+      for (const enemy of enemies) ledger(enemy).score = 240;
+      ledger(hero).score = 20;
+      const previous = game.bladeTable().indexOf(hero) + 1;
+      mount();
+      ledger(hero).score = 400;
+      nextDay(43);
+      const reel = () => document.querySelector(".rank-reel");
+      expect(reel()?.textContent).toContain("Дуэльная лига");
+      expect(reel()?.textContent).toContain("Место 1, было " + previous);
+      expect(reel()?.textContent).toContain(game.bladeTable()[1].name);
+      nextDay(43);
+      expect(reel()).toBeNull();
+      ledger(hero).score = 20;
+      nextDay(12);
+      expect(reel()?.textContent).toContain("Общий топ");
+      expect(document.querySelectorAll(".rank-reel")).toHaveLength(1);
+      act(() => {
+        jest.advanceTimersByTime(3700);
+      });
+      expect(reel()?.textContent).toContain("Дуэльная лига");
+      expect(reel()?.textContent).toContain("▼ " + (previous - 1));
+      act(() => {
+        jest.advanceTimersByTime(3700);
+      });
+      expect(reel()).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
   });
   it("waits for the ranking and other notices before presenting a relic", () => {
     const { game, store, mount, nextDay } = setup();
