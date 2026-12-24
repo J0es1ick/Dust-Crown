@@ -2018,11 +2018,24 @@ test("Faces of the Lower City: a fallen friend", async ({ page }, info) => {
   await expect(scene).toBeVisible();
   await noOverflow(page);
   await expect(scene.locator(".vigil-art .place-sprite")).toHaveCount(2);
+  await expect(scene.locator(".vigil-flash [data-pose=fallen]")).toHaveCount(1);
+  const bounds = await scene.getByRole("dialog").boundingBox();
+  expect(bounds?.width).toBe(page.viewportSize()?.width);
+  expect(bounds?.height).toBe(page.viewportSize()?.height);
+  await page.screenshot({ path: info.outputPath("echo.png"), scale: "css" });
   await page.screenshot({
     path: info.outputPath("farewell.png"),
     animations: "disabled",
   });
+  for (let i = 0; i < 3; i++) await scene.getByText("Дальше ▸").click();
   await scene.getByRole("button", { name: "Зажечь свечу" }).click();
+  await expect(scene.locator(".vigil")).toHaveAttribute("data-lit", "true");
+  await page.screenshot({
+    path: info.outputPath("vigil.png"),
+    scale: "css",
+    animations: "disabled",
+  });
+  await scene.getByRole("button", { name: "Вернуться" }).click();
   await expect(scene).toHaveCount(0);
   await page.reload();
   const resume = page.getByRole("button", { name: "Продолжить игру" });
@@ -2030,4 +2043,89 @@ test("Faces of the Lower City: a fallen friend", async ({ page }, info) => {
   if (await resume.isVisible()) await resume.click();
   await expect(page.locator(".realm-map")).toBeVisible();
   await expect(scene).toHaveCount(0);
+});
+
+test("Traces: clues, a return to the archive and the final bell", async ({
+  page,
+}, info) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    game.save.hero.arenaWins[5] = 1;
+    game.save.hero.dungeonWins = 1;
+    game.save.story = {
+      stage: 5,
+      royal: true,
+      guideId: game.save.enemies[0].id,
+      firstGuideId: game.save.enemies[0].id,
+      line: 0,
+    };
+  });
+  const room = page.locator("#trace-scene");
+  const next = room.locator(".chronicle-talk .next");
+  const go = async (place: string) => {
+    await page.locator('.realm-pin[data-place="' + place + '"]').click();
+    await page.locator(".street .trace-stop").click();
+    await expect(room).toBeVisible();
+  };
+  const map = () =>
+    page.getByRole("button", { name: "На карту", exact: true }).click();
+  await go("tournaments-section");
+  await expect(room).toContainText("кто записал");
+  await page.screenshot({
+    path: info.outputPath("roster.png"),
+    scale: "css",
+    animations: "disabled",
+  });
+  for (let i = 0; i < 4; i++) await next.click();
+  await expect(room).toHaveCount(0);
+  await map();
+  await go("dungeons-section");
+  for (let i = 0; i < 3; i++) await next.click();
+  await map();
+  await go("forge");
+  await expect(room).toContainText("насечки");
+  await page.keyboard.press("Escape");
+  await map();
+  await go("chronicle");
+  await expect(room.locator(".archive-stop")).toHaveCount(4);
+  await noOverflow(page);
+  await page.screenshot({
+    path: info.outputPath("archive.png"),
+    scale: "css",
+    animations: "disabled",
+  });
+  await room.getByText("Запертая дверь").click();
+  await expect(room).toContainText("Сначала прочти");
+  await next.click();
+  for (const [name, n] of [
+    ["Книга чемпионов", 3],
+    ["Королевский писарь", 4],
+    ["Запертая дверь", 2],
+  ] as const) {
+    await room.getByText(name).click();
+    for (let i = 0; i < n; i++) await next.click();
+  }
+  await room.getByText("Ваши находки").click();
+  await expect(room.locator(".trace-index")).toContainText("Вчерашняя заявка");
+  await room.getByText("← В зал").click();
+  await page.keyboard.press("Escape");
+  await map();
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    game.save.hero.arenaWins[5] = 1;
+    game.save.traces = { read: {}, summitDay: 1 };
+  });
+  await expect(room).toContainText("Наконец-то");
+  await page.screenshot({
+    path: info.outputPath("bell.png"),
+    scale: "css",
+    animations: "disabled",
+  });
+  for (let i = 0; i < 5; i++) await next.click();
+  await expect(room).toHaveCount(0);
+  await page.reload();
+  const resume = page.getByRole("button", { name: "Продолжить игру" });
+  await resume.or(page.locator(".realm-map")).first().waitFor();
+  if (await resume.isVisible()) await resume.click();
+  await expect(page.locator(".realm-map")).toBeVisible();
+  await expect(room).toHaveCount(0);
 });
