@@ -1,3 +1,5 @@
+import { gear, support } from "../../../../../../gameplay/duels/Pact";
+import "./duels.css";
 import { Challenge, BattleRemark, openingWords } from "./BattleSpeech";
 import { Battlefront, ClashLedger } from "./Battlefront";
 import { CaveBackground } from "../DungeonDialog/CaveBackground";
@@ -175,6 +177,19 @@ export function BattleDialog() {
     if (saved && line === "heardChallenge") setPaused(false);
   };
   const heroTurn = snapshot.nextActorId === "hero";
+  const pact = playback.pact;
+  const predict =
+    (snapshot.hero.arts?.includes("read") || pact?.assist === "teacher") &&
+    !heroTurn &&
+    !playback.finished
+      ? playback.session.availableActions().find((a) => a.recommended)?.name
+      : undefined;
+  const standing =
+    pact?.form === "series"
+      ? "До двух побед · " + pact.wins + " : " + pact.losses
+      : pact?.form === "blood"
+        ? "До первой крови · 75% HP"
+        : undefined;
   const pressure = combatPressure(
     snapshot.hero.actionsTaken ?? snapshot.hero.attackCounter,
     snapshot.enemy.actionsTaken ?? snapshot.enemy.attackCounter,
@@ -661,6 +676,31 @@ export function BattleDialog() {
         data-entering={entering}
         style={{ "--handoff": transitionMs + "ms" } as React.CSSProperties}
       >
+        {!completion && !challenge && !drawer && (
+          <>
+            {(predict || standing) && (
+              <div className="bout-tip">
+                {standing}
+                {predict && <div>Следующий ход · {predict}</div>}
+              </div>
+            )}
+            {pact &&
+              [pact.second, pact.otherSecond].map((id, i) => {
+                const f = id && game.save.enemies.find((w) => w.id === id);
+                const role = i ? pact.otherAssist : pact.assist;
+                return f && role ? (
+                  <aside
+                    className={"bout-second " + (i ? "away" : "home")}
+                    key={id}
+                    title={f.name + " · " + support[role][1]}
+                  >
+                    <FighterArt fighter={f} view="visitor" />
+                    <span>{support[role][0]}</span>
+                  </aside>
+                ) : null;
+              })}
+          </>
+        )}
         <CombatantCard
           side="hero"
           fighter={snapshot.hero}
@@ -749,7 +789,7 @@ export function BattleDialog() {
               fighter={
                 spectator
                   ? game.save.enemies.find((f) => f.id === snapshot.hero.id)!
-                  : game.save.hero
+                  : gear(game.save.hero, pact?.form ?? "ranked")
               }
               view="arena"
             />
@@ -944,6 +984,9 @@ export function BattleDialog() {
         >
           <div>
             <h3 aria-live="polite">{title}</h3>
+            {report.bladeNews && (
+              <p className="bout-news">{report.bladeNews}</p>
+            )}
             {playback.context?.practice === true &&
               result &&
               "description" in result && <p>{result.description}</p>}
@@ -996,10 +1039,27 @@ export function BattleDialog() {
               </p>
             )}
             {playback.awaitingNextRound ? (
-              <p>
-                Раунд {round} пройден. Следующий соперник —{" "}
-                {completion.pendingBattle?.enemy.name}
-              </p>
+              pact?.form === "series" ? (
+                <div className="bout-break">
+                  <span>Тактика на следующий поединок</span>
+                  {game.save.hero.tacticalProfiles.map((p) => (
+                    <button
+                      key={p.id}
+                      aria-pressed={
+                        game.save.hero.activeTacticalProfileId === p.id
+                      }
+                      onClick={() => act((w) => w.setTacticalProfile(p.id))}
+                    >
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p>
+                  Раунд {round} пройден. Следующий соперник —{" "}
+                  {completion.pendingBattle?.enemy.name}
+                </p>
+              )
             ) : (
               <dl className="battle-reward-strip">
                 <div>

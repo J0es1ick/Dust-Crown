@@ -52,6 +52,9 @@ export class BattlePlayback {
   public get id(): string {
     return this.pending.id;
   }
+  public get pact() {
+    return this.pending.pact;
+  }
   public get snapshot() {
     return this.pending.session;
   }

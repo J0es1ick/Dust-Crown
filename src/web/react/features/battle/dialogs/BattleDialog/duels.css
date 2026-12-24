@@ -1,0 +1,74 @@
+.bout-second,
+.bout-tip {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  text-align: center;
+  color: #ffdfa3;
+  font: 16px/1.2 var(--font-pixel, inherit);
+}
+.bout-tip {
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #201729ef;
+  box-shadow: 0 0 0 2px #cf9857;
+  padding: 5px 10px;
+  max-width: 38%;
+  font-size: clamp(11px, 1vw, 17px);
+}
+.bout-second {
+  bottom: 19%;
+  height: 28%;
+  width: 11%;
+  display: grid;
+  place-items: center;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.bout-second.home {
+  left: 1%;
+}
+.bout-second.away {
+  right: 1%;
+}
+.bout-second > :first-child {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.bout-second span {
+  background: #241c2bea;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.bout-break {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+}
+.bout-break button {
+  background: #22354b;
+  color: #fff4d8;
+  border: 2px solid #97714c;
+  padding: 7px;
+  cursor: pointer;
+}
+.bout-break button[aria-pressed="true"],
+.bout-break button:hover {
+  background: #f9d590;
+  color: #352320;
+}
+.bout-news {
+  color: #ffda8c;
+}
+@media (max-width: 700px) {
+  .bout-second span {
+    display: none;
+  }
+  .bout-tip {
+    top: 29%;
+    font-size: 11px;
+  }
+}
