@@ -7,11 +7,13 @@ export function Scene({
   title,
   children,
   exit,
+  dismissible = true,
 }: {
   id: string;
   title: string;
   children: ReactNode;
   exit: () => void;
+  dismissible?: boolean;
 }) {
   // A scene often unmounts its focused button when returning from a conversation.
   useLayoutEffect(() => {
@@ -22,7 +24,13 @@ export function Scene({
       panel.focus({ preventScroll: true });
   });
   return (
-    <Modal id={id} title={title} className="chronicle-screen" onClose={exit}>
+    <Modal
+      id={id}
+      title={title}
+      className="chronicle-screen"
+      onClose={exit}
+      dismissible={dismissible}
+    >
       {children}
     </Modal>
   );

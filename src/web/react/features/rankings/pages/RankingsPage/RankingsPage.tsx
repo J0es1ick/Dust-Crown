@@ -1,3 +1,13 @@
+import {
+  arts,
+  specialty,
+  teachers,
+} from "../../../../../../gameplay/duels/Arts";
+import {
+  points,
+  title,
+  type Fighter,
+} from "../../../../../../gameplay/duels/Ratings";
 import { FighterArt } from "../../../equipment/components/Artwork/Artwork";
 import { Portrait } from "../../../../shared/ui/Emblem";
 import { Courtyard } from "../../../../shared/ui/Courtyard";
@@ -19,24 +29,51 @@ import { useGame } from "../../../../app/state/GameContext";
 import { PageHeading, StatRow, css } from "../../../../shared/ui/common";
 
 export function RankingsTable({
+  onDuel,
   elite = false,
   trackMovement = false,
 }: {
+  onDuel?: (f: Fighter) => void;
   elite?: boolean;
   trackMovement?: boolean;
 }) {
   const { game, revision } = useGame();
-  const entries = useMemo(
-    () => (elite ? game.eliteLeaderboard() : game.leaderboard()),
-    [game, revision, elite],
-  );
+  const duel = !!onDuel;
+  const entries = useMemo<LeaderboardEntry[]>(() => {
+    if (!duel) return elite ? game.eliteLeaderboard() : game.leaderboard();
+    return game.bladeTable().map((f) => ({
+      id: f.id,
+      name: f.name,
+      level: f.level,
+      classId: f.classId,
+      isHero: f === game.save.hero,
+      rating: points(f),
+      arenaIndex: "arenaIndex" in f ? f.arenaIndex : f.highestArena,
+      wins: f.blade?.wins ?? 0,
+      losses: f.blade?.losses ?? 0,
+      kills: f.kills,
+      tournamentWins: 0,
+      schoolName: game.fighterSchool(f.id)?.name,
+    }));
+  }, [game, revision, elite, duel]);
   const fighters = useMemo(
     () => new Map(game.save.enemies.map((fighter) => [fighter.id, fighter])),
     [game, revision],
   );
-  const storageKey = elite
-    ? "dust-and-crown-elite-snapshot-v1"
-    : "dust-and-crown-leader-snapshot-v1";
+  const [technique, setTechnique] = useState("");
+  const [local, setLocal] = useState(false);
+  const clearFilters = () => {
+    setLocal(false);
+    setTechnique("");
+  };
+  const storageKey = duel
+    ? "dust-and-crown-blade-snapshot-v1-" +
+      game.save.hero.createdAt +
+      "-" +
+      game.save.legacy.cycle
+    : elite
+      ? "dust-and-crown-elite-snapshot-v1"
+      : "dust-and-crown-leader-snapshot-v1";
   const [previous] = useState(() =>
     trackMovement ? loadRankingSnapshot(storageKey) : {},
   );
@@ -45,15 +82,26 @@ export function RankingsTable({
   const search = query.trim().toLocaleLowerCase("ru-RU");
   const ranked = entries
     .map((entry, index) => ({ entry, rank: index + 1 }))
-    .filter(
-      ({ entry }) =>
+    .filter(({ entry }) => {
+      if (duel) {
+        if (
+          local &&
+          entry.arenaIndex > game.save.hero.highestArena &&
+          game.save.blades?.invite !== entry.id
+        )
+          return false;
+        const npc = fighters.get(entry.id);
+        if (technique && (!npc || specialty(npc) !== technique)) return false;
+      }
+      return (
         !search ||
         [
           entry.name,
           entry.schoolName,
           CLASS_DEFINITIONS[entry.classId].name,
-        ].some((value) => value?.toLocaleLowerCase("ru-RU").includes(search)),
-    );
+        ].some((value) => value?.toLocaleLowerCase("ru-RU").includes(search))
+      );
+    });
   const body = useRef<HTMLTableSectionElement>(null);
   useEffect(() => {
     if (!trackMovement) return;
@@ -84,41 +132,55 @@ export function RankingsTable({
     );
     for (const row of Array.from(body.current.rows)) observer.observe(row);
     return () => observer.disconnect();
-  }, [trackMovement, search, entries]);
-  const columns = elite
+  }, [trackMovement, search, entries, technique, local]);
+  const columns = duel
     ? [
-        "Место",
-        "Титул",
-        "Боец",
-        "Класс",
-        "Школа",
-        "Ур.",
-        "Очки элиты",
-        "Короны",
-        "Победы",
-        "Поражения",
-        "Убийства",
-      ]
-    : [
         "#",
         "Боец",
+        "Рейтинг",
         "Класс",
-        "Школа",
-        "Арена",
         "Ур.",
-        "Турниры",
         "Победы",
         "Поражения",
-        "Убийства",
-        "Рейтинг",
-      ];
-  const terms: Record<string, string> = {
-    "Ур.": "level",
-    Турниры: "tournament",
-    Убийства: "kill",
-    Рейтинг: "rating",
-    Титул: "legend",
-  };
+        "Серия",
+        "Техника",
+      ]
+    : elite
+      ? [
+          "Место",
+          "Титул",
+          "Боец",
+          "Класс",
+          "Школа",
+          "Ур.",
+          "Очки элиты",
+          "Короны",
+          "Победы",
+          "Поражения",
+          "Убийства",
+        ]
+      : [
+          "#",
+          "Боец",
+          "Класс",
+          "Школа",
+          "Арена",
+          "Ур.",
+          "Турниры",
+          "Победы",
+          "Поражения",
+          "Убийства",
+          "Рейтинг",
+        ];
+  const terms: Record<string, string> = duel
+    ? {}
+    : {
+        "Ур.": "level",
+        Турниры: "tournament",
+        Убийства: "kill",
+        Рейтинг: "rating",
+        Титул: "legend",
+      };
   const cells = (entry: LeaderboardEntry) =>
     elite
       ? [
@@ -158,6 +220,7 @@ export function RankingsTable({
                 data-rank={index + 1}
                 aria-label={`Место ${index + 1}. Показать в рейтинге — ${entry.name}`}
                 onClick={() => {
+                  clearFilters();
                   setQuery(entry.name);
                   requestAnimationFrame(() => {
                     const row = Array.from(body.current?.rows ?? []).find(
@@ -194,6 +257,29 @@ export function RankingsTable({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
+          {duel && (
+            <>
+              <select
+                value={technique}
+                aria-label="Поиск учителя"
+                onChange={(e) => setTechnique(e.target.value)}
+              >
+                <option value="">Все техники</option>
+                {teachers.map((id) => (
+                  <option key={id} value={id}>
+                    {arts[id][0]}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                aria-pressed={local}
+                onClick={() => setLocal(!local)}
+              >
+                Открытые арены
+              </button>
+            </>
+          )}
           <span role="status">
             {ranked.length} из {entries.length}
           </span>
@@ -202,6 +288,7 @@ export function RankingsTable({
               type="button"
               className="plain-button"
               onClick={() => {
+                clearFilters();
                 setQuery("");
                 requestAnimationFrame(() => {
                   const row =
@@ -232,7 +319,16 @@ export function RankingsTable({
               ))}
             </tr>
           </thead>
-          <tbody ref={body} id={elite ? "elite-leader-table" : "leader-table"}>
+          <tbody
+            ref={body}
+            id={
+              duel
+                ? "blade-leader-table"
+                : elite
+                  ? "elite-leader-table"
+                  : "leader-table"
+            }
+          >
             {ranked.map(({ entry, rank }) => {
               const previousRank = previous[entry.id],
                 delta = previousRank === undefined ? 0 : previousRank - rank;
@@ -253,8 +349,12 @@ export function RankingsTable({
                 faction = FACTIONS.find(
                   (candidate) => candidate.id === fighter?.factionId,
                 );
+              const duelist = fighter ?? game.save.hero;
+              const bladeTitle =
+                duel && (rank === 1 ? "Первый клинок" : title(entry.rating));
               return (
                 <tr
+                  onClick={onDuel ? () => onDuel(duelist) : undefined}
                   key={entry.id}
                   data-fighter={entry.id}
                   tabIndex={trackMovement || entry.isHero ? -1 : undefined}
@@ -277,8 +377,22 @@ export function RankingsTable({
                     ) : (
                       <Portrait id={entry.classId} />
                     )}{" "}
-                    {entry.name}
-                    {veteran && (
+                    {onDuel ? (
+                      <button
+                        type="button"
+                        className="blade-challenge"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onDuel(duelist);
+                        }}
+                      >
+                        {entry.name}
+                        <small>{bladeTitle}</small>
+                      </button>
+                    ) : (
+                      entry.name
+                    )}
+                    {!duel && veteran && (
                       <span
                         className="era-veteran-badge"
                         title={veteran.label}
@@ -287,7 +401,7 @@ export function RankingsTable({
                         {veteran.text}
                       </span>
                     )}
-                    {faction && (
+                    {!duel && faction && (
                       <span
                         className="fighter-world-badge"
                         style={css({ "--faction-accent": faction.accent })}
@@ -296,7 +410,7 @@ export function RankingsTable({
                         {faction.name}
                       </span>
                     )}
-                    {entry.schoolName && (
+                    {!duel && entry.schoolName && (
                       <span
                         className={`fighter-school-badge ${entry.isMentor ? "mentor" : "student"}`}
                         title={
@@ -328,21 +442,37 @@ export function RankingsTable({
                         )
                       ))}
                   </td>
-                  {cells(entry).map((value, cell) => (
-                    <td
-                      key={cell}
-                      className={cell === 1 ? "leader-school-cell" : undefined}
-                    >
-                      {value}
-                      {cell === 1 && entry.schoolName && (
-                        <small>
-                          {entry.isMentor
-                            ? "ведёт школу и выступает"
-                            : `наставник: ${entry.mentorName}`}
-                        </small>
-                      )}
-                    </td>
-                  ))}
+                  {duel ? (
+                    <>
+                      <td>{entry.rating}</td>
+                      <td>{CLASS_DEFINITIONS[entry.classId].name}</td>
+                      <td>{entry.level}</td>
+                      <td>{entry.wins}</td>
+                      <td>{entry.losses}</td>
+                      <td>{duelist.blade?.streak ?? 0}</td>
+                      <td>
+                        {fighter ? arts[specialty(fighter)][0] : "Ваши техники"}
+                      </td>
+                    </>
+                  ) : (
+                    cells(entry).map((value, cell) => (
+                      <td
+                        key={cell}
+                        className={
+                          cell === 1 ? "leader-school-cell" : undefined
+                        }
+                      >
+                        {value}
+                        {cell === 1 && entry.schoolName && (
+                          <small>
+                            {entry.isMentor
+                              ? "ведёт школу и выступает"
+                              : `наставник: ${entry.mentorName}`}
+                          </small>
+                        )}
+                      </td>
+                    ))
+                  )}
                 </tr>
               );
             })}
@@ -357,7 +487,7 @@ export function RankingsTable({
 }
 
 export function RankingsPage({ elite = false }: { elite?: boolean }) {
-  const { game, navigate } = useGame();
+  const { game, navigate, openDialog } = useGame();
   const eliteRank = game.heroEliteRank();
   const entries = elite ? game.eliteLeaderboard() : game.leaderboard();
   return (
@@ -415,6 +545,9 @@ export function RankingsPage({ elite = false }: { elite?: boolean }) {
           </>
         )}
       </div>
+      <button className="button" onClick={() => openDialog({ kind: "blade" })}>
+        Дуэльная лига · Первый клинок
+      </button>
       <RankingsTable
         key={elite ? "elite" : "world"}
         elite={elite}

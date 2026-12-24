@@ -51,6 +51,12 @@ export type GameDialog =
   | { kind: "battle" }
   | { kind: "story" }
   | { kind: "trace"; scene: StopId; school?: string; speaker?: string }
+  | {
+      kind: "blade";
+      target?: string;
+      page?: "board" | "arts" | "stake" | "envoy";
+      place?: string;
+    }
   | { kind: "farewell" }
   | { kind: "settings" }
   | { kind: "dungeon" }

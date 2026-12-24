@@ -1,4 +1,10 @@
-import { traceAt, traces } from "../../../../../../../gameplay/progression/Traces";
+import { Purse } from "./BladesWall";
+import { localClue } from "../../../../../../../gameplay/duels/Masters";
+import { specialty } from "../../../../../../../gameplay/duels/Arts";
+import {
+  traceAt,
+  traces,
+} from "../../../../../../../gameplay/progression/Traces";
 import "./traces.css";
 import { overheard } from "../../../../world/components/FighterStories/Voices";
 import { schoolMaster } from "../../../../../../../gameplay/world/SchoolMaster";
@@ -47,9 +53,9 @@ const stations: Partial<Record<PlaceId, string[][]>> = {
     ["Реванш", "board", "rematch"],
   ],
   "duels-section": [
-    ["Розыск", "hunt", "wanted"],
+    ["Доска славы", "board", "board"],
     ["Дуэли", "fighter", "activity"],
-    ["Соперники", "board", "rivals"],
+    ["Техники", "arms", "arts"],
   ],
   "tournaments-section": [
     ["Знамя", "standard", "banner"],
@@ -284,13 +290,33 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
     ...seated.map((_, i) => room.seats[i].target),
   ];
   const trace = traceAt(s, place, inside?.id);
-  const traceLabel = trace === "archive" ? "Королевский архив" : trace && traces[trace];
+  const traceLabel =
+    trace === "archive" ? "Королевский архив" : trace && traces[trace];
   const storyStop = spots.length;
-  if(trace) spots.push({x:50,y:56});
+  if (trace) spots.push({ x: 50, y: 56 });
+  const clue = localClue(s, place);
+  const witnessSpot = spots.length;
+  if (clue) spots.push({ x: 31, y: 48 });
+  const wagerSpot = spots.length;
+  const circle = place === "duels-section";
+  if (circle) spots.push({ x: 82, y: 50 });
+
   const panel = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   function interact(n: number) {
-    if(n===storyStop && trace) return openDialog({kind:"trace", scene:trace, school:inside?.id, speaker:inside?.master});
+    if (n === witnessSpot && clue) return openDialog({ kind: "blade", place });
+    if (n === wagerSpot && circle)
+      return openDialog({ kind: "blade", page: "stake" });
+    if (circle && n === 0) return openDialog({ kind: "blade" });
+    if (circle && n === 2) return openDialog({ kind: "blade", page: "arts" });
+
+    if (n === storyStop && trace)
+      return openDialog({
+        kind: "trace",
+        scene: trace,
+        school: inside?.id,
+        speaker: inside?.master,
+      });
     const action = points[n]?.[2];
     if (
       action === "collections" &&
@@ -390,13 +416,15 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
   const person = needHost ? host : undefined;
   const caption =
     inside?.name ??
-    (schoolsRow
-      ? "Квартал школ"
-      : tavern
-        ? "Таверна «У трёх знамён»"
-        : place === "shop"
-          ? "Лавка Ионы"
-          : places[place]);
+    (circle
+      ? "Дом секундантов"
+      : schoolsRow
+        ? "Квартал школ"
+        : tavern
+          ? "Таверна «У трёх знамён»"
+          : place === "shop"
+            ? "Лавка Ионы"
+            : places[place]);
 
   const helpButton = (
     <button
@@ -412,6 +440,8 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
   );
 
   const serviceTitles: Record<string, string> = {
+    rivals: "Соперники",
+    wanted: "Розыск",
     contracts: "Доска заказов",
     territory: "Борьба за территории",
     factions: "Фракции",
@@ -508,9 +538,55 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
           onClick={w.floor}
         >
           <SetDesign place={place} banner={banner} inside={!!inside} />
-          {trace && <button className="trace-stop" data-near={w.near===storyStop||undefined} onClick={()=>interact(storyStop)}>
-            <i aria-hidden="true"/>{traceLabel}
-          </button>}
+          {circle && (
+            <button
+              className="blade-table"
+              onClick={() => interact(wagerSpot)}
+              data-near={w.near === wagerSpot || undefined}
+            >
+              <span>Стол ставок</span>
+              <Purse />
+            </button>
+          )}
+          {clue && (
+            <button
+              className="blade-clue"
+              onClick={() => interact(witnessSpot)}
+              data-near={w.near === witnessSpot || undefined}
+            >
+              ✦ {clue.step[2]}
+            </button>
+          )}
+          {circle && (
+            <div className="circle-side">
+              <button
+                onClick={() => {
+                  setTalk(0);
+                  setService("rivals");
+                }}
+              >
+                Соперники
+              </button>
+              <button
+                onClick={() => {
+                  setTalk(0);
+                  setService("wanted");
+                }}
+              >
+                Розыск
+              </button>
+            </div>
+          )}
+          {trace && (
+            <button
+              className="trace-stop"
+              data-near={w.near === storyStop || undefined}
+              onClick={() => interact(storyStop)}
+            >
+              <i aria-hidden="true" />
+              {traceLabel}
+            </button>
+          )}
           {points.map(([label, kind], i) => (
             <button
               type="button"
@@ -586,6 +662,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
             return (
               <AmbientGuest
                 key={fighter.id}
+                teaches={circle && !hero.mastery?.includes(specialty(fighter))}
                 fighter={fighter}
                 index={index}
                 seat={seat}
@@ -648,11 +725,20 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
             ) : (
               <>
                 {w.near >= 0 &&
-                (points[w.near] || seated[w.near - points.length] || (trace && w.near === storyStop)) ? (
+                (points[w.near] ||
+                  seated[w.near - points.length] ||
+                  (trace && w.near === storyStop) ||
+                  (clue && w.near === witnessSpot) ||
+                  (circle && w.near === wagerSpot)) ? (
                   <button onClick={() => interact(w.near)}>
                     Открыть ·{" "}
                     {points[w.near]?.[0] ??
-                      seated[w.near - points.length]?.name ?? traceLabel}
+                      seated[w.near - points.length]?.name ??
+                      (w.near === wagerSpot && circle
+                        ? "Стол ставок"
+                        : w.near === witnessSpot && clue
+                          ? clue.step[2]
+                          : traceLabel)}
                   </button>
                 ) : (
                   <span>

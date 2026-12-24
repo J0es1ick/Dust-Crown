@@ -20,6 +20,7 @@ export function rangedPractice(fighter: Props["fighter"]) {
   );
 }
 type Props = {
+  teaches?: boolean;
   fighter: ComponentProps<typeof FighterArt>["fighter"];
   seat: Guest;
   population: number;
@@ -231,6 +232,11 @@ export function AmbientGuest(props: Props) {
           style={{ animationDelay: chat.delay + "s" }}
         >
           {chat.line}
+        </span>
+      )}
+      {props.teaches && (
+        <span className="teacher-mark" aria-hidden="true">
+          ⚔
         </span>
       )}
       {seat.seated && <span className="tap-chair" />}

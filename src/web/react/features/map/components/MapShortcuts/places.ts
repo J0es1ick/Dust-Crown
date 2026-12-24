@@ -59,7 +59,7 @@ export function lockedReason(
   let stage = 0;
   if (isLocal(place)) {
     if (campaignMapSectionAvailable(place, save)) return;
-    stage = place === "bosses-section" ? 4 : 1;
+    stage = 1;
   } else {
     if (isWorldPageAvailable(place, (id) => game.isFeatureUnlocked(id), save))
       return;

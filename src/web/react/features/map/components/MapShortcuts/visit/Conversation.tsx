@@ -54,7 +54,7 @@ export function Conversation({
   close,
   enter,
 }: Props) {
-  const { game, navigate, act } = useGame();
+  const { game, navigate, act, openDialog } = useGame();
   const begin = useBeginBattle();
   const s = game.save,
     hero = s.hero,
@@ -527,6 +527,13 @@ export function Conversation({
         {rival && (
           <button onClick={() => ask("duel")}>
             Помнишь наш последний бой?
+          </button>
+        )}
+        {actor && active(actor) && (
+          <button
+            onClick={() => openDialog({ kind: "blade", target: actor.id })}
+          >
+            Вызвать на дуэль · условия
           </button>
         )}
         {actor && active(actor) && (

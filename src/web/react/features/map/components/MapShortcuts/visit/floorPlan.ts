@@ -102,7 +102,7 @@ export function plan(
       ["armory", 14, 57],
       ["shield", 23, 60, 8],
       ["quiver", 7, 61, 9],
-      ["bench", 84, 50, 16],
+      ["bench", 84, 53, 16],
       ["bench", 15, 85, 18],
       ["keg", 26, 85, 9],
       ["dummy", 90, 67, 13],

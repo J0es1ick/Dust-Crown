@@ -28,6 +28,9 @@ import {
   useUiPreferences,
 } from "../state/GameContext";
 
+const FinalBlade = lazy(
+  () => import("../../features/map/components/DuelSection/BladeScene"),
+);
 const Terrain = lazy(
   () => import("../../features/map/components/MapShortcuts/Terrain"),
 );
@@ -107,6 +110,27 @@ export function WorldShell() {
   useEffect(() => {
     if (dialogs.length) return;
     const timer = window.setTimeout(() => {
+      const league = game.save.blades;
+      if (league?.death || league?.awaiting) {
+        store.openDialog({ kind: "blade" });
+        return;
+      }
+      if (
+        !inWindow &&
+        !notices &&
+        !game.save.pendingBattle &&
+        !game.save.activeExpedition &&
+        league?.invite &&
+        league.invite !== league.met &&
+        game.save.enemies.some((f) => f.id === league.invite && f.alive)
+      ) {
+        store.openDialog({
+          kind: "blade",
+          target: league.invite,
+          page: "envoy",
+        });
+        return;
+      }
       if (store.presentLandmark()) return;
       if (!inWindow && !game.save.pendingBattle && !game.save.activeExpedition &&
           game.save.farewells?.some(entry=>!entry.answer)) {
@@ -124,6 +148,13 @@ export function WorldShell() {
     }, 500);
     return () => window.clearTimeout(timer);
   }, [game, revision, page, inWindow, notices, dialogs.length, store]);
+
+  if (game.save.blades?.death && !dialogs.some((d) => d.kind === "battle"))
+    return (
+      <Suspense fallback={<LoadingScreen />}>
+        <FinalBlade />
+      </Suspense>
+    );
 
   return (
     <div

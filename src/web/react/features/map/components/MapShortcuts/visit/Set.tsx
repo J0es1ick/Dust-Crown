@@ -1,3 +1,4 @@
+import { BladesWall } from "./BladesWall";
 import { memo, useId } from "react";
 import { Flora, Keg, Library } from "./Furniture";
 import { Interior } from "../../../../equipment/components/Interior/Interior";
@@ -49,7 +50,9 @@ export const SetDesign = memo(function SetDesign({
       aria-hidden="true"
     >
       <div className="visit-wall">
-        {station ? (
+        {place === "duels-section" ? (
+          <BladesWall />
+        ) : station ? (
           <Backdrop place={place} owner={banner ?? "wardens"} />
         ) : timber ? (
           <Interior variant={inside ? "legacy" : "room"} />
