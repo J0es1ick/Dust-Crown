@@ -93,6 +93,29 @@ describe("daily ranking and relic notices", () => {
     expect(reel().textContent).toContain("Место 2");
     expect(reel().textContent).not.toContain("▲");
   });
+  it("waits for the ranking and other notices before presenting a relic", () => {
+    const { game, store, mount, nextDay } = setup();
+    mount();
+    const birth = () => document.querySelector(".relic-birth");
+    game.save.worldRelics = [{
+      id: "created",
+      item: { ...game.save.hero.inventory[0], relicName: "Слава рассвета" },
+      createdDay: 2,
+      status: "wielded",
+      currentOwnerId: game.save.enemies[0].id,
+      currentOwnerName: game.save.enemies[0].name,
+      formerOwners: [],
+      history: [],
+    }];
+    nextDay(14);
+    expect(document.querySelector(".rank-reel")).not.toBeNull();
+    expect(birth()).toBeNull();
+    act(() => store.notify({ title: "Задание", eyebrow: "Таверна", description: "Выполнено" }));
+    nextDay(14);
+    expect(birth()).toBeNull();
+    act(() => store.dismissEffect(store.getSnapshot().effects[0].id));
+    expect(birth()?.textContent).toContain("Слава рассвета");
+  });
   it("shows a new relic once, skips owner changes and clears notices before the next fight", () => {
     const { game, store, mount } = setup();
     const record = {

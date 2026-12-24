@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import type { WorldGame } from "../../../../gameplay/core/WorldGame";
 import type { WorldRelicRecord } from "../../../../gameplay/core/WorldTypes";
 import { EquipmentArt } from "../../features/equipment/components/Artwork/Artwork";
+import { effectChannel } from "../state/NotificationState";
 import { gameAudio } from "../audio/GameAudio";
 import {
   useAppSelector,
@@ -159,8 +160,11 @@ function RelicBirth({
 
 export function WorldMoments() {
   const talking = useAppSelector((state) =>
-    state.dialogs.some((dialog) => dialog.kind === "story" || dialog.kind === "farewell" || dialog.kind === "trace"),
+    state.dialogs.some((dialog) =>
+      ["story", "farewell", "trace", "quests"].includes(dialog.kind),
+    ) || state.effects.some((notice) => effectChannel(notice) === "banner"),
   );
+  const notices = useAppSelector((state) => Boolean(state.effects.length || state.loot.length));
   const { game, revision } = useGame();
   const last = useRef<
     | { created: number; day: number; position: Standing; ids: Set<string> }
@@ -191,8 +195,8 @@ export function WorldMoments() {
       }
       const fresh = worldRelics.filter((r) => !prev.ids.has(r.id));
       if (fresh.length)
-        setBirth(
-          fresh.sort(
+        setBirth((pending) =>
+          [...(pending ?? []), ...fresh].sort(
             (x, y) =>
               Number(y.currentOwnerId === "hero") -
               Number(x.currentOwnerId === "hero"),
@@ -211,16 +215,17 @@ export function WorldMoments() {
     const timer = window.setTimeout(() => setMove(undefined), 3700);
     return () => window.clearTimeout(timer);
   }, [move, talking]);
+  const showBirth = birth && !talking && !move && !notices;
   useEffect(() => {
-    if (!birth || talking) return;
+    if (!showBirth) return;
     const timer = window.setTimeout(() => setBirth(undefined), 4300);
     return () => window.clearTimeout(timer);
-  }, [birth, talking]);
+  }, [birth, showBirth]);
   if (talking) return null;
   return createPortal(
     <>
       {move && <RankingReel key={move.day} {...move} />}
-      {birth && (
+      {showBirth && (
         <RelicBirth
           key={birth[0].id}
           record={birth[0]}
