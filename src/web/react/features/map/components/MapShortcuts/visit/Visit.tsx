@@ -132,10 +132,13 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
   const [page, setPage] = useState(0);
   const [door, enter] = useState<string>();
   const anchor = useAppSelector((s) => s.navigation?.anchor);
+  const tab = anchor?.startsWith("wanted-") ? 2
+    : anchor === "orders" || anchor?.startsWith("orders-") || anchor === "active-contract" ? 0
+    : anchor === "factions" ? -3 : undefined;
   const [talk, setTalk] = useState<number | undefined>(() => {
     if (!direct) return;
     if (place === "contracts")
-      return anchor === "active-contract" || game.save.activeContract ? 0 : -3;
+      return tab ?? (game.save.activeContract ? 0 : -3);
     if (place === "fighters") return -2;
     if (place === "endgame-section") {
       if (game.pendingLegendChallenge()) return 0;
@@ -148,6 +151,18 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
   const [service, setService] = useState<string>();
   const [help, setHelp] = useState(false);
   const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    if (!anchor) return;
+    setMenu(false);
+    if (direct && place === "contracts" && tab !== undefined) {
+      setTalk(tab);
+      setService(undefined);
+    } else if (!direct) {
+      setTalk(undefined);
+      setService(undefined);
+      if (place === "fighters") enter(anchor.startsWith("school-") ? anchor.slice(7) : undefined);
+    }
+  }, [anchor, direct, place, tab]);
   const menuToggle = useRef<HTMLButtonElement>(null);
 
   const covered = useAppSelector((s) =>
@@ -293,10 +308,15 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
   const traceLabel =
     trace === "archive" ? "Королевский архив" : trace && traces[trace];
   const storyStop = spots.length;
-  if (trace) spots.push({ x: 50, y: 56 });
+  // Stand beside the counter, board or entrance, leaving its own action reachable.
+  const source = trace === "mail" || trace === "portrait" || trace === "archive" ||
+    place === "bosses-section" || trace === "wardens" ? 0 : 1;
+  const storyPoint = { x: (mainSpots[source] + mainSpots[source + 1]) / 2, y: tavern ? 46 : 38 };
+  if (trace) spots.push(storyPoint);
   const clue = localClue(s, place);
   const witnessSpot = spots.length;
-  if (clue) spots.push({ x: 31, y: 48 });
+  const witnessPoint = { x: trace ? 100 - storyPoint.x : 32.5, y: storyPoint.y };
+  if (clue) spots.push(witnessPoint);
   const wagerSpot = spots.length;
   const circle = place === "duels-section";
   if (circle) spots.push({ x: 82, y: 50 });
@@ -551,6 +571,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
           {clue && (
             <button
               className="blade-clue"
+              style={{ left: witnessPoint.x + "%" }}
               onClick={() => interact(witnessSpot)}
               data-near={w.near === witnessSpot || undefined}
             >
@@ -580,6 +601,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
           {trace && (
             <button
               className="trace-stop"
+              style={{ left: storyPoint.x + "%" }}
               data-near={w.near === storyStop || undefined}
               onClick={() => interact(storyStop)}
             >

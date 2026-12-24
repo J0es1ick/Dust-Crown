@@ -224,7 +224,7 @@ export function Conversation({
         )}
         {!contract &&
           offers.map((c) => (
-            <article className="posted" key={c.id}>
+            <article className="posted" key={c.id} id={(hunt ? "wanted-" : "orders-") + c.id}>
               <strong>
                 <Standard id={c.factionId} />
                 {c.title}

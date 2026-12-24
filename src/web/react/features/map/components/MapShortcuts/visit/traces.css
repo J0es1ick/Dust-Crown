@@ -1,31 +1,44 @@
-.street .trace-stop {
+#main-content .visit .street :is(.trace-stop, .blade-clue) {
   position: absolute;
   z-index: 101;
-  top: 56%;
-  left: 50%;
+  top: 21%;
   transform: translate(-50%, -50%);
-  cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 7px;
-  background: #301e2aef;
+  justify-content: center;
+  gap: 6px;
+  width: max-content;
+  max-width: 20%;
+  white-space: normal;
+  padding: 6px 8px;
+  cursor: pointer;
+  font: clamp(14px, 1.6cqw, 19px)/1.07 var(--pixel);
+}
+#main-content .visit .street .trace-stop {
+  background: #301e2af7;
   color: #ffdc94;
   border: 2px solid #c48850;
-  padding: 6px 9px;
-  box-shadow:
-    0 0 0 3px #201523,
-    0 6px #21182678;
-  font: clamp(14px, 1.5vw, 19px)/1.1 var(--pixel);
+  box-shadow: 0 0 0 3px #201523, 0 6px #21182678;
 }
-.street .trace-stop:hover,
-.street .trace-stop[data-near] {
+.street .trace-stop i { flex: none; }
+.street :is(.trace-stop,.blade-clue)::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 3px);
+  width: 14px;
+  height: 7px;
+  background: currentColor;
+  clip-path: polygon(0 0,100% 0,50% 100%);
+}
+#main-content .visit .street .trace-stop:is(:hover,[data-near]) {
   background: #764039;
   color: white;
 }
-@media (max-width: 600px) {
-  .street .trace-stop {
-    padding: 5px;
-    font-size: 14px;
-    max-width: 54%;
+@container (max-width: 740px) {
+  #main-content .visit .street :is(.trace-stop, .blade-clue) {
+    max-width: 33%;
+    top: 34%;
+    padding: 4px;
+    gap: 3px;
   }
 }

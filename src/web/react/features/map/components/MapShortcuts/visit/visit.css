@@ -499,7 +499,7 @@ body
   background: #ecd3a1;
   color: #422933;
   box-shadow: inset 0 0 0 3px #ce9c63;
-  flex: 1 1 198px;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1048,7 +1048,7 @@ body
 #main-content .street :is(.blade-table,.blade-clue),.street .circle-side{
  position:absolute;z-index:101;left:82%;top:43%;transform:translate(-50%,-50%);width:max-content;max-width:29%;
 }
-#main-content .street .blade-clue{left:31%;top:47%;color:#ffe8a6;background:#325059}
+#main-content .street .blade-clue{color:#ffe8a6;background:#325059}
 #main-content .street :is(.blade-table,.blade-clue):is(:hover,[data-near]),#main-content .street .circle-side button:hover{border-color:#fff1b1;background:#713c36}
 .blade-table svg{width:12cqw;min-width:76px;position:absolute;top:102%;left:50%;transform:translateX(-50%);pointer-events:auto}
 .street .circle-side{left:15%;top:37%;display:flex;gap:6px;max-width:28%}
