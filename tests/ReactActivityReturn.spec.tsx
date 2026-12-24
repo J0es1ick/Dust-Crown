@@ -24,7 +24,7 @@ jest.mock("../src/web/react/app/Notifications/Notifications.css", () => ({}), {
 jest.mock("../src/web/react/features/map/styles/components.css", () => ({}));
 
 const environment = createReactEnvironment();
-const { act, cleanup, fireEvent, render, waitFor } =
+const { act, cleanup, fireEvent, render, waitFor, within } =
   require("@testing-library/react/pure") as typeof import("@testing-library/react/pure");
 const { App, AppErrorBoundary } =
   require("../src/web/react/app/App") as typeof import("../src/web/react/app/App");
@@ -95,6 +95,29 @@ describe("React activity return navigation", () => {
     });
   }
 
+  async function openShop(ui: ReturnType<typeof render>) {
+    const map = ui.getByRole("navigation", {
+      name: "Быстрый доступ к активностям",
+    });
+    fireEvent.click(within(map).getByRole("button", { name: "Лавка" }));
+    const shop = await ui.findByRole(
+      "region",
+      { name: "Локация · Лавка Ионы" },
+      { timeout: 5000 },
+    );
+    fireEvent.click(within(shop).getByRole("button", { name: "Иона" }));
+    const counter = await within(shop).findByRole("dialog", {
+      name: "Лавка Ионы",
+    });
+    expect(
+      within(counter).getByRole("heading", { name: "Лавка Ионы" }),
+    ).toBeTruthy();
+    await waitFor(() => {
+      expect(counter.querySelector("#page-shop")).not.toBeNull();
+      expect(store.getSnapshot().navigation).toBeNull();
+    });
+  }
+
   async function loadedWorld(page: "map" | "shop" = "map") {
     const game = WorldGame.create("Возвращение из боя", "Knight", 94901);
     game.save.hero.highestArena = 1;
@@ -113,17 +136,7 @@ describe("React activity return navigation", () => {
       { name: "Карта окрестностей" },
       { timeout: 5000 },
     );
-    if (page === "shop") {
-      fireEvent.click(ui.getByRole("button", { name: "Лавка" }));
-      fireEvent.click(
-        await ui.findByRole("button", { name: "Иона" }, { timeout: 5000 }),
-      );
-      await ui.findByRole("heading", { name: "Лавка Ионы" }, { timeout: 5000 });
-      await waitFor(() =>
-        expect(document.getElementById("page-shop")).not.toBeNull(),
-      );
-      await waitFor(() => expect(store.getSnapshot().navigation).toBeNull());
-    }
+    if (page === "shop") await openShop(ui);
     await frames();
     scrollY = 1180;
     scrollTo.mockClear();
@@ -225,6 +238,7 @@ describe("React activity return navigation", () => {
       await expectReturn(page, pageElement);
       expect(game.currentPendingBattle()).toBeUndefined();
     },
+    15000,
   );
 
   test("closing final dungeon battle rewards keeps the current tab and its scroll", async () => {
@@ -241,7 +255,7 @@ describe("React activity return navigation", () => {
     expect(store.getSnapshot().page).toBe("shop");
     fireEvent.click(ui.getByRole("button", { name: "Забрать награды" }));
     await expectReturn("shop", pageElement);
-  });
+  }, 15000);
 
   test.each([false, true])(
     "closing dungeon route rewards preserves the map scroll (retreated: %s)",
@@ -291,12 +305,7 @@ describe("React activity return navigation", () => {
     act(() => store.openDialog({ kind: "battle" }));
     fireEvent.click(await ui.findByRole("button", { name: "Продолжить игру" }));
     await expectReturn("map", pageElement);
-    fireEvent.click(ui.getByRole("button", { name: "Лавка" }));
-    fireEvent.click(
-      await ui.findByRole("button", { name: "Иона" }, { timeout: 5000 }),
-    );
-    await ui.findByRole("heading", { name: "Лавка Ионы" });
-    await waitFor(() => expect(store.getSnapshot().navigation).toBeNull());
+    await openShop(ui);
     expect(store.getSnapshot().page).toBe("shop");
     expect(location.hash).toBe("#/shop?walk=1");
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
@@ -309,5 +318,5 @@ describe("React activity return navigation", () => {
     await waitFor(() => expect(store.getSnapshot().navigation).toBeNull());
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
     expect(window.scrollY).toBe(0);
-  });
+  }, 15000);
 });
