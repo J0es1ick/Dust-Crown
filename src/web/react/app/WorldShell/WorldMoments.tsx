@@ -159,12 +159,17 @@ function RelicBirth({
 }
 
 export function WorldMoments() {
-  const talking = useAppSelector((state) =>
-    state.dialogs.some((dialog) =>
-      ["story", "farewell", "trace", "quests"].includes(dialog.kind),
-    ) || state.effects.some((notice) => effectChannel(notice) === "banner"),
+  const talking = useAppSelector(
+    (state) =>
+      state.dialogs.some(
+        (dialog) =>
+          ["story", "farewell", "trace", "quests"].includes(dialog.kind) ||
+          (dialog.kind === "blade" && !!dialog.place),
+      ) || state.effects.some((notice) => effectChannel(notice) === "banner"),
   );
-  const notices = useAppSelector((state) => Boolean(state.effects.length || state.loot.length));
+  const notices = useAppSelector((state) =>
+    Boolean(state.effects.length || state.loot.length),
+  );
   const { game, revision } = useGame();
   const last = useRef<
     | { created: number; day: number; position: Standing; ids: Set<string> }

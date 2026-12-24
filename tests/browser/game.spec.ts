@@ -2383,3 +2383,38 @@ test("Quest book: resume a story from its notes and find the tavern bell", async
     "Продолжайте поручение",
   );
 });
+
+test("First Blade: a clue uses a full scene figure above the dialogue", async ({
+  page,
+}, info) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    game.save.hero.duelWins = 40;
+    game.save.hero.wins += 41;
+    game.save.hero.bossWins = 1;
+    game.save.defeatedBosses.push("iron-widow");
+  });
+  await page.locator('.realm-pin[data-place="contracts"]').click();
+  await page.locator(".blade-clue").click();
+  const figure = page.locator("#blade-trail .trace-actors .place-sprite");
+  await expect(figure).toBeVisible();
+  const dialogue = page.locator("#blade-trail .chronicle-talk");
+  await expect(dialogue).toContainText("Красный настоятель");
+  const bounds = await figure.boundingBox();
+  const talk = await dialogue.boundingBox();
+  expect(bounds!.height).toBeGreaterThan(page.viewportSize()!.height * 0.32);
+  expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(talk!.y);
+  await page.screenshot({
+    path: info.outputPath("witness.png"),
+    scale: "css",
+    animations: "disabled",
+  });
+  await page.locator("#blade-trail .next").click();
+  await expect(dialogue).toContainText("Хозяин таверны");
+  const reply = await figure.boundingBox();
+  expect(reply!.y + reply!.height).toBeLessThanOrEqual(
+    (await dialogue.boundingBox())!.y,
+  );
+  await page.locator("#blade-trail .next").click();
+  await expect(figure).toHaveCount(0);
+});

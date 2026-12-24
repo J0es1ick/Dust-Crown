@@ -3,7 +3,10 @@ import { useState } from "react";
 import { useGame } from "../../../../app/state/GameContext";
 import { Scene, Dialogue } from "../../../traces/Scene";
 import { SaveActions } from "../../../settings/SaveActions";
-import { EquipmentArt } from "../../../equipment/components/Artwork/Artwork";
+import {
+  EquipmentArt,
+  FighterArt,
+} from "../../../equipment/components/Artwork/Artwork";
 import { bladeSets } from "../../../../../../catalogs/BladeSets";
 import {
   BossFigure,
@@ -136,10 +139,10 @@ export default function BladeScene({
       <Scene id="blade-trail" title={name} exit={closeDialog}>
         <div className="trace-tableau visit">
           <SetDesign place={place} inside={false} />
-          <div className="trace-actors">
-            <Crest f={s.hero} />
-          </div>
           <div className="archive-title">{name}</div>
+        </div>
+        <div className="trace-actors">
+          <FighterArt fighter={s.hero} view="visitor" />
         </div>
         <Dialogue
           lines={[
