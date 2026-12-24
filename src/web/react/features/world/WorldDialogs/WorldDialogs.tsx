@@ -36,6 +36,7 @@ export function NarrativeDialog() {
       onClose={closeDialog}
       dismissible={false}
     >
+      {game.save.narrativeRivalId && <h3>{game.save.hero.rivalries[game.save.narrativeRivalId]?.name}</h3>}
       <p className="dialog-intro">{event.description}</p>
       <div className="narrative-choices">
         {event.choices.map((choice) => {

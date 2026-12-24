@@ -1,3 +1,11 @@
+import {
+  companionStory,
+  dreamLine,
+  greeting,
+  personalLine,
+  personalReply,
+  roots,
+} from "../../../../world/components/FighterStories/Voices";
 import { useState, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Speakers } from "./Speakers";
 import { useGame } from "../../../../../app/state/GameContext";
@@ -76,7 +84,17 @@ export function Conversation({
     }
   }, [pupil, tab]);
   const [news, turn] = useState(0);
-  const [topic, ask] = useState<"past" | "tactics" | "duel" | "bell">();
+  const [topic, ask] = useState<
+    | "past"
+    | "tactics"
+    | "duel"
+    | "bell"
+    | "personal"
+    | "people"
+    | "greeting"
+    | "taunt"
+    | "promise"
+  >();
   const fighters = s.enemies.filter(active);
   const fights = Object.values(hero.rivalries).sort(
     (a, b) => b.lastMetDay - a.lastMetDay,
@@ -104,14 +122,17 @@ export function Conversation({
   ) =>
     speaker ? (
       <Speakers
-        line={topic ? -1 : news}
+        line={topic ?? news}
         mood={
+          (topic === "greeting" &&
+            (speaker.relationships?.hero?.affinity ?? 0) > 0) ||
           topic === "bell" ||
           (topic === "past" &&
             speaker.goal === "champion" &&
             !!speaker.tournamentWins)
             ? "laugh"
-            : topic === "duel" ||
+            : topic === "taunt" ||
+                topic === "duel" ||
                 (topic === "past" && speaker.goal === "vengeance")
               ? "angry"
               : undefined
@@ -347,20 +368,64 @@ export function Conversation({
     const rival = actor && hero.rivalries[actor.id];
     const guide =
       actor && actor.id === s.story?.firstGuideId && s.story.placement;
-    if (topic && actor) {
-      const ambition = {
-        wealth:
-          "У отца отобрали кузню за долги. Писарь смеётся, что я считаю монеты ещё до боя. Пусть. Я уже выкупил наковальню.",
-        champion: actor.tournamentWins
-          ? "Помнишь свой первый выход? Я тогда забыл даже поклониться. Теперь, когда вручают кубок, кланяюсь мальчишкам на последней скамье."
-          : "По утрам я подметал трибуны. Хотел хоть раз услышать, как оттуда кричат моё имя. Теперь вот стою по другую сторону ограды.",
-        relic:
-          "Мой учитель погиб в походе. Его клинок кто-то вынес. Пока не увижу клеймо на гарде, буду проверять каждую лавку.",
-        vengeance:
-          "Я ищу человека. За маской лица не разглядел, а вот как он дважды стукнул по щиту перед ударом, помню до сих пор.",
-        elite:
-          "Однажды на моих глазах первому в топе вручили письмо без подписи. Наутро его имени в списке уже не было. Хочу знать, куда он ушёл.",
+    if (
+      actor &&
+      topic &&
+      (topic === "personal" ||
+        topic === "people" ||
+        topic === "greeting" ||
+        topic === "taunt" ||
+        topic === "promise")
+    ) {
+      const offer = (choice: "taunt" | "greeting" | "promise") => {
+        if (
+          act((w) => {
+            w.talkToFighter(actor.id, choice);
+            return true;
+          })
+        )
+          ask(choice);
       };
+      const met = actor.relationships?.hero?.lastTalk === s.worldDay;
+      const promised = s.rendezvous?.fighterId === actor.id;
+      const words =
+        topic === "people"
+          ? companionStory(actor, s)
+          : topic === "greeting" || topic === "taunt"
+            ? personalReply(actor, topic)
+            : topic === "promise" || promised
+              ? greeting(s, actor)
+              : personalLine(actor);
+      return say(
+        actor.name,
+        <p>{words}</p>,
+        <>
+          {topic !== "people" && (
+            <button onClick={() => ask("people")}>
+              С кем ты здесь водишься?
+            </button>
+          )}
+          {active(actor) && !met && (
+            <>
+              <button onClick={() => offer("greeting")}>Подбодрить</button>
+              <button onClick={() => offer("taunt")}>Поддеть при всех</button>
+            </>
+          )}
+          {active(actor) && !s.rendezvous && (
+            <button onClick={() => offer("promise")}>
+              Обещать спарринг до дня {s.worldDay + 3}
+            </button>
+          )}
+          {promised && (
+            <button onClick={() => fight((w) => w.beginPractice(actor.id))}>
+              Сдержать слово · Спарринг · 1 день
+            </button>
+          )}
+          <button onClick={() => ask(undefined)}>Ещё один вопрос</button>
+        </>,
+      );
+    }
+    if (topic && actor) {
       const tactics = {
         Knight:
           "Щит у меня крепкий. А вот бегать за тобой в таком железе тяжело. Попробуй опередить меня и не отдавай первый ход.",
@@ -390,9 +455,7 @@ export function Conversation({
                   : rival.wins === rival.losses
                     ? "Пока поровну. Хочешь решить, кто из нас лучше, без зрителей?"
                     : "Я побеждал чаще. Попробуй сменить порядок приёмов до новой встречи. Я ведь тоже запоминаю твои удары.")
-              : actor.carriedFromCycle
-                ? "Я помню старые арены. Там на камнях ещё можно найти наши имена. Остался ради тех, кому некому передать ремесло."
-                : ambition[actor.goal ?? "champion"];
+              : roots(actor) + " " + dreamLine(actor);
       return say(
         actor.name,
         <p>{answer}</p>,
@@ -417,18 +480,19 @@ export function Conversation({
     const lines = [
       ...(actor
         ? [
-            actor.mentorId
-              ? "Меня учил " +
-                (s.mentors?.find((m) => m.id === actor.mentorId)?.name ??
-                  "мастер квартала") +
-                ". Проверишь, чему я научился?"
-              : hero.rivalries[actor.id]?.losses
-                ? "Помнишь наш последний бой? Если хочешь реванша, я готов."
-                : actor.arenaIndex > hero.highestArena
-                  ? "Загляни на арену «" +
-                    ARENAS[actor.arenaIndex]?.name +
-                    "», когда получишь допуск. Там умеют держать удар."
-                  : "Покажешь свой лучший приём? Давай устроим дружеский бой.",
+            greeting(s, actor) ??
+              (actor.mentorId
+                ? "Меня учил " +
+                  (s.mentors?.find((m) => m.id === actor.mentorId)?.name ??
+                    "мастер квартала") +
+                  ". Проверишь, чему я научился?"
+                : hero.rivalries[actor.id]?.losses
+                  ? "Помнишь наш последний бой? Если хочешь реванша, я готов."
+                  : actor.arenaIndex > hero.highestArena
+                    ? "Загляни на арену «" +
+                      ARENAS[actor.arenaIndex]?.name +
+                      "», когда получишь допуск. Там умеют держать удар."
+                    : "Покажешь свой лучший приём? Давай устроим дружеский бой."),
           ]
         : []),
       leaders[0] &&
@@ -451,6 +515,9 @@ export function Conversation({
           <button onClick={() => ask("past")}>
             Что привело тебя на арену?
           </button>
+        )}
+        {actor && (
+          <button onClick={() => ask("personal")}>Поговорить по душам</button>
         )}
         {!!guide && (
           <button onClick={() => ask("bell")}>
@@ -521,14 +588,26 @@ export function Conversation({
         ? (school?.students ?? [])
         : tab === "spar"
           ? fighters
-              .filter((f) => f.arenaIndex <= hero.highestArena)
+              .filter(
+                (f) =>
+                  f.id === s.rendezvous?.fighterId ||
+                  f.arenaIndex <= hero.highestArena,
+              )
               .sort(
                 (a, b) =>
+                  Number(b.id === s.rendezvous?.fighterId) -
+                    Number(a.id === s.rendezvous?.fighterId) ||
                   Math.abs(a.level - hero.level) -
-                  Math.abs(b.level - hero.level),
+                    Math.abs(b.level - hero.level),
               )
           : recent;
-    const f = pupil ?? pool.find((f) => f.id === picked) ?? pool[0];
+    const f =
+      pupil ??
+      pool.find((f) => f.id === picked) ??
+      (tab === "spar"
+        ? pool.find((f) => f.id === s.rendezvous?.fighterId)
+        : undefined) ??
+      pool[0];
     const record = f && hero.rivalries[f.id];
     const memory = f && game.enemyMemoryPreview(f.id);
     const prep = hero.preparation;
@@ -542,6 +621,13 @@ export function Conversation({
         {rematch
           ? "Отработаем ответ на один приём. Подготовка заменяет предыдущую и действует до следующего настоящего боя с этим соперником."
           : "Сравняем уровни по младшему и сойдёмся в учебном бою. Без травм, наград и изменений рейтинга."}
+        {tab === "spar" && s.rendezvous && (
+          <p>
+            Вы дали слово ·{" "}
+            {fighters.find((e) => e.id === s.rendezvous?.fighterId)?.name} ждёт
+            до дня {s.rendezvous.until} включительно.
+          </p>
+        )}
         {prep && (
           <p>
             План · {prep.coach} против{" "}

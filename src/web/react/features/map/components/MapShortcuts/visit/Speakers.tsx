@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { FighterStory } from "../../../../world/components/FighterStories/FighterStory";
+import { useState, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Modal } from "../../../../../shared/ui/common";
 import { useGame } from "../../../../../app/state/GameContext";
 import { Standard, factionById } from "../../../../../shared/ui/Standards";
@@ -104,6 +105,7 @@ function Dossier({ person }: { person: Speaker }) {
           ))}
         </div>
       </section>
+      {enemy && <FighterStory fighter={person} />}
       <section className="speaker-event">
         <h3>Последнее событие{last && <span>День {last.day}</span>}</h3>
         <p>{last?.description ?? history ?? "Событий пока нет."}</p>
@@ -122,7 +124,7 @@ export function Speakers({
   mood,
 }: {
   mood?: "laugh" | "angry";
-  line: number;
+  line: number | string;
   actor: EnemyProfile;
   tab: string;
   title: string;
@@ -133,6 +135,20 @@ export function Speakers({
   const hero = game.save.hero;
   const [info, inspect] = useState<Speaker>();
   const close = () => inspect(undefined);
+  const page = useRef<HTMLDivElement>(null);
+  const previous = useRef(line);
+  useLayoutEffect(() => {
+    if (previous.current === line) return;
+    previous.current = line;
+    const node = page.current;
+    if (!node) return;
+    node.scrollTop = 0;
+    if (
+      document.activeElement === document.body ||
+      node.contains(document.activeElement)
+    )
+      node.focus({ preventScroll: true });
+  }, [line]);
   function portrait(person: Speaker, right: boolean) {
     return (
       <button
@@ -166,7 +182,7 @@ export function Speakers({
       data-speaking={info ? undefined : true}
     >
       {portrait(hero, false)}
-      <div className="speaker-page">
+      <div className="speaker-page" ref={page} tabIndex={-1}>
         <h2>{title}</h2>
         <div className="talk-line">{words}</div>
         <div className="talk-options">{children}</div>

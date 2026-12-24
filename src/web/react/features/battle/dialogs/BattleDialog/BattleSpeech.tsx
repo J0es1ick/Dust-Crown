@@ -165,6 +165,29 @@ function remark(p: BattlePlayback, turn: BattleTurn) {
     return turn.critical
       ? pick(["Хороший удар!", "Как ты это сделал?!", "А ты умеешь удивлять…"])
       : undefined;
+  if (
+    turn.turn <= 3 &&
+    !p.snapshot.turns.some(
+      (t) => t.turn < turn.turn && t.actorId === turn.actorId,
+    )
+  ) {
+    const link = p.enemy.relationships?.hero;
+    if (p.context?.practice && link?.lastMeeting === "promise")
+      return "Ты пришёл! Как обещал.";
+    if (link?.lastMeeting === "mourning") return "За моего друга!";
+    if (link?.lastMeeting === "broken") return "Сегодня ты всё-таки явился!";
+    if (link?.lastMeeting === "kept") return "Как тогда, во дворе!";
+    if (link?.lastMeeting === "mercy") return "Тогда ты меня пощадил…";
+    if (link?.lastMeeting === "ransom") return "Верни моё золото!";
+    if ((link?.affinity ?? 0) <= -20)
+      return (link?.respect ?? 0) >= 30
+        ? "Достойный враг. К бою!"
+        : "Теперь ты мне ответишь!";
+    if ((link?.affinity ?? 0) >= 35)
+      return pick(["Держись, дружище!", "После боя зайдём в таверну?"]);
+    if (link?.lastBoutWon === false) return "Мой черёд брать реванш!";
+    if (link?.lastBoutWon === true) return "Опять тот же приём?";
+  }
   if (turn.healing > 0) return "Рано меня хоронить.";
   if (turn.critical)
     return pick(["Вот где у тебя брешь!", "Попался!", "Почувствовал?"]);

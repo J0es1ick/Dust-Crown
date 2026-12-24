@@ -1,3 +1,4 @@
+import { FighterStory } from "../FighterStories/FighterStory";
 import { FighterArt } from "../../../equipment/components/Artwork/Artwork";
 import { useMemo, useState } from "react";
 import { EQUIPMENT_SETS } from "../../../../../../catalogs/WorldCatalog";
@@ -121,7 +122,7 @@ export function FighterActivityPanel() {
                 </div>
               </div>
               <section className="fighter-dossier-section">
-                <h3>Планы и связи</h3>
+                <FighterStory key={selected.id} fighter={selected} />
                 <div className="fighter-dossier-facts">
                   {desiredSet && <p>Ищет комплект «{desiredSet.name}».</p>}
                   {revenge && <p>Готовится взять реванш у {revenge}.</p>}
@@ -131,27 +132,6 @@ export function FighterActivityPanel() {
                       {dynasty.prestige}.
                     </p>
                   )}
-                  {Object.values(selected.relationships ?? {})
-                    .sort((a, b) => b.intensity - a.intensity)
-                    .slice(0, 3)
-                    .map((relationship) => (
-                      <p key={relationship.fighterId}>
-                        {relationship.kind === "rival"
-                          ? "Соперник"
-                          : relationship.kind === "ally"
-                            ? "Союзник"
-                            : "Наставник"}
-                        :{" "}
-                        {data.names.get(relationship.fighterId) ??
-                          "Боец прошлого"}
-                      </p>
-                    ))}
-                  {!desiredSet &&
-                    !revenge &&
-                    !dynasty &&
-                    !Object.keys(selected.relationships ?? {}).length && (
-                      <p>Особых связей и долгосрочных планов пока нет.</p>
-                    )}
                 </div>
               </section>
               <section className="fighter-dossier-section">

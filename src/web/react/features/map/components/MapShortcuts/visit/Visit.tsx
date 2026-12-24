@@ -1,3 +1,4 @@
+import { overheard } from "../../../../world/components/FighterStories/Voices";
 import { schoolMaster } from "../../../../../../../gameplay/world/SchoolMaster";
 import { Suspense, lazy, useState, useRef, useMemo, useEffect } from "react";
 import { useAppSelector, useGame } from "../../../../../app/state/GameContext";
@@ -256,6 +257,21 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
           if (visitor) local.splice(index, 0, visitor);
         }
       }
+    }
+    // Seat acquaintances next to each other without displacing practice stations.
+    for (const [i, seat] of room.seats.entries()) {
+      const j = seat.chat?.partner;
+      if (j === undefined || j <= i || !local[i] || !local[j]) continue;
+      const bonds = local[i].relationships;
+      if (!bonds) continue;
+      const match = local.findIndex(
+        (f, k) =>
+          k > i &&
+          !room.seats[k]?.practice &&
+          (room.seats[k]?.chat?.partner ?? i) >= i &&
+          !!bonds[f.id],
+      );
+      if (match >= 0) [local[j], local[match]] = [local[match], local[j]];
     }
     return local.slice(0, room.seats.length);
   }, [actors, needHost, host?.id, room, s, revision, place, inside?.id]);
@@ -537,7 +553,25 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
             />
           ))}
           {seated.map((fighter, i) => {
-            const seat = room.seats[i];
+            const original = room.seats[i];
+            const chat = original.chat;
+            const partner = chat && seated[chat.partner];
+            let seat = original;
+            if (chat && partner) {
+              const first = i < chat.partner;
+              const exchange = first
+                ? overheard(fighter, partner, s.worldDay)
+                : overheard(partner, fighter, s.worldDay);
+              if (exchange)
+                seat = {
+                  ...original,
+                  chat: {
+                    ...chat,
+                    line: first ? exchange.left : exchange.right,
+                    mood: exchange.mood,
+                  },
+                };
+            }
             const index = points.length + i;
             return (
               <AmbientGuest

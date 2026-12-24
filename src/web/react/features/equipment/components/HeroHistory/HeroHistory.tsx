@@ -1,3 +1,4 @@
+import { Acquaintances, FighterStory } from "../../../world/components/FighterStories/FighterStory";
 import { CareerRoom } from "./CareerRoom";
 import { FighterArt } from "../Artwork/Artwork";
 import { useMemo, useState, useLayoutEffect, useRef } from "react";
@@ -162,6 +163,7 @@ function Rivals() {
               </span>
             )}
             <RivalryMemory enemy={fighter} expanded />
+            <FighterStory key={fighter.id} fighter={fighter} />
           </section>
         </div>
       </article>
@@ -169,6 +171,7 @@ function Rivals() {
   }
   return (
     <article ref={root} className="opponent-wall">
+      <Acquaintances />
       <div className="rivalry-toolbar">
         <input
           aria-label="Найти соперника"

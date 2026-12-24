@@ -169,8 +169,8 @@
 }
 
 body #speaker-inspect .react-modal-paper {
-  width: min(512px, 100%);
-  height: auto;
+  width: min(556px, 100%);
+  height: min(810px, 92dvh);
   max-height: min(92dvh, 100%);
 }
 body #speaker-inspect .react-modal-body {
