@@ -1,0 +1,55 @@
+.world-relic-entry .annals {
+  color: #40282b;
+  background: linear-gradient(100deg, #d9af75, #f5dfb0 10%, #ebcd99);
+  border: 4px double #6f4132;
+  padding: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.annals-cover {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ae8054;
+}
+.world-relic-entry .annals b {
+  color: #7a3428;
+  display: block;
+  font: 18px/1.2 var(--pixel);
+}
+.world-relic-entry .annals p {
+  color: #442b2b;
+  margin: 4px 0;
+}
+.annals-cover .equipment-art {
+  flex: 0 0 64px;
+  height: 64px;
+  background: #302133;
+  border: 2px solid #714734;
+}
+.annals-cover svg {
+  width: 100%;
+  height: 100%;
+}
+.annals ol {
+  list-style: none;
+  padding-left: 17px;
+  margin: 12px 0 0 6px;
+  border-left: 2px solid #9a5c3c;
+}
+.annals li {
+  position: relative;
+  margin-bottom: 12px;
+}
+.annals li::before {
+  content: "";
+  position: absolute;
+  left: -23px;
+  top: 6px;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: #8c3530;
+  border: 1px solid #ffcd73;
+}

@@ -1,3 +1,6 @@
+import { biography } from "../../../../../../gameplay/equipment/ItemAnnals";
+import { EquipmentArt } from "../../../equipment/components/Artwork/Artwork";
+import "./annals.css";
 import { useMemo } from "react";
 import { CLASS_DEFINITIONS } from "../../../../../../catalogs/WorldCatalog";
 import {
@@ -50,10 +53,37 @@ export function RelicsAndVeterans() {
               </p>
               <LazyDetails summary="История реликвии">
                 {() => (
-                  <div>
-                    {record.history.map((line, index) => (
-                      <p key={index}>{line}</p>
-                    ))}
+                  <div className="annals">
+                    <div className="annals-cover">
+                      <EquipmentArt
+                        item={record.item}
+                        slot={record.item.slot}
+                        classId={
+                          record.item.allowedClasses === "all"
+                            ? game.save.hero.classId
+                            : record.item.allowedClasses[0]
+                        }
+                      />
+                      <div>
+                        <b>Владельцы</b>
+                        <p>
+                          {record.formerOwners.join(" · ") || "Имена утрачены"}
+                        </p>
+                      </div>
+                    </div>
+                    <ol>
+                      {biography(record, game.save.legacy.cycle).map(
+                        (e, index) => (
+                          <li key={index}>
+                            <b>
+                              Эпоха {e.cycle}
+                              {e.day ? " · День " + e.day : ""}
+                            </b>
+                            {e.detail}
+                          </li>
+                        ),
+                      )}
+                    </ol>
                   </div>
                 )}
               </LazyDetails>
