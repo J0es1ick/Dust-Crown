@@ -163,6 +163,23 @@ import {
 } from "../world/WorldFeatureProgression";
 import { WorldPopulationService } from "../world/WorldPopulationService";
 import { deploy, tickFlanks } from "../combat/BannerClash";
+import {
+  advanceBanners,
+  decideBanner,
+  hire,
+  recordVictory,
+  sideOf,
+  type Choice,
+} from "../world/banners/Campaign";
+import {
+  calendar,
+  enoughTime,
+  interval,
+  open,
+  ready,
+} from "../world/banners/Chronicle";
+import { maskName, maskOpponent, poison } from "../world/banners/Masks";
+import { rivalOf } from "../world/banners/School";
 import { arenaContest } from "../world/ArenaContest";
 import * as worldQueries from "../world/WorldQueries";
 import {
@@ -639,6 +656,7 @@ export class WorldGame {
     game.syncCrownSet();
     game.ensurePopulations(false, false);
     game.cleanupVisualTestCatalog();
+    game.syncBanners();
     game.recalculateHeroRating();
     game.syncFeatureUnlocks();
     game.refreshContracts(false);
@@ -1258,7 +1276,9 @@ export class WorldGame {
       this.save.activeExpedition ||
       chapter === "recognition" ||
       (this.save.legacy.cycle === 1 &&
-        (chapter === "barracks" || chapter === "debrief" || isGuidedTour(this.save.story)))
+        (chapter === "barracks" ||
+          chapter === "debrief" ||
+          isGuidedTour(this.save.story)))
     )
       return 0;
     const elapsedDays = Math.min(
@@ -1600,6 +1620,94 @@ export class WorldGame {
       throw new Error("Автоматический расчёт дуэли не вернул результат.");
     }
     return result;
+  }
+
+  private bannerNotice = (message: string) => this.event("system", message);
+
+  private syncBanners() {
+    const s = this.save,
+      b = s.banners;
+    if (!b) return this.bannerDay();
+    if (b.through >= s.worldDay || s.pendingBattle) return;
+    if (b.through + 1 === s.worldDay) return this.bannerDay();
+    // Imported campaigns may have jumped dates. Finish the recorded season
+    // before starting a fresh one, without replaying intervening years.
+    const today = s.worldDay;
+    try {
+      for (
+        s.worldDay = b.through + 1;
+        s.worldDay <= Math.min(today, b.start + interval - 1);
+        s.worldDay++
+      )
+        this.bannerDay();
+    } finally {
+      s.worldDay = today;
+    }
+    if (today > b.through) this.bannerDay();
+  }
+
+  private bannerDay() {
+    const s = this.save;
+    if (!s.banners && !ready(s)) return;
+    const size = s.eliteLeagueMemberIds.length;
+    advanceBanners(s, this.bannerNotice);
+    if (
+      s.banners &&
+      [7, calendar.capital.to + 1].includes(s.worldDay - s.banners.start)
+    )
+      this.rotateShop();
+    if (s.eliteLeagueMemberIds.length < size) this.ensureEliteLeague();
+  }
+
+  public hireMercenary(id: string) {
+    this.assertNoPendingBattle();
+    hire(this.save, id, this.bannerNotice);
+  }
+
+  public bannerChoice(choice: Choice) {
+    this.assertNoPendingBattle();
+    decideBanner(this.save, choice, this.bannerNotice);
+  }
+
+  public bannerBattle(front: "capital" | "school" | "masks") {
+    const s = this.save,
+      b = s.banners;
+    if (!b || !open(s, front)) throw new Error("Событие уже завершено.");
+    if (s.pendingEliteChallengeId)
+      throw new Error("Сначала защитите место в элите.");
+    if (front === "capital") {
+      const side = sideOf(b);
+      if (!side) throw new Error("Выберите сторону.");
+      // The road to the capital goes through the highest accessible arena.
+      return this.beginArenaContest(ARENAS[s.hero.highestArena].id, side);
+    }
+    if (front === "masks" && !enoughTime(s))
+      throw new Error("До закрытия арены осталось слишком мало дней.");
+    const school = front === "school";
+    if (school && (!b.hall?.support || b.hall.defended !== undefined))
+      throw new Error("Двор не ждёт поединка.");
+    const f = school ? rivalOf(s) : maskOpponent(s);
+    if (!f) throw new Error("Противник покинул круг.");
+    this.prepareDayActivity();
+    const cap = Math.min(f.level, s.hero.level);
+    const enemy = school ? f : { ...f, name: maskName(s, f.id) };
+    return this.createPendingBattle(
+      "duel",
+      DUEL_TIERS[0].id,
+      enemy,
+      {
+        heroLevelCap: cap,
+        enemyLevelCap: cap,
+        enemyStatMultipliers: { attack: !school && poison(s, f.id) ? 1.15 : 1 },
+        heroStatMultipliers: {
+          defense: school && b.hall?.support === "fund" ? 1.12 : 1,
+        },
+      },
+      "duel",
+      undefined,
+      { practice: true, front, round: b.cup.round + 1 },
+      { ...s.hero, preparation: undefined },
+    );
   }
 
   public beginArenaContest(arenaId: string, sideId: string): PendingBattle {
@@ -2695,7 +2803,9 @@ export class WorldGame {
     return [
       ...(!eliteIds.has("hero") ? [this.leaderboardEntry("hero")!] : []),
       ...this.save.enemies
-        .filter((enemy) => enemy.alive && !eliteIds.has(enemy.id))
+        .filter(
+          (enemy) => enemy.alive && !enemy.missing && !eliteIds.has(enemy.id),
+        )
         .map((enemy) => this.leaderboardEntry(enemy.id)!),
     ].sort(byLeaderboardPosition);
   }
@@ -2705,7 +2815,9 @@ export class WorldGame {
   }
 
   private enemyById(id: string): EnemyProfile | undefined {
-    return this.save.enemies.find((enemy) => enemy.id === id && enemy.alive);
+    return this.save.enemies.find(
+      (enemy) => enemy.id === id && enemy.alive && !enemy.missing,
+    );
   }
 
   private leaderboardEntry(
@@ -2745,7 +2857,9 @@ export class WorldGame {
   private ensureEliteLeague(): void {
     const finalArenaIndex = ARENAS.length - 1;
     const valid = new Set(
-      this.save.enemies.filter((enemy) => enemy.alive).map((enemy) => enemy.id),
+      this.save.enemies
+        .filter((enemy) => enemy.alive && !enemy.missing)
+        .map((enemy) => enemy.id),
     );
     if (this.save.eliteLeagueMemberIds.includes("hero")) valid.add("hero");
     this.save.eliteLeagueMemberIds = this.save.eliteLeagueMemberIds
@@ -2760,6 +2874,7 @@ export class WorldGame {
       const eligible = this.save.enemies.filter(
         (enemy) =>
           enemy.alive &&
+          !enemy.missing &&
           enemy.arenaIndex === finalArenaIndex &&
           enemy.tournamentWins > 0 &&
           !current.has(enemy.id),
@@ -3108,9 +3223,13 @@ export class WorldGame {
         )
       : factionModifier(this.save.hero.factionReputation, modifier);
     const multiplier = 1 + bonus;
+    const ruler = this.save.banners?.war.winner;
+    const dividend =
+      (ruler === "wardens" && modifier === "tournamentReward") ||
+      (ruler === "red-ledger" && modifier === "contractReward");
     return {
       experience: Math.round(reward.experience * multiplier),
-      gold: Math.round(reward.gold * multiplier),
+      gold: Math.round(reward.gold * multiplier * (dividend ? 1.1 : 1)),
     };
   }
 
@@ -3952,7 +4071,9 @@ export class WorldGame {
         );
     };
     update(this.save.hero);
-    this.save.enemies.filter((enemy) => enemy.alive).forEach(update);
+    this.save.enemies
+      .filter((enemy) => enemy.alive && !enemy.missing)
+      .forEach(update);
   }
 
   private applyOfficialTournamentRecovery(): void {
@@ -3984,7 +4105,14 @@ export class WorldGame {
     objective: ContractObjective,
     territoryId?: string,
   ): void {
-    return this.contracts.advanceContract(objective, territoryId);
+    const previous = this.save.completedContracts;
+    this.contracts.advanceContract(objective, territoryId);
+    recordVictory(
+      this.save,
+      objective,
+      previous < this.save.completedContracts,
+      this.bannerNotice,
+    );
   }
 
   private cleanupVisualTestCatalog(): void {
@@ -4432,6 +4560,7 @@ export class WorldGame {
       this.event("system", "Первый клинок · " + first(this.save)?.name + ".");
     this.healDailyInjuries();
     this.save.worldDay += 1;
+    this.syncBanners();
     this.syncWorldSeason();
     const missed = settlePromise(this.save);
     if (missed) this.event("system", missed);

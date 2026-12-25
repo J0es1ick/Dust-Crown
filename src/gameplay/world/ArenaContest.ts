@@ -1,3 +1,4 @@
+import { open } from "./banners/Chronicle";
 import { SeededRandom } from "../core/RandomSource";
 import { ARENAS } from "../../catalogs/WorldCatalog";
 import { FACTIONS } from "../../catalogs/WorldExpansionCatalog";
@@ -21,10 +22,19 @@ export function arenaContest(save: GameSave, arenaId: string, sideId: string) {
   if (!side || !owner) return;
   const influence = save.factionControl.arenaInfluence[arenaId] ?? {};
   const available = save.enemies.filter(
-    (e) => e.alive && e.retiredDay === undefined,
+    (e) => e.alive && !e.missing && e.retiredDay === undefined,
   );
   const roster = (id: string) => available.filter((e) => e.factionId === id);
-  const defender = FACTIONS.filter((f) => f.id !== sideId)
+  const war = open(save, "capital") ? save.banners?.war : undefined;
+  const ally =
+    war?.decision === "alliance"
+      ? sideId === war.side
+        ? war.partner
+        : sideId === war.partner
+          ? war.side
+          : undefined
+      : undefined;
+  const defender = FACTIONS.filter((f) => f.id !== sideId && f.id !== ally)
     .sort(
       (a, b) =>
         Number(b.id === owner) - Number(a.id === owner) ||

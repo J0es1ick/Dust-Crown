@@ -1,3 +1,5 @@
+import { open } from "../world/banners/Chronicle";
+import { isPublicShopTemplate } from "../world/FactionEconomy";
 import { ITEM_TEMPLATES } from "../../catalogs/WorldCatalog";
 import { FACTIONS } from "../../catalogs/WorldExpansionCatalog";
 import { calculateItemPrice, createItem } from "../../factories/ItemFactory";
@@ -42,7 +44,20 @@ export class ShopService {
       controllerId === "red-ledger"
         ? improveMinimumRarity(baseMinimum, 1)
         : baseMinimum;
-    const offers: ShopOffer[] = Array.from({ length: 8 }, () => {
+    const convoy =
+      open(this.save, "capital") &&
+      this.save.worldDay - this.save.banners!.start >= 7;
+    const offers: ShopOffer[] = Array.from({ length: 8 }, (_, index) => {
+      const supplies =
+        convoy && index < 2
+          ? ITEM_TEMPLATES.filter(
+              (t) =>
+                isPublicShopTemplate(t) &&
+                t.slot === (index === 0 ? "weapon" : "chest") &&
+                (t.allowedClasses === "all" ||
+                  t.allowedClasses.includes(this.save.hero.classId)),
+            )
+          : [];
       const universalTemplate =
         controllerId === "free-company" && this.random.loot.chance(0.48)
           ? this.random.loot.pick(
@@ -60,12 +75,16 @@ export class ShopService {
         this.save.hero.level + this.random.loot.int(0, 2),
         {
           classId: this.save.hero.classId,
-          templateId: universalTemplate?.id,
-          minimumRarity: this.random.loot.chance(
-            controllerId === "red-ledger" ? 0.58 : 0.35,
-          )
-            ? minimum
-            : "common",
+          templateId: supplies.length
+            ? this.random.loot.pick(supplies).id
+            : universalTemplate?.id,
+          minimumRarity: supplies.length
+            ? improveMinimumRarity(minimum, 1)
+            : this.random.loot.chance(
+                  controllerId === "red-ledger" ? 0.58 : 0.35,
+                )
+              ? minimum
+              : "common",
           randomSource: this.random.loot,
         },
       );
@@ -74,6 +93,8 @@ export class ShopService {
         controllerId,
         this.save.hero.factionReputation[controllerId] ?? 0,
       );
+      if (this.save.banners?.war.winner === "free-company")
+        item.price = Math.max(1, Math.round(item.price * 0.9));
       return { item, sold: false };
     });
     const lostRelics = (this.save.worldRelics ?? []).filter(
@@ -98,7 +119,7 @@ export class ShopService {
         this.save.hero.factionReputation[controllerId] ?? 0,
         true,
       );
-      offers[this.random.world.int(0, offers.length - 1)] = {
+      offers[this.random.world.int(convoy ? 2 : 0, offers.length - 1)] = {
         item: placed.item,
         sold: false,
       };

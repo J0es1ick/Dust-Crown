@@ -1,3 +1,7 @@
+import { fieldResult } from "../world/banners/Campaign";
+import { note } from "../world/banners/Journal";
+import { resolveMask } from "../world/banners/Masks";
+import { createWorldRelicRecord } from "../world/LivingWorld";
 import { bladeSets, nextPrize } from "../../catalogs/BladeSets";
 import { ledger, points, rankHero } from "../duels/Ratings";
 import { masterWon } from "../duels/Masters";
@@ -10,6 +14,7 @@ import {
   community,
   lessons,
   practiceTitle,
+  practicePlace,
   type Lesson,
 } from "../world/Community";
 import { transferWorldRelic } from "../equipment/WorldRelics";
@@ -367,15 +372,64 @@ export class BattleFinalizationService {
           message += " Изучена традиция «" + lessons[lesson][0] + "».";
         }
       }
+      const b = this.save.banners;
+      const front = pending.context.front;
+      if (b && (front === "school" || front === "masks")) {
+        const notify = (text: string) => {
+          message = text;
+          this.hooks.event("system", text);
+        };
+        if (front === "masks") {
+          resolveMask(this.save, heroWon, notify, () => {
+            const h = this.save.hero;
+            const item = this.hooks.createRewardItem(h.level + 1, {
+              classId: h.classId,
+              slot: "weapon",
+              rarity: "legendary",
+            });
+            item.relicName = "Зуб ночи";
+            item.relicTier = 1;
+            item.relicRenown = 4;
+            const record = createWorldRelicRecord(
+              "black-cup-" + item.id,
+              item,
+              h.id,
+              h.name,
+              this.save.worldDay,
+            );
+            (this.save.worldRelics ??= []).push(record);
+            prize = { ...record.item };
+            this.hooks.addItem(prize);
+            this.hooks.event(
+              "loot",
+              "Чёрный турнир · Получена мировая реликвия «Зуб ночи».",
+            );
+          });
+        } else if (b.hall) {
+          if (heroWon) b.hall.defended = this.save.worldDay;
+          note(
+            this.save,
+            "school",
+            heroWon
+              ? "Двор отстояли! Через три дня ждите новых учеников."
+              : "Вызов проигран. Пока двор открыт, можно потребовать реванш.",
+            notify,
+          );
+        }
+      }
       const partner = this.hooks.enemyById(enemy.id);
-      if (partner && !pending.context.mentorPractice) {
+      if (!front && partner && !pending.context.mentorPractice) {
         const kept = settlePromise(this.save, partner.id);
         if (kept) message += " " + kept;
         else heroMoment(this.save, partner, "practice");
       }
-      this.hooks.event("system", message);
+      if (!front) this.hooks.event("system", message);
       const battle: BattleReport = {
-        activity: { ...tier, name },
+        activity: {
+          ...tier,
+          name,
+          place: practicePlace(pending.context, tier.place),
+        },
         heroBefore: combat.hero,
         enemyBefore: combat.enemy,
         winnerId: combat.winnerId,
@@ -387,6 +441,7 @@ export class BattleFinalizationService {
         rewards: {
           experience: 0,
           gold: 0,
+          item: prize,
           levelsGained: 0,
           unlockedSkills: [],
         },
@@ -554,6 +609,9 @@ export class BattleFinalizationService {
         arena?.id ?? ARENAS[enemy.arenaIndex]?.id,
       );
     if (contest && arena && winner && this.save.factionControl) {
+      fieldResult(this.save, winner.id, (message) =>
+        this.hooks.event("system", message),
+      );
       this.save.factionControl = changeFactionInfluence(
         this.save.factionControl,
         "arena",
