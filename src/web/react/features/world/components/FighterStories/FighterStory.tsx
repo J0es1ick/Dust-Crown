@@ -158,7 +158,7 @@ export function FighterStory({ fighter }: { fighter: EnemyProfile }) {
           </strong>
           <span>
             {subject.origin}
-            {subject.retiredDay ? " · Наставник" : !subject.alive && " · Погиб"}
+            {subject.missing ? " · Пропал" : subject.retiredDay ? " · Наставник" : !subject.alive && " · Погиб"}
           </span>
         </div>
       </div>
@@ -195,7 +195,7 @@ export function FighterStory({ fighter }: { fighter: EnemyProfile }) {
                     {other.name}
                     <small>
                       {disposition(link)}
-                      {other.retiredDay
+                      {other.missing ? " · Пропал" : other.retiredDay
                         ? " · Наставник"
                         : !other.alive
                           ? " · Погиб"
@@ -270,7 +270,7 @@ export function Acquaintances() {
             {known.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.name} · {disposition(f.relationships?.hero)}
-                {f.retiredDay ? " · Наставник" : !f.alive && " · Погиб"}
+                {f.missing ? " · Пропал" : f.retiredDay ? " · Наставник" : !f.alive && " · Погиб"}
               </option>
             ))}
           </select>

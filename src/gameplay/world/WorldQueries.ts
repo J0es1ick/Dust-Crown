@@ -154,7 +154,7 @@ export function npcDynasties(save: GameSave) {
         championships,
         crowns,
         prestige: founderPrestige + studentPrestige,
-        activeStudents: students.filter((fighter) => fighter.alive).length,
+        activeStudents: students.filter((fighter) => fighter.alive && !fighter.missing).length,
         historicalStudents:
           memberIds.filter((id) => id !== dynasty.founderId).length +
           (dynasty.alumni?.count ?? 0),

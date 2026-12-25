@@ -423,7 +423,7 @@ export class ExpeditionService {
             node,
             this.save.enemies.filter(
               (enemy) =>
-                enemy.alive &&
+                enemy.alive && !enemy.missing &&
                 enemy.arenaIndex >= dungeon.requiredArena &&
                 enemy.arenaIndex <= dungeon.requiredArena + 1 &&
                 enemy.level >= levels[0] &&

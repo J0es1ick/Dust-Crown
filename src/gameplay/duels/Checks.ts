@@ -163,7 +163,7 @@ export function validBlades(s: Fields) {
   const f = s.enemies.find((f) => object(f) && f.id === p.enemyId);
   if (
     !object(f) ||
-    !f.alive ||
+    !f.alive || f.missing ||
     f.retiredDay !== undefined ||
     (object(p.context) &&
       (p.context.practice || p.context.contestArenaId || p.context.warrant))

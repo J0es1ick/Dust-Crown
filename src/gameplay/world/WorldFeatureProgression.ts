@@ -82,7 +82,7 @@ export function hasReachedWorldFeatureMilestone(
     });
     return !save.enemies.some(
       (enemy) =>
-        enemy.alive &&
+        enemy.alive && !enemy.missing &&
         !elite.has(enemy.id) &&
         byLeaderboardPosition(enemyLeaderboardEntry(enemy), hero) < 0,
     );

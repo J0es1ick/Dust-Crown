@@ -65,7 +65,7 @@ export function community(save: GameSave): Community {
   return (save.community ??= { learned: [], defeated: [], defended: [] });
 }
 export function active(f: EnemyProfile) {
-  return f.alive && f.retiredDay === undefined;
+  return f.alive && !f.missing && f.retiredDay === undefined;
 }
 export function teaching(f?: EnemyProfile): Lesson {
   return f?.tacticalStyle === "aggressive"
@@ -140,7 +140,12 @@ export function schools(save: GameSave) {
   });
   return [...publicSchools, ...list];
 }
+export function practicePlace(context: PendingBattle["context"], fallback:string) {
+  return context?.front==="masks" ? "Подземная арена" : context?.front==="school" ? "Двор школы" : fallback;
+}
 export function practiceTitle(context: PendingBattle["context"]) {
+  if (context?.front === "masks") return "Чёрный турнир · " + ["Четвертьфинал", "Полуфинал", "Финал"][Number(context.round)-1];
+  if (context?.front === "school") return "Защита школы";
   if (context?.mentorPractice) return "Спарринг с наставником";
   if (context?.schoolId) return context.challenge ? "Вызов школе" : "Испытание школы";
   return "Спарринг";

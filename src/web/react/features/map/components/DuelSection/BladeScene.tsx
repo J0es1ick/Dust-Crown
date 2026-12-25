@@ -38,7 +38,7 @@ export default function BladeScene({
   const [certain, confirm] = useState(false),
     [reply, answer] = useState<string>();
   const [respond, talk] = useState(false);
-  const guest = target && s.enemies.find((f) => f.id === target && f.alive);
+  const guest = target && s.enemies.find((f) => f.id === target && f.alive && !f.missing);
   if (dead)
     return (
       <Scene id="fallen-blade" title="Последняя дуэль" exit={store.mainMenu}>

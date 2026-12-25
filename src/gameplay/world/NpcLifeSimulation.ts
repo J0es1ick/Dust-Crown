@@ -162,7 +162,7 @@ export function createNpcPlanningContext(
   const arenas = new Map<number, EnemyProfile[]>();
   const dynasties = new Map<string, EnemyProfile[]>();
   context.fighters.forEach((fighter) => {
-    if (!fighter.alive) return;
+    if (!fighter.alive || fighter.missing) return;
     activeById.set(fighter.id, fighter);
     const arena = arenas.get(fighter.arenaIndex) ?? [];
     arena.push(fighter);
@@ -544,7 +544,7 @@ function mentorCandidates(
   return fighters
     .filter(
       (candidate) =>
-        candidate.alive &&
+        candidate.alive && !candidate.missing &&
         candidate.id !== enemy.id &&
         !assigned.has(candidate.id) &&
         (candidate.classId === enemy.classId ||
@@ -708,7 +708,7 @@ export function planNpcDay(
   const dynastyCompanion = profile.dynastyId
     ? index.dynasties
         .get(profile.dynastyId)
-        ?.find((candidate) => candidate.alive && candidate.id !== enemy.id)
+        ?.find((candidate) => candidate.alive && !candidate.missing && candidate.id !== enemy.id)
     : undefined;
   const companion =
     selected.activity === "dungeon" || selected.activity === "training"
@@ -1099,7 +1099,7 @@ export function advanceNpcCareerSeason(
   });
   const legends = new Set(context.eliteIds.slice(0, 5));
   fighters
-    .filter((fighter) => fighter.alive)
+    .filter((fighter) => fighter.alive && !fighter.missing)
     .forEach((fighter) => {
       const profile = profileFor(state, fighter.id);
       refreshNpcIdentity(state, fighter, context.day);
@@ -1128,7 +1128,7 @@ export function advanceNpcCareerSeason(
   const retirementCandidates = fighters
     .filter(
       (fighter) =>
-        fighter.alive &&
+        fighter.alive && !fighter.missing &&
         !legends.has(fighter.id) &&
         profileFor(state, fighter.id).career !== "mentor" &&
         context.day - (fighter.joinedDay ?? context.day) >= 90 &&

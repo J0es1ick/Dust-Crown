@@ -337,7 +337,7 @@ export function closeWorldSeason(
       const fighter = fightersById.get(standing.fighterId);
       return (
         standing.arenaId === ARENAS[arenaIndex].id &&
-        fighter?.alive &&
+        fighter?.alive && !fighter.missing &&
         fighter.arenaIndex === arenaIndex
       );
     });

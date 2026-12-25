@@ -1,4 +1,5 @@
 import { validBlades } from "../duels/Checks";
+import { validChronicle } from "../world/banners/Chronicle";
 import { isTraceLog } from "../progression/Traces";
 import { memoryKinds } from "../core/WorldTypes";
 import { ARENAS } from "../../catalogs/WorldCatalog";
@@ -1150,6 +1151,44 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
       ["completed", "expired", "abandoned", "withdrawn"].includes(entry.result)
     )
   )) issues.push({ path: "$.contractHistory", message: "История контрактов повреждена." });
+  const banners = validChronicle(value.banners, value.worldDay)
+    ? value.banners
+    : undefined;
+  if (value.banners !== undefined && !banners)
+    issues.push({
+      path: "$.banners",
+      message: "Летопись Века знамён повреждена.",
+    });
+  const missing = new Set(
+    banners && !banners.endings.missing ? banners.search.ids : [],
+  );
+  const battle = isRecord(value.pendingBattle)
+    ? value.pendingBattle
+    : undefined;
+  if (
+    battle &&
+    isRecord(battle.context) &&
+    battle.context.front !== undefined
+  ) {
+    const { front, round, practice } = battle.context;
+    const valid =
+      practice === true &&
+      battle.kind === "duel" &&
+      banners &&
+      (front === "masks"
+        ? !banners.endings.masks &&
+          battle.enemyId === banners.cup.alive[0] &&
+          round === banners.cup.round + 1
+        : front === "school" &&
+          !banners.endings.school &&
+          banners.hall?.support &&
+          banners.hall.defended === undefined);
+    if (!valid)
+      issues.push({
+        path: "$.pendingBattle.context.front",
+        message: "Сюжетный бой не совпадает с летописью.",
+      });
+  }
   if (value.traces !== undefined && !isTraceLog(value.traces))
     issues.push({ path: "$.traces", message: "История расследования повреждена." });
   if (value.rendezvous !== undefined && (!isRecord(value.rendezvous) ||
@@ -1251,6 +1290,16 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
         issues.push({ path, message: "Ожидался объект бойца." });
         return;
       }
+      if (
+        (candidate.missing !== undefined &&
+          typeof candidate.missing !== "boolean") ||
+        !!candidate.missing !== missing.has(String(candidate.id)) ||
+        (candidate.missing && !candidate.alive)
+      )
+        issues.push({
+          path: path + ".missing",
+          message: "Запись о пропавшем бойце не совпадает с летописью.",
+        });
       if (candidate.lesson !== undefined && !validLesson(candidate.lesson)) {
         issues.push({
           path: `${path}.lesson`,
@@ -1655,6 +1704,12 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
   }
   if (Array.isArray(value.enemies)) {
     const enemyIds = value.enemies.filter(isRecord).map((enemy) => enemy.id).filter((id): id is string => typeof id === "string");
+    for (const id of missing)
+      if (!enemyIds.includes(id))
+        issues.push({
+          path: "$.banners.search.ids",
+          message: "Не найден пропавший боец.",
+        });
     const duplicates = duplicateIds(enemyIds);
     if (duplicates.length > 0) {
       issues.push({ path: "$.enemies", message: `Идентификаторы бойцов должны быть уникальны: ${duplicates.join(", ")}.` });

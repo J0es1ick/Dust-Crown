@@ -97,6 +97,7 @@ export interface DungeonRivalCandidate {
   id: string;
   alive?: boolean;
   retiredDay?: number;
+  missing?: boolean;
   tournamentWins?: number;
 }
 
@@ -561,7 +562,7 @@ export function selectPersistentDungeonRival<T extends DungeonRivalCandidate>(
   const eligible = candidates
     .filter(
       (candidate) =>
-        candidate.alive !== false &&
+        candidate.alive !== false && !candidate.missing &&
         candidate.retiredDay === undefined &&
         !excluded.has(candidate.id),
     )

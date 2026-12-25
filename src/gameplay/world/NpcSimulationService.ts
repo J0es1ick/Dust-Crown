@@ -205,7 +205,7 @@ export class NpcSimulationService {
         fixedArenaIndex ?? this.random.world.int(0, ARENAS.length - 1);
       const pool = this.save.enemies.filter(
         (enemy) =>
-          enemy.alive &&
+          enemy.alive && !enemy.missing &&
           enemy.arenaIndex === arenaIndex &&
           !eliteIds.has(enemy.id),
       );
@@ -429,7 +429,7 @@ export class NpcSimulationService {
 
   public simulateNpcAgencyDay(): void {
     const eliteIds = new Set(this.save.eliteLeagueMemberIds);
-    const active = this.save.enemies.filter((enemy) => enemy.alive);
+    const active = this.save.enemies.filter((enemy) => enemy.alive && !enemy.missing);
     const life = (this.save.npcLife = normalizeNpcLifeWorldState(
       this.save.npcLife,
       this.save.enemies,
@@ -674,13 +674,13 @@ export class NpcSimulationService {
     (this.save.mentors ?? []).forEach((mentor) => {
       mentor.studentIds.forEach((studentId) => {
         const student = this.hooks.enemyById(studentId);
-        if (!student) return;
+        if (!student || student.missing) return;
         student.lesson ??= mentor.lesson;
         student.experience += 10 + Math.round(mentor.level * 0.5);
         this.progressEnemy(student, false);
       });
     });
-    evolveNpcRelationships(active, life, this.save.worldDay);
+    evolveNpcRelationships(this.save.enemies.filter(f=>f.alive), life, this.save.worldDay);
   }
 
   public resolvePlannedNpcFight(
@@ -860,7 +860,7 @@ export class NpcSimulationService {
       if (!this.random.world.chance(0.045)) return;
       const candidates = this.save.enemies.filter(
         (enemy) =>
-          enemy.alive &&
+          enemy.alive && !enemy.missing &&
           (record.item.allowedClasses === "all" ||
             record.item.allowedClasses.includes(enemy.classId)) &&
           enemy.level >= Math.max(1, record.item.level - 8),
@@ -933,7 +933,7 @@ export class NpcSimulationService {
       const eliteIds = new Set(this.save.eliteLeagueMemberIds);
       const pool = this.save.enemies.filter(
         (enemy) =>
-          enemy.alive &&
+          enemy.alive && !enemy.missing &&
           enemy.arenaIndex === arenaIndex &&
           !eliteIds.has(enemy.id),
       );
@@ -1004,7 +1004,7 @@ export class NpcSimulationService {
     const candidates = this.random.world.shuffle(
       this.save.enemies.filter(
         (enemy) =>
-          enemy.alive &&
+          enemy.alive && !enemy.missing &&
           enemy.arenaIndex === arenaIndex &&
           !eliteIds.has(enemy.id),
       ),
@@ -1178,7 +1178,7 @@ export class NpcSimulationService {
     const candidate = this.save.enemies
       .filter(
         (enemy) =>
-          enemy.alive &&
+          enemy.alive && !enemy.missing &&
           !elite.has(enemy.id) &&
           enemy.arenaIndex === ARENAS.length - 1 &&
           enemy.tournamentWins > 0,
@@ -1291,7 +1291,7 @@ export class NpcSimulationService {
     const candidates = this.save.enemies
       .filter(
         (enemy) =>
-          enemy.alive &&
+          enemy.alive && !enemy.missing &&
           enemy.factionId === hostile.faction.id &&
           !this.save.eliteLeagueMemberIds.includes(enemy.id),
       )

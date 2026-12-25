@@ -8,7 +8,7 @@ import type { Line } from "./Scene";
 export function cast(s: GameSave, id: Trace, master?: string) {
   if (master && s.traces?.read[id])
     return s.enemies.find((f) => f.name === master);
-  const active = s.enemies.filter((f) => f.alive && f.retiredDay === undefined);
+  const active = s.enemies.filter((f) => f.alive && !f.missing && f.retiredDay === undefined);
   switch (id) {
     case "roster":
       return active.find(

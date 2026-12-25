@@ -374,6 +374,7 @@ export interface HeroProfile {
 }
 
 export interface EnemyProfile {
+  missing?: boolean;
   arts?: Art[];
   blade?: Standing;
   mentorLook?: { appearance?: HeroAppearance; silver: boolean };
@@ -778,6 +779,7 @@ export interface FirstChronicle {
 }
 
 export interface GameSave {
+  banners?: import("../world/banners/Chronicle").Banners;
   blades?: League;
   story?: FirstChronicle;
   traces?: TraceLog;

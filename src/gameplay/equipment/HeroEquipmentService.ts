@@ -306,7 +306,7 @@ export class HeroEquipmentService {
       return [];
     return this.save.enemies
       .filter((enemy) => {
-        if (!enemy.alive || enemy.level < Math.max(1, item.level - 5))
+        if (!enemy.alive || enemy.missing || enemy.level < Math.max(1, item.level - 5))
           return false;
         if (
           item.allowedClasses !== "all" &&

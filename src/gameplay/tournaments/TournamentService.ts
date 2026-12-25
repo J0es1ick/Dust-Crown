@@ -181,7 +181,7 @@ export class TournamentService {
     );
     const candidates = this.save.enemies.filter(
       (enemy) =>
-        enemy.alive &&
+        enemy.alive && !enemy.missing &&
         enemy.arenaIndex === arenaIndex &&
         !eliteIds.has(enemy.id),
     );

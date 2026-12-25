@@ -472,7 +472,7 @@ export function Hall({
     return fighters.slice(from, from + 2);
   }, [s, revision]);
   const f = s.enemies.find(
-    (w) => w.id === id && w.alive && w.retiredDay === undefined,
+    (w) => w.id === id && w.alive && !w.missing && w.retiredDay === undefined,
   );
   const teachers = useMemo(
     () =>
@@ -480,7 +480,7 @@ export function Hall({
         ? s.enemies
             .filter(
               (f) =>
-                f.alive &&
+                f.alive && !f.missing &&
                 f.retiredDay === undefined &&
                 specialty(f) === training,
             )

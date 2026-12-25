@@ -68,7 +68,7 @@ export class WorldPopulationService {
         .shuffle(
           previousEnemies.filter(
             (enemy) =>
-              enemy.alive &&
+              enemy.alive && !enemy.missing &&
               (!enemy.retiredDay || competingMentorFighterIds.has(enemy.id)) &&
               enemy.arenaIndex === arenaIndex,
           ),
@@ -352,6 +352,12 @@ export class WorldPopulationService {
         if (loss.killerId) encounteredIds.add(loss.killerId);
         if (loss.witnessId) encounteredIds.add(loss.witnessId);
       }
+      const campaign=this.save.banners;
+      if(campaign) {
+        const {search,cup,war,favor,hall}=campaign;
+        for(const id of [...search.ids,...cup.entrants,...war.mercenaries,war.envoy,favor.friend,hall?.pupil])
+          if(id)encounteredIds.add(id);
+      }
       if (this.save.rendezvous) encounteredIds.add(this.save.rendezvous.fighterId);
       if (this.save.story?.guideId) encounteredIds.add(this.save.story.guideId);
       for (const f of this.save.enemies) {
@@ -472,6 +478,7 @@ export class WorldPopulationService {
       : previousCycle;
     const fighter: EnemyProfile = {
       ...source,
+      missing: undefined,
       memories: undefined,
       ambitionDay: source.ambitionDay ? 1 : undefined,
       level,
