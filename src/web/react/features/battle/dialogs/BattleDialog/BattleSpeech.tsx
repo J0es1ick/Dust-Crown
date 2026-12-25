@@ -173,6 +173,18 @@ function remark(p: BattlePlayback, turn: BattleTurn) {
   ) {
     if (p.report.activity.id === "nameless-duke") return "Ты всегда так говоришь.";
     const link = p.enemy.relationships?.hero;
+    if (p.context?.front === "masks")
+      return pick([
+        "Смотри на клинок, не на маску!",
+        "Судья ничего не видел.",
+        "Узнаёшь эту стойку?",
+      ]);
+    if (p.context?.front === "school")
+      return pick([
+        "Этот двор будет нашим!",
+        "У вас остался один ученик.",
+        "За честь школы!",
+      ]);
     if (p.context?.practice && link?.lastMeeting === "promise")
       return "Ты пришёл! Как обещал.";
     if (link?.lastMeeting === "mourning") return "За моего друга!";
@@ -193,6 +205,8 @@ function remark(p: BattlePlayback, turn: BattleTurn) {
   if (turn.critical)
     return pick(["Вот где у тебя брешь!", "Попался!", "Почувствовал?"]);
   if (turn.turn <= 3 || turn.turn % 5 === 0) {
+    if (p.context?.front === "masks") return "Рано снимать маску!";
+    if (p.context?.front === "school") return "Учитель смотрит!";
     if (p.context?.practice) return "Ещё раз. Не спеши!";
     if (p.kind === "boss" || p.context?.nodeKind === "boss")
       return pick([

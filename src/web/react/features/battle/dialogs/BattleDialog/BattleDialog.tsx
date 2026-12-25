@@ -1,3 +1,5 @@
+import { Panorama } from "../../../banners/Panorama";
+import "../../../banners/panorama.css";
 import { gear, support } from "../../../../../../gameplay/duels/Pact";
 import "./duels.css";
 import { Challenge, BattleRemark, openingWords } from "./BattleSpeech";
@@ -71,6 +73,7 @@ export function BattleDialog() {
   const preferences = useUiPreferences();
   const speed = preferences.battleSpeed;
   const field = playback.clash;
+  const night = playback.context?.front === "masks";
   const spectator = field && playback.snapshot.hero.id !== "hero";
   const manual = !spectator && game.save.hero.combatMode === "manual";
   const [paused, setPaused] = useState(
@@ -728,7 +731,11 @@ export function BattleDialog() {
             )
           }
           backdrop={
-            field ? (
+            night ? (
+              <Panorama front="masks" />
+            ) : playback.context?.front === "school" ? (
+              <Panorama front="school" />
+            ) : field ? (
               <Battlefront
                 field={field}
                 fighters={game.save.enemies}
@@ -786,6 +793,7 @@ export function BattleDialog() {
           }
           actor={
             <FighterArt
+              masked={night}
               fighter={
                 spectator
                   ? game.save.enemies.find((f) => f.id === snapshot.hero.id)!
@@ -798,7 +806,11 @@ export function BattleDialog() {
             costume ? (
               <BossFigure {...costume} arena classId={snapshot.enemy.classId} />
             ) : (
-              <FighterArt fighter={playback.enemy} view="arena" />
+              <FighterArt
+                fighter={playback.enemy}
+                view="arena"
+                masked={night}
+              />
             )
           }
         />
@@ -819,6 +831,11 @@ export function BattleDialog() {
             <BattleBriefing
               clash={!!field}
               practice={playback.context?.practice === true}
+              front={
+                typeof playback.context?.front === "string"
+                  ? playback.context.front
+                  : undefined
+              }
               snapshot={snapshot}
               kind={playback.kind}
             />
@@ -877,6 +894,11 @@ export function BattleDialog() {
               <BattleBriefing
                 clash={!!field}
                 practice={playback.context?.practice === true}
+                front={
+                  typeof playback.context?.front === "string"
+                    ? playback.context.front
+                    : undefined
+                }
                 snapshot={snapshot}
                 kind={playback.kind}
                 wasElite={playback.tournament?.wasElite}

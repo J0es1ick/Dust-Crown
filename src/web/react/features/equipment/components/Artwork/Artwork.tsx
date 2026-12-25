@@ -77,6 +77,17 @@ export function EquipmentArt({
   );
 }
 
+const nightMask = {
+  mantle: "",
+  mask: '<path fill="#191425" d="M22 18V7h2V4h3V2h10v2h3v3h2v11h-4v3H26v-3z"/><path fill="#523658" d="M24 13V6h4V4h9v2h2v6h-3V8h-8v5z"/><path fill="#c19b72" d="M25 9h3v1h8V9h3v6h-2v2h-2v2h-6v-2h-2v-2h-2z"/><path fill="#f3d9a8" d="M26 10h3v1h6v-1h2v5h-3v2h-4v-2h-4z"/><path fill="#291932" d="M26 11h4v2h-3v-1h-1zm8 0h4v1h-1v1h-3zm-3 4h2v2h-2z"/><path fill="#be463d" d="M31 6h2v4h-2z"/>',
+};
+const championMask = {
+  ...nightMask,
+  mask: nightMask.mask
+    .replace("#523658", "#824229")
+    .replace("#c19b72", "#d29135")
+    .replace("#f3d9a8", "#ffed9d"),
+};
 export function CharacterModel({
   classId,
   items,
@@ -85,6 +96,7 @@ export function CharacterModel({
   view = "preview",
   marks = [],
   facing = "front",
+  masked,
   visitorAction,
   id,
 }: {
@@ -95,6 +107,7 @@ export function CharacterModel({
   id?: string;
   marks?: readonly string[];
   facing?: Facing;
+  masked?: boolean | "gold";
   visitorAction?: VisitorAction;
   view?: "preview" | "portrait" | "map" | "arena" | "speaker";
 }) {
@@ -117,7 +130,7 @@ export function CharacterModel({
             slots,
             appearance,
             portrait ? "portrait" : view,
-            undefined,
+            masked === "gold" ? championMask : masked ? nightMask : undefined,
             marks,
             project?.(classId, slots, appearance, marks, visitorAction),
             facing === "front" &&
@@ -141,6 +154,7 @@ export function CharacterModel({
     view,
     classId,
     signature,
+    masked,
     visitorAction,
     facing,
     project,
@@ -170,6 +184,7 @@ export function CharacterArt(props: ComponentProps<typeof CharacterModel>) {
   return (
     <CharacterModel
       {...props}
+      masked={props.masked && "gold"}
       items={
         hideHelmet
           ? props.items.filter((item) => item.slot !== "head")
@@ -183,9 +198,11 @@ export function FighterArt({
   fighter,
   view = "portrait",
   facing,
+  masked,
   visitorAction,
 }: {
   facing?: Facing;
+  masked?: boolean;
   visitorAction?: VisitorAction;
   fighter: HeroProfile | EnemyProfile;
   view?: "portrait" | "arena" | "dossier" | "visitor" | "speaker";
@@ -208,6 +225,7 @@ export function FighterArt({
     <Model
       className={classes[view]}
       facing={facing}
+      masked={masked}
       visitorAction={visitorAction}
       classId={fighter.classId}
       appearance={look?.silver ? { ...appearance, hairColor: 4 } : appearance}

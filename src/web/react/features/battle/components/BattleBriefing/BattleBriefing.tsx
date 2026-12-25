@@ -14,6 +14,7 @@ export function BattleBriefing({
   snapshot,
   kind,
   practice = false,
+  front,
   clash = false,
   details = false,
   wasElite = false,
@@ -21,6 +22,7 @@ export function BattleBriefing({
   snapshot: BattleSessionSnapshot;
   kind: PendingBattleKind;
   practice?: boolean;
+  front?: string;
   clash?: boolean;
   details?: boolean;
   wasElite?: boolean;
@@ -41,7 +43,14 @@ export function BattleBriefing({
               : "Вы выбыли. Наблюдайте за боем союзников или пропустите схватку."}
           </p>
         )}
-        {practice && (
+        {front && (
+          <p>
+            {front === "masks"
+              ? "Чёрный турнир · Побеждённый покидает сетку. Три победы подряд принесут приз."
+              : "Защита школы · Победа откроет набор учеников через три дня."}
+          </p>
+        )}
+        {practice && !front && (
           <p>
             Учебная схватка · 1 день. Без травм, наград и изменений рейтинга.
           </p>

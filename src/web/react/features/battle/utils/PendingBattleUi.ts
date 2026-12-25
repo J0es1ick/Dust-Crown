@@ -1,5 +1,8 @@
 import { forms } from "../../../../../gameplay/duels/Pact";
-import { practiceTitle } from "../../../../../gameplay/world/Community";
+import {
+  practiceTitle,
+  practicePlace,
+} from "../../../../../gameplay/world/Community";
 import {
   BattleSession,
   type BattleAction,
@@ -171,7 +174,12 @@ export function pendingBattleActivity(
         name: forms[pending.pact.form][0],
         place: "Дом секундантов",
       };
-    if (pending.context?.practice) return { ...DUEL_TIERS[0], name: practiceTitle(pending.context) };
+    if (pending.context?.practice)
+      return {
+        ...DUEL_TIERS[0],
+        name: practiceTitle(pending.context),
+        place: practicePlace(pending.context, DUEL_TIERS[0].place),
+      };
     const arena = ARENAS.find((a) => a.id === pending.context?.contestArenaId);
     if (arena)
       return {
