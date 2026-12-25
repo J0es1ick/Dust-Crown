@@ -2561,3 +2561,80 @@ test("First Blade: a clue uses a full scene figure above the dialogue", async ({
   await page.locator("#blade-trail .next").click();
   await expect(figure).toHaveCount(0);
 });
+
+test("Age of Banners: карта, выбор стороны, книга и Чёрный турнир", async ({
+  page,
+}, info) => {
+  const game = WorldGame.create("Роланд", "Knight", 1991);
+  game.save.hero.highestArena = 3;
+  game.save.hero.level = 30;
+  game.save.hero.gold = 1200;
+  game.save.hero.arenaWins = ARENAS.map((a, i) =>
+    i < 3 ? a.winsToAdvance : 0,
+  );
+  game.save.tutorialCompleted = true;
+  game.save.seenContextualTutorialIds = [
+    "world",
+    "adaptation",
+    "contracts",
+    "forge",
+    "equipment-legacy",
+    "crown-league",
+  ];
+  for (let i = 0; i < 8; i++) game.skipTrainingDay();
+  game.save.pendingNarrativeEventId = undefined;
+  game.consumeFeatureUnlocks();
+  game.save.lastSimulatedAt = Date.now();
+  await loadMap(page, game);
+  const snap = (name: string) =>
+    page.screenshot({
+      path: info.outputPath(name + ".png"),
+      scale: "css",
+      animations: "disabled",
+    });
+  const camp = page.locator(".camp-post");
+  await expect(camp).toBeVisible();
+  await snap("city");
+  await camp.click();
+  const panel = page.locator("#standards");
+  await expect(panel).toBeVisible();
+  await panel.getByRole("button", { name: /Вольная рота/ }).click();
+  await snap("war");
+  await panel.getByRole("button", { name: /Помочь/ }).click();
+  await expect(panel).toContainText("Цена свободы");
+  await noOverflow(page);
+  await panel.getByRole("button", { name: /Розыск/ }).click();
+  await panel.getByText("Кто видел повозку?").click();
+  await expect(panel).toContainText("Соберите обе улики");
+  await snap("prison");
+  await panel.getByRole("button", { name: /Столица/ }).click();
+  await panel.getByRole("button", { name: /Наёмники в таверне/ }).click();
+  const soldier = page.locator(".street .tap-guest:has(.recruit-mark)").first();
+  await expect(soldier).toBeVisible();
+  await snap("company");
+  await soldier.click();
+  await page.getByRole("button", { name: /Нанять ·/ }).click();
+  await expect(page.locator(".recruit-mark")).toHaveCount(0);
+  await page.getByRole("button", { name: "На карту", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Книга заданий", exact: true })
+    .click();
+  const book = page.locator("#quest-book");
+  await expect(book.locator('[data-category="banners"]')).toBeVisible();
+  await book.locator('[data-entry="banners-capital"]').click();
+  await book.locator(".quest-go").click();
+  await panel.getByRole("button", { name: /Подполье/ }).click();
+  await expect(panel).toContainText("Чёрный турнир");
+  await snap("masks");
+  await panel.getByRole("button", { name: /Четвертьфинал/ }).click();
+  await expect(page.locator("#battle-overlay")).toBeVisible();
+  await expect(
+    page.locator("#battle-overlay .standards-panorama"),
+  ).toBeVisible();
+  await snap("duel");
+  await page.locator("#skip-battle").click();
+  await page.locator("#close-battle").click();
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText(/Полуфинал|Победитель снял маску/);
+  await noOverflow(page);
+});
