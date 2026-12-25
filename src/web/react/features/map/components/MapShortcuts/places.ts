@@ -108,6 +108,9 @@ export function presentFighters(save: GameSave, place: PlaceId) {
         : "tournaments-section";
     if (active?.enemyId === fighter.id) return battlePlace(active);
     if (save.pendingEliteChallengeId === fighter.id) return "endgame-section";
+    if(save.banners && !save.banners.endings.capital && !save.banners.war.hired && save.banners.war.mercenaries.includes(fighter.id))return "contracts";
+    if(save.banners && !save.banners.endings.favor && save.banners.favor.friend===fighter.id)return "contracts";
+    if(save.banners && !save.banners.endings.capital && save.banners.war.envoy===fighter.id)return "chronicle";
     const record = fighter.lastActivity;
     const activity =
       record && record.day <= save.worldDay && record.day >= save.worldDay - 1
@@ -153,11 +156,12 @@ export function presentFighters(save: GameSave, place: PlaceId) {
   };
   return save.enemies
     .filter(
-      (f) => f.alive && f.retiredDay === undefined && location(f) === place,
+      (f) => f.alive && !f.missing && f.retiredDay === undefined && location(f) === place,
     )
     .sort(
       (a, b) =>
         Number(bracket.has(b.id)) - Number(bracket.has(a.id)) ||
+        Number(place==="contracts" && b.id===save.banners?.favor.friend) - Number(place==="contracts" && a.id===save.banners?.favor.friend) ||
         Math.abs(a.level - save.hero.level) -
           Math.abs(b.level - save.hero.level) ||
         b.rating - a.rating,

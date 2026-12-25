@@ -20,6 +20,7 @@ export function rangedPractice(fighter: Props["fighter"]) {
   );
 }
 type Props = {
+  mercenary?:boolean;
   teaches?: boolean;
   fighter: ComponentProps<typeof FighterArt>["fighter"];
   seat: Guest;
@@ -209,7 +210,7 @@ export function AmbientGuest(props: Props) {
       data-near={near || undefined}
       disabled={disabled || pose?.away}
       aria-label={"Поговорить · " + fighter.name}
-      title={fighter.name}
+      title={props.mercenary?"Наёмник · "+fighter.name:fighter.name}
       ref={(el) => {
         button.current = el;
         register(el);
@@ -234,6 +235,7 @@ export function AmbientGuest(props: Props) {
           {chat.line}
         </span>
       )}
+      {props.mercenary && <span className="teacher-mark recruit-mark" aria-hidden="true">¤</span>}
       {props.teaches && (
         <span className="teacher-mark" aria-hidden="true">
           ⚔

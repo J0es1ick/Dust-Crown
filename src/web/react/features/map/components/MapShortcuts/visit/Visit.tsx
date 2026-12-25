@@ -1,3 +1,4 @@
+import { Frontier } from "../../../../banners/Frontier";
 import { isGuidedTour } from "../../../../../../../gameplay/progression/FirstChronicle";
 import { Purse } from "./BladesWall";
 import { localClue } from "../../../../../../../gameplay/duels/Masters";
@@ -230,6 +231,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
           s.enemies.find(
             (f) =>
               f.alive &&
+              !f.missing &&
               f.retiredDay === undefined &&
               f.id !== s.pendingBattle?.enemyId,
           )),
@@ -238,6 +240,10 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
   const needHost = points.some(
     (p) => p[1] === "fighter" || p[1] === "bar" || p[1] === "forge",
   );
+  const company =
+    tavern && s.banners && !s.banners.endings.capital && !s.banners.war.hired
+      ? s.banners.war.mercenaries
+      : undefined;
   const seated = useMemo(() => {
     const local = actors.filter((f) => !needHost || f.id !== host?.id);
     if (place === "shop") return [];
@@ -252,6 +258,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
           ids.has(f.id) ||
           f.id === host?.id ||
           !f.alive ||
+          f.missing ||
           f.retiredDay !== undefined ||
           f.id === s.pendingBattle?.enemyId
         )
@@ -272,6 +279,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
           const visitor = s.enemies.find(
             (f) =>
               f.alive &&
+              !f.missing &&
               f.retiredDay === undefined &&
               !selected.has(f.id) &&
               f.id !== host?.id &&
@@ -297,8 +305,23 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
       );
       if (match >= 0) [local[j], local[match]] = [local[match], local[j]];
     }
+    if (company)
+      local.sort(
+        (a, b) =>
+          Number(company.includes(b.id)) - Number(company.includes(a.id)),
+      );
     return local.slice(0, room.seats.length);
-  }, [actors, needHost, host?.id, room, s, revision, place, inside?.id]);
+  }, [
+    actors,
+    needHost,
+    host?.id,
+    room,
+    s,
+    revision,
+    place,
+    inside?.id,
+    company,
+  ]);
   const mainSpots =
     points.length === 3 ? [15, 50, 85] : points.length === 2 ? [29, 71] : [50];
   const spots: Stop[] = [
@@ -536,7 +559,11 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
               <button onClick={() => setTalk(-1)}>Моя школа</button>
             )}
             {inside && <button onClick={() => setTalk(-2)}>Архив</button>}
-            {tavern && <button data-factions="" onClick={() => setTalk(-3)}>Фракции</button>}
+            {tavern && (
+              <button data-factions="" onClick={() => setTalk(-3)}>
+                Фракции
+              </button>
+            )}
             {talk === undefined && helpButton}
             <button
               ref={menuToggle}
@@ -559,6 +586,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
           onClick={w.floor}
         >
           <SetDesign place={place} banner={banner} inside={!!inside} />
+          <Frontier place={place} />
           {circle && (
             <button
               className="blade-table"
@@ -668,9 +696,23 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
             let seat = original;
             if (chat && partner) {
               const first = i < chat.partner;
-              const exchange = first
-                ? overheard(fighter, partner, s.worldDay)
-                : overheard(partner, fighter, s.worldDay);
+              const exchange =
+                company &&
+                (company.includes(fighter.id) || company.includes(partner.id))
+                  ? s.worldDay % 2 === 0
+                    ? {
+                        left: "Мост перекрыт!",
+                        right: "Я знаю обход.",
+                        mood: "talk" as const,
+                      }
+                    : {
+                        left: "Берёшь задаток?",
+                        right: "Сначала плати!",
+                        mood: "angry" as const,
+                      }
+                  : first
+                    ? overheard(fighter, partner, s.worldDay)
+                    : overheard(partner, fighter, s.worldDay);
               if (exchange)
                 seat = {
                   ...original,
@@ -685,6 +727,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
             return (
               <AmbientGuest
                 key={fighter.id}
+                mercenary={company?.includes(fighter.id)}
                 teaches={circle && !hero.mastery?.includes(specialty(fighter))}
                 fighter={fighter}
                 index={index}
@@ -845,6 +888,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
                 <Conversation
                   key={action}
                   kind={action}
+                  tavern={tavern}
                   school={inside}
                   actor={
                     talk >= points.length

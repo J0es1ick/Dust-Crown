@@ -40,6 +40,7 @@ import { lockedReason, places, contractDestinations } from "../places";
 
 type Props = {
   kind: string;
+  tavern?: boolean;
   school?: ReturnType<typeof schools>[number];
   actor?: EnemyProfile;
   services: (anchor?: string) => void;
@@ -48,6 +49,7 @@ type Props = {
 };
 export function Conversation({
   kind,
+  tavern,
   school,
   actor,
   services,
@@ -224,7 +226,11 @@ export function Conversation({
         )}
         {!contract &&
           offers.map((c) => (
-            <article className="posted" key={c.id} id={(hunt ? "wanted-" : "orders-") + c.id}>
+            <article
+              className="posted"
+              key={c.id}
+              id={(hunt ? "wanted-" : "orders-") + c.id}
+            >
               <strong>
                 <Standard id={c.factionId} />
                 {c.title}
@@ -365,6 +371,14 @@ export function Conversation({
     );
   }
   if (tab === "rumours") {
+    const war = s.banners?.war;
+    const available =
+      tavern &&
+      actor &&
+      war &&
+      !war.hired &&
+      !s.banners?.endings.capital &&
+      war.mercenaries.includes(actor.id);
     const rival = actor && hero.rivalries[actor.id];
     const guide =
       actor && actor.id === s.story?.firstGuideId && s.story.placement;
@@ -508,8 +522,53 @@ export function Conversation({
     ].filter(Boolean);
     return say(
       actor?.name ?? "Трактирщик",
-      <p>{lines[news % lines.length]}</p>,
+      <p>
+        {available && !news
+          ? "Казармы под замком, а у меня ещё остался ключ от водостока. Назови знамя, и я проведу отряд через стену."
+          : lines[news % lines.length]}
+      </p>,
       <>
+        {available &&
+          (war.side ? (
+            <button
+              disabled={hero.gold < hero.level * 8}
+              onClick={() => {
+                if (
+                  act((w) => {
+                    w.hireMercenary(actor.id);
+                    return true;
+                  })
+                )
+                  close();
+              }}
+            >
+              Нанять · {hero.level * 8} ¤ · +4 очка войску
+            </button>
+          ) : (
+            <button
+              onClick={() => openDialog({ kind: "banners", front: "capital" })}
+            >
+              Кто сейчас набирает людей?
+            </button>
+          ))}
+        {s.banners &&
+          !s.banners.endings.favor &&
+          actor?.id === s.banners.favor.friend && (
+            <button
+              onClick={() => openDialog({ kind: "banners", front: "favor" })}
+            >
+              Что за письмо ты мне оставил?
+            </button>
+          )}
+        {s.banners &&
+          !s.banners.endings.missing &&
+          s.banners.search.ids.length > 0 && (
+            <button
+              onClick={() => openDialog({ kind: "banners", front: "missing" })}
+            >
+              Куда пропадают чемпионы?
+            </button>
+          )}
         <button onClick={() => turn(news + 1)}>Что ещё слышно?</button>
         {actor && (
           <button onClick={() => ask("past")}>
