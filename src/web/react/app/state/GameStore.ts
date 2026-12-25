@@ -1,3 +1,8 @@
+import {
+  calendar,
+  type Front,
+  type Page as BannerPage,
+} from "../../../../gameplay/world/banners/Chronicle";
 import type { StopId } from "../../../../gameplay/progression/Traces";
 import {
   existingChronicle,
@@ -50,6 +55,7 @@ export type GameDialog =
   | { kind: "comparison"; itemId: string; shopIndex?: number }
   | { kind: "battle" }
   | { kind: "story" }
+  | { kind: "banners"; front?: Front }
   | { kind: "quests" }
   | { kind: "trace"; scene: StopId; school?: string; speaker?: string }
   | {
@@ -113,6 +119,7 @@ export class GameStore {
   private disposed = false;
   private listeners = new Set<() => void>();
   private appListeners = new Set<() => void>();
+  private lastBannerPage?: BannerPage;
   private seasons = new SeasonNoticeTracker();
   private snapshot: AppSnapshot = {
     mode: "loading",
@@ -323,6 +330,7 @@ export class GameStore {
     if (game.save.legacy.cycle === 1)
       game.save.story ??= existingChronicle(game.save);
     this.seasons.reset(game.save);
+    this.lastBannerPage = game.save.banners?.journal[0];
     this.publish();
   }
 
@@ -598,6 +606,27 @@ export class GameStore {
       ? []
       : this.game.consumeFeatureUnlocks();
     this.enqueueSave();
+    const campaign = this.game.save.banners;
+    const latest = campaign?.journal[0];
+    if (campaign && latest && latest !== this.lastBannerPage) {
+      this.lastBannerPage = latest;
+      const front = campaign.start === latest.day ? "capital" : latest.front;
+      if (!this.snapshot.dialogs.some((d) => d.kind === "banners"))
+        this.notify({
+          eyebrow: "ВЕК ЗНАМЁН · ДЕНЬ " + latest.day,
+          title: calendar[front].title,
+          description:
+            campaign.journal.find((p) => p.front === front)?.text ??
+            latest.text,
+          replaceKey: "banners",
+          tone: "legendary",
+          duration: 6000,
+          action: {
+            label: "К событию",
+            run: () => this.openDialog({ kind: "banners", front }),
+          },
+        });
+    }
     this.seasons
       .collect(this.game.save)
       .filter(() => campaignStage(this.game!.save) >= 2)

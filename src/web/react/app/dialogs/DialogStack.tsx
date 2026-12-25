@@ -42,6 +42,7 @@ const NewChronicleDialog = lazy(() =>
 const BladeScene = lazy(
   () => import("../../features/map/components/DuelSection/BladeScene"),
 );
+const BannersDialog = lazy(() => import("../../features/banners/BannersDialog"));
 const QuestBook = lazy(() => import("../../features/quests/QuestBook"));
 const TraceDialog = lazy(() => import("../../features/traces/TraceDialog"));
 const FarewellDialog = lazy(() => import("../../features/world/components/FighterStories/FarewellDialog"));
@@ -79,6 +80,8 @@ export function DialogStack() {
               <NewChronicleDialog />
             ) : dialog.kind === "blade" ? (
               <BladeScene {...dialog} />
+            ) : dialog.kind === "banners" ? (
+              <BannersDialog front={dialog.front} />
             ) : dialog.kind === "quests" ? (
               <QuestBook />
             ) : dialog.kind === "trace" ? (

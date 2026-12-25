@@ -1,3 +1,4 @@
+import { chronicleEntries } from "../banners/Stories";
 import type { WorldGame } from "../../../../gameplay/core/WorldGame";
 import type {
   GameSave,
@@ -36,6 +37,7 @@ type Note = { title: string; text?: string; day?: number; replay?: Trace };
 export type Chapter = "active" | "new" | "archive";
 export const categories = {
   story: "Сюжет",
+  banners: "Век знамён",
   side: "Второстепенные",
   contracts: "Контракты",
   factions: "Фракции",
@@ -45,6 +47,7 @@ export const categories = {
 } as const;
 export type Category = keyof typeof categories;
 export interface Entry {
+  front?: import("../../../../gameplay/world/banners/Chronicle").Front;
   category: Category;
   id: string;
   chapter: Chapter;
@@ -509,6 +512,7 @@ export function questEntries(game: WorldGame): Entry[] {
       next: "Вернитесь к развилке, чтобы продолжить поход.",
       place: "dungeons-section",
     });
+  list.push(...chronicleEntries(s));
   investigations(s, list);
   masters(game, list);
   business(game, list);

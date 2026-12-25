@@ -122,6 +122,11 @@ function Leaf({ entry, back }: { entry: Entry; back: () => void }) {
           </>
         )}
       </div>
+      {entry.front && (
+        <button className="quest-go" onClick={()=>{ closeDialog(); openDialog({ kind:"banners",front:entry.front }); }}>
+          Век знамён · Перейти <span>→</span>
+        </button>
+      )}
       {place && !lock && (
         <button className="quest-go" onClick={go}>
           <HudIcon name="map" />

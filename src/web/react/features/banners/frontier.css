@@ -1,0 +1,114 @@
+#page-map .realm-map .camp-post,
+#main-content .visit .standard-stop {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 3;
+  min-height: 36px;
+}
+#page-map .realm-map .camp-post {
+  left: 64%;
+  top: 54%;
+  transform: translate(-50%, -55%);
+}
+#page-map .camp-post > svg {
+  width: clamp(72px, 8cqw, 136px);
+  max-height: 10dvh;
+}
+#page-map .camp-post span,
+#main-content .visit .standard-stop span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  line-height: 1;
+  background: #562d39;
+  color: #fff4c4;
+  border: 2px solid #e6af65;
+  font: clamp(16px, 1.35vw, 22px)/1 var(--pixel);
+  padding: 4px 8px;
+  box-shadow:
+    0 0 0 3px #241929,
+    0 5px #26152866;
+}
+#page-map .camp-post:is(:hover, :focus-visible) span,
+#main-content .visit .standard-stop:is(:hover, :focus-visible) span {
+  background: #803e40;
+  border-color: #fff1b1;
+}
+#page-map .camp-post .standard,
+#main-content .visit .standard-stop .standard {
+  width: 18px;
+  height: 22px;
+}
+#main-content .visit .standard-stop {
+  right: 1.6%;
+  bottom: 3%;
+  z-index: 101;
+}
+@container (max-width:709px) {
+  #page-map .realm-map .camp-post {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  #page-map .realm-map .camp-post > svg {
+    position: absolute;
+    width: 58px;
+    right: 104%;
+    bottom: 4px;
+  }
+  #page-map .realm-map .hill-watch {
+    left: 41%;
+    top: 24%;
+    width: 14%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .camp-flame {
+    animation: camp-fire 0.7s steps(3) infinite;
+    transform-origin: bottom;
+    transform-box: fill-box;
+  }
+  .camp-patrol {
+    animation: camp-walk 6s steps(12) alternate infinite;
+  }
+}
+@keyframes camp-fire {
+  50% {
+    transform: scaleY(0.65);
+  }
+}
+@keyframes camp-walk {
+  100% {
+    transform: translateX(-11px);
+  }
+}
+#page-map .hill-watch {
+  position: absolute;
+  left: 34%;
+  top: 32%;
+  width: 6%;
+  pointer-events: none;
+  filter: hue-rotate(135deg);
+}
+#main-content .visit .recruit-mark {
+  color: #ffd980;
+  background: #461f26;
+  pointer-events: none;
+}
+#main-content .visit .supply-cargo {
+  position: absolute;
+  bottom: 5%;
+  left: 5%;
+  width: 14%;
+  pointer-events: none;
+  z-index: 91;
+}

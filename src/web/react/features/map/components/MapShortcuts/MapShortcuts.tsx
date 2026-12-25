@@ -1,3 +1,4 @@
+import { Frontier } from "../../../banners/Frontier";
 import "./clues.css";
 import { traceAt } from "../../../../../../gameplay/progression/Traces";
 import "./realm.css";
@@ -199,6 +200,7 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
           </button>
         );
       })}
+      <Frontier />
       {locked && info && (
         <Modal
           id="place-locked"
