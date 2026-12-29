@@ -207,3 +207,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+#page-map .realm-map .old-ferry{position:absolute;left:17%;top:5.8%;transform:translate(-50%,-50%);width:44px;height:40px;padding:0;border:0;background:none;box-shadow:none;cursor:pointer}
+.old-ferry svg{width:clamp(18px,2.2vw,32px);filter:drop-shadow(0 2px 0 #311d37) drop-shadow(0 0 5px #ffe4a3)}
+.old-ferry:is(:hover,:focus-visible) svg{transform:scale(1.2)}
+@container (max-width:709px){#page-map .realm-map .old-ferry{left:33%}}

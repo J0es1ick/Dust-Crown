@@ -58,6 +58,7 @@ export type GameDialog =
   | { kind: "story" }
   | { kind: "banners"; front?: Front }
   | { kind: "quests" }
+  | { kind: "crossing" }
   | { kind: "eternal"; step: import("../../../../gameplay/progression/EternalCrown").CrownStep }
   | { kind: "trace"; scene: StopId; school?: string; speaker?: string }
   | {

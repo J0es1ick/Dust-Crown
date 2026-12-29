@@ -1,4 +1,7 @@
-import { chapterOf, crownAt } from "../../../../../../gameplay/progression/EternalCrown";
+import {
+  chapterOf,
+  crownAt,
+} from "../../../../../../gameplay/progression/EternalCrown";
 import { Frontier } from "../../../banners/Frontier";
 import "./clues.css";
 import { traceAt } from "../../../../../../gameplay/progression/Traces";
@@ -82,9 +85,14 @@ export function mapShortcuts(game: WorldGame): MapShortcut[] {
     {
       id: "bosses-section",
       name: "Боссы",
-      status: bosses > 0 ? `${bosses} готовы к бою` :
-        DUEL_BOSSES.every((boss) => game.save.defeatedBosses.includes(boss.id))
-        ? "Все побеждены" : "Нет доступных",
+      status:
+        bosses > 0
+          ? `${bosses} готовы к бою`
+          : DUEL_BOSSES.every((boss) =>
+                game.save.defeatedBosses.includes(boss.id),
+              )
+            ? "Все побеждены"
+            : "Нет доступных",
     },
     {
       id: "tournaments-section",
@@ -117,7 +125,7 @@ export function mapShortcuts(game: WorldGame): MapShortcut[] {
 }
 
 export function MapShortcuts({ destination }: { destination?: PlaceId }) {
-  const { game, navigate } = useGame();
+  const { game, navigate, openDialog } = useGame();
 
   const [locked, setLocked] = useState<PlaceId>();
   const info = locked && lockedReason(game, locked);
@@ -134,7 +142,7 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
         const title = places[id];
         const banner = !reason ? localBanner(game.save, id) : undefined;
         const owner = factionById(banner)?.name;
-        const trace = !reason && traceAt(game.save,id);
+        const trace = !reason && traceAt(game.save, id);
         const eternal = !reason && crownAt(chapter, id);
         return (
           <button
@@ -149,7 +157,14 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
               "--tall-x": mx + "%",
               "--tall-y": my + "%",
             })}
-            aria-description={[owner,eternal&&"Вечная корона",trace && (trace==="archive"?"Королевский архив":"Следы прошлого")].filter(Boolean).join(" · ")}
+            aria-description={[
+              owner,
+              eternal && "Вечная корона",
+              trace &&
+                (trace === "archive" ? "Королевский архив" : "Следы прошлого"),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
             aria-label={[
               id === "contracts" ? "Таверна · Контракты" : title,
               reason ? "Закрыто" : status,
@@ -170,7 +185,9 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
                   : navigate(id, undefined, true)
             }
           >
-            {(trace || eternal) && <i aria-hidden="true" className="trace-sigil" />}
+            {(trace || eternal) && (
+              <i aria-hidden="true" className="trace-sigil" />
+            )}
             {banner && <Standard id={banner} className="map-standard" />}
             {!reason && id === destination && (
               <div className="map-guide" aria-hidden="true">
@@ -203,6 +220,24 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
           </button>
         );
       })}
+      <button
+        className="old-ferry"
+        title="Старая переправа"
+        aria-label="Старая переправа"
+        onClick={() => openDialog({ kind: "crossing" })}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
+          <path
+            fill="#392135"
+            d="M6 0h4v2h2v2h2v5h2v4h-5v2H5v-2H0V9h2V4h2V2h2z"
+          />
+          <path
+            fill="#eba447"
+            d="M7 1h2v2h2v2h1v5h2v2H2v-2h2V5h1V3h2zM6 13h4v1H6z"
+          />
+          <path fill="#fff3a7" d="M6 4h3v2H7v3H5V6h1zM2 10h11v1H2z" />
+        </svg>
+      </button>
       <Frontier />
       {locked && info && (
         <Modal

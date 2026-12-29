@@ -1,19 +1,20 @@
+import { drawBorder } from "./border";
 import { laySiege, roadPoint, type MapWar } from "./siege";
 import type { PlaceId } from "./places";
 
 export const landmarks: Record<PlaceId, [number, number, number, number]> = {
-  "duels-section": [32, 53, 19, 37],
-  "tournaments-section": [55, 43, 51, 37],
-  "daily-actions-section": [12, 39, 17, 14],
+  "duels-section": [32, 53, 19, 40],
+  "tournaments-section": [55, 43, 51, 40],
+  "daily-actions-section": [12, 39, 17, 19],
   "dungeons-section": [14, 75, 18, 63],
   shop: [44, 78, 50, 62],
   forge: [65, 73, 81, 62],
-  contracts: [87, 55, 82, 38],
-  chronicle: [31, 22, 50, 13],
-  legacy: [72, 24, 17, 87],
+  contracts: [87, 55, 82, 40],
+  chronicle: [31, 29, 50, 19],
+  legacy: [72, 30, 17, 87],
   fighters: [84, 80, 81, 86],
-  "bosses-section": [90, 24, 82, 14],
-  "endgame-section": [51, 21, 49, 86],
+  "bosses-section": [90, 30, 82, 19],
+  "endgame-section": [51, 28, 49, 86],
 };
 export function drawKingdom(
   canvas: HTMLCanvasElement,
@@ -160,7 +161,7 @@ export function drawKingdom(
       [3, "#e7c780"],
     ] as const) {
       for (let i = 0; i <= 100; i++) {
-        const [dx,dy] = roadPoint(x,y,a,b,i / 100);
+        const [dx, dy] = roadPoint(x, y, a, b, i / 100);
         rect(dx - width, dy - width, width * 2, width * 2, tint);
         if (width === 3 && rand(4) === 0)
           rect(dx + rand(4) - 2, dy + rand(4) - 2, 2, 1, "#d4ad6b");
@@ -226,7 +227,7 @@ export function drawKingdom(
       if (terrain[index] < terrain[index + 1])
         tree(tx, ty, 4 + rand(4), rand(3) !== 0);
     }
-  for (const frac of portrait ? [0.13, 0.37, 0.62, 0.86] : [0.24, 0.75]) {
+  for (const frac of portrait ? [0.19, 0.4, 0.62, 0.86] : [0.3, 0.75]) {
     const y = top + Math.round(field * frac),
       x = river(y),
       l = radius + 5;
@@ -260,6 +261,7 @@ export function drawKingdom(
     const x = rand(w - 25) + 12,
       y = rand(field - 16) + top + 16;
     if (
+      y > top + field * 0.14 + 15 &&
       Math.abs(x - river(y)) > 25 &&
       terrain[(y * w + x) * 4] < 180 &&
       ![...spots, ...houses].some(
@@ -323,6 +325,7 @@ export function drawKingdom(
     rect(x - 7, y + 4, 15, 2, wall);
   };
 
+  const ripple = drawBorder(rect, w, top, field, portrait, river, radius);
   for (const id of places) {
     const [x, y] = pos(id);
     oval(x, y + 3, 23, 7, "#7f9957");
@@ -449,5 +452,12 @@ export function drawKingdom(
         break;
     }
   }
-  return laySiege({rect, oval, pos, w, h, field, top, portrait, houses}, war);
+  const siege = laySiege(
+    { rect, oval, pos, w, h, field, top, portrait, houses },
+    war,
+  );
+  return (frame: number) => {
+    ripple(frame);
+    siege?.(frame);
+  };
 }

@@ -42,11 +42,16 @@ const NewChronicleDialog = lazy(() =>
 const BladeScene = lazy(
   () => import("../../features/map/components/DuelSection/BladeScene"),
 );
-const BannersDialog = lazy(() => import("../../features/banners/BannersDialog"));
+const BannersDialog = lazy(
+  () => import("../../features/banners/BannersDialog"),
+);
+const Crossing = lazy(() => import("../../features/traces/Crossing"));
 const CrownScene = lazy(() => import("../../features/eternal/CrownScene"));
 const QuestBook = lazy(() => import("../../features/quests/QuestBook"));
 const TraceDialog = lazy(() => import("../../features/traces/TraceDialog"));
-const FarewellDialog = lazy(() => import("../../features/world/components/FighterStories/FarewellDialog"));
+const FarewellDialog = lazy(
+  () => import("../../features/world/components/FighterStories/FarewellDialog"),
+);
 const StoryDialog = lazy(() => import("../../features/onboarding/StoryDialog"));
 const TutorialDialog = lazy(() =>
   import("../../features/onboarding/TutorialDialog/TutorialDialog").then(
@@ -83,6 +88,8 @@ export function DialogStack() {
               <BladeScene {...dialog} />
             ) : dialog.kind === "banners" ? (
               <BannersDialog front={dialog.front} />
+            ) : dialog.kind === "crossing" ? (
+              <Crossing />
             ) : dialog.kind === "eternal" ? (
               <CrownScene step={dialog.step} />
             ) : dialog.kind === "quests" ? (
