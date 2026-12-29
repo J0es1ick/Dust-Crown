@@ -52,8 +52,7 @@
 }
 
 .campaign-layout[data-window],
-.campaign-layout[data-window] .game-shell,
-.campaign-layout[data-window] .realm-visit {
+.campaign-layout[data-window] .game-shell {
   cursor: pointer;
 }
 .campaign-layout[data-window] :is(.game-header, .main-nav, .game-shell > .page) {
@@ -61,7 +60,6 @@
 }
 
 body .campaign-layout .game-shell .page.active:not(:has(.realm-map, .location-scene)),
-body .campaign-layout #map-activity-panel,
 body .campaign-layout .page.active:not(#page-map):has(.location-scene) > :not(.location-scene,.road-signs),
 body .campaign-layout .header-save-menu .header-save-popover,
 body .react-modal-layer:not(#battle-overlay) .react-modal-paper,
@@ -173,7 +171,6 @@ body .campaign-layout .game-shell .page.active :is(
   .paper-panel, .leader-table-wrap, .leader-summary > div, .shop-intro,
   .worn-item, .item-card, .set-card, .skill-node, .forge-card, .inventory-filter-stack
 ),
-body .campaign-layout #map-activity-panel .activity-card,
 body .react-modal-layer:not(#battle-overlay) .react-modal-paper :is(
   .picker-item, .picker-current, .item-card, .comparison-item, .paper-panel, .try-on
 ) {
@@ -233,19 +230,9 @@ body .campaign-layout .game-shell .page.active .hero-class-summary {
 body .campaign-layout .hero-visual-layout .visual-stats {
   scrollbar-width: thin;
 }
-body .campaign-layout #map-activity-panel .activity-card {
-  border-top: 4px solid var(--activity-accent, var(--groove));
-  background-color: var(--paper-light);
-}
-body .campaign-layout #map-activity-panel .activity-card.locked {
-  background-color: var(--surface-inset);
-}
-body .campaign-layout #map-activity-panel .activity-card:after {
-  display: none;
-}
 body :is(.campaign-layout .game-shell .page, .react-modal-layer:not(#battle-overlay) .react-modal-paper,
   .react-tutorial-dialog, .creation-paper)
-  :is(.button, .small-button, .plain-button):not(.modal-close,.tutorial-dismiss,.location-bar *, .place-visitor) {
+  :is(.button, .small-button, .plain-button):not(.modal-close,.tutorial-dismiss) {
   border: 2px solid var(--wood);
   border-radius: 0;
   color: var(--ink);

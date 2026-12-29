@@ -43,16 +43,6 @@
     height: 24px;
     font-size: 15px;
   }
-  .map-layout {
-    grid-template-columns: 220px minmax(0, 1fr);
-  }
-  .next-goal {
-    grid-template-columns: minmax(230px, 0.8fr) minmax(280px, 1.2fr);
-  }
-  .next-goal-action {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
   .activity-route {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -194,7 +184,6 @@
     right: 16px;
     bottom: 16px;
   }
-  .map-layout,
   .arsenal-layout {
     grid-template-columns: 1fr;
   }
@@ -204,20 +193,8 @@
   .character-showcase {
     min-height: 520px;
   }
-  .hero-card,
-  .next-goal {
-    position: static;
-  }
-  .map-tab-panel {
-    order: 1;
-  }
-  .next-goal {
-    grid-template-columns: 1fr;
-  }
-  .next-goal-action {
-    grid-column: auto;
-  }
   .hero-card {
+    position: static;
     order: 3;
     display: grid;
     grid-template-columns: 1fr 1fr;

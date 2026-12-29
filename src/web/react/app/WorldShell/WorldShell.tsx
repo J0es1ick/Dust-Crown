@@ -38,7 +38,7 @@ const Terrain = lazy(
 const blockingLayer =
   '[role="dialog"],[role="alertdialog"],.header-save-menu[open]';
 const mapBackground =
-  ".campaign-layout, .game-shell, .realm-visit, .campaign-map:has(.realm-visit), .page.active:has(.location-scene)";
+  ".campaign-layout, .game-shell, .page.active:has(.location-scene)";
 const LootNotifications = lazy(() =>
   import("../../features/battle/components/LootNotifications/LootNotifications").then(
     (module) => ({

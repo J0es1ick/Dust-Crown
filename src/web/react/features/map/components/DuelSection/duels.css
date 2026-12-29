@@ -3,15 +3,6 @@
   isolation: isolate;
   overflow: hidden;
 }
-.campaign-layout #page-map .played-scene .place-stage {
-  height: clamp(295px, 46dvh, 530px);
-}
-.campaign-layout #page-map .played-scene .place-company {
-  bottom: 8%;
-}
-#page-map .played-scene .place-visitor {
-  width: min(23.6cqw, 66cqh);
-}
 #page-map .played-scene #duels-section {
   position: relative;
   z-index: 1;
@@ -150,9 +141,6 @@
   .campaign-layout #page-map .played-scene #duels-section {
     padding-top: 32px;
   }
-  .campaign-layout #page-map .played-scene .place-company {
-    bottom: 12%;
-  }
 }
 .boss-route .boss-portrait {
   width: 100%;
@@ -172,9 +160,6 @@
   height: 100%;
 }
 @media (max-width: 949px) {
-  .campaign-layout #page-map .played-scene .place-stage {
-    height: clamp(200px, 49vw, 305px);
-  }
   .campaign-layout #page-map .played-scene #duels-section {
     grid-template-columns: 1fr;
     gap: 9px;

@@ -135,34 +135,6 @@
   }
 }
 
-#page-map:has(.realm-visit) .campaign-map {
-  min-height: 100%;
-}
-#page-map .realm-visit {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-#page-map .realm-visit > * {
-  flex-shrink: 0;
-}
-#page-map .realm-visit #map-activity-panel {
-  flex: 1;
-}
-#page-map .realm-visit:has(.training-yard) .location-scene {
-  display: flex;
-  flex-direction: column;
-  flex: 1 0 auto;
-}
-#page-map .realm-visit:has(.training-yard) .place-stage {
-  flex: 1 0 auto;
-  height: clamp(195px, min(29vw, 37dvh), 420px);
-}
-#page-map .realm-visit:has(.training-yard) #map-activity-panel {
-  flex: 0 0 auto;
-  background: var(--grain), var(--paper);
-  padding: clamp(12px, 2.2dvh, 30px) clamp(12px, 3vw, 56px);
-}
 #page-map .training-yard {
   display: grid;
   grid-template-columns: minmax(200px, 1fr) minmax(210px, 1fr);

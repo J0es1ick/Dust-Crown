@@ -8,14 +8,10 @@ import {
   CLASS_DEFINITIONS,
   DUEL_TIERS,
 } from "../../../../../../catalogs/WorldCatalog";
-import {
-  combatantSnapshot,
-  nextSkills,
-} from "../../../../../../gameplay/combat/AdvancedBattle";
+import { combatantSnapshot } from "../../../../../../gameplay/combat/AdvancedBattle";
 import { useGame } from "../../../../app/state/GameContext";
 import { useBeginBattle } from "../../../../app/state/useBeginBattle";
 import { StatRow, css } from "../../../../shared/ui/common";
-import { Icon } from "../../../../shared/ui/Emblem";
 
 export function HeroSummaryCard() {
   const { game, revision } = useGame();
@@ -72,7 +68,6 @@ export function KingdomMap() {
   const { game, navigate, openDialog } = useGame();
   const begin = useBeginBattle();
   const hero = game.save.hero;
-  const next = nextSkills(hero.classId, hero.level)[0];
   const arena = ARENAS[hero.highestArena];
   const wins = hero.arenaWins[hero.highestArena] ?? 0;
   const epoch = game.newGamePlusStatus();
@@ -98,7 +93,7 @@ export function KingdomMap() {
     game.availability(DUEL_TIERS[0]).unlocked;
   let title = arena.name;
   let detail = availability.reason;
-  let action = registeredDay ? "К записи на турнир" : "К турнирам";
+  let action = registeredDay ? `Запись · день ${registeredDay}` : "К турнирам";
   let onAction = () => navigate("map", "tournaments-section");
   let urgent = false;
   let destination: PlaceId = "tournaments-section";
@@ -143,7 +138,7 @@ export function KingdomMap() {
     detail = `Сейчас вы на месте #${game.heroRank() ?? "—"}. Чемпионства на старших аренах повышают рейтинг: продолжайте побеждать в турнирах.`;
     action = "К турнирам";
     destination = "tournaments-section";
-    onAction = () => navigate("map","tournaments-section");
+    onAction = () => navigate("map", "tournaments-section");
   }
   if (dueArena || crownDue || game.save.pendingEliteChallengeId) {
     title = game.save.pendingEliteChallengeId
@@ -183,13 +178,18 @@ export function KingdomMap() {
     action = "Вернуться к бою";
     onAction = () => openDialog({ kind: "battle" });
   }
-  const current = finalArenaWon
-    ? completed
-    : Math.min(wins, arena.winsToAdvance);
   const target = finalArenaWon
     ? epoch.requirements.length
     : arena.winsToAdvance;
+  const current = finalArenaWon ? completed : Math.min(wins, target);
   const progress = Math.min(100, (current / Math.max(1, target)) * 100);
+  const event =
+    urgent ||
+    firstDuel ||
+    game.save.activeExpedition ||
+    game.save.pendingBattle;
+  const showProgress =
+    !event && (finalArenaWon || !hero.arenaWins[ARENAS.length - 1]);
 
   return (
     <>
@@ -201,59 +201,37 @@ export function KingdomMap() {
         title={detail}
       >
         <div className="next-goal-copy">
-          <p className="eyebrow">
-            {urgent
-              ? "ТРЕБУЕТ ВНИМАНИЯ"
-              : `БЛИЖАЙШАЯ ЦЕЛЬ · ЭПОХА ${game.save.legacy.cycle}`}
-          </p>
           <h2>{title}</h2>
-          <p>{firstDuel ? "Дуэль без риска гибели · 1 день" : detail}</p>
-        </div>
-        {!firstDuel && (
-          <div className="next-goal-progress">
-            <div>
+          {showProgress ? (
+            <div className="next-goal-progress">
+              <div
+                className="goal-progress-line"
+                role="progressbar"
+                aria-label={
+                  finalArenaWon
+                    ? "Условия смены эпохи"
+                    : "Победы для перехода на следующую арену"
+                }
+                aria-valuemin={0}
+                aria-valuemax={target}
+                aria-valuenow={current}
+              >
+                <i style={{ width: `${progress}%` }} />
+              </div>
               <span>
-                {finalArenaWon
-                  ? "Условия перехода эпохи"
-                  : "Чемпионства на этой арене"}
+                {current}/{target} {finalArenaWon ? "условий" : "побед"}
               </span>
-              <strong>
-                {current} из {target}
-              </strong>
             </div>
-            <div
-              className="goal-progress-line"
-              role="progressbar"
-              aria-label={
-                finalArenaWon
-                  ? "Условия перехода эпохи"
-                  : "Чемпионства на этой арене"
-              }
-              aria-valuemin={0}
-              aria-valuemax={target}
-              aria-valuenow={current}
-            >
-              <i style={{ width: `${progress}%` }} />
-            </div>
-            {next && (
-              <small>
-                На {next.unlockLevel} уровне откроется «{next.name}»
-              </small>
-            )}
-            {!urgent && registeredDay && registeredDay > game.save.worldDay && (
-              <small>
-                Запись: день {registeredDay} · осталось{" "}
-                {registeredDay - game.save.worldDay} дн.
-              </small>
-            )}
-          </div>
-        )}
+          ) : (
+            <p>{firstDuel ? "Дуэль без риска гибели · 1 день" : detail}</p>
+          )}
+        </div>
         <button
           className="button primary next-goal-action"
           type="button"
           onClick={onAction}
         >
-          {action} <Icon name="arrow" size={18} />
+          {action}
         </button>
       </section>
     </>
