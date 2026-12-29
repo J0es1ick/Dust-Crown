@@ -13,73 +13,12 @@ import {
   CharacterModel,
   FighterArt,
 } from "../equipment/components/Artwork/Artwork";
-import { Scenery } from "../../shared/ui/Courtyard";
-import { backgrounds } from "../map/components/MapShortcuts/LocationScene";
+import { Stage, Archivist, Local } from "../traces/Stage";
+import { descriptions } from "../traces/Evidence";
+import { proofFor } from "../../../../gameplay/progression/StoryItems";
 import { Scene, Dialogue, type Line } from "../traces/Scene";
-import { Book, Hall } from "../traces/Archive";
 import { answers, linesFor, outcome } from "./script";
 import "./crown.css";
-
-function Archivist() {
-  return (
-    <>
-      <CharacterModel
-        className="place-sprite"
-        classId="Wizard"
-        facing="diagonal"
-        items={[]}
-        appearance={{ hairStyle: 3, hairColor: 4, beardStyle: 3, faceStyle: 1 }}
-      />
-      <svg
-        className="echo-desk"
-        viewBox="0 0 84 40"
-        shapeRendering="crispEdges"
-        aria-hidden="true"
-      >
-        <path fill="#261b2b" d="M1 12h82v9h-5v19H6V21H1z" />
-        <path fill="#6a3735" d="M8 21h68v17H8z" />
-        <path fill="#a4573b" d="M3 14h78v5H3zM11 23h62v12H11z" />
-        <path fill="#492431" d="M14 24h56v10H14z" />
-        <path fill="#dda05e" d="M3 14h78v2H3zM10 22h2v15h-2zm62 0h2v15h-2z" />
-        <path fill="#d19044" d="M37 26h2v2h2v-3h2v3h2v-2h2v5H37z" />
-        <path
-          fill="#2c1e30"
-          d="M14 8h6v6h-6zM9 10h3v4H9zM54 10h16v4H54zM57 6h12v4H57z"
-        />
-        <path
-          fill="#ffefb0"
-          d="M15 5h4v8h-4zM16 1h2v3h-2zM58 7h10v2H58zM55 11h14v2H55z"
-        />
-        <path fill="#ac5044" d="M62 7h2v7h-2z" />
-        <path fill="#6dade1" d="M9 11h2v2H9zM10 9V7H8V4H6V2H4v5h2v2z" />
-      </svg>
-    </>
-  );
-}
-
-function Seal() {
-  return (
-    <svg
-      className="echo-seal"
-      viewBox="0 0 42 46"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-    >
-      <path d="M8 3h26v29H8zM10 32h22v3h-5v4H15v-4h-5z" fill="#331c30" />
-      <path
-        fill="#edb55f"
-        fillRule="evenodd"
-        d="M9 4h24v27h-4v3h-4v3h-8v-3h-4v-3H9zm2 2v23h4v3h4v3h4v-3h4v-3h4V6z"
-      />
-      <path fill="#a43f43" d="M12 7h18v21h-4v3H16v-3h-4z" />
-      <path
-        fill="#ffe38b"
-        d="M13 13h2v3h3v-3h2v-3h2v3h2v3h3v-3h2v6h-2v3H15v-3h-2zm3 11h10v2H16z"
-      />
-      <path fill="#f69747" d="M20 17h2v3h-2z" />
-    </svg>
-  );
-}
 
 export default function CrownScene({ step }: { step: CrownStep }) {
   const { game, act, closeDialog } = useGame();
@@ -113,61 +52,47 @@ export default function CrownScene({ step }: { step: CrownStep }) {
   };
   return (
     <Scene id="eternal-crown" title={labels[step]} exit={closeDialog}>
-      <div
-        className="echo-stage"
-        data-place={locations[step]}
-        data-ending={resolved ? s.eternal?.ending : undefined}
-      >
-        {archive ? (
-          <Hall foreground={false} />
-        ) : (
-          <Scenery place={backgrounds[locations[step]]} />
-        )}
-        <div className="echo-title">
-          <small>
-            Вечная корона · Эпоха {s.legacy.cycle} · {chapter.name}
-          </small>
-          {labels[step]}
-        </div>
-        <div className="echo-cast">
-          <div data-speaking={!resolved && talking === s.hero.name}>
-            <FighterArt fighter={s.hero} view="visitor" facing="quarterRight" />
-          </div>
-          {archive ? <Book /> : <Seal />}
-          <div data-speaking={!resolved && talking !== s.hero.name}>
-            {archive ? (
-              <Archivist />
-            ) : witness ? (
-              <FighterArt fighter={witness} view="visitor" facing="diagonal" />
-            ) : step === "proof" && s.legacy.cycle === 3 ? (
-              <CharacterModel
-                className="place-sprite"
-                classId="Monk"
-                items={[]}
-                facing="diagonal"
-                appearance={{
-                  hairStyle: 2,
-                  beardStyle: 2,
-                  hairColor: 1,
-                  faceStyle: 2,
-                }}
-              />
-            ) : (
-              <CharacterModel
-                className="place-sprite"
-                classId={prev.classId}
-                facing="diagonal"
-                items={prev.equipment.filter((item) => item.slot !== "head")}
-                appearance={
-                  mentor
-                    ? { ...prev.appearance, hairColor: 4 }
-                    : prev.appearance
-                }
-              />
-            )}
-          </div>
-        </div>
-      </div>
+      <Stage
+        title={
+          resolved && s.eternal?.ending
+            ? conclusions[s.eternal.ending]
+            : labels[step]
+        }
+        chapter={
+          "Вечная корона · Эпоха " + s.legacy.cycle + " · " + chapter.name
+        }
+        place={locations[step]}
+        archive={archive || (final && step === "proof")}
+        river={
+          (s.legacy.cycle === 5 && step === "proof" && index >= 2) ||
+          (resolved && answer === "release")
+        }
+        talking={talking === s.hero.name && !resolved}
+        prop={
+          step === "proof" || (archive && !resolved)
+            ? proofFor(s.legacy.cycle)
+            : undefined
+        }
+        actor={
+          archive ? (
+            <Archivist speaking={!resolved && talking !== s.hero.name} />
+          ) : witness ? (
+            <FighterArt fighter={witness} view="visitor" facing="diagonal" />
+          ) : step === "proof" && s.legacy.cycle === 3 ? (
+            <Local kind="Хранитель стойки" speaking={talking !== s.hero.name} />
+          ) : (
+            <CharacterModel
+              className="place-sprite"
+              classId={prev.classId}
+              facing="diagonal"
+              items={prev.equipment.filter((item) => item.slot !== "head")}
+              appearance={
+                mentor ? { ...prev.appearance, hairColor: 4 } : prev.appearance
+              }
+            />
+          )
+        }
+      />
       {resolved && answer ? (
         <Dialogue
           key="consequence"
@@ -188,6 +113,11 @@ export default function CrownScene({ step }: { step: CrownStep }) {
           lines={lines}
           finish={() => finish()}
           step={focus}
+          keepsake={
+            !replay && step === "proof"
+              ? descriptions[proofFor(s.legacy.cycle)][0]
+              : undefined
+          }
           back={closeDialog}
           backLabel={replay ? "Закрыть" : "Отложить"}
           label={

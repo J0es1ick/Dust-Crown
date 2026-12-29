@@ -1,4 +1,6 @@
-import {rememberedBanner} from "../../../../gameplay/progression/EternalCrown";
+import { Scene, Dialogue, type Line } from "../traces/Scene";
+import { Stage, Local } from "../traces/Stage";
+import { rememberedBanner } from "../../../../gameplay/progression/EternalCrown";
 import { useState } from "react";
 import { useGame } from "../../app/state/GameContext";
 import { useBeginBattle } from "../../app/state/useBeginBattle";
@@ -102,7 +104,10 @@ function Responses({
                 {rememberedBanner(s) === camp && (
                   <span className="standard-goal">
                     {" "}
-                    {s.legacy.cycle===1?"В таверне помнят ваши слова":"Добровольцы прошлого чемпиона"} · +2 очка.
+                    {s.legacy.cycle === 1
+                      ? "В таверне помнят ваши слова"
+                      : "Добровольцы прошлого чемпиона"}{" "}
+                    · +2 очка.
                   </span>
                 )}
               </p>
@@ -288,6 +293,38 @@ function Responses({
   }
 }
 
+const testimony: Record<Front, [string, string, string, string]> = {
+  capital: [
+    "Почему стража бросила ворота?",
+    "Посыльный принёс три приказа с одной печатью. Один велел стоять до смерти, второй отступить, третий сжечь мост.",
+    "Какой приказ выполнили?",
+    "Старший сложил все три в шлем. Я видел, как он отнёс его в ратушу. До сих пор не вернулся.",
+  ],
+  missing: [
+    "Ты слышал, как гремят колёса?",
+    "У повозки левое колесо скрипит. На повороте к арене скрип пропадает.",
+    "Там дорога под гору?",
+    "Там поднимают решётку. Из-под земли каждый раз доносятся голоса. Я различил имя человека, которому вчера поставили камень.",
+  ],
+  favor: [
+    "Как отличить настоящую печать?",
+    "В детстве мы с братом царапали ей узоры на стекле. Однажды откололся краешек.",
+    "Если оттиск верный, чем я смогу помочь?",
+    "Поддельщик работал по письму. Он повторил даже нитку, которая в тот день попала в воск. Теперь она есть на каждом приказе.",
+  ],
+  school: [
+    "Что ты охраняешь за этими воротами?",
+    "Десять деревянных мечей. На каждом имя ученика. Мой вон тот, с обломанной гардой.",
+    "Мечи можно унести.",
+    "А черту на косяке? Учитель каждый год отмечал наш рост. Я уже выше него на два пальца. Хочу, чтобы он увидел.",
+  ],
+  masks: [
+    "Зачем под маской завязывать глаза, пока нас ведут сюда?",
+    "Чтобы ты не считал ступени. В прошлый раз один умник узнал, под чьим домом мы бьёмся.",
+    "И что с ним стало?",
+    "Вон его маска на гвозде. Слышишь, как наверху отодвинули стул? Хозяин собирается смотреть.",
+  ],
+};
 export default function BannersDialog({ front }: { front?: Front }) {
   const { game, closeDialog } = useGame();
   const s = game.save,
@@ -295,6 +332,7 @@ export default function BannersDialog({ front }: { front?: Front }) {
   const [k, pick] = useState<Front>(
     () => front ?? fronts.find((f) => open(s, f)) ?? "capital",
   );
+  const [line, speak] = useState<number>();
   const [history, show] = useState(false);
   const [camp, visit] = useState<Camp>(
     () => sides.find((side) => side === rememberedBanner(s)) ?? sides[0],
@@ -305,6 +343,50 @@ export default function BannersDialog({ front }: { front?: Front }) {
   const actor = "actor" in scene ? scene.actor : undefined;
   const day = s.worldDay;
   const latest = b.journal.find((p) => p.front === k && p.day >= b.start);
+  if (active && line !== undefined) {
+    const [q, a, again, answer] = testimony[k];
+    const lines: Line[] = [
+      [scene.speaker, scene.detail],
+      [s.hero.name, q],
+      [scene.speaker, a],
+      [s.hero.name, again],
+      [scene.speaker, answer],
+    ];
+    const leave = () => speak(undefined);
+    return (
+      <Scene id="banner-testimony" title={scene.title} exit={leave}>
+        <Stage
+          title={scene.title}
+          chapter={"Век знамён · " + labels[k]}
+          talking={line % 2 === 1}
+          masked={k === "masks"}
+          place={
+            k === "capital"
+              ? "endgame-section"
+              : k === "school"
+                ? "daily-actions-section"
+                : undefined
+          }
+          background={<Panorama front={k} />}
+          actor={
+            actor ? (
+              <FighterArt
+                fighter={actor}
+                view="visitor"
+                masked={
+                  k === "masks" && !(b.cup.exposed && actor.id === b.cup.known)
+                }
+                facing="diagonal"
+              />
+            ) : (
+              <Local kind={scene.speaker} speaking={line % 2 === 0} />
+            )
+          }
+        />
+        <Dialogue step={speak} lines={lines} finish={leave} label="К решению" />
+      </Scene>
+    );
+  }
   return (
     <Modal id="standards" title="Век знамён" onClose={closeDialog}>
       <nav aria-label="Истории города">
@@ -330,6 +412,9 @@ export default function BannersDialog({ front }: { front?: Front }) {
       <div key={k} className="standards-scroll">
         <div className="standard-stage">
           <Panorama front={k} />
+          {(k === "capital" || k === "school") && (
+            <div className="rainfall" aria-hidden="true" />
+          )}
           {id && k === "capital" && <Standard id={id} />}
           <div className="standard-cast">
             <FighterArt
@@ -394,6 +479,9 @@ export default function BannersDialog({ front }: { front?: Front }) {
           День {day}
           {active && " / " + scene.due}
         </span>
+        {active && !history && (
+          <button onClick={() => speak(0)}>Расспросить</button>
+        )}
         <button onClick={() => show(!history)} aria-pressed={history}>
           {history ? "К решению" : "Летопись"}
         </button>

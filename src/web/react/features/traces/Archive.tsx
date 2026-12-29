@@ -13,6 +13,7 @@ import {
   traces,
   type Trace,
 } from "../../../../gameplay/progression/Traces";
+import { Archivist } from "./Scribe";
 import { Dialogue } from "./Scene";
 
 import "../map/components/MapShortcuts/visit/visit.css";
@@ -27,7 +28,11 @@ const stacks = [
   "#ba8a50",
   "#486588",
 ];
-export const Hall = memo(function Hall({ foreground = true }: {foreground?:boolean}) {
+export const Hall = memo(function Hall({
+  foreground = true,
+}: {
+  foreground?: boolean;
+}) {
   return (
     <svg
       viewBox="0 0 360 202"
@@ -135,20 +140,40 @@ export const Hall = memo(function Hall({ foreground = true }: {foreground?:boole
       {[153, 183].map((y) => (
         <use key={y} href="#seal" x="180" y={y} />
       ))}
-      {[27, 67, 180, 293, 333].map((x) => (
-        <g key={x} transform={"translate(" + x + " 31)"}>
-          <path
-            fill="url(#glass)"
-            stroke="#2c243a"
-            strokeWidth="3"
-            d="M-13 40V-5h3v-4h5v-4H5v4h5v4h3v45z"
-          />
-          <path
-            fill="#443044"
-            d="M-1-13h2v54h-2zM-13 4h26v2h-26zM-13 26h26v2h-26z"
-          />
-        </g>
-      ))}
+      <g className="archive-window" transform="translate(180 31)">
+        <path
+          fill="#886b65"
+          stroke="#282135"
+          strokeWidth="2"
+          d="M-17 42V-7h4v-5h6v-5H7v5h6v5h4v49z"
+        />
+        <path
+          fill="url(#glass)"
+          stroke="#2c243a"
+          strokeWidth="2"
+          d="M-13 40V-5h3v-4h5v-4H5v4h5v4h3v45z"
+        />
+        <path
+          fill="#705160"
+          d="M-12 38V28h2V17h2v-3h2v3h2v8h6v4h4V19h2v-3h1v3h2v10h1v9z"
+        />
+        <path fill="#fec173" d="M-8 20h2v3h-2zM7 22h2v3H7z" />
+        <path
+          fill="#443044"
+          d="M-1-13h2v54h-2zM-13 4h26v2h-26zM-13 26h26v2h-26zM-19 38h38v5h-38z"
+        />
+        <path fill="#c69267" d="M-18 39h36v1h-36z" />
+      </g>
+      <g className="archive-gallery" transform="translate(46 41)">
+        <path fill="#291d30" d="M-34-21h22v-3h6v-3H6v3h6v3h22v46h-68z" />
+        <path fill="#733547" stroke="#c2864d" d="M-31-18h62v40h-62z" />
+        <path fill="#4a2539" d="M-30-17h60v34h-60z" />
+        <path
+          fill="#d9a25f"
+          d="M-5-23l3 1 2-3 2 3 3-1-1 4h-8zM-14 19h28v1h-28z"
+        />
+        {!foreground && <use href="#seal" />}
+      </g>
       {[2, 87, 143, 217, 273, 358].map((x) => (
         <g key={x} transform={"translate(" + x + " 0)"}>
           <path fill="#2c2134" d="M-9 6h18v9H6v63h4v10h-20V78h4V15h-3z" />
@@ -159,6 +184,15 @@ export const Hall = memo(function Hall({ foreground = true }: {foreground?:boole
       {[115, 245].map((x) => (
         <use key={x} href="#shelf" x={x} y="89" />
       ))}
+      <g className="archive-door" transform="translate(307 87)">
+        <path fill="#302439" d="M-30 0v-47h4v-7h7v-6h10v-5H9v5h10v6h7v7h4V0z" />
+        <path fill="#8d7373" d="M-29 0v-46h4v-6h7v-6h10v-5H8v5h10v6h7v6h4V0z" />
+        <path
+          fill="#453345"
+          d="M-30-39h60v3h-60zM-29-24h58v2h-58zM-29-11h58v2h-58z"
+        />
+        <path fill="#e4b16c" d="M-6-64H6v6H-6zM-30-42h5v3h-5zM25-42h5v3h-5z" />
+      </g>
       <path
         fill="#261b2c"
         stroke="#a46745"
@@ -181,55 +215,13 @@ export const Hall = memo(function Hall({ foreground = true }: {foreground?:boole
       />
       <path fill="#ce9157" d="M302 61h9v10h-9z" />
       <path fill="#291e2c" d="M305 63h3v5h-3z" />
-      {[12, 83, 147, 213, 277, 348].map((x) => (
-        <use key={x} href="#lamp" x={x} y="33" />
-      ))}
-      <path fill="#281927" d="M147 76h66v19h-66zM31 77h46v18H31z" />
-      <path fill="#99503a" d="M149 79h62v13h-62zM33 79h42v13H33z" />
-      <path fill="#ce8550" d="M147 77h66v3h-66zM31 78h46v3H31z" />
-      {foreground && [12, 280].map((x) => (
-        <g key={x} transform={"translate(" + x + " 183)"}>
-          <use href="#shelf" transform="scale(.85 .47) translate(31 0)" />
-          <use href="#shelf" transform="scale(.85 .47) translate(49 10)" />
-        </g>
+      {[11, 81, 277, 349].map((x) => (
+        <use key={x} href="#lamp" x={x} y="18" />
       ))}
     </svg>
   );
 });
 
-export function Scribe() {
-  return (
-    <svg
-      viewBox="0 0 40 40"
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-      className="royal-scribe"
-    >
-      <path
-        fill="#271c2b"
-        d="M2 40V29h5v-4h6v-4h-3V8h3V5h3V3h8v2h3v3h3v13h-3v4h6v4h5v11z"
-      />
-      <path fill="#763741" d="M4 40V30h5v-3h21v3h6v10z" />
-      <path
-        fill="#e8aa55"
-        d="M9 27h3v4h3v4h3v4h-3v-3h-3v-4H9zm22 0h-3v4h-3v4h-3v4h3v-3h3v-4h3z"
-      />
-      <path fill="#96858b" d="M11 19V9h3V6h12v3h3v10h-2v7h-3v4h-8v-4h-3v-7z" />
-      <path
-        fill="#efe1c8"
-        d="M12 16V9h3V6h10v3h3v7h-2v8h-2v3h-2v3h-4v-3h-2v-3h-2v-8z"
-      />
-      <path fill="#d58c64" d="M14 11h12v9H14z" />
-      <path fill="#ffc48b" d="M15 10h10v8H15z" />
-      <path
-        fill="#332038"
-        d="M14 14h5v1h2v-1h5v4h-5v-2h-2v2h-5zM18 21h4v1h-4z"
-      />
-      <path fill="#94c2c7" d="M15 15h3v2h-3zm7 0h3v2h-3z" />
-      <path fill="#f3c583" d="M0 37h40v3H0zM5 33h6v4H5zm23 0h6v4h-6z" />
-    </svg>
-  );
-}
 export function Book() {
   return (
     <svg
@@ -256,14 +248,16 @@ export function Book() {
   );
 }
 const spots = [
-  { x: 15, y: 52 },
+  { x: 12.75, y: 52 },
   { x: 50, y: 52 },
   { x: 85, y: 52 },
-  { x: 50, y: 65 },
+  { x: 12.75, y: 71 },
 ];
 const furniture = [
-  { kind: "shelf", x: 12, y: 89, w: 21, h: 13 },
-  { kind: "shelf", x: 87, y: 89, w: 21, h: 13 },
+  { kind: "wall", x: 50, y: 41.5, w: 100, h: 14 },
+  { kind: "lectern", x: 12.75, y: 46, w: 19, h: 10 },
+  { kind: "desk", x: 50, y: 46, w: 22, h: 10 },
+  ...[12, 88].map((x) => ({ kind: "desk", x, y: 87, w: 21, h: 13 })),
 ];
 export function Archive({
   open,
@@ -308,12 +302,49 @@ export function Archive({
         onClick={w.floor}
         inert={paused || locked || index}
       >
-        <Hall />
+        {!paused && <Hall />}
+        {[12, 88].map((x, i) => (
+          <svg
+            key={x}
+            className="reading-table"
+            aria-hidden="true"
+            style={{ left: x + "%" }}
+            viewBox="-39 -48 78 54"
+            shapeRendering="crispEdges"
+          >
+            <g transform={i ? "scale(-1 1)" : undefined}>
+              <path fill="#291d3190" d="M-37-4h76v8h-76z" />
+              <path
+                fill="#291a2f"
+                d="M-36-26h72v19h-4v8h-7v-8h-50v8h-7v-8h-4z"
+              />
+              <path
+                fill="#794039"
+                d="M-34-24h68v15h-68zM-30-9h3v8h-3zM27-9h3v8h-3z"
+              />
+              <path fill="#b46d43" d="M-34-24h68v9h-68z" />
+              <path fill="#da945c" d="M-34-16h68v1h-68z" />
+              <path
+                fill="#3c2231"
+                d="M-31-20h17v-6h-3v-6h-14zM-10-28h27v10h-27zM20-20h11v-4H20z"
+              />
+              <path fill="#468082" d="M-31-32h14v4h-14z" />
+              <path fill="#a14a42" d="M-30-26h15v4h-15z" />
+              <path
+                fill="#efc787"
+                d="M-29-30h10v1h-10zM-28-25h10v2h-10zM-9-27H2v8H-9zM4-27h12v8H4z"
+              />
+              <path fill="#925345" d="M-7-25h7v1h-7zm0 2h5v1h-5zM6-25h7v1H6z" />
+              <path fill="#ffdb8d" d="M24-32h3v9h-3zM24-36h2v3h-2z" />
+              <circle cx="25" cy="-34" r="13" fill="url(#candle)" />
+            </g>
+          </svg>
+        ))}
         {["Knight", "Archer", "Monk"].map((c, i) => (
           <div
             className="archive-portrait"
             key={c}
-            style={{ left: 8 + i * 7 + "%" }}
+            style={{ left: 7 + i * 5.75 + "%" }}
           >
             <CharacterArt
               classId={c as "Knight" | "Archer" | "Monk"}
@@ -333,12 +364,37 @@ export function Archive({
           <button
             key={id}
             className="archive-stop"
+            data-stop={id}
             data-near={w.near === i || undefined}
-            style={{ left: spots[i].x + "%", top: i === 3 ? "65%" : "48%" }}
+            style={{
+              left: spots[i].x + "%",
+              top: id === "index" ? undefined : spots[i].y + "%",
+            }}
             onClick={() => inspect(i)}
           >
-            {i === 0 && <Book />}
-            {i === 1 && <Scribe />}
+            {i === 0 && (
+              <div className="archive-lectern">
+                <svg
+                  viewBox="0 0 64 24"
+                  shapeRendering="crispEdges"
+                  aria-hidden="true"
+                >
+                  <path fill="#291a2b" d="M1 0h62v7h-5v17H6V7H1z" />
+                  <path fill="#864036" d="M8 6h48v16H8z" />
+                  <path
+                    fill="#c37847"
+                    d="M3 2h58v3H3zM11 7h3v14h-3zM50 7h3v14h-3z"
+                  />
+                  <path fill="#501f30" d="M16 7h32v12H16z" />
+                  <path
+                    fill="#d79c54"
+                    d="M3 2h58v1H3zM26 10l4 2 2-4 2 4 4-2-1 6H27z"
+                  />
+                </svg>
+                <Book />
+              </div>
+            )}
+            {i === 1 && <Archivist speaking={false} />}
             <span>
               {id === "index" ? "Ваши находки" : traces[id]}
               {id !== "index" && s.traces?.read[id] ? " ✓" : ""}

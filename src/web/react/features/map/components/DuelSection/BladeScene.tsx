@@ -17,9 +17,43 @@ import { fates, localClue } from "../../../../../../gameplay/duels/Masters";
 import { signature, arts } from "../../../../../../gameplay/duels/Arts";
 import type { Fate } from "../../../../../../gameplay/duels/Pact";
 import { Crest, Hall } from "./Hall";
-import { SetDesign } from "../MapShortcuts/visit/Set";
+import { Stage, Local } from "../../../traces/Stage";
 import { isPlace } from "../MapShortcuts/places";
 
+const questions: Record<string, [string, string]> = {
+  "Осколок щита": [
+    "На свадебный? А зачем на краю зарубки?",
+    "На свадьбе её братья били по щиту в такт песне. Спроси мастера, он ещё помнит напев.",
+  ],
+  Свидетель: [
+    "А если она не поверит, что ты меня прислал?",
+    "Трижды стукни по щиту. На четвёртой доле отступи. Там в песне пауза.",
+  ],
+  "Немая медь": [
+    "Почему ты так уверен?",
+    "В то утро я по звону ждал сменщика. К вечеру пошёл за ним сам и увидел пустую скобу.",
+  ],
+  "Старая опись": [
+    "Ты сам с ним говорил?",
+    "Раз. Потом задал тот же вопрос другими словами. Он молча указал на дверь.",
+  ],
+  "Сломанные часы": [
+    "Сколько я тебе должен?",
+    "Скажешь мне, сколько времени они показывают за полночь. У меня до утра дожить не смогли.",
+  ],
+  "Заводной ключ": [
+    "Почему у него на ключе порох?",
+    "Он заводит часы одной рукой. Другую всё время держит на спуске.",
+  ],
+  "Пустой герб": [
+    "Я уже опустил руку. Почему в зеркале всё ещё клинок?",
+    "Смотри на отражение, пока оно не закончит удар. Запомни, где остановится острие.",
+  ],
+  "Последний вызов": [
+    "А как мне к нему обращаться?",
+    "Выйди на балкон и поклонись. Я однажды попытался объявить его имя. Голос вернулся только к зиме.",
+  ],
+};
 export default function BladeScene({
   target,
   page,
@@ -35,10 +69,12 @@ export default function BladeScene({
     dead = champ?.death;
   const boss = DUEL_BOSSES.find((b) => b.id === champ?.awaiting);
   const clue = place && localClue(s, place);
+  const [line, focus] = useState(0);
   const [certain, confirm] = useState(false),
     [reply, answer] = useState<string>();
   const [respond, talk] = useState(false);
-  const guest = target && s.enemies.find((f) => f.id === target && f.alive && !f.missing);
+  const guest =
+    target && s.enemies.find((f) => f.id === target && f.alive && !f.missing);
   if (dead)
     return (
       <Scene id="fallen-blade" title="Последняя дуэль" exit={store.mainMenu}>
@@ -137,14 +173,15 @@ export default function BladeScene({
     const [, , name, npc, speech] = clue.step;
     return (
       <Scene id="blade-trail" title={name} exit={closeDialog}>
-        <div className="trace-tableau visit">
-          <SetDesign place={place} inside={false} />
-          <div className="archive-title">{name}</div>
-        </div>
-        <div className="trace-actors">
-          <FighterArt fighter={s.hero} view="visitor" />
-        </div>
+        <Stage
+          chapter="Первый клинок"
+          title={name}
+          place={place}
+          talking={line % 2 === 0}
+          actor={<Local kind={npc} speaking={line % 2 === 1} />}
+        />
         <Dialogue
+          step={focus}
           lines={[
             [
               s.hero.name,
@@ -153,6 +190,8 @@ export default function BladeScene({
                 "».",
             ],
             [npc, speech],
+            [s.hero.name, questions[name][0]],
+            [npc, questions[name][1]],
           ]}
           finish={() => {
             if (
@@ -179,16 +218,17 @@ export default function BladeScene({
   if (page === "envoy" && guest && !respond) {
     return (
       <Scene id="two-champions" title="Две вершины" exit={decline}>
-        <div className="blade-scene">
-          <header>Две вершины</header>
-          <div className="blade-room">
-            <div className="blade-boss">
-              <Crest f={s.hero} />
-              <Crest f={guest} />
-            </div>
-          </div>
-        </div>
+        <Stage
+          chapter="Первый клинок"
+          title="Две вершины"
+          place="duels-section"
+          talking={line === 1}
+          actor={
+            <FighterArt fighter={guest} view="visitor" facing="diagonal" />
+          }
+        />
         <Dialogue
+          step={focus}
           lines={[
             [
               guest.name,

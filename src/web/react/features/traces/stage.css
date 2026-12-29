@@ -1,0 +1,336 @@
+:root body .chronicle-screen[id] .react-modal-body:has(> .tale-stage),
+.trace-stage:has(> .tale-stage) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: radial-gradient(ellipse at 50% 70%, #412533, #100e19 72%);
+}
+.tale-stage + .chronicle-talk {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: min(940px, 94%);
+  margin: 12px auto max(15px, env(safe-area-inset-bottom));
+  max-height: 49dvh;
+}
+.tale-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 3px solid #b7844c;
+  box-shadow: 0 3px #442836;
+}
+.tale-view,
+.tale-view::after,
+.tale-view > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tale-view::after {
+  content: "";
+  background:
+    linear-gradient(#130f20c4, transparent 30%, transparent 73%, #2d142152),
+    radial-gradient(ellipse closest-side, #160c1900 64%, #170e223d 130%);
+}
+.tale-title {
+  position: absolute;
+  z-index: 2;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 122px);
+  text-align: center;
+  color: #fff3d4;
+  font: clamp(18px, 2.4vw, 32px)/1.07 var(--pixel);
+  text-shadow: 2px 2px #1c1026;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #201828e6 12% 88%,
+    transparent
+  );
+  padding: 0.3em 2em 0.5em;
+}
+.tale-title small {
+  color: #ffd489;
+  display: block;
+  font: clamp(13px, 1.35vw, 18px)/1.2 var(--pixel);
+  margin-bottom: 4px;
+}
+.trace-actors {
+  position: absolute;
+  inset: auto 0 4%;
+  height: 73%;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 6vw;
+}
+.tale-person {
+  position: relative;
+  height: min(100%, 52vw);
+  aspect-ratio: 1;
+  max-width: 42vw;
+  isolation: isolate;
+  transition: filter 0.25s ease;
+}
+.tale-person[data-speaking="false"] {
+  filter: brightness(0.88) saturate(0.82);
+}
+.tale-person::before {
+  content: "";
+  position: absolute;
+  bottom: 2%;
+  left: 23%;
+  width: 54%;
+  height: 5%;
+  background: #29142288;
+  clip-path: polygon(
+    5% 0,
+    95% 0,
+    95% 18%,
+    100% 18%,
+    100% 80%,
+    92% 80%,
+    92% 100%,
+    8% 100%,
+    8% 80%,
+    0 80%,
+    0 18%,
+    5% 18%
+  );
+}
+.tale-person > .place-sprite,
+.tale-person > .royal-scribe,
+.tale-person > .boss-portrait,
+.tale-person .place-sprite > svg,
+.tale-person .place-sprite > img,
+.tale-person > .place-sprite > canvas {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.tale-person .echo-desk {
+  position: absolute;
+  bottom: 2%;
+  width: 91%;
+  left: 4.5%;
+}
+.tale-prop,
+.third-stroke,
+.trace-relic {
+  position: absolute;
+  width: min(15vw, 19dvh);
+  aspect-ratio: 1;
+  inset: 44% auto auto 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#ffe69aae, #f7b76b45 46%, transparent 71%);
+  filter: drop-shadow(0 5px 0 #210c2591);
+}
+.tale-prop svg,
+.trace-relic > * {
+  width: 90%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.trace-actors[data-solo] + .tale-prop {
+  left: 76%;
+}
+.old-portrait {
+  position: absolute;
+  inset: 0 14% 10%;
+  background: linear-gradient(#37232c, #c7914d);
+  box-shadow:
+    0 0 0 4px #d79148,
+    0 0 0 8px #56312b,
+    0 10px 0 9px #281c29;
+  overflow: hidden;
+}
+.old-portrait > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: sepia(0.94);
+}
+.old-portrait svg {
+  width: 100%;
+  height: 100%;
+}
+.third-stroke .royal-bell {
+  width: 70%;
+  transform-origin: 50% 0;
+}
+.third-stroke strong {
+  color: #fff0af;
+  font: clamp(14px, 2vw, 24px) var(--pixel);
+  padding: 4px;
+  background: #281a2a;
+}
+@media (max-aspect-ratio: 1/1) {
+  .tale-person {
+    height: min(100%, 81vw);
+  }
+  .tale-person > .place-sprite,
+  .tale-person > .royal-scribe,
+  .tale-person > .boss-portrait {
+    width: 190%;
+    left: -45%;
+  }
+  .tale-title {
+    padding: 0.35em 0.6em;
+  }
+  .tale-prop,
+  .third-stroke,
+  .trace-relic {
+    width: 21vw;
+    top: 31%;
+  }
+  .trace-actors {
+    bottom: 9%;
+  }
+}
+@media (max-height: 500px) {
+  .tale-title {
+    font-size: 16px;
+    top: 2px;
+  }
+  .tale-title small {
+    font-size: 12px;
+  }
+  .tale-stage + .chronicle-talk {
+    margin: 8px auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"])
+    :is(.tale-prop, .third-stroke, .trace-relic) {
+    animation: tale-found 0.36s steps(6);
+  }
+  :root:not([data-motion="reduced"]) .third-stroke .royal-bell {
+    animation: tale-strike 0.64s ease-in-out alternate 4;
+  }
+  :root:not([data-motion="reduced"]) .tale-view {
+    animation: tale-focus 0.48s ease-out;
+  }
+}
+@keyframes tale-focus {
+  from {
+    filter: brightness(0.42);
+    transform: scale(1.05);
+  }
+}
+@keyframes tale-found {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -25%) scale(0.68);
+  }
+}
+@keyframes tale-strike {
+  0% {
+    transform: rotate(-18deg);
+  }
+  100% {
+    transform: rotate(18deg);
+  }
+}
+
+.tale-person > .merchant {
+  position: absolute;
+  inset: auto auto 3% -9%;
+  width: 115%;
+  height: 78%;
+}
+.tale-view > .station-art {
+  inset: auto auto 19% 34%;
+  width: 32%;
+  height: 47%;
+}
+.tale-view > .back-stall {
+  inset: 23% 19% 32%;
+}
+.tale-view > .store-banner {
+  display: none;
+}
+.tale-view > .inn-shelf {
+  width: 72%;
+  height: 51%;
+  left: 14%;
+  top: 13%;
+  position: absolute;
+}
+.tale-stage .trace-actors,
+.tale-stage .tale-prop,
+.tale-stage .tale-title,
+.tale-stage .third-stroke {
+  z-index: 3;
+}
+.tale-stage .tale-title {
+  z-index: 4;
+}
+@media (max-aspect-ratio: 1/1) {
+  .tale-person .echo-desk {
+    width: 110%;
+    left: -5%;
+    bottom: 3%;
+    height: min(38vw, 55%);
+  }
+  .tale-person > .merchant {
+    width: 132%;
+    left: -16%;
+  }
+  .tale-view > .station-art {
+    width: 64%;
+    left: 18%;
+  }
+  .tale-view > .inn-shelf {
+    width: 96%;
+    left: 2%;
+  }
+  .tale-view > :is(.inside-art, .archive-art) {
+    width: 174%;
+    left: -37%;
+  }
+  .tale-prop,
+  .third-stroke,
+  .trace-relic {
+    top: 29%;
+    width: min(21vw, 16dvh);
+  }
+  .tale-stage:has(.tale-prop) .trace-actors {
+    height: 65%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .waterlight {
+    animation: waterlight 3.2s steps(6) infinite alternate;
+  }
+  :root:not([data-motion="reduced"]) .tale-speaker-light {
+    animation: answer-lamp 3s steps(1) infinite;
+  }
+}
+@keyframes waterlight {
+  to {
+    opacity: 0.52;
+    transform: translateX(3px);
+  }
+}
+@keyframes answer-lamp {
+  10%,
+  35% {
+    opacity: 0;
+  }
+  20%,
+  50% {
+    opacity: 1;
+  }
+}

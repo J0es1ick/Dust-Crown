@@ -17,11 +17,13 @@ import {
   FighterArt,
   EquipmentArt,
 } from "../equipment/components/Artwork/Artwork";
-import { SetDesign } from "../map/components/MapShortcuts/visit/Set";
+import { finds } from "../../../../gameplay/progression/StoryItems";
+import { Stage, Archivist, Local } from "./Stage";
+import { descriptions } from "./Evidence";
 import { tracePlaces, opinions } from "./locations";
 import { cast, script } from "./Script";
 import { Scene, Dialogue } from "./Scene";
-import { Archive, Book, Hall, Scribe } from "./Archive";
+import { Archive } from "./Archive";
 
 function Bell() {
   return (
@@ -45,14 +47,19 @@ function Bell() {
     </svg>
   );
 }
+function keepsake(id: Trace) {
+  return id in finds ? finds[id as keyof typeof finds] : undefined;
+}
 function Tableau({
   id,
   speaker,
   at,
+  talking,
 }: {
   id: Trace;
   speaker?: string;
   at: number;
+  talking: boolean;
 }) {
   const { game } = useGame(),
     s = game.save,
@@ -60,64 +67,70 @@ function Tableau({
   const relic = id === "iona" ? traceRelic(s) : undefined;
   const boss = DUEL_BOSSES.find((b) => b.id === id);
   const costume = boss && opponentCostume("boss", id, undefined);
-  const royal = id === "scribe" || id === "register" || id === "door";
-  if (id === "finale")
-    return (
-      <div className="third-stroke">
-        <Bell />
-        <div className="last-page">
-          <Book />
-          <strong>{s.hero.name}</strong>
-        </div>
-      </div>
-    );
-  return (
-    <div className="trace-tableau visit" data-scene={id}>
-      {royal ? (
-        <Hall />
-      ) : (
-        <SetDesign
-          place={tracePlaces[id]}
-          inside={id === "trust" || id === "master"}
-          banner={person?.factionId}
-        />
-      )}
-      <div className="trace-actors">
-        <FighterArt fighter={s.hero} view="visitor" facing="quarterRight" />
-        {person ? (
-          <FighterArt fighter={person} view="visitor" facing="diagonal" />
-        ) : boss && costume ? (
-          <BossFigure {...costume} classId={boss.classId} />
-        ) : royal ? (
-          <Scribe />
-        ) : id === "portrait" ? (
-          <div className="old-portrait">
-            <FighterArt fighter={s.hero} view="speaker" />
-          </div>
-        ) : relic ? (
-          <div className="trace-relic">
-            <EquipmentArt
-              item={relic.item}
-              slot={relic.item.slot}
-              classId={
-                relic.item.allowedClasses === "all"
-                  ? s.hero.classId
-                  : relic.item.allowedClasses[0]
-              }
-            />
-          </div>
-        ) : id === "mail" || id === "brand" || id === "engraving" ? (
-          <div className="trace-plate">
-            <Bell />
-          </div>
-        ) : (
-          <Book />
-        )}
-      </div>
-      <div className="archive-title">
-        {traces[id]} · {at + 1}
-      </div>
+  const royal = ["scribe", "register", "door", "finale"].includes(id);
+  const faction = ["wardens", "free-company", "red-ledger"].includes(id);
+  const item =
+    id === "brand" ? "plate" : id === "engraving" ? "brooch" : keepsake(id);
+  const actor = person ? (
+    <FighterArt fighter={person} view="visitor" facing="diagonal" />
+  ) : boss && costume ? (
+    <BossFigure {...costume} classId={boss.classId} />
+  ) : royal ? (
+    <Archivist speaking={!talking} />
+  ) : id === "portrait" ? (
+    <div className="old-portrait">
+      <FighterArt fighter={s.hero} view="speaker" />
     </div>
+  ) : ["mail", "engraving", "roster"].includes(id) ? null : (
+    <Local
+      kind={
+        id === "brand"
+          ? "Кузнец"
+          : id === "verdict"
+            ? "Хозяин таверны"
+            : id === "iona"
+              ? "Иона"
+              : (speaker ?? "")
+      }
+      speaking={!talking}
+    />
+  );
+  return (
+    <Stage
+      title={traces[id]}
+      chapter="Следы прошлого"
+      place={tracePlaces[id]}
+      actor={actor}
+      underground={id === "portrait" || id === "mail"}
+      archive={royal}
+      river={faction && at >= 2}
+      talking={talking}
+      prop={
+        id !== "finale" && (at >= 1 || id === "brand" || id === "engraving")
+          ? item
+          : undefined
+      }
+    >
+      {id === "finale" && (
+        <div className="third-stroke">
+          <Bell />
+          {at >= 2 && <strong>{s.hero.name}</strong>}
+        </div>
+      )}
+      {relic && (
+        <div className="trace-relic">
+          <EquipmentArt
+            item={relic.item}
+            slot={relic.item.slot}
+            classId={
+              relic.item.allowedClasses === "all"
+                ? s.hero.classId
+                : relic.item.allowedClasses[0]
+            }
+          />
+        </div>
+      )}
+    </Stage>
   );
 }
 export default function TraceDialog({
@@ -164,6 +177,7 @@ export default function TraceDialog({
       step(0);
     } else closeDialog();
   }
+  const item = id && keepsake(id);
   const notes = id ? script(s, id, voice) : [];
   if (id === "verdict" && s.traces?.opinion)
     notes.push([
@@ -179,9 +193,15 @@ export default function TraceDialog({
       {scene === "archive" && <Archive open={select} paused={!!id} />}
       {id && (
         <div className="trace-stage" key={id} data-scene={id}>
-          <Tableau id={id} speaker={voice} at={at} />
+          <Tableau
+            id={id}
+            speaker={voice}
+            at={at}
+            talking={notes[at]?.[0] === s.hero.name}
+          />
           <Dialogue
             step={step}
+            keepsake={!replay && item ? descriptions[item][0] : undefined}
             lines={notes}
             finish={() => finish()}
             back={replay ? undefined : leave}

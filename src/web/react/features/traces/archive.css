@@ -1,9 +1,7 @@
 .archive-art,
 .archive-room,
 .archive-room > .street,
-.trace-stage,
-.trace-tableau,
-.third-stroke {
+.trace-stage {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -15,7 +13,7 @@
 }
 .archive-title {
   position: absolute;
-  top: 3dvh;
+  top: 1.5dvh;
   left: 50%;
   transform: translateX(-50%);
   padding: 7px 15px;
@@ -29,16 +27,30 @@
   max-width: 70%;
   width: max-content;
 }
+.archive-room .reading-table {
+  position: absolute;
+  bottom: 9%;
+  width: min(23cqw, 41cqh);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 87;
+}
+@container (max-aspect-ratio:1/1) {
+  .archive-room .reading-table {
+    width: 24cqw;
+    bottom: 10%;
+  }
+}
 .archive-portrait {
   position: absolute;
-  top: 12%;
-  width: 5.7%;
+  top: 20.25%;
+  width: 4.65%;
   aspect-ratio: 3/4;
   background: linear-gradient(#553144, #b76d42);
   border: 3px solid #c78d4f;
   box-shadow: 0 0 0 3px #28182c;
-  transform: translateX(-50%);
-  max-height: 15%;
+  transform: translate(-50%, -50%);
+  max-height: 12.5%;
   overflow: hidden;
 }
 .archive-portrait .portrait-king,
@@ -56,7 +68,7 @@
   display: block;
   text-align: center;
   min-height: 44px;
-  width: 28%;
+  width: 24%;
   z-index: 102;
   color: #ffdea3;
   font: clamp(14px, 1.8vw, 22px)/1.1 var(--pixel);
@@ -64,6 +76,19 @@
   border: none;
   cursor: pointer;
   padding: 0;
+}
+/* Keep the findings label attached to its reading table, regardless of the aspect ratio. */
+.street .archive-stop[data-stop="index"] {
+  bottom: calc(10cqh + min(13cqw, 23cqh));
+  transform: translateX(-50%);
+}
+.archive-stop[data-stop="index"]::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: min(12cqw, 21cqh);
 }
 .archive-stop span {
   display: inline-block;
@@ -82,20 +107,39 @@
   content: "";
   position: absolute;
   bottom: 50%;
-  height: 22dvh;
+  height: 32cqh;
   left: 21%;
   right: 21%;
 }
-.archive-stop .royal-scribe,
-.archive-stop .royal-book {
-  width: min(14vw, 23dvh);
+.archive-room {
+  --archive-size: min(17cqw, 22cqh);
+}
+.archive-room .traveller,
+.archive-stop .royal-scribe {
+  width: var(--archive-size);
+}
+.archive-stop :is(.royal-scribe, .echo-desk, .archive-lectern) {
   position: absolute;
+  bottom: calc(50% + max(24px, 4cqh));
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(50% + 7dvh);
 }
-.archive-stop .royal-scribe {
-  width: min(17vw, 19dvh);
+.archive-stop .echo-desk {
+  width: min(24cqw, 22cqh);
+  filter: drop-shadow(0 4px #25172855);
+}
+.archive-lectern {
+  width: min(20cqw, 20cqh);
+}
+.archive-lectern svg {
+  display: block;
+  width: 100%;
+}
+.archive-lectern .royal-book {
+  position: absolute;
+  width: 82%;
+  left: 9%;
+  bottom: 88%;
 }
 .trace-index {
   position: absolute;
@@ -132,13 +176,6 @@
   white-space: nowrap;
   margin-left: 10px;
 }
-.trace-tableau {
-  height: 100%;
-  background: #291d2c;
-  overflow: hidden;
-  isolation: isolate;
-}
-.trace-tableau:after,
 .archive-room > .street:after {
   content: "";
   position: absolute;
@@ -146,115 +183,9 @@
   inset: 0;
   box-shadow: inset 0 0 12vmin 2vmin #1d102366;
 }
-.trace-actors {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 3vw;
-  position: absolute;
-  left: 0;
-  bottom: 29%;
-  width: 100%;
-  height: 44%;
-  filter: drop-shadow(0 6px #21112659);
-}
-.trace-actors > .place-sprite,
-.trace-actors > .royal-scribe,
-.trace-actors > .royal-book,
-.trace-actors > .old-portrait,
-.trace-actors > .trace-relic,
-.trace-plate {
-  height: 100%;
-  width: min(40vw, 52dvh);
-  position: relative;
-  display: grid;
-  place-items: end center;
-  image-rendering: pixelated;
-}
-.trace-actors .place-sprite img,
-.trace-actors .place-sprite svg,
-.old-portrait img,
-.trace-actors .equipment-art,
-.trace-actors .equipment-art svg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-  display: block;
-}
-.trace-actors > .royal-scribe,
-.trace-actors > .royal-book,
-.trace-actors > .trace-relic {
-  width: min(32vw, 31dvh);
-  height: auto;
-  margin-bottom: 3%;
-}
-.trace-actors > .old-portrait,
-.trace-plate {
-  width: min(26vw, 24dvh);
-  height: auto;
-  aspect-ratio: 4/5;
-  align-items: center;
-  background: linear-gradient(#422a37, #9e6947);
-  border: 6px double #f1bd6e;
-  box-shadow: 0 0 0 5px #271928;
-  margin-bottom: 6%;
-  overflow: hidden;
-}
-.old-portrait .speaker-portrait {
-  filter: sepia(0.75);
-  width: 100%;
-}
-.trace-plate {
-  background: linear-gradient(120deg, #50435b, #af9c8b 30%, #655563 31%);
-  clip-path: polygon(
-    0 0,
-    38% 0,
-    38% 8%,
-    62% 8%,
-    62% 0,
-    100% 0,
-    100% 70%,
-    50% 100%,
-    0 70%
-  );
-}
-.trace-plate svg {
-  width: 50%;
-}
-.third-stroke {
-  background: #060509;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  padding-bottom: 24dvh;
-  gap: 5vh;
-}
-.third-stroke .royal-bell {
-  width: min(15vw, 12dvh);
-  filter: drop-shadow(0 0 28px #ffae4755);
-  transform-origin: top;
-}
-.last-page {
-  position: relative;
-  width: min(78vw, 67dvh);
-  filter: drop-shadow(0 0 46px #fac05c30);
-}
-.last-page strong {
-  position: absolute;
-  inset: 14% 6% 33% 52%;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  background: #f9da9e;
-  color: #722e2e;
-  overflow-wrap: anywhere;
-  font: clamp(14px, 2vw, 24px)/1 var(--pixel);
-}
 @media (max-width: 600px) {
   .archive-portrait {
-    width: 9%;
-    top: 24%;
+    width: 12%;
   }
   .archive-portrait:first-of-type,
   .archive-portrait:nth-of-type(3) {
@@ -263,124 +194,77 @@
   .archive-stop span {
     padding: 5px 2px;
   }
-  .archive-room .traveller {
-    width: 26cqw;
+  .archive-room {
+    --archive-size: min(26cqw, 20cqh);
   }
 }
 @media (max-height: 500px) {
+  .street .archive-stop[data-stop="index"] {
+    min-height: 0;
+  }
   .archive-stop span {
     font-size: 14px;
+    padding: 3px;
+  }
+  .archive-title {
+    padding: 2px 6px;
+  }
+  .archive-stop :is(.royal-scribe, .echo-desk, .archive-lectern) {
+    bottom: calc(50% + 15px);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .third-stroke .royal-bell {
-    animation: toll 2.4s ease-out both;
-  }
-  @keyframes toll {
-    0% {
-      opacity: 0;
-      transform: rotate(0);
-    }
-    16% {
-      opacity: 1;
-      transform: rotate(25deg);
-    }
-    36% {
-      transform: rotate(-30deg);
-      filter: drop-shadow(0 0 45px #ffae47);
-    }
-    55% {
-      transform: rotate(16deg);
-    }
-    78% {
-      transform: rotate(-6deg);
-    }
-  }
-  .last-page {
-    animation: unseal 1s 0.92s steps(10) both;
-  }
-  @keyframes unseal {
-    from {
-      transform: perspective(620px) rotateX(70deg) scaleX(0.05);
-      opacity: 0;
-    }
-  }
-  .trace-stage[data-scene="finale"] .chronicle-talk {
-    animation: quill-in 0.4s 1.8s both;
-  }
-  .trace-actors {
-    animation: quill-in 0.4s both;
-  }
-}
-.archive-stop .royal-book {
-  width: min(11vw, 17dvh);
-}
+
 .archive-room .archive-stop:focus:not(:focus-visible) {
   outline: 0;
 }
-.trace-stage .trace-tableau:after {
-  background: linear-gradient(transparent 62%, #211624aa);
-}
-@media (max-width: 600px) {
-  .trace-actors {
-    bottom: 35%;
-    height: 44%;
-    gap: 0;
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .scribe-breath {
+    animation: scribe-breathe 3s steps(2) infinite alternate;
   }
-  .trace-actors > .place-sprite {
-    width: 50vw;
+  :root:not([data-motion="reduced"]) .scribe-quill {
+    transform-origin: 18px 30px;
+    animation: scribe-ink 5s steps(4) infinite;
   }
-  .archive-portrait:nth-of-type(2) {
-    width: 14%;
-    top: 20%;
+  :root:not([data-motion="reduced"]) .scribe-blink {
+    animation: scribe-blink 4.3s steps(1) infinite;
   }
-  .archive-stop .royal-book {
-    width: 14vw;
+  :root:not([data-motion="reduced"])
+    .royal-scribe[data-speaking="true"]
+    .scribe-lip {
+    transform-origin: 25px 17px;
+    animation: scribe-lip 0.45s steps(2) 5;
   }
 }
-@media (max-height: 500px) {
-  .trace-actors {
-    bottom: 39%;
+@keyframes scribe-breathe {
+  to {
+    transform: translateY(-1px);
   }
 }
-
-.trace-actors > .boss-portrait {
-  height: 100%;
-  width: min(40vw, 52dvh);
-  background: none;
-  filter: sepia(0.32);
-  opacity: 0.88;
+@keyframes scribe-ink {
+  10%,
+  53%,
+  100% {
+    transform: rotate(0);
+  }
+  30%,
+  36% {
+    transform: rotate(17deg);
+  }
+  72% {
+    transform: rotate(-8deg);
+  }
 }
-.trace-actors > .boss-portrait svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+@keyframes scribe-blink {
+  94%,
+  100% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 0;
+  }
 }
-
-/* A single witness scene has the full stage width. Reserve room for the
-   actual line of dialogue so even a wrapped reply leaves the boots visible. */
-:root body #blade-trail.chronicle-screen .react-modal-body {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  justify-items: center;
-  align-items: end;
-  gap: 12px;
-  padding: clamp(68px, 13dvh, 132px) 0 max(3dvh, 12px, env(safe-area-inset-bottom));
-}
-#blade-trail .trace-actors {
-  position: relative;
-  bottom: auto;
-  height: min(50dvh, 100%);
-  min-height: 0;
-  animation: none;
-}
-#blade-trail .trace-actors > .place-sprite {
-  width: min(96vw, 65dvh);
-  grid-template-rows: minmax(0, 1fr);
-}
-#blade-trail .chronicle-talk {
-  position: relative;
-  inset: auto;
-  transform: none;
-  max-height: 44dvh;
+@keyframes scribe-lip {
+  50% {
+    transform: scaleY(2.1);
+  }
 }

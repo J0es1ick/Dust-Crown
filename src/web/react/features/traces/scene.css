@@ -136,3 +136,7 @@ body .react-modal-layer.chronicle-screen[id] {
     }
   }
 }
+
+.line-caption {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.line-caption small{font:16px var(--pixel);color:#e6c497;white-space:nowrap}
+.chronicle-talk .line-find{color:#93e5c4;font:17px/1.2 var(--pixel);margin-bottom:6px}

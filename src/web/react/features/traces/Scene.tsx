@@ -44,6 +44,7 @@ export function Dialogue({
   choice,
   backLabel = "Отложить",
   step,
+  keepsake,
 }: {
   lines: Line[];
   finish: () => void;
@@ -52,6 +53,7 @@ export function Dialogue({
   choice?: ReactNode;
   backLabel?: string;
   step?: (index: number) => void;
+  keepsake?: string;
 }) {
   const [at, set] = useState(0);
   const last = at >= lines.length - 1;
@@ -63,9 +65,19 @@ export function Dialogue({
   return (
     <div className="chronicle-talk">
       <div key={at} aria-live="polite" aria-atomic="true">
-        <strong>{speaker}</strong>
+        <header className="line-caption">
+          <strong>{speaker}</strong>
+          {lines.length > 1 && (
+            <small>
+              {at + 1} / {lines.length}
+            </small>
+          )}
+        </header>
         <p>{words}</p>
       </div>
+      {last && keepsake && (
+        <div className="line-find">В рюкзак · {keepsake}</div>
+      )}
       <nav>
         {at > 0 && (
           <button
