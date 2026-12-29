@@ -73,6 +73,7 @@ export function useTutorialTarget(
         scrolled = false;
       }
       if (!target) {
+        if (!onAction && panel.current) delete panel.current.dataset.dock;
         setSpotlight(null);
         return;
       }
@@ -130,6 +131,13 @@ export function useTutorialTarget(
       const top = Math.max(edge, bounds.top - 8);
       const right = Math.min(window.innerWidth - edge, bounds.right + 8);
       const bottom = Math.min(window.innerHeight - edge, bounds.bottom + 8);
+      if (!onAction && panel.current) {
+        const panelHeight = panel.current.offsetHeight;
+        const spaceBelow = window.innerHeight - bottom;
+        // Move only the floating guide. Never move the map or shrink its contents.
+        panel.current.dataset.dock =
+          spaceBelow < panelHeight + 24 && top > spaceBelow ? "top" : "bottom";
+      }
       const nextSpotlight =
         right <= left || bottom <= top
           ? null

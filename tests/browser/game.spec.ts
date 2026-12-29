@@ -733,7 +733,7 @@ test("the short introduction leads directly to the first fight and then tourname
               mark &&
               target &&
               panel &&
-              mark.bottom <= panel.top &&
+              (mark.bottom <= panel.top || panel.bottom <= mark.top) &&
               mark.left <= target.left + 1 &&
               mark.right >= target.right - 1 &&
               mark.top <= target.top + 1 &&
@@ -868,6 +868,14 @@ for (let stage = 1; stage < ARENAS.length; stage++) {
       await story.locator(".story-next").click();
       const tour = page.locator("#city-tour");
       const steps = arenaRoute(game, stage);
+      const mapLayout = () => page.evaluate(() =>
+        [".main-nav", ".realm-map", ".realm-pin"].map((selector) => {
+          const { x, y, width, height } = document.querySelector(selector)!.getBoundingClientRect();
+          return [x + scrollX, y + scrollY, width, height].map(Math.round);
+        }),
+      );
+      await expect(tour.locator(".tour-mark")).toBeVisible();
+      const duringTour = await mapLayout();
       for (const [index, stop] of steps.entries()) {
         await expect(tour.locator("#tutorial-progress")).toHaveText(
           index + 1 + " / " + steps.length,
@@ -887,7 +895,7 @@ for (let stage = 1; stage < ARENAS.length; stage++) {
                 mark &&
                 rect &&
                 panel &&
-                mark.y + mark.height <= panel.y &&
+                (mark.y + mark.height <= panel.y || panel.y + panel.height <= mark.y) &&
                 mark.x <= rect.x + 1 &&
                 mark.x + mark.width >= rect.x + rect.width - 1 &&
                 mark.y <= rect.y + 1 &&
@@ -941,6 +949,7 @@ for (let stage = 1; stage < ARENAS.length; stage++) {
       }
       await expect(page.locator(".realm-map")).toBeVisible();
       await expect(tour).toHaveCount(0);
+      await expect.poll(mapLayout).toEqual(duringTour);
     },
   );
 }

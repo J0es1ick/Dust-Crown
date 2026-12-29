@@ -1,29 +1,10 @@
 body:has(#city-tour) {
   --tour-gap: max(14px, env(safe-area-inset-bottom));
   --tour-height: clamp(155px, 21dvh, 194px);
-  --tour-space: calc(var(--tour-gap) + var(--tour-height) + 16px);
 }
-body .campaign-layout[data-tour] {
-  --world-height: 100dvh;
-  --hud-floor: var(--tour-space);
-  --map-bottom: calc(var(--hud-floor) + var(--tools-height) + 12px);
-  position: fixed;
-  inset: 0;
-  overflow: clip;
-}
-body .campaign-layout[data-tour][data-window] #main-content {
-  top: var(--map-top);
-  bottom: var(--tour-space);
-  padding-block: 5px 8px;
-}
-body
-  .campaign-layout[data-tour][data-window]
-  #main-content.game-shell:has(.visit-page:not([data-direct])) {
-  inset: 0 0 var(--tour-space);
-  height: auto;
-}
-.campaign-layout[data-tour][data-window] .main-nav {
-  visibility: hidden;
+#city-tour .tour-dialog[data-dock="top"] {
+  bottom: auto;
+  top: max(12px, env(safe-area-inset-top));
 }
 body .campaign-layout[data-tour] #main-content > .page.active,
 body
@@ -218,9 +199,6 @@ body:has(.react-modal-layer:not([hidden])) #city-tour {
   body:has(#city-tour) {
     --tour-height: 189px;
   }
-  body .campaign-layout[data-tour] {
-    --map-bottom: calc(var(--hud-floor) + var(--tools-height) + 84px);
-  }
   #city-tour .tour-dialog {
     --face: clamp(68px, 19vw, 108px);
     padding: 12px;
@@ -312,7 +290,6 @@ body:has(.react-modal-layer:not([hidden])) #city-tour {
 @media (max-height: 520px) {
   body:has(#city-tour) {
     --tour-height: 117px;
-    --tour-space: calc(var(--tour-gap) + var(--tour-height) + 8px);
   }
   #city-tour .tour-dialog {
     --face: 81px;
@@ -329,28 +306,6 @@ body:has(.react-modal-layer:not([hidden])) #city-tour {
   }
   #city-tour .tour-face {
     grid-row: 1/-1;
-  }
-  body .campaign-layout[data-tour] {
-    --map-bottom: var(--tour-space);
-  }
-  body .campaign-layout[data-tour] .main-nav {
-    display: none;
-  }
-  body .campaign-layout[data-tour] #page-map .campaign-map .realm-goal {
-    bottom: calc(var(--tour-space) + 10px);
-    z-index: 5;
-  }
-  body:not(:has(.tour-dialog[data-goal]))
-    .campaign-layout[data-tour]
-    #page-map
-    .realm-goal {
-    visibility: hidden;
-  }
-  body .campaign-layout[data-tour][data-window] #main-content {
-    top: 5px;
-  }
-  body .campaign-layout[data-tour][data-window] .game-header {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
