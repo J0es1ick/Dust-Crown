@@ -12,7 +12,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : undefined,
   timeout: 60000,
-  globalTimeout: 720000,
+  // A full run covers both projects. CI gives each project 12 minutes separately.
+  globalTimeout: 24 * 60_000,
   expect: { timeout: 10000 },
   outputDir: resolve("test-results"),
   reporter: [
