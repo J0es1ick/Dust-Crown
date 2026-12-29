@@ -73,6 +73,21 @@ describe("React save lifecycle", () => {
     return WorldGame.restore(save);
   }
 
+  test("dialogue paging is saved without advancing the world revision", () => {
+    const store = new GameStore(new MemoryStorage());
+    const game = gameFor();
+    game.save.story = { stage: 0, royal: false, line: 0, chapter: "barracks" };
+    store.replaceGame(game);
+    const revision = store.getRevision();
+    store.setStoryLine(2);
+    store.setStoryLine(-1);
+    store.flush();
+    expect(store.getStoryLine()).toBe(2);
+    expect(store.repository.load()!.save.story?.line).toBe(2);
+    expect(store.getRevision()).toBe(revision);
+    store.dispose();
+  });
+
   function setup(attach = true) {
     const storage = new MemoryStorage();
     const workers: FakeWorker[] = [];

@@ -95,10 +95,28 @@ async function createHero(
   }
   await page.getByRole("button", { name: "Начать путь" }).click();
   if (finishTutorial) {
-    await expect(page.locator("#tutorial-progress")).toHaveText("1 / 4");
-    for (let step = 0; step < 3; step++) {
-      await page.getByRole("button", { name: "Далее", exact: true }).click();
+    const scene = page.locator("#story-scene");
+    const next = scene.locator(".story-next");
+    const speaker = scene.locator(".story-letter header strong");
+    await expect(scene.locator("#tutorial-progress")).toHaveText("1 / 10");
+    await expect(speaker).toHaveText("???");
+    await next.click();
+    await expect(scene.locator('.barrack-shot[data-pose="rest"]')).toBeVisible();
+    const guide = await speaker.innerText();
+    await next.click();
+    await expect(speaker).toHaveText("Проверка браузера");
+    await expect(scene.locator('.barrack-shot[data-pose="seated"]')).toBeVisible();
+    await page.reload();
+    await expect(scene.locator("#tutorial-progress")).toHaveText("3 / 10");
+    await expect(speaker).toHaveText("Проверка браузера");
+    await noOverflow(page);
+    for (let step = 3; step < 10; step++) {
+      await next.click();
+      if (step === 5) await expect(scene.locator('.barrack-shot[data-pose="standing"]')).toBeVisible();
+      if (step === 7) await expect(scene).toContainText("Я не помню");
+      if (step === 8) await expect(scene.locator('[data-ringing="true"]')).toBeVisible();
     }
+    await expect(speaker).toHaveText(guide);
     await page.getByRole("button", { name: "На арену", exact: true }).click();
     await expect(page.locator("#battle-overlay")).toBeVisible();
     return;

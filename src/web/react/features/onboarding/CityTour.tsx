@@ -133,7 +133,13 @@ function route(game: WorldGame): Stop[] {
   ];
 }
 
-export function CityTour({ guide }: { guide?: EnemyProfile }) {
+export function CityTour({
+  guide,
+  line,
+}: {
+  guide?: EnemyProfile;
+  line: number;
+}) {
   const { game, act, revision, store, closeDialog } = useGame();
   const app = useAppState();
   const active = useDialogActive();
@@ -141,7 +147,7 @@ export function CityTour({ guide }: { guide?: EnemyProfile }) {
   const next = useRef<HTMLButtonElement>(null);
   const stops = useMemo(() => route(game), [game, revision]);
   const story = game.save.story!;
-  const index = Math.min(story.line, stops.length - 1);
+  const index = Math.min(line, stops.length - 1);
   const step = stops[index];
   const last = index === stops.length - 1;
   const here =
@@ -170,11 +176,7 @@ export function CityTour({ guide }: { guide?: EnemyProfile }) {
     }
     closeDialog();
   }
-  function move(line: number) {
-    act(() => {
-      story.line = line;
-    });
-  }
+  const move = store.setStoryLine;
   // An action can re-render the same stop. Only navigate on arrival, never on a stat change.
   useLayoutEffect(() => {
     if (active) showStep();
@@ -233,11 +235,7 @@ export function CityTour({ guide }: { guide?: EnemyProfile }) {
           <i aria-hidden="true" />
         </div>
       )}
-      <section
-        className="tour-dialog"
-        ref={panel}
-        data-goal={last || undefined}
-      >
+      <section className="tour-dialog" ref={panel}>
         {guide && (
           <div className="tour-face" aria-hidden="true" key={index}>
             <FighterArt fighter={guide} view="speaker" />

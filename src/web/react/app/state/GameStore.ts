@@ -619,6 +619,26 @@ export class GameStore {
     }
   };
 
+  public getStoryLine = (): number => this.game?.save.story?.line ?? 0;
+
+  // Paging through a conversation changes only the reader's cursor. Chapter
+  // transitions and actions taken on the tour still go through act().
+  public setStoryLine = (line: number): void => {
+    const story = this.game?.save.story;
+    if (this.disposed || !story?.chapter || story.chapter === "cup") return;
+    if (!Number.isSafeInteger(line) || line < 0 || line === story.line) return;
+    try {
+      this.assertActive();
+      this.repository.assertUnchanged();
+      story.line = line;
+      this.enqueueSave();
+      // Keep getRevision() stable so the world and its artwork stay mounted as-is.
+      this.listeners.forEach((listener) => listener());
+    } catch (error) {
+      this.fail(error);
+    }
+  };
+
   public persist = (options: ActionOptions = {}): void => {
     if (!this.game || this.disposed) return;
     const unlocks = options.deferFeatureUnlocks

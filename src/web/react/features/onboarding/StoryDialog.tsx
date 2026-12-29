@@ -1,4 +1,4 @@
-import { useRef, useEffect, useMemo } from "react";
+import { useRef, useEffect, useMemo, useSyncExternalStore } from "react";
 import { ARENAS } from "../../../../catalogs/WorldCatalog";
 import {
   finishChapter,
@@ -10,13 +10,19 @@ import { Scenery } from "../../shared/ui/Courtyard";
 import { FighterArt } from "../equipment/components/Artwork/Artwork";
 import { Archway, Dust } from "./NightWatch";
 import { CityTour } from "./CityTour";
-import { storyLines } from "./Stories";
+import { awakening, storyLines } from "./Stories";
+import { Barracks } from "./Barracks";
 import { Ink } from "../traces/Scene";
 import { gameAudio } from "../../app/audio/GameAudio";
 import "./styles/story.css";
 
 export default function StoryDialog() {
-  const { game, act, closeDialog, openDialog } = useGame();
+  const { game, act, closeDialog, openDialog, store } = useGame();
+  const line = useSyncExternalStore(
+    store.subscribe,
+    store.getStoryLine,
+    store.getStoryLine,
+  );
   const active = useDialogActive();
   const { story, hero, enemies } = game.save;
   const next = useRef<HTMLButtonElement>(null);
@@ -26,11 +32,19 @@ export default function StoryDialog() {
       next.current?.focus({ preventScroll: true });
       if (text.current) text.current.scrollTop = 0;
     }
-  }, [active, story?.chapter, story?.line]);
+  }, [active, story?.chapter, line]);
   const guideId = story?.guideId;
-  useEffect(()=>{
-    if(active && story?.chapter==="barracks" && story.line===0) gameAudio.bell();
-  },[active,story?.chapter,story?.line]);
+  const guide = enemies.find(
+    (f) =>
+      f.id === guideId && f.alive && !f.missing && f.retiredDay === undefined,
+  );
+  const name = guide?.name ?? "Глашатай";
+  const beats =
+    story?.chapter === "barracks" ? awakening(hero.name, name) : undefined;
+  const beat = beats?.[Math.min(line, beats.length - 1)];
+  useEffect(() => {
+    if (active && beat?.sound) gameAudio.barracks(beat.sound);
+  }, [active, beat?.sound]);
   const elite = guideId
     ? game.save.eliteLeagueMemberIds.includes(guideId)
     : false;
@@ -47,12 +61,11 @@ export default function StoryDialog() {
   if (!story?.chapter || story.chapter === "cup") return null;
   const chapter = story.chapter;
   const waking = chapter === "barracks";
-  const guide = enemies.find((f) => f.id === story.guideId && f.alive);
-  const name = guide?.name ?? "Глашатай";
   if (chapter === "tour" || chapter === "road-tour")
-    return <CityTour guide={guide} />;
+    return <CityTour guide={guide} line={line} />;
   const returning = chapter === "recognition";
-  const lines = [...storyLines(game.save, chapter, name)];
+  const lines =
+    beats?.map((line) => line.text) ?? storyLines(game.save, chapter, name);
   const oldGuide =
     story.firstGuideId !== story.guideId &&
     enemies.find((e) => e.id === story.firstGuideId);
@@ -63,7 +76,7 @@ export default function StoryDialog() {
         " просил присмотреть за тобой, если не вернётся. Теперь буду встречать тебя я.",
     );
   }
-  const index = Math.min(story.line, lines.length - 1);
+  const index = Math.min(line, lines.length - 1);
   const last = index === lines.length - 1;
   const place = returning
     ? "Казармы · Эпоха " + game.save.legacy.cycle
@@ -87,9 +100,7 @@ export default function StoryDialog() {
   }
   const advance = () => {
     if (!last) {
-      act(() => {
-        story.line = index + 1;
-      });
+      store.setStoryLine(index + 1);
     } else if (chapter === "road") {
       act((world) => startChapter(world, "road-tour"));
     } else if (waking) {
@@ -109,53 +120,75 @@ export default function StoryDialog() {
     >
       <div className="story-frame" data-chapter={chapter}>
         <div className="story-landscape" aria-hidden="true">
-          {!waking&&!returning&&<div className="rainfall"/>}
-          {waking || returning ? (
-            <Archway room />
+          {beat ? (
+            <Barracks beat={beat} save={game.save} guide={guide} />
           ) : (
-            <Scenery
-              place={
-                chapter === "world"
-                  ? "guild"
-                  : chapter === "road"
-                    ? "yard"
-                    : chapter === "adaptation"
-                      ? "training"
-                      : chapter === "debrief"
-                        ? "arena"
-                        : "palace"
-              }
-            />
-          )}
-          <Dust />
-          <div className="story-cast">
-            <div className="story-player">
-              <FighterArt fighter={hero} view="visitor" facing={waking && index===0 ? "front":"quarterRight"} />
-            </div>
-            {guide && (
-              <div className="story-guide" key={index} data-step={index}>
-                <div
-                  className={
-                    returning && (index === 0 || last)
-                      ? "walker is-walking"
-                      : undefined
+            <>
+              {!returning && <div className="rainfall" />}
+              {returning ? (
+                <Archway room />
+              ) : (
+                <Scenery
+                  place={
+                    chapter === "world"
+                      ? "guild"
+                      : chapter === "road"
+                        ? "yard"
+                        : chapter === "adaptation"
+                          ? "training"
+                          : chapter === "debrief"
+                            ? "arena"
+                            : "palace"
                   }
-                >
+                />
+              )}
+              <Dust />
+              <div className="story-cast">
+                <div className="story-player">
                   <FighterArt
-                    fighter={guide}
+                    fighter={hero}
                     view="visitor"
-                    facing={waking && last ? "right":"diagonal"}
-                    visitorAction={chapter==="debrief" && index===0 && story.placement===1 ? "laugh" : "talk"}
+                    facing="quarterRight"
                   />
                 </div>
+                {guide && (
+                  <div className="story-guide" key={index} data-step={index}>
+                    <div
+                      className={
+                        returning && (index === 0 || last)
+                          ? "walker is-walking"
+                          : undefined
+                      }
+                    >
+                      <FighterArt
+                        fighter={guide}
+                        view="visitor"
+                        facing="diagonal"
+                        visitorAction={
+                          chapter === "debrief" &&
+                          index === 0 &&
+                          story.placement === 1
+                            ? "laugh"
+                            : "talk"
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </>
+          )}
         </div>
         <section className="story-letter">
           <header>
-            <strong>{name}</strong>
-            {rank > 0 && (
+            <strong>
+              {beat?.by === "hero"
+                ? hero.name
+                : beat?.by === "unknown"
+                  ? "???"
+                  : name}
+            </strong>
+            {rank > 0 && (!beat || beat.by === "guide") && (
               <span>
                 {elite ? "Элита" : "Общий топ"} · #{rank}
               </span>
@@ -186,11 +219,7 @@ export default function StoryDialog() {
               {index > 0 && (
                 <button
                   type="button"
-                  onClick={() =>
-                    act(() => {
-                      story.line = index - 1;
-                    })
-                  }
+                  onClick={() => store.setStoryLine(index - 1)}
                 >
                   Назад
                 </button>

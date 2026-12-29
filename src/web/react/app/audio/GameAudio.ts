@@ -138,6 +138,21 @@ class GameAudio {
     }
   }
 
+  public barracks(cue: "dawn" | "wood" | "bell"): void {
+    if (!this.ready()) return;
+    if (cue === "wood") {
+      this.noise(0.18, 660, 0.045, 0, "bandpass");
+      this.tone(173, 0.18, "triangle", 0.04, 0, 262);
+      this.tone(218, 0.12, "triangle", 0.026, 0.13, 144);
+      return;
+    }
+    if (cue === "dawn") {
+      this.noise(1.7, 480, 0.105, 0, "lowpass");
+      this.noise(1.1, 960, 0.055, 0.14, "bandpass");
+    }
+    this.bell();
+  }
+
   public bell(): void {
     if (!this.ready()) return;
     this.noise(0.055, 1250, 0.06);

@@ -40,13 +40,13 @@ body #story-scene.story-layer {
   height: 100%;
 }
 .story-frame {
-  --bottom: max(14px, env(safe-area-inset-bottom), 3dvh);
+  --bottom: max(14px, env(safe-area-inset-bottom));
   height: 100%;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) clamp(210px, 32dvh, 310px);
+  grid-template-rows: minmax(0, 1fr) clamp(205px, 30dvh, 260px);
   position: relative;
   isolation: isolate;
-  padding-bottom: var(--bottom);
+  overflow: hidden;
 }
 .story-landscape {
   min-height: 0;
@@ -125,35 +125,16 @@ body #story-scene.story-layer {
   position: relative;
   z-index: 2;
   margin: 0 auto;
-  width: min(94vw, 1150px);
-  padding: clamp(13px, 2.3dvh, 27px) clamp(16px, 3vw, 44px);
+  width: 100%;
+  padding: clamp(13px, 2.3dvh, 27px) max(4vw, (100% - 1150px) / 2) var(--bottom);
   box-sizing: border-box;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 8px;
-  border: 3px solid #f1c079;
+  border-top: 3px solid #f1c079;
   background: var(--grain), linear-gradient(115deg, #271e2f, #191827);
   color: #fff1cf;
-  box-shadow:
-    inset 0 0 0 3px #4c3541,
-    0 0 0 4px #18101b,
-    0 8px #0f0b15;
-}
-.story-letter:before,
-.story-letter:after {
-  content: "";
-  position: absolute;
-  top: -5px;
-  width: 10px;
-  height: 10px;
-  background: #ffd483;
-  box-shadow: 0 0 0 2px #5b3634;
-}
-.story-letter:before {
-  left: -5px;
-}
-.story-letter:after {
-  right: -5px;
+  box-shadow: inset 0 4px #4c3541;
 }
 #story-scene .story-letter :is(header, footer, footer div) {
   display: flex;
@@ -211,7 +192,7 @@ body #story-scene.story-layer {
 }
 @media (max-aspect-ratio: 4/5) {
   .story-frame {
-    grid-template-rows: minmax(0, 1fr) min(46dvh, 342px);
+    grid-template-rows: minmax(0, 1fr) min(42dvh, 288px);
   }
   .story-cast {
     max-height: 73vw;
@@ -223,7 +204,7 @@ body #story-scene.story-layer {
     left: -37%;
   }
   #story-scene .story-letter {
-    padding: 18px 14px;
+    padding: 16px 14px var(--bottom);
     gap: 12px;
   }
   #story-scene .story-letter :is(header, footer, footer div) {
@@ -262,30 +243,11 @@ body #story-scene.story-layer {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="reduced"])
-    .story-frame[data-chapter="barracks"]
-    .story-landscape {
-    animation: waking 0.9s steps(10) both;
-  }
   :root:not([data-motion="reduced"]) .story-guide .speaking-mouth {
     animation: pronounce 1.28s steps(1) 2;
   }
   :root:not([data-motion="reduced"]) .story-letter p {
     animation: ink-arrive 0.25s ease-out both;
-  }
-}
-@keyframes waking {
-  0% {
-    filter: brightness(0.08);
-  }
-  40% {
-    filter: brightness(0.65);
-  }
-  56% {
-    filter: brightness(0.1);
-  }
-  100% {
-    filter: none;
   }
 }
 @keyframes ink-arrive {

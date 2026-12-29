@@ -30,6 +30,84 @@ const road: string[][] = [
   ],
 ];
 
+export interface WakeBeat {
+  by: "unknown" | "guide" | "hero";
+  text: string;
+  pose: "rest" | "seated" | "standing";
+  move?: "leave" | "turn" | "wait" | "follow";
+  sound?: "dawn" | "wood" | "bell";
+}
+
+export function awakening(hero: string, guide: string): WakeBeat[] {
+  return [
+    {
+      by: "unknown",
+      pose: "rest",
+      sound: "dawn",
+      text: "Эй… Эй, ты меня слышишь?",
+    },
+    {
+      by: "guide",
+      pose: "rest",
+      text: "Дышит. А я уж думал, придётся идти к распорядителю и говорить, что ты помер.",
+    },
+    {
+      by: "hero",
+      pose: "seated",
+      sound: "wood",
+      text: "Где я? Кто там зовёт меня по имени?",
+    },
+    {
+      by: "guide",
+      pose: "seated",
+      text:
+        "В казарме у Двора новичков. И зову тебя пока один я. Меня, кстати, " +
+        guide.replace(/\.$/, "") +
+        " зовут.",
+    },
+    {
+      by: "guide",
+      pose: "seated",
+      move: "leave",
+      text:
+        "Где твои сапоги? А, прямо в них и спал… Шевелись, " +
+        hero +
+        "! Через пару минут твой первый бой.",
+    },
+    {
+      by: "hero",
+      pose: "standing",
+      move: "turn",
+      text: "Погоди. Какой ещё бой?",
+    },
+    {
+      by: "guide",
+      pose: "standing",
+      move: "wait",
+      text: "Кубок Нижнего города. Восемь бойцов, три победы до кубка. Ты ведь сам записался. Или я не того разбудил?",
+    },
+    {
+      by: "hero",
+      pose: "standing",
+      move: "wait",
+      text: "Имя моё. А как записывался… Я не помню.",
+    },
+    {
+      by: "guide",
+      pose: "standing",
+      move: "wait",
+      sound: "bell",
+      text: "Второй звонок. Слушай, перед первым выходом и не такое бывает. Дыши. Здесь тебя не убьют.",
+    },
+    {
+      by: "guide",
+      pose: "standing",
+      move: "follow",
+      text: "Пойдём, я провожу. На песке доверься своей тактике. Захочешь сам выбирать удары — переходи на ручной бой. Я подожду у ворот.",
+    },
+  ];
+}
+
 export function storyLines(
   save: GameSave,
   chapter: Exclude<StoryChapter, "cup" | "tour" | "road-tour">,
@@ -61,15 +139,7 @@ export function storyLines(
       ];
     }
     case "barracks":
-      return [
-        hero.name +
-          "! Эй, просыпайся. Колокол слышишь? Ещё немного, и твоё имя вычеркнут из сетки.",
-        "Я " +
-          guide.replace(/\.$/, "") +
-          ". Мы в казарме у Двора новичков. За той дверью через пару минут начнётся Кубок Нижнего города. Твоё имя уже в списке.",
-        "Восемь бойцов. Три победы до кубка. Здесь тебя не убьют. Хочешь сам выбирать удары — переключись на ручной бой. Или доверься своей тактике.",
-        "Слышишь? Это тебя зовут. Иди. Я буду у ворот.",
-      ];
+      return awakening(hero.name, guide).map((beat) => beat.text);
     case "debrief":
       return [
         rank === 1

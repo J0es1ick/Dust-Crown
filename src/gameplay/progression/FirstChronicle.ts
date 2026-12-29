@@ -28,7 +28,7 @@ export function startChapter(
   if (returning !== (chapter === "recognition")) return;
   const story = (save.story ??= existingChronicle(save));
   const old = save.enemies.find((f) => f.id === story.guideId);
-  if (!old?.alive || old.missing) {
+  if (!old?.alive || old.missing || old.retiredDay !== undefined) {
     const leaders = [...game.leaderboard(10), ...game.eliteLeaderboard()];
     const veteran =
       chapter === "recognition" &&
@@ -47,7 +47,7 @@ export function startChapter(
             (f) => f.id === row.id && f.alive && !f.missing && f.retiredDay === undefined,
           ),
       );
-    story.guideId = successor?.id ?? save.enemies.find((f) => f.alive && !f.missing)?.id;
+    story.guideId = successor?.id ?? save.enemies.find((f) => f.alive && !f.missing && f.retiredDay === undefined)?.id;
     if (chapter === "barracks") story.firstGuideId = story.guideId;
   }
   if (chapter === "road-tour" && story.chapter !== chapter) {

@@ -1,0 +1,224 @@
+.barrack-shot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0b0810;
+  container-type: size;
+}
+.barrack-set {
+  position: absolute;
+  height: min(100%, 53cqw);
+  width: clamp(184cqh, 100%, 290cqh);
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  container-type: size;
+  isolation: isolate;
+}
+.barrack-hall {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.barrack-bell {
+  position: absolute;
+  width: 7%;
+  height: 24%;
+  left: 58%;
+  top: 7%;
+  transform-origin: 50% 0;
+}
+.barrack-extra,
+.barrack-guide,
+.barrack-hero {
+  position: absolute;
+  height: 64%;
+  width: 81cqh;
+  translate: -50% 0;
+  bottom: 7%;
+}
+.barrack-extra {
+  width: 40cqh;
+  height: 31%;
+  bottom: 30%;
+  filter: brightness(0.77) sepia(0.17);
+}
+.barrack-extra.extra-0 {
+  left: 93%;
+}
+.barrack-extra.extra-1 {
+  left: 84%;
+  bottom: 32%;
+}
+.barrack-cot {
+  position: absolute;
+  left: 8%;
+  width: 29%;
+  height: 26%;
+  bottom: 7%;
+}
+.barrack-guide {
+  left: 51%;
+  --pace: 0.63s;
+}
+.barrack-shot[data-move] .barrack-guide {
+  left: 66%;
+}
+.barrack-shot[data-move="follow"] .barrack-guide {
+  left: 73%;
+  bottom: 13%;
+}
+.barrack-hero {
+  left: 37%;
+  --pace: 0.65s;
+}
+.barrack-shot[data-move="follow"] .barrack-hero {
+  left: 46%;
+}
+.barrack-guide::before,
+.barrack-shot[data-pose="standing"] .barrack-hero::before,
+.barrack-extra::before {
+  content: "";
+  position: absolute;
+  left: 29%;
+  right: 29%;
+  bottom: 0;
+  height: 4%;
+  background: #26142799;
+}
+.barrack-shot:not([data-pose="standing"]) .barrack-hero {
+  left: 19%;
+  bottom: 17%;
+  clip-path: inset(0 15% 5% 0);
+}
+.barrack-shot[data-pose="rest"] .barrack-hero .place-sprite {
+  transform: translate(-7%, 59%) rotate(-79deg);
+  transform-origin: 50% 20%;
+}
+.barrack-shot[data-pose="seated"] .barrack-hero .place-sprite {
+  transform: translateY(38%) rotate(-8deg);
+}
+#story-scene .barrack-set .place-sprite {
+  width: 100%;
+  left: 0;
+}
+:root
+  body
+  #story-scene.story-layer
+  .react-modal-paper:has(.barrack-shot)
+  .react-modal-heading {
+  left: 2vw;
+  transform: none;
+}
+@media (min-aspect-ratio: 19/10) {
+  .barrack-set::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, #0b0810, transparent 11% 89%, #0b0810);
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .barrack-set {
+    height: min(100%, 114cqw);
+    width: 181%;
+    left: 55%;
+  }
+  .barrack-set::before {
+    content: "";
+    position: absolute;
+    inset: -100vh 0 100%;
+    background:
+      linear-gradient(#100c19 85%, transparent),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 10%,
+        #1c1421 10% 10.6%,
+        #493039 10.6% 14%,
+        #291a27 14% 15%
+      ),
+      repeating-linear-gradient(#312536 0 13px, #1d1525 13px 15px);
+    border-bottom: 9px solid #35202a;
+    box-shadow: inset 0 -4px #624237;
+  }
+  .barrack-extra.extra-0 {
+    display: none;
+  }
+  .barrack-extra.extra-1 {
+    left: 46%;
+    bottom: 36%;
+  }
+  .barrack-guide {
+    left: 59%;
+  }
+  .barrack-shot[data-move] .barrack-guide {
+    left: 61%;
+  }
+  .barrack-shot:not([data-pose="standing"]) .barrack-hero {
+    left: 31%;
+    clip-path: inset(0 21% 5% 0);
+  }
+  .barrack-hero {
+    left: 32%;
+  }
+  .barrack-shot[data-move="follow"] .barrack-guide {
+    left: 63%;
+  }
+  .barrack-cot {
+    left: 19%;
+    width: 30%;
+  }
+  .barrack-shot[data-move="follow"] .barrack-hero {
+    left: 37%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .barrack-shot {
+    & .barrack-set {
+      transition: opacity 0.65s steps(9);
+    }
+    &[data-dark="true"] .barrack-set {
+      opacity: 0;
+    }
+    & .barrack-bell[data-ringing="true"] {
+      animation: bell-rock 1.65s steps(8) both;
+    }
+    & .barrack-guide,
+    & .barrack-hero {
+      transition:
+        left 0.65s steps(16),
+        bottom 0.65s steps(16);
+    }
+    & .barrack-hero .place-sprite {
+      transition: transform 0.35s steps(8);
+    }
+    &
+      .walker.is-walking
+      :is(
+        .lead-leg,
+        .rear-leg,
+        .lead-arm,
+        .rear-arm,
+        .shin,
+        .back-hem,
+        .turned-cloth
+      ) {
+      animation-iteration-count: 1;
+    }
+  }
+}
+@keyframes bell-rock {
+  0% {
+    rotate: 19deg;
+  }
+  25% {
+    rotate: -15deg;
+  }
+  50% {
+    rotate: 9deg;
+  }
+  75% {
+    rotate: -5deg;
+  }
+}
