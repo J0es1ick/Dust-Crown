@@ -1,5 +1,7 @@
+import { storyBag } from "../../../../../../gameplay/progression/StoryItems";
+import { StoryPocket } from "./StoryPocket";
 import "./pack.css";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { describeSetProgress } from "../../../../../../gameplay/combat/AdvancedBattle";
 import {
   EQUIPMENT_SETS,
@@ -94,6 +96,8 @@ function SatchelFlap() {
 export function InventoryPage() {
   const { game, revision, act, openDialog, navigate } = useGame();
   const { hero, byId, equipped } = useEquipment();
+  const [story, setStory] = useState(false);
+  const collection = useMemo(() => storyBag(game.save), [game, revision]);
   const [filters, setFilters] = useEquipmentSessionState<InventoryFilters>(
     game,
     "inventory.filters",
@@ -192,142 +196,178 @@ export function InventoryPage() {
         </section>
         <section className="inventory-panel satchel" id="inventory-items">
           <SatchelFlap />
-          <header className="inventory-heading">
-            <div className="inventory-title">
-              <p className="eyebrow">ПОХОДНЫЙ РЮКЗАК</p>
-              <h2>Предметы</h2>
-              <small id="inventory-result-count" aria-live="polite">
-                {shown.total
-                  ? `${shown.current * 24 + 1}–${shown.current * 24 + shown.items.length}`
-                  : "0"}{" "}
-                из {shown.total}
-              </small>
-            </div>
+          <div
+            className="pocket-tabs"
+            role="group"
+            aria-label="Отделения рюкзака"
+          >
             <button
-              className="plain-button inventory-sell-all"
-              id="inventory-sell-unequipped"
               type="button"
-              disabled={!sellQuote.count}
-              onClick={sellUnused}
+              aria-pressed={!story}
+              onClick={() => setStory(false)}
             >
-              <span>
-                {sellQuote.count
-                  ? `Продать неиспользуемое · ${sellQuote.count}`
-                  : "Нет неиспользуемых вещей"}
-              </span>
-              <small>
-                {sellQuote.count
-                  ? `${sellQuote.value.toLocaleString("ru-RU")} ¤ · реликвии останутся`
-                  : "Надетое, регалии и реликвии защищены"}
-              </small>
+              Снаряжение
             </button>
-          </header>
-          <div className="inventory-filter-stack">
-            <div className="quick-search">
-              <input
-                aria-label="Поиск по названию предмета"
-                placeholder="Найти предмет"
-                type="search"
-                value={filters.query ?? ""}
-                onChange={(event) => filter({ query: event.target.value })}
-              />
-              <button
-                type="button"
-                className="plain-button"
-                onClick={() => {
-                  setFilters(initialFilters);
-                  setPage(0);
-                }}
-                disabled={
-                  !filters.query &&
-                  filters.slot === "all" &&
-                  filters.set === "all" &&
-                  filters.rarity === "all" &&
-                  filters.order === "newest"
-                }
-              >
-                Сбросить
-              </button>
-            </div>
-            <details className="pack-filters">
-              <summary>
-                Фильтры и сортировка{activeFilters ? " · " + activeFilters : ""}
-              </summary>
-              <div className="pack-filter-options">
-                <div className="filter-row" id="inventory-filters">
-                  {(["all", ...equipmentSlots] as const).map((slot) => (
-                    <button
-                      type="button"
-                      key={slot}
-                      className={filters.slot === slot ? "active" : ""}
-                      aria-pressed={filters.slot === slot}
-                      onClick={() => filter({ slot })}
-                    >
-                      {slot === "all" ? "Все" : SLOT_LABELS[slot]}
-                    </button>
-                  ))}
+            <button
+              type="button"
+              aria-pressed={story}
+              onClick={() => setStory(true)}
+            >
+              Сюжетные предметы <span>{collection.length}</span>
+            </button>
+          </div>
+          {story ? (
+            <StoryPocket items={collection} />
+          ) : (
+            <>
+              <header className="inventory-heading">
+                <div className="inventory-title">
+                  <p className="eyebrow">ПОХОДНЫЙ РЮКЗАК</p>
+                  <h2>Предметы</h2>
+                  <small id="inventory-result-count" aria-live="polite">
+                    {shown.total
+                      ? `${shown.current * 24 + 1}–${shown.current * 24 + shown.items.length}`
+                      : "0"}{" "}
+                    из {shown.total}
+                  </small>
                 </div>
-                <label>
-                  <span data-term="set">Комплект</span>
-                  <select
-                    id="inventory-set-filter"
-                    value={filters.set}
-                    onChange={(event) => filter({ set: event.target.value })}
-                  >
-                    <option value="all">Все комплекты</option>
-                    <option value="none">Без комплекта</option>
-                    {EQUIPMENT_SETS.map((set) => (
-                      <option key={set.id} value={set.id}>
-                        {set.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  <span data-term="rarity">Редкость</span>
-                  <select
-                    id="inventory-rarity-filter"
-                    value={filters.rarity}
-                    onChange={(event) =>
-                      filter({ rarity: event.target.value as Rarity | "all" })
+                <button
+                  className="plain-button inventory-sell-all"
+                  id="inventory-sell-unequipped"
+                  type="button"
+                  disabled={!sellQuote.count}
+                  onClick={sellUnused}
+                >
+                  <span>
+                    {sellQuote.count
+                      ? `Продать неиспользуемое · ${sellQuote.count}`
+                      : "Нет неиспользуемых вещей"}
+                  </span>
+                  <small>
+                    {sellQuote.count
+                      ? `${sellQuote.value.toLocaleString("ru-RU")} ¤ · реликвии останутся`
+                      : "Надетое, регалии и реликвии защищены"}
+                  </small>
+                </button>
+              </header>
+              <div className="inventory-filter-stack">
+                <div className="quick-search">
+                  <input
+                    aria-label="Поиск по названию предмета"
+                    placeholder="Найти предмет"
+                    type="search"
+                    value={filters.query ?? ""}
+                    onChange={(event) => filter({ query: event.target.value })}
+                  />
+                  <button
+                    type="button"
+                    className="plain-button"
+                    onClick={() => {
+                      setFilters(initialFilters);
+                      setPage(0);
+                    }}
+                    disabled={
+                      !filters.query &&
+                      filters.slot === "all" &&
+                      filters.set === "all" &&
+                      filters.rarity === "all" &&
+                      filters.order === "newest"
                     }
                   >
-                    <option value="all">Все редкости</option>
-                    {Object.entries(RARITY_LABELS).map(([rarity, label]) => (
-                      <option key={rarity} value={rarity}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Новизна
-                  <select
-                    id="inventory-sort"
-                    value={filters.order}
-                    onChange={(event) =>
-                      filter({
-                        order: event.target.value as InventoryFilters["order"],
-                      })
-                    }
-                  >
-                    <option value="newest">Сначала новые</option>
-                    <option value="oldest">Сначала старые</option>
-                  </select>
-                </label>
+                    Сбросить
+                  </button>
+                </div>
+                <details className="pack-filters">
+                  <summary>
+                    Фильтры и сортировка
+                    {activeFilters ? " · " + activeFilters : ""}
+                  </summary>
+                  <div className="pack-filter-options">
+                    <div className="filter-row" id="inventory-filters">
+                      {(["all", ...equipmentSlots] as const).map((slot) => (
+                        <button
+                          type="button"
+                          key={slot}
+                          className={filters.slot === slot ? "active" : ""}
+                          aria-pressed={filters.slot === slot}
+                          onClick={() => filter({ slot })}
+                        >
+                          {slot === "all" ? "Все" : SLOT_LABELS[slot]}
+                        </button>
+                      ))}
+                    </div>
+                    <label>
+                      <span data-term="set">Комплект</span>
+                      <select
+                        id="inventory-set-filter"
+                        value={filters.set}
+                        onChange={(event) =>
+                          filter({ set: event.target.value })
+                        }
+                      >
+                        <option value="all">Все комплекты</option>
+                        <option value="none">Без комплекта</option>
+                        {EQUIPMENT_SETS.map((set) => (
+                          <option key={set.id} value={set.id}>
+                            {set.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      <span data-term="rarity">Редкость</span>
+                      <select
+                        id="inventory-rarity-filter"
+                        value={filters.rarity}
+                        onChange={(event) =>
+                          filter({
+                            rarity: event.target.value as Rarity | "all",
+                          })
+                        }
+                      >
+                        <option value="all">Все редкости</option>
+                        {Object.entries(RARITY_LABELS).map(
+                          ([rarity, label]) => (
+                            <option key={rarity} value={rarity}>
+                              {label}
+                            </option>
+                          ),
+                        )}
+                      </select>
+                    </label>
+                    <label>
+                      Новизна
+                      <select
+                        id="inventory-sort"
+                        value={filters.order}
+                        onChange={(event) =>
+                          filter({
+                            order: event.target
+                              .value as InventoryFilters["order"],
+                          })
+                        }
+                      >
+                        <option value="newest">Сначала новые</option>
+                        <option value="oldest">Сначала старые</option>
+                      </select>
+                    </label>
+                  </div>
+                </details>
               </div>
-            </details>
-          </div>
-          <Pagination {...shown} onChange={setPage} />
-          <div className="item-grid" id="inventory-grid">
-            {shown.items.map((item) => (
-              <ItemCard key={item.id} item={item} pocket />
-            ))}
-            {!items.length && (
-              <p className="empty-copy">По выбранным фильтрам предметов нет.</p>
-            )}
-          </div>
-          <Pagination {...shown} onChange={setPage} />
+              <Pagination {...shown} onChange={setPage} />
+              <div className="item-grid" id="inventory-grid">
+                {shown.items.map((item) => (
+                  <ItemCard key={item.id} item={item} pocket />
+                ))}
+                {!items.length && (
+                  <p className="empty-copy">
+                    По выбранным фильтрам предметов нет.
+                  </p>
+                )}
+              </div>
+              <Pagination {...shown} onChange={setPage} />
+            </>
+          )}
         </section>
         <HeroStats />
       </div>

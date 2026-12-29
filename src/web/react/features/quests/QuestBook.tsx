@@ -1,3 +1,5 @@
+import { finds, proofFor } from "../../../../gameplay/progression/StoryItems";
+import { descriptions, EvidenceArt } from "../traces/Evidence";
 import { useMemo, useRef, useState } from "react";
 import { useGame } from "../../app/state/GameContext";
 import { HudIcon } from "../../app/Header/HudIcon";
@@ -102,8 +104,22 @@ function Leaf({ entry, back }: { entry: Entry; back: () => void }) {
               {entry.notes.map((note, index) => {
                 const scene = note.replay;
                 const crown = note.crown;
+                const item =
+                  scene && scene in finds
+                    ? finds[scene as keyof typeof finds]
+                    : crown === "proof"
+                      ? proofFor(game.save.legacy.cycle)
+                      : undefined;
                 return (
                   <li key={index}>
+                    {item && (
+                      <span
+                        className="quest-token"
+                        title={descriptions[item][0]}
+                      >
+                        <EvidenceArt id={item} />
+                      </span>
+                    )}
                     {note.day && <small>День {note.day}</small>}
                     <b>{note.title}</b>
                     {note.text && <p>{note.text}</p>}
@@ -111,7 +127,8 @@ function Leaf({ entry, back }: { entry: Entry; back: () => void }) {
                       <button
                         className="quest-replay"
                         onClick={() => {
-                          if (crown) openDialog({ kind: "eternal", step: crown });
+                          if (crown)
+                            openDialog({ kind: "eternal", step: crown });
                           else if (scene) openDialog({ kind: "trace", scene });
                         }}
                         aria-label={"Перечитать · " + note.title}
@@ -127,7 +144,13 @@ function Leaf({ entry, back }: { entry: Entry; back: () => void }) {
         )}
       </div>
       {entry.front && (
-        <button className="quest-go" onClick={()=>{ closeDialog(); openDialog({ kind:"banners",front:entry.front }); }}>
+        <button
+          className="quest-go"
+          onClick={() => {
+            closeDialog();
+            openDialog({ kind: "banners", front: entry.front });
+          }}
+        >
           Век знамён · Перейти <span>→</span>
         </button>
       )}
