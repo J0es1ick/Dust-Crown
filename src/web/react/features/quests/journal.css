@@ -1,0 +1,133 @@
+#quest-book .chronicle-journal {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 37%,
+      #ad6f382f 38.8%,
+      #8d4a2d 39%,
+      #ac662a42 39.2%,
+      transparent 42%
+    ),
+    var(--grain), #f6dfab;
+}
+#quest-book .chronicle-journal :is(aside, .journal-pages) {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(15px, 2.4vw, 27px);
+}
+#quest-book .chronicle-journal h3,
+#quest-book .chronicle-journal h4,
+.journal-owner {
+  font: clamp(22px, 2.4vw, 28px)/1.1 var(--pixel);
+  margin: 0 0 12px;
+  color: #612c28;
+}
+#quest-book .chronicle-journal h4 {
+  font-size: 21px;
+}
+#quest-book .chronicle-journal .journal-next {
+  background: #fff0c47a;
+  box-shadow: inset 4px 0 #895135;
+  padding: 10px 14px;
+  margin: 9px 0 18px;
+}
+#quest-book .chronicle-journal .journal-next h3 {
+  margin: 4px 0;
+  font-size: 22px;
+}
+#quest-book .chronicle-journal ul {
+  padding: 0 0 0 17px;
+  margin: 0;
+  list-style-type: square;
+}
+#quest-book .chronicle-journal li {
+  margin-bottom: 8px;
+}
+#quest-book .chronicle-journal .journal-pages {
+  background: repeating-linear-gradient(
+    transparent 0 27px,
+    #a2723312 27px 28px
+  );
+}
+#quest-book .chronicle-journal article {
+  padding: 14px 0;
+  border-top: 3px double #b98952;
+  display: flow-root;
+}
+#quest-book .chronicle-journal article p {
+  font: 500 17px/1.53 var(--ui-font);
+  margin: 7px 0;
+}
+#quest-book .chronicle-journal article small {
+  display: block;
+  font: 20px/1.1 var(--pixel);
+  color: #77362d;
+}
+#quest-book .chronicle-journal footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 15px;
+}
+#quest-book .chronicle-journal footer button,
+#quest-book .chronicle-journal .journal-more {
+  padding: 4px 0;
+  color: #603329;
+  border-bottom: 1px dotted currentColor;
+  margin-bottom: 4px;
+}
+#quest-book .chronicle-journal button:hover {
+  color: #b32b1b;
+}
+#quest-book .chronicle-journal .journal-next button,
+#quest-book .chronicle-journal .journal-close {
+  display: block;
+  background: #384d3d;
+  color: #fff4c6;
+  border: 2px solid #402637;
+  padding: 9px 13px;
+  margin-top: 12px;
+  box-shadow: inset 0 0 0 2px #839368;
+}
+#quest-book .chronicle-journal .journal-art,
+#quest-book .quest-leaf button.quest-token {
+  float: left;
+  padding: 4px;
+  width: 62px;
+  height: 62px;
+  margin: 9px 12px 4px 0;
+  background: radial-gradient(#734034, #352136);
+  border: 3px double #cb8e4a;
+  box-shadow: 0 0 0 2px #402638;
+}
+#quest-book .chronicle-journal .journal-art svg {
+  width: 100%;
+  height: 100%;
+}
+#quest-book .chronicle-journal .journal-art:hover,
+#quest-book .quest-leaf button.quest-token:hover {
+  border-color: #fff8ba;
+}
+@media (max-width: 700px) {
+  #quest-book .quest-tabs span {
+    display: none;
+  }
+  #quest-book .chronicle-journal {
+    display: block;
+    overflow: auto;
+    background: var(--grain), #f6dfab;
+  }
+  #quest-book .chronicle-journal :is(aside, .journal-pages) {
+    overflow: visible;
+  }
+  #quest-book .chronicle-journal .journal-next {
+    margin-bottom: 5px;
+  }
+  #quest-book .chronicle-journal article p {
+    font-size: 15px;
+  }
+  #quest-book .chronicle-journal .journal-doubts {
+    margin-top: 14px;
+  }
+}

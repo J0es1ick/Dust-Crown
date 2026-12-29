@@ -1,5 +1,6 @@
 import { chapterOf, steps as crownSteps, conclusions, lastEnding, type CrownStep } from "../../../../gameplay/progression/EternalCrown";
 import { chronicleEntries } from "../banners/Stories";
+import { crownMemory, memory } from "./diary";
 import type { WorldGame } from "../../../../gameplay/core/WorldGame";
 import type {
   GameSave,
@@ -32,7 +33,7 @@ import {
   contractDestinations,
   type PlaceId,
 } from "../map/components/MapShortcuts/places";
-import { tracePlaces, opinions } from "../traces/locations";
+import { tracePlaces } from "../traces/locations";
 
 type Note = { crown?:CrownStep; title: string; text?: string; day?: number; replay?: Trace };
 export type Chapter = "active" | "new" | "archive";
@@ -110,35 +111,13 @@ const stories: ["story" | "side", string, string, Trace[]][] = [
   ],
   ["story", "Последний звон", "На вершине элиты меня ждёт писарь.", ["finale"]],
 ];
-const findings: Partial<Record<Trace, string>> = {
-  roster: "В списке рядом с моим именем нарисован колокол.",
-  mail: "На нагруднике тот же знак. Я забрал пластину с клеймом.",
-  brand: "Кузнец узнал знак королевской стражи, распущенной двести лет назад.",
-  wardens: "Один бой сохранил оба села на берегах реки.",
-  "free-company":
-    "Победитель и его сыновья получили право собирать плату за мост.",
-  "red-ledger":
-    "Подлинные печати стоят на двух списках с разными победителями.",
-  master: "Наставник знал бойца, который так же держал левую руку.",
-  trust:
-    "Тот боец прикрывал ухо, когда слышал звон. Стоит осмотреть галерею под ареной.",
-  portrait: "На портрете моё лицо. Я снял с рамы застёжку.",
-  engraving:
-    "На обороте застёжки сохранилась запись о чемпионе до первой эпохи.",
-  register: "Из книги выскоблены имена чемпионов. Моя строка уцелела.",
-  scribe: "Писарь узнал меня и дал ключ.",
-  door: "За дверью нет эха. Писарь советует поговорить со вторым бойцом элиты.",
-};
 function note(s: GameSave, replay: Trace): Note {
   const who = s.traces?.names?.[replay];
   return {
     title: traces[replay] + (who ? " · " + who : ""),
     day: s.traces?.read[replay],
     replay,
-    text:
-      replay === "verdict" && s.traces?.opinion
-        ? "Мой выбор — " + opinions[s.traces.opinion].toLowerCase() + "."
-        : findings[replay],
+    text: memory(s, replay),
   };
 }
 
@@ -163,7 +142,14 @@ function investigations(s: GameSave, list: Entry[]) {
       id: "story-" + steps[0],
       category,
       title,
-      detail,
+      detail:
+        steps[0] === "roster" && s.traces?.read.finale
+          ? "Теперь я знаю, чья рука вписала меня в первую сетку."
+          : steps[0] === "roster" && !s.traces?.read.roster
+            ? "Кто записал меня на первый турнир? Стоит взглянуть на старую заявку."
+            : steps[0] === "master" && !s.traces?.read.master
+              ? "Может, в одной из школ узнают мою стойку?"
+              : detail,
       notes,
       kind: "Следы прошлого",
       day: notes[notes.length - 1]?.day,
@@ -452,12 +438,10 @@ function crownQuest(s: GameSave, list: Entry[]) {
     detail:
       decision ??
       (step === "meeting"
-        ? "На тренировочном дворе ждёт " +
-          prev.name +
-          ". В официальной летописи его имя выскоблено."
+          ? "На тренировочном дворе ждёт " + prev.name + ". Хочу узнать, что он помнит о конце своей эпохи."
         : step === "proof"
-          ? "След прежнего чемпиона ведёт дальше. Улика поможет понять, почему в книге оказалось ваше имя."
-          : "Улика у вас. Писарь ждёт в ратуше. Какое имя останется на следующей странице?"),
+            ? crownMemory(s, "meeting")
+            : crownMemory(s, "proof") + " Писарь ждёт в ратуше."),
     progress: completed.length + " / 3",
     next: step
       ? ch.need || "Найдите колокольчик «" + labels[step] + "»."
@@ -468,8 +452,7 @@ function crownQuest(s: GameSave, list: Entry[]) {
       title: labels[k],
       crown: k,
       day: log?.[k],
-      text:
-        k === "verdict" ? decision : k === "meeting" ? prev.name : log?.witness,
+      text: crownMemory(s, k),
     })),
   });
 }

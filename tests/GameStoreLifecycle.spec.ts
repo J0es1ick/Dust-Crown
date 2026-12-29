@@ -271,6 +271,21 @@ describe("React save lifecycle", () => {
     store.dispose();
   });
 
+  test.each([20, 65])(
+    "opens a diary recap only after a long break with recorded clues (%i min)",
+    (minutes) => {
+      const { store, game } = setup(false);
+      game.save.traces = { read: { roster: 1 } };
+      game.save.lastSimulatedAt = Date.now() - minutes * 60_000;
+      store.repository.save(game.save);
+      store.initialize();
+      expect(store.getSnapshot().dialogs).toEqual(
+        minutes >= 60 ? [{ kind: "quests", recap: true }] : [],
+      );
+      store.dispose();
+    },
+  );
+
   test("offline progress appears once as a dismissible world overview notice", () => {
     const { store, game } = setup(false);
     game.save.hero.highestArena = 2;

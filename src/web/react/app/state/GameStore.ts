@@ -57,7 +57,8 @@ export type GameDialog =
   | { kind: "battle" }
   | { kind: "story" }
   | { kind: "banners"; front?: Front }
-  | { kind: "quests" }
+  | { kind: "quests"; recap?: boolean }
+  | { kind: "evidence"; item: import("../../../../gameplay/progression/StoryItems").StoryItem }
   | { kind: "crossing" }
   | { kind: "eternal"; step: import("../../../../gameplay/progression/EternalCrown").CrownStep }
   | { kind: "trace"; scene: StopId; school?: string; speaker?: string }
@@ -316,6 +317,20 @@ export class GameStore {
           symbol: "↺",
         });
       this.resumeRestoredActivities();
+      if (
+        elapsed >= 6 &&
+        !this.snapshot.dialogs.length &&
+        this.snapshot.page === "map" &&
+        !this.snapshot.mapPlace &&
+        !game.save.story?.chapter &&
+        !game.save.blades?.death &&
+        !game.save.blades?.awaiting &&
+        !game.save.farewells?.some((f) => !f.answer) &&
+        !(game.save.traces?.summitDay && !game.save.traces.read.finale) &&
+        (game.save.eternal?.meeting ||
+          Object.keys(game.save.traces?.read ?? {}).length)
+      )
+        this.openDialog({ kind: "quests", recap: true });
     } catch (error) {
       this.update({
         mode: "error",

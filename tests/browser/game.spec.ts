@@ -2612,6 +2612,72 @@ test("First Blade: veterans can claim their missing armour once from the boss li
   );
 });
 
+test("Living chronicle: inspect, compare and ask without advancing a replay", async ({
+  page,
+}, info) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    game.save.traces = {
+      read: { roster: 1, mail: 1, brand: 1, scribe: 1, clockmaker: 1 },
+    };
+  });
+  const snap = (name: string) =>
+    page.screenshot({
+      path: info.outputPath(name + ".png"),
+      scale: "css",
+      animations: "disabled",
+    });
+  await page
+    .getByRole("button", { name: "Книга заданий", exact: true })
+    .click();
+  const book = page.locator("#quest-book");
+  await book.getByRole("button", { name: "Дневник", exact: true }).click();
+  await expect(book.locator(".journal-pages")).toContainText("Часовщик");
+  await snap("diary");
+  await book.getByRole("button", { name: /Все записи эпохи/ }).click();
+  await book
+    .getByRole("button", { name: "Осмотреть · Вчерашняя заявка" })
+    .click();
+  const inspect = page.locator("#examine");
+  await inspect.getByRole("button", { name: /Метка 2/ }).click();
+  await expect(inspect.locator(".inspect-annotation")).toContainText("Кузнец");
+  await noOverflow(page);
+  await snap("writ");
+  await inspect
+    .getByRole("button", { name: "Сравнить · Пластина стражи" })
+    .click();
+  await expect(inspect.locator(".inspect-object")).toHaveCount(2);
+  await snap("pair");
+  await page.keyboard.press("Escape");
+  await expect(
+    book.getByRole("combobox", { name: "Страницы дневника" }),
+  ).toHaveValue("1");
+  await book
+    .locator("article")
+    .filter({ hasText: "Королевский писарь" })
+    .getByRole("button", { name: "Вспомнить разговор" })
+    .click();
+  const scene = page.locator("#trace-scene");
+  await scene.getByText("К концу", { exact: true }).click();
+  await scene.locator(".inquiry").click();
+  await expect(scene.locator(".question-menu")).not.toContainText("застёжку");
+  await snap("questions");
+  await scene
+    .locator(".question-menu button")
+    .filter({ hasText: "Часовщик" })
+    .click();
+  await scene.locator(".chronicle-talk p").click();
+  await expect(
+    scene.locator(".chronicle-ink [aria-hidden=true]"),
+  ).toContainText("чернила");
+  await snap("answer");
+  await scene.getByText("← К разговору").click();
+  await expect(scene.locator(".inquiry")).toContainText("1/");
+  await scene.locator(".next").click();
+  await expect(book.locator(".journal-pages article")).toHaveCount(5);
+  await noOverflow(page);
+});
+
 test("Quest book: resume a story from its notes and find the tavern bell", async ({
   page,
 }, info) => {

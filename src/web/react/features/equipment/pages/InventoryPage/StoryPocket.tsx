@@ -35,6 +35,7 @@ export function StoryPocket({ items }: { items: ReturnType<typeof storyBag> }) {
               <h2>{title}</h2>
               <p>{text}</p>
               {extra && <p>{extra}</p>}
+              <button onClick={()=>openDialog({kind:"evidence", item:current.id})}>Рассмотреть ▸</button>{" "}
               {current.trace || current.step ? (
                 <button
                   onClick={() => {

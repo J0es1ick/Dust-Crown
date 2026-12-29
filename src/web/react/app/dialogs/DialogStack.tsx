@@ -48,6 +48,7 @@ const BannersDialog = lazy(
 const Crossing = lazy(() => import("../../features/traces/Crossing"));
 const CrownScene = lazy(() => import("../../features/eternal/CrownScene"));
 const QuestBook = lazy(() => import("../../features/quests/QuestBook"));
+const Examine = lazy(() => import("../../features/traces/Examine"));
 const TraceDialog = lazy(() => import("../../features/traces/TraceDialog"));
 const FarewellDialog = lazy(
   () => import("../../features/world/components/FighterStories/FarewellDialog"),
@@ -93,7 +94,9 @@ export function DialogStack() {
             ) : dialog.kind === "eternal" ? (
               <CrownScene step={dialog.step} />
             ) : dialog.kind === "quests" ? (
-              <QuestBook />
+              <QuestBook recap={dialog.recap} />
+            ) : dialog.kind === "evidence" ? (
+              <Examine item={dialog.item} />
             ) : dialog.kind === "trace" ? (
               <TraceDialog {...dialog} />
             ) : dialog.kind === "farewell" ? (
