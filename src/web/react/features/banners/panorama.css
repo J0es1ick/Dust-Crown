@@ -6,28 +6,3 @@
   display: block;
   pointer-events: none;
 }
-.standards-panorama .ember {
-  animation: banners-flare 0.75s steps(3) infinite;
-  transform-origin: bottom;
-  transform-box: fill-box;
-}
-.standards-panorama .ash {
-  animation: banners-smoke 2.3s steps(7) infinite;
-}
-@keyframes banners-flare {
-  50% {
-    transform: scale(0.88, 0.7);
-  }
-}
-@keyframes banners-smoke {
-  to {
-    transform: translate(6px, -12px);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .standards-panorama .ember,
-  .standards-panorama .ash {
-    animation: none;
-  }
-}

@@ -272,8 +272,8 @@ body #standards .react-modal-body {
     letter-spacing: -0.4px;
   }
   #standards .standard-script {
-    padding: 12px;
-    gap: 9px;
+    padding: 10px;
+    gap: 8px;
   }
   #standards .standard-script header {
     font-size: 15px;
@@ -282,7 +282,7 @@ body #standards .react-modal-body {
     font-size: 21px;
   }
   #standards .standard-stage {
-    height: 36vw;
+    height: min(32vw, 18dvh);
   }
   #standards .standard-cast .rival-figure {
     width: 41%;
@@ -326,14 +326,5 @@ body #standards .react-modal-body {
   }
   #standards .standard-stage {
     height: 22vh;
-  }
-}
-@media (max-width: 670px) {
-  #standards .standard-script {
-    padding: 10px;
-    gap: 8px;
-  }
-  #standards .standard-stage {
-    height: min(32vw, 18dvh);
   }
 }

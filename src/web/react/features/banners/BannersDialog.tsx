@@ -329,10 +329,7 @@ export default function BannersDialog({ front }: { front?: Front }) {
       </nav>
       <div key={k} className="standards-scroll">
         <div className="standard-stage">
-          <Panorama
-            front={k}
-            siege={k === "capital" && active && day - b.start >= 7}
-          />
+          <Panorama front={k} />
           {id && k === "capital" && <Standard id={id} />}
           <div className="standard-cast">
             <FighterArt

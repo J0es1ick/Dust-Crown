@@ -1,3 +1,4 @@
+import { warStage } from "../src/gameplay/world/banners/Chronicle";
 import { WorldGame } from "../src/gameplay/core/WorldGame";
 import { ARENAS, DUNGEONS } from "../src/catalogs/WorldCatalog";
 import {
@@ -40,6 +41,21 @@ function resolve(game: WorldGame, won = true) {
   return game.finalizePendingBattle();
 }
 describe("Век знамён", () => {
+  test("карта показывает фазы войны в точные дни кампании, в том числе после загрузки", () => {
+    const game = setup();
+    expect(warStage(game.save)).toBe("muster");
+    const start = game.save.banners!.start;
+    for (const [offset, stage] of [[6,"muster"], [7,"siege"], [15,"siege"], [16,"assault"], [23,"assault"], [24,"peace"]] as const) {
+      game.save.worldDay = start + offset;
+      expect(warStage(game.save)).toBe(stage);
+    }
+    const saved = setup();
+    advance(saved, 24);
+    const {save} = reload(saved);
+    expect(warStage(save)).toBe("peace");
+    expect(save.banners!.war.winner).toBeTruthy();
+  });
+
   test("old career starts at its current day, the tutorial stays quiet and decisions survive loading", () => {
     const g = WorldGame.create("Бор", "Knight", 1991);
     advance(g, 10);

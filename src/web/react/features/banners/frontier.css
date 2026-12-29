@@ -14,13 +14,9 @@
   min-height: 36px;
 }
 #page-map .realm-map .camp-post {
-  left: 64%;
-  top: 54%;
-  transform: translate(-50%, -55%);
-}
-#page-map .camp-post > svg {
-  width: clamp(72px, 8cqw, 136px);
-  max-height: 10dvh;
+  left: 60%;
+  top: 59%;
+  transform: translate(-50%, -40%);
 }
 #page-map .camp-post span,
 #main-content .visit .standard-stop span {
@@ -55,49 +51,10 @@
 }
 @container (max-width:709px) {
   #page-map .realm-map .camp-post {
-    top: 50%;
+    top: 52%;
     left: 50%;
     transform: translate(-50%, -50%);
   }
-  #page-map .realm-map .camp-post > svg {
-    position: absolute;
-    width: 58px;
-    right: 104%;
-    bottom: 4px;
-  }
-  #page-map .realm-map .hill-watch {
-    left: 41%;
-    top: 24%;
-    width: 14%;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .camp-flame {
-    animation: camp-fire 0.7s steps(3) infinite;
-    transform-origin: bottom;
-    transform-box: fill-box;
-  }
-  .camp-patrol {
-    animation: camp-walk 6s steps(12) alternate infinite;
-  }
-}
-@keyframes camp-fire {
-  50% {
-    transform: scaleY(0.65);
-  }
-}
-@keyframes camp-walk {
-  100% {
-    transform: translateX(-11px);
-  }
-}
-#page-map .hill-watch {
-  position: absolute;
-  left: 34%;
-  top: 32%;
-  width: 6%;
-  pointer-events: none;
-  filter: hue-rotate(135deg);
 }
 #main-content .visit .recruit-mark {
   color: #ffd980;

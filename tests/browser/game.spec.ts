@@ -2594,6 +2594,10 @@ test("Age of Banners: карта, выбор стороны, книга и Чё�
     });
   const camp = page.locator(".camp-post");
   await expect(camp).toBeVisible();
+  await expect(page.locator(".kingdom-field")).toHaveAttribute(
+    "data-war",
+    "siege",
+  );
   await snap("city");
   await camp.click();
   const panel = page.locator("#standards");

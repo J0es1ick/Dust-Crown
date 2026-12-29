@@ -1,3 +1,4 @@
+import { laySiege, roadPoint, type MapWar } from "./siege";
 import type { PlaceId } from "./places";
 
 export const landmarks: Record<PlaceId, [number, number, number, number]> = {
@@ -20,6 +21,7 @@ export function drawKingdom(
   height: number,
   top: number,
   field: number,
+  war: MapWar,
 ) {
   const w = (canvas.width = portrait ? 258 : 480);
   const h = (canvas.height = height);
@@ -158,10 +160,7 @@ export function drawKingdom(
       [3, "#e7c780"],
     ] as const) {
       for (let i = 0; i <= 100; i++) {
-        const t = i / 100,
-          f = Math.sin(t * Math.PI * 2);
-        const dx = x + (a - x) * t + f * (b - y) * 0.08,
-          dy = y + (b - y) * t + f * (a - x) * 0.08;
+        const [dx,dy] = roadPoint(x,y,a,b,i / 100);
         rect(dx - width, dy - width, width * 2, width * 2, tint);
         if (width === 3 && rand(4) === 0)
           rect(dx + rand(4) - 2, dy + rand(4) - 2, 2, 1, "#d4ad6b");
@@ -339,7 +338,7 @@ export function drawKingdom(
         for (const d of [-14, 14]) tower(x + d, y + 1, 6, "#ac414c");
         rect(x - 4, y - 8, 8, 11, ink);
         rect(x - 4, y - 10, 8, 2, amber);
-        flag(x, y - 36);
+        if (!war.winner) flag(x, y - 36);
         break;
       case "duels-section":
         for (let j = 0; j < 2; j++)
@@ -450,4 +449,5 @@ export function drawKingdom(
         break;
     }
   }
+  return laySiege({rect, oval, pos, w, h, field, top, portrait, houses}, war);
 }

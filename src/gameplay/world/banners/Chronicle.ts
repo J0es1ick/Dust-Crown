@@ -98,15 +98,19 @@ export function enoughTime(s: GameSave) {
   const b = s.banners;
   return !!b && deadline(b, "masks") - s.worldDay >= 2 - b.cup.round;
 }
+const phases = {
+  muster: "Сбор ополчения",
+  siege: "Осада",
+  assault: "Штурм",
+  peace: "Перемирие",
+};
+export function warStage(s: GameSave) {
+  if (!s.banners || !open(s, "capital")) return "peace";
+  const day = s.worldDay - s.banners.start;
+  return day < 7 ? "muster" : day < 16 ? "siege" : "assault";
+}
 export function phase(s: GameSave) {
-  const day = s.worldDay - (s.banners?.start ?? s.worldDay);
-  return day < 7
-    ? "Сбор ополчения"
-    : day < 16
-      ? "Осада"
-      : day <= 23
-        ? "Штурм"
-        : "Перемирие";
+  return phases[warStage(s)];
 }
 
 export function validChronicle(value: unknown, day: unknown): value is Banners {

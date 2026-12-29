@@ -194,7 +194,7 @@ export function WorldShell() {
       }}
     >
       <Suspense fallback={null}>
-        <Terrain />
+        <Terrain active={!inWindow && !dialogs.length} />
       </Suspense>
       <a
         className="skip-link"

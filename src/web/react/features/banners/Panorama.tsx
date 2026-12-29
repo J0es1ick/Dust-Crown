@@ -52,13 +52,7 @@ const tones = {
     "#a3573e",
   ],
 };
-export function Panorama({
-  front: k,
-  siege = false,
-}: {
-  front: Front;
-  siege?: boolean;
-}) {
+export function Panorama({front:k}:{front:Front}) {
   const [night, mid, dawn, sun, far, wall, shade, ground] = tones[k];
   const vault = k === "masks" || k === "missing";
   const yard = k === "school",
@@ -96,26 +90,6 @@ export function Panorama({
             <path key={i} d={"M" + i * 13 + " 41h7v5h-7z"} fill={wall} />
           ))}
           <path d="M0 48h320v2H0zm0 9h320v2H0z" fill={night} opacity=".55" />
-          {siege &&
-            [39, 80, 228, 267].map((x, i) => (
-              <g
-                key={x}
-                transform={"translate(" + x + " " + (i % 2 ? 34 : 42) + ")"}
-              >
-                <path
-                  className="ash"
-                  d="M-5 0v-12h6v-8h8v-9h16v6h-6v8h-7v7H4v8z"
-                  fill="#433045"
-                  opacity=".8"
-                />
-                <path
-                  className="ember"
-                  d="M-8 0v-8h3v-6h2v4h3v-9h2v4h3v9h3v-3h2v9z"
-                  fill="#ed633b"
-                />
-                <path d="M-4 0v-6h4v-5h2v6h3v5z" fill="#ffdb72" />
-              </g>
-            ))}
           {[0, 1].map((i) => (
             <g key={i} transform={i ? "translate(320 0) scale(-1 1)" : ""}>
               {yard ? (
