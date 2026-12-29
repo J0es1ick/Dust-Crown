@@ -998,6 +998,10 @@ test("settings persist, dark screens remain readable and autostart can be paused
   await page
     .getByRole("combobox", { name: "Тема", exact: true })
     .selectOption("dark");
+  const lightGraphics = page.getByRole("checkbox", {
+    name: "Облегчённая графика",
+  });
+  await lightGraphics.check();
   await page.getByRole("checkbox", { name: "Меньше анимаций" }).check();
   await page
     .getByRole("checkbox", { name: "Начинать бой автоматически" })
@@ -1011,6 +1015,8 @@ test("settings persist, dark screens remain readable and autostart can be paused
   await expect(
     page.getByRole("combobox", { name: "Тема", exact: true }),
   ).toHaveValue("dark");
+  await expect(lightGraphics).toBeChecked();
+  await expect(page.locator("html")).toHaveAttribute("data-graphics", "light");
   await expect(
     page.getByRole("checkbox", { name: "Начинать бой автоматически" }),
   ).toBeChecked();

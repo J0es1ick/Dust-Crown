@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { memo, useEffect, type ReactNode } from "react";
 import { gameAudio } from "../../app/audio/GameAudio";
 import { useGame } from "../../app/state/GameContext";
 import { Scenery } from "../../shared/ui/Courtyard";
@@ -105,7 +105,7 @@ function Inn() {
     </>
   );
 }
-function Location({ place }: { place: PlaceId }) {
+const Location = memo(function Location({ place }: { place: PlaceId }) {
   const { game } = useGame();
   if (place === "contracts") return <Inn />;
   if (place === "shop" || place === "forge" || place === "legacy")
@@ -118,7 +118,7 @@ function Location({ place }: { place: PlaceId }) {
     );
   if (place === "fighters") return <Interior variant="room" />;
   return <Scenery place={backgrounds[place]} />;
-}
+});
 
 export function Stage({
   title,

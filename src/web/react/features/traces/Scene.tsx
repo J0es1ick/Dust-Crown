@@ -50,6 +50,7 @@ export function Ink({ words }: { words: string }) {
   useLayoutEffect(() => {
     const node = ink.current!;
     if (
+      document.documentElement.dataset.graphics === "light" ||
       document.documentElement.dataset.motion === "reduced" ||
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
     )
@@ -60,8 +61,13 @@ export function Ink({ words }: { words: string }) {
     const letters = Array.from(words);
     const display = (time: number) => {
       const n = Math.min(letters.length, 2 + Math.floor((time - start) / 18));
-      if (n !== count) node.textContent = letters.slice(0, n).join("");
-      count = n;
+      // Append to the existing text node. The line already reserves its final size.
+      if (n > count && (n === letters.length || n - count >= 2)) {
+        const chunk = letters.slice(count, n).join("");
+        if (count === 0) node.textContent = chunk;
+        else (node.firstChild as Text).appendData(chunk);
+        count = n;
+      }
       if (count < letters.length) frame = requestAnimationFrame(display);
     };
     const reveal = () => {

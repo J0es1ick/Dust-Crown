@@ -98,6 +98,7 @@ export function CharacterModel({
   facing = "front",
   masked,
   visitorAction,
+  still,
   id,
 }: {
   classId: HeroClass;
@@ -109,6 +110,7 @@ export function CharacterModel({
   facing?: Facing;
   masked?: boolean | "gold";
   visitorAction?: VisitorAction;
+  still?: boolean;
   view?: "preview" | "portrait" | "map" | "arena" | "speaker";
 }) {
   const project = useProjection(view === "arena" ? "combat" : facing);
@@ -138,10 +140,11 @@ export function CharacterModel({
               ? visitorAction
               : undefined,
           );
-    return view === "portrait" || view === "map"
+    return still || view === "portrait" || view === "map"
       ? {
           children: (
             <img
+              className={still ? "hero-figure" : undefined}
               alt=""
               decoding="async"
               draggable={false}
@@ -154,6 +157,7 @@ export function CharacterModel({
     view,
     classId,
     signature,
+    still,
     masked,
     visitorAction,
     facing,
@@ -200,7 +204,9 @@ export function FighterArt({
   facing,
   masked,
   visitorAction,
+  still,
 }: {
+  still?: boolean;
   facing?: Facing;
   masked?: boolean;
   visitorAction?: VisitorAction;
@@ -224,6 +230,7 @@ export function FighterArt({
   return (
     <Model
       className={classes[view]}
+      still={still}
       facing={facing}
       masked={masked}
       visitorAction={visitorAction}

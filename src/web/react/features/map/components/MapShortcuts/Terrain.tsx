@@ -5,7 +5,7 @@ import { warStage } from "../../../../../../gameplay/world/banners/Chronicle";
 import { sideOf } from "../../../../../../gameplay/world/banners/Campaign";
 export default function Terrain({ active }: { active: boolean }) {
   const { game } = useGame();
-  const { reducedMotion } = useUiPreferences();
+  const { reducedMotion, lightGraphics } = useUiPreferences();
   const b = game.save.banners;
   const stage = warStage(game.save),
     winner = b?.war.winner,
@@ -40,7 +40,7 @@ export default function Terrain({ active }: { active: boolean }) {
         return;
       timer = window.setInterval(() => {
         draw?.(++frame);
-      }, 120);
+      }, lightGraphics ? 320 : 120);
     }
     const paint = () => {
       const { width, height } = canvas.getBoundingClientRect();
@@ -100,9 +100,9 @@ export default function Terrain({ active }: { active: boolean }) {
       observer?.disconnect();
       window.removeEventListener("resize", paint);
     };
-  }, [stage, side, winner, reducedMotion]);
+  }, [stage, side, winner, reducedMotion, lightGraphics]);
   return (
-    <div aria-hidden="true" className="kingdom-field" data-war={stage}>
+    <div aria-hidden="true" className="kingdom-field" data-active={active} data-war={stage}>
       <canvas ref={scene} />
       <div className="kingdom-bounds" />
       <div className="rainfall overland" />

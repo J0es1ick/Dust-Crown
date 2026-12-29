@@ -40,6 +40,7 @@ describe("interface preferences", () => {
     first.update({
       theme: "dark",
       hideHelmet: true,
+      lightGraphics: true,
       autoStartBattle: true,
       battleSpeed: 160,
       reducedMotion: true,

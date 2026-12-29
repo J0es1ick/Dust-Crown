@@ -28,7 +28,7 @@ export function Seal() {
 export const Dust = memo(function Dust() {
   return (
     <div className="watch-dust" aria-hidden="true">
-      {Array.from({ length: 24 }, (_, i) => (
+      {Array.from({ length: 9 }, (_, i) => (
         <i
           key={i}
           style={

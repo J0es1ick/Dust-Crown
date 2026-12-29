@@ -20,7 +20,7 @@ export function rangedPractice(fighter: Props["fighter"]) {
   );
 }
 type Props = {
-  mercenary?:boolean;
+  mercenary?: boolean;
   teaches?: boolean;
   fighter: ComponentProps<typeof FighterArt>["fighter"];
   seat: Guest;
@@ -43,7 +43,7 @@ function useTrip({ seat, index, track, paused }: Props) {
     away: boolean;
     reading: boolean;
   }>();
-  const { reducedMotion } = useUiPreferences();
+  const { reducedMotion, lightGraphics } = useUiPreferences();
   const resume = useRef<(() => void) | undefined>(undefined);
   const frozen = useRef(paused);
   useLayoutEffect(() => {
@@ -55,7 +55,7 @@ function useTrip({ seat, index, track, paused }: Props) {
     const floor = node?.parentElement;
     const trip = seat.trip;
     setPose(undefined);
-    if (!node || !floor || !trip || reducedMotion) return;
+    if (!node || !floor || !trip || reducedMotion || lightGraphics) return;
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const hover = window.matchMedia?.("(hover:hover)");
     const pos = { x: seat.x, y: seat.y };
@@ -73,10 +73,18 @@ function useTrip({ seat, index, track, paused }: Props) {
       walking = false,
       away = false,
       reading = false;
+    const position = () => {
+      node.style.translate =
+        Math.round(((pos.x - seat.x) * width) / 100) +
+        "px " +
+        Math.round(((pos.y - seat.y) * height) / 100) +
+        "px";
+    };
     const measure = () => {
       width = floor.clientWidth || 1;
       height = floor.clientHeight || 1;
       speed = (100 * node.clientHeight * strideHeights) / strideMs;
+      position();
     };
     const observer =
       typeof ResizeObserver === "undefined"
@@ -127,7 +135,12 @@ function useTrip({ seat, index, track, paused }: Props) {
         wait = 0;
         return;
       }
-      const dt = Math.max(0, Math.min(time - last, 50));
+      // Background walks use at most 24 updates per second. Keep world speed independent of FPS.
+      if (time - last < 1000 / 24) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      const dt = Math.max(0, Math.min(time - last, 100));
       last = time;
       const dest = path[target];
       const dx = (dest.x - pos.x) * width,
@@ -152,8 +165,7 @@ function useTrip({ seat, index, track, paused }: Props) {
         }
         target += increment;
       }
-      node.style.left = pos.x + "%";
-      node.style.top = pos.y + "%";
+      position();
       node.style.zIndex = String(Math.round(pos.y));
       track(index, away ? null : pos);
       frame = requestAnimationFrame(tick);
@@ -172,17 +184,17 @@ function useTrip({ seat, index, track, paused }: Props) {
       cancelAnimationFrame(frame);
       observer?.disconnect();
       track(index);
-      node.style.left = seat.x + "%";
-      node.style.top = seat.y + "%";
+      node.style.translate = "";
       node.style.zIndex = String(seat.y);
     };
-  }, [seat, index, track, reducedMotion]);
+  }, [seat, index, track, reducedMotion, lightGraphics]);
   return { button, pose };
 }
 
 export function AmbientGuest(props: Props) {
   const { seat, fighter, population, near, disabled, register, interact } =
     props;
+  const { lightGraphics } = useUiPreferences();
   const { button, pose } = useTrip(props);
   const chat =
     seat.chat && seat.chat.partner < population ? seat.chat : undefined;
@@ -210,7 +222,7 @@ export function AmbientGuest(props: Props) {
       data-near={near || undefined}
       disabled={disabled || pose?.away}
       aria-label={"Поговорить · " + fighter.name}
-      title={props.mercenary?"Наёмник · "+fighter.name:fighter.name}
+      title={props.mercenary ? "Наёмник · " + fighter.name : fighter.name}
       ref={(el) => {
         button.current = el;
         register(el);
@@ -235,7 +247,11 @@ export function AmbientGuest(props: Props) {
           {chat.line}
         </span>
       )}
-      {props.mercenary && <span className="teacher-mark recruit-mark" aria-hidden="true">¤</span>}
+      {props.mercenary && (
+        <span className="teacher-mark recruit-mark" aria-hidden="true">
+          ¤
+        </span>
+      )}
       {props.teaches && (
         <span className="teacher-mark" aria-hidden="true">
           ⚔
@@ -246,7 +262,10 @@ export function AmbientGuest(props: Props) {
         fighter={fighter}
         facing={facing}
         view="visitor"
-        visitorAction={drilling ? "practice" : chat?.mood}
+        still={lightGraphics && !drilling}
+        visitorAction={
+          drilling ? "practice" : lightGraphics ? undefined : chat?.mood
+        }
       />
       {drilling && (
         <span className="practice-gear" aria-hidden="true">

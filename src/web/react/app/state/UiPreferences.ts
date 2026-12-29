@@ -6,6 +6,7 @@ export const SOUND_MUTED_KEY = "dust-and-crown-sound-muted";
 export interface UiPreferences {
   theme: "light" | "dark";
   weather?: "auto" | "rain" | "clear";
+  lightGraphics?: boolean;
   hideHelmet: boolean;
   reducedMotion: boolean;
   soundMuted: boolean;
@@ -37,6 +38,7 @@ export function readUiPreferences(storage: KeyValueStorage): UiPreferences {
       ...(value.weather === "rain" || value.weather === "clear"
         ? { weather: value.weather }
         : {}),
+      ...(typeof value.lightGraphics === "boolean" ? { lightGraphics: value.lightGraphics } : {}),
       theme: value.theme === "dark" ? "dark" : "light",
       hideHelmet: value.hideHelmet === true,
       reducedMotion: value.reducedMotion === true,
@@ -55,6 +57,7 @@ export function readUiPreferences(storage: KeyValueStorage): UiPreferences {
 }
 
 export function applyAppearance(preferences: UiPreferences): void {
+  document.documentElement.dataset.graphics = preferences.lightGraphics ? "light" : "full";
   document.documentElement.dataset.theme = preferences.theme;
   document.documentElement.dataset.motion = preferences.reducedMotion
     ? "reduced"

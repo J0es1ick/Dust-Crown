@@ -121,6 +121,12 @@ export function ControlSettings({
           )}
         </Setting>
         <Toggle
+          title="Облегчённая графика"
+          description="Для слабых устройств. Упрощает фон, погоду и движение толпы. Герой, удары и спарринги остаются в движении."
+          checked={!!preferences.lightGraphics}
+          onChange={(lightGraphics) => update({ lightGraphics })}
+        />
+        <Toggle
           title="Меньше анимаций"
           description="Убирает движения карточек, вспышки и всплывающие числа. Системное ограничение анимаций учитывается всегда."
           checked={preferences.reducedMotion}

@@ -17,11 +17,45 @@
   margin: 0;
   background: transparent;
 }
+/* The world stays mounted so closing a full-screen portal restores the visit. */
+body:has(> :is(.chronicle-screen, .story-layer):not([hidden])) .campaign-layout {
+  display: none;
+}
 body:is(.battle-open, :has(> .cavern-dialog:not([hidden]))) .campaign-layout {
   content-visibility: hidden;
+  & *, & *::before, & *::after {
+    animation-play-state: paused !important;
+  }
 }
-body:is(.battle-open, :has(> .cavern-dialog:not([hidden]))) .campaign-layout * {
-  animation-play-state: paused;
+.kingdom-field[data-active="false"] {
+  & .realm-sky i, & .rainfall::before, & .rainfall::after {
+    animation-play-state: paused !important;
+  }
+}
+.tap-guest img.hero-figure {
+  display:block;
+  object-fit:contain;
+  object-position:center bottom;
+  image-rendering:pixelated;
+}
+:root[data-graphics="light"] {
+  & :is(.watch-dust, .realm-sky) {
+    display: none;
+  }
+  & .rainfall::after { display:none; }
+  & .rainfall::before { animation-timing-function:steps(6) !important; }
+  & :is(.tale-view, .trace-actors, .tale-person) {
+    transition: none !important;
+    transform: none !important;
+  }
+  & :is(.tale-prop, .tale-person) { filter: none; }
+  & :is(.tale-view, .tale-view *, .street > svg *, .barrack-extra *, .realm-pin *, .standard-fabric) {
+    animation: none !important;
+  }
+  & :is(.tale-person, .tap-guest:not([data-activity]), .story-landscape, .traveller:not(:has(.is-walking)))
+    :is(.sprite-upper,.cape-back,.coat-front,.coat-tail) {
+    animation: none !important;
+  }
 }
 html:has(.campaign-layout) {
   scrollbar-gutter: auto;
