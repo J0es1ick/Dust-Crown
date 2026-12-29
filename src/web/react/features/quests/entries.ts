@@ -1,3 +1,4 @@
+import { chapterOf, steps as crownSteps, conclusions, lastEnding, type CrownStep } from "../../../../gameplay/progression/EternalCrown";
 import { chronicleEntries } from "../banners/Stories";
 import type { WorldGame } from "../../../../gameplay/core/WorldGame";
 import type {
@@ -33,7 +34,7 @@ import {
 } from "../map/components/MapShortcuts/places";
 import { tracePlaces, opinions } from "../traces/locations";
 
-type Note = { title: string; text?: string; day?: number; replay?: Trace };
+type Note = { crown?:CrownStep; title: string; text?: string; day?: number; replay?: Trace };
 export type Chapter = "active" | "new" | "archive";
 export const categories = {
   story: "Сюжет",
@@ -409,9 +410,74 @@ function business(game: WorldGame, list: Entry[]) {
   );
 }
 
+function crownQuest(s: GameSave, list: Entry[]) {
+  const ch = chapterOf(s),
+    log = s.eternal;
+  if (!ch) {
+    const ending = lastEnding(s);
+    if (ending)
+      list.push({
+        id: "eternal-finale",
+        title: conclusions[ending],
+        kind: "Вечная корона",
+        category: "story",
+        chapter: "archive",
+        detail:
+          "История короны завершена. В летописи осталось последнее решение.",
+        notes: [
+          {
+            title: conclusions[ending],
+            text: s.legacy.archives.find((a) => a.testament?.ending)?.name,
+          },
+        ],
+      });
+    return;
+  }
+  const { step, prev, locations, labels } = ch;
+  const completed = crownSteps.filter((k) => !!log?.[k]);
+  const decision = log?.ending
+    ? conclusions[log.ending]
+    : log?.choice === "inscribe"
+      ? "Имя осталось на полях книги."
+      : log?.choice === "shelter"
+        ? "Лист хранит ученик."
+        : undefined;
+  list.push({
+    id: "eternal-crown",
+    category: "story",
+    kind: "Вечная корона · Эпоха " + s.legacy.cycle,
+    title: ch.name,
+    chapter: step ? "active" : "archive",
+    day: log?.verdict,
+    detail:
+      decision ??
+      (step === "meeting"
+        ? "На тренировочном дворе ждёт " +
+          prev.name +
+          ". В официальной летописи его имя выскоблено."
+        : step === "proof"
+          ? "След прежнего чемпиона ведёт дальше. Улика поможет понять, почему в книге оказалось ваше имя."
+          : "Улика у вас. Писарь ждёт в ратуше. Какое имя останется на следующей странице?"),
+    progress: completed.length + " / 3",
+    next: step
+      ? ch.need || "Найдите колокольчик «" + labels[step] + "»."
+      : undefined,
+    place: step && !ch.need ? locations[step] : undefined,
+    walk: true,
+    notes: completed.map((k) => ({
+      title: labels[k],
+      crown: k,
+      day: log?.[k],
+      text:
+        k === "verdict" ? decision : k === "meeting" ? prev.name : log?.witness,
+    })),
+  });
+}
+
 export function questEntries(game: WorldGame): Entry[] {
   const s = game.save,
     list: Entry[] = [];
+  crownQuest(s,list);
   if (s.rendezvous && s.rendezvous.until >= s.worldDay) {
     const fighter = s.enemies.find(
       (f) => f.id === s.rendezvous!.fighterId && active(f),

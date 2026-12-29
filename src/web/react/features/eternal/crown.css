@@ -1,0 +1,232 @@
+#eternal-crown .react-modal-body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: #171322;
+  isolation: isolate;
+}
+.echo-stage {
+  position: relative;
+  min-height: 0;
+  align-self: stretch;
+  overflow: hidden;
+  background: #685061;
+}
+.echo-stage > .scenery,
+.echo-stage > .archive-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: sepia(0.24) brightness(0.78);
+}
+.echo-stage::before,
+.echo-stage::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+.echo-stage::after {
+  box-shadow: inset 0 0 10vmin #20112a99;
+}
+.echo-stage::before {
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    #20152777,
+    transparent 30%,
+    transparent 80%,
+    #37223666
+  );
+}
+.echo-title {
+  position: absolute;
+  z-index: 2;
+  top: clamp(14px, 3.8dvh, 38px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 130px);
+  padding: 8px 20px;
+  color: #fff1c8;
+  border: 2px solid #ca975e;
+  background: #281d30ed;
+  box-shadow:
+    0 0 0 4px #251527,
+    0 6px #24122e88;
+  font: clamp(20px, 3.1vw, 38px)/1.2 var(--pixel);
+  text-align: center;
+}
+.echo-title small {
+  display: block;
+  color: #edbf7b;
+  font: clamp(14px, 1.8vw, 22px)/1.3 var(--pixel);
+}
+.echo-cast {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  bottom: 6%;
+  left: 0;
+  right: 0;
+  height: 66%;
+}
+.echo-cast > div {
+  height: 100%;
+  width: min(41vw, 50dvh);
+  position: relative;
+  display: grid;
+  place-items: end center;
+  filter: brightness(0.77);
+  transition: filter 0.2s;
+}
+.echo-cast > div::before {
+  content: "";
+  position: absolute;
+  width: 61%;
+  height: 4%;
+  bottom: -1%;
+  background: #241d3066;
+}
+.echo-cast > div[data-speaking="true"] {
+  filter: drop-shadow(0 0 13px #ffd78b66);
+}
+#eternal-crown .place-sprite,
+#eternal-crown .place-sprite svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.echo-cast .echo-desk {
+  position: absolute;
+  bottom: 4%;
+  width: 72%;
+  max-height: 46%;
+}
+.echo-cast > svg {
+  align-self: center;
+  width: min(15vw, 16dvh);
+  max-height: 64%;
+  filter: drop-shadow(0 0 14px #f4ac5999);
+}
+#eternal-crown .chronicle-talk {
+  position: relative;
+  width: min(920px, 94%);
+  margin: 12px auto max(14px, env(safe-area-inset-bottom));
+  left: auto;
+  bottom: auto;
+  transform: none;
+  max-height: 55dvh;
+  min-height: min(190px, 32dvh);
+}
+.echo-answers {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(204px, 100%), 1fr));
+  gap: 8px;
+}
+#eternal-crown .echo-answers button {
+  text-align: left;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  background: #412c35;
+  border-color: #cd9361;
+  margin: 0;
+}
+.echo-answers button span {
+  font: 14px/1.3 var(--ui-font);
+}
+#eternal-crown .echo-answers button strong {
+  font-size: 19px;
+}
+@media (max-width: 530px) {
+  .echo-title {
+    padding: 5px 8px;
+    max-width: calc(100% - 108px);
+  }
+  #eternal-crown .chronicle-talk {
+    padding: 12px;
+    max-height: 61dvh;
+  }
+  #eternal-crown .chronicle-talk nav {
+    gap: 5px;
+  }
+  #eternal-crown .chronicle-talk button {
+    padding: 5px 7px;
+  }
+  .echo-answers {
+    gap: 5px;
+  }
+  .echo-answers button span {
+    font-size: 13px;
+  }
+  .echo-cast {
+    height: min(60%, 59vw);
+    bottom: 8%;
+  }
+  #eternal-crown .place-sprite {
+    width: 146%;
+    left: -23%;
+  }
+  .echo-cast .echo-desk {
+    width: 96%;
+    bottom: 2%;
+  }
+  .echo-stage > .archive-art {
+    width: 174%;
+    left: -37%;
+  }
+  .echo-cast > svg {
+    width: 12vw;
+  }
+  .echo-stage > .scenery {
+    width: 160%;
+    left: -30%;
+  }
+}
+@media (max-height: 500px) {
+  .echo-title {
+    top: 8px;
+    padding: 2px 6px;
+    font-size: 17px;
+  }
+  .echo-title small {
+    display: none;
+  }
+  #eternal-crown .chronicle-talk {
+    min-height: 0;
+    max-height: 56dvh;
+    display: block;
+  }
+  #eternal-crown .chronicle-talk p {
+    font-size: 16px;
+    min-height: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .echo-cast > svg {
+    animation: echo-drift 3s steps(6) infinite alternate;
+  }
+  :root:not([data-motion="reduced"]) .echo-stage[data-ending] .archive-art {
+    animation: echo-dawn 1.6s steps(10) both;
+  }
+}
+@keyframes echo-drift {
+  to {
+    translate: 0 -8px;
+  }
+}
+@keyframes echo-dawn {
+  0% {
+    filter: brightness(1.7);
+  }
+  100% {
+    filter: sepia(0.52) brightness(1.1);
+  }
+}

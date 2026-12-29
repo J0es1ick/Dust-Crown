@@ -1,3 +1,4 @@
+import { chapterOf, crownAt } from "../../../../../../../gameplay/progression/EternalCrown";
 import { Frontier } from "../../../../banners/Frontier";
 import { isGuidedTour } from "../../../../../../../gameplay/progression/FirstChronicle";
 import { Purse } from "./BladesWall";
@@ -329,17 +330,20 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
     ...seated.map((_, i) => room.seats[i].target),
   ];
   const trace = traceAt(s, place, inside?.id);
-  const traceLabel =
-    trace === "archive" ? "Королевский архив" : trace && traces[trace];
+  const chapter = chapterOf(s);
+  const eternal = !inside ? crownAt(chapter, place) : undefined;
+  const traceLabel = eternal
+    ? chapter?.labels[eternal]
+    : trace === "archive" ? "Королевский архив" : trace && traces[trace];
   const storyStop = spots.length;
   // Stand beside the counter, board or entrance, leaving its own action reachable.
   const source = trace === "mail" || trace === "portrait" || trace === "archive" ||
     place === "bosses-section" || trace === "wardens" ? 0 : 1;
-  const storyPoint = { x: (mainSpots[source] + mainSpots[source + 1]) / 2, y: tavern ? 46 : 38 };
-  if (trace) spots.push(storyPoint);
+  const storyPoint = { x: points.length===3?(mainSpots[source] + mainSpots[source+1])/2:points.length===2?50:25, y: tavern ? 46 : 38 };
+  if (traceLabel) spots.push(storyPoint);
   const clue = localClue(s, place);
   const witnessSpot = spots.length;
-  const witnessPoint = { x: trace ? 100 - storyPoint.x : 32.5, y: storyPoint.y };
+  const witnessPoint = { x: traceLabel ? 100 - storyPoint.x : 32.5, y: storyPoint.y };
   if (clue) spots.push(witnessPoint);
   const wagerSpot = spots.length;
   const circle = place === "duels-section";
@@ -354,6 +358,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
     if (circle && n === 0) return openDialog({ kind: "blade" });
     if (circle && n === 2) return openDialog({ kind: "blade", page: "arts" });
 
+    if (n === storyStop && eternal) return openDialog({ kind: "eternal", step: eternal });
     if (n === storyStop && trace)
       return openDialog({
         kind: "trace",
@@ -627,7 +632,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
               </button>
             </div>
           )}
-          {trace && (
+          {traceLabel && (
             <button
               className="trace-stop"
               style={{ left: storyPoint.x + "%" }}
@@ -793,7 +798,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
                 {w.near >= 0 &&
                 (points[w.near] ||
                   seated[w.near - points.length] ||
-                  (trace && w.near === storyStop) ||
+                  (traceLabel && w.near === storyStop) ||
                   (clue && w.near === witnessSpot) ||
                   (circle && w.near === wagerSpot)) ? (
                   <button onClick={() => interact(w.near)}>

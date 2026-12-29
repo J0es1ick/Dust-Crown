@@ -27,7 +27,7 @@ const stacks = [
   "#ba8a50",
   "#486588",
 ];
-export const Hall = memo(function Hall() {
+export const Hall = memo(function Hall({ foreground = true }: {foreground?:boolean}) {
   return (
     <svg
       viewBox="0 0 360 202"
@@ -187,7 +187,7 @@ export const Hall = memo(function Hall() {
       <path fill="#281927" d="M147 76h66v19h-66zM31 77h46v18H31z" />
       <path fill="#99503a" d="M149 79h62v13h-62zM33 79h42v13H33z" />
       <path fill="#ce8550" d="M147 77h66v3h-66zM31 78h46v3H31z" />
-      {[12, 280].map((x) => (
+      {foreground && [12, 280].map((x) => (
         <g key={x} transform={"translate(" + x + " 183)"}>
           <use href="#shelf" transform="scale(.85 .47) translate(31 0)" />
           <use href="#shelf" transform="scale(.85 .47) translate(49 10)" />

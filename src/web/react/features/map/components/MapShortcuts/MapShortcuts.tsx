@@ -1,3 +1,4 @@
+import { chapterOf, crownAt } from "../../../../../../gameplay/progression/EternalCrown";
 import { Frontier } from "../../../banners/Frontier";
 import "./clues.css";
 import { traceAt } from "../../../../../../gameplay/progression/Traces";
@@ -121,6 +122,7 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
   const [locked, setLocked] = useState<PlaceId>();
   const info = locked && lockedReason(game, locked);
   const labels = mapShortcuts(game);
+  const chapter = chapterOf(game.save);
   const hero = game.save.hero;
 
   return (
@@ -133,6 +135,7 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
         const banner = !reason ? localBanner(game.save, id) : undefined;
         const owner = factionById(banner)?.name;
         const trace = !reason && traceAt(game.save,id);
+        const eternal = !reason && crownAt(chapter, id);
         return (
           <button
             type="button"
@@ -146,7 +149,7 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
               "--tall-x": mx + "%",
               "--tall-y": my + "%",
             })}
-            aria-description={[owner,trace && (trace==="archive"?"Королевский архив":"Следы прошлого")].filter(Boolean).join(" · ")}
+            aria-description={[owner,eternal&&"Вечная корона",trace && (trace==="archive"?"Королевский архив":"Следы прошлого")].filter(Boolean).join(" · ")}
             aria-label={[
               id === "contracts" ? "Таверна · Контракты" : title,
               reason ? "Закрыто" : status,
@@ -167,7 +170,7 @@ export function MapShortcuts({ destination }: { destination?: PlaceId }) {
                   : navigate(id, undefined, true)
             }
           >
-            {trace && <i aria-hidden="true" className="trace-sigil" />}
+            {(trace || eternal) && <i aria-hidden="true" className="trace-sigil" />}
             {banner && <Standard id={banner} className="map-standard" />}
             {!reason && id === destination && (
               <div className="map-guide" aria-hidden="true">

@@ -101,15 +101,19 @@ function Leaf({ entry, back }: { entry: Entry; back: () => void }) {
             <ol>
               {entry.notes.map((note, index) => {
                 const scene = note.replay;
+                const crown = note.crown;
                 return (
                   <li key={index}>
                     {note.day && <small>День {note.day}</small>}
                     <b>{note.title}</b>
                     {note.text && <p>{note.text}</p>}
-                    {scene && (
+                    {(crown || scene) && (
                       <button
                         className="quest-replay"
-                        onClick={() => openDialog({ kind: "trace", scene })}
+                        onClick={() => {
+                          if (crown) openDialog({ kind: "eternal", step: crown });
+                          else if (scene) openDialog({ kind: "trace", scene });
+                        }}
                         aria-label={"Перечитать · " + note.title}
                       >
                         Перечитать ›

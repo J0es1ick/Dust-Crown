@@ -10,6 +10,7 @@ import { exportWorldSave } from "../../src/gameplay/save/WorldSaveStorage";
 import { createItem } from "../../src/factories/ItemFactory";
 import { SeededRandom } from "../../src/gameplay/core/RandomSource";
 import { createEnemyStyleMemory } from "../../src/gameplay/combat/EnemyMemory";
+import { buildLegacyArchive } from "../../src/gameplay/progression/NewGamePlus";
 import { ARENAS } from "../../src/catalogs/WorldCatalog";
 import { encodeWorldSaveStorage } from "../../src/gameplay/save/WorldSaveCodec";
 import { SAVE_KEY } from "../../src/web/react/app/state/StorageKeys";
@@ -2560,6 +2561,128 @@ test("First Blade: a clue uses a full scene figure above the dialogue", async ({
   );
   await page.locator("#blade-trail .next").click();
   await expect(figure).toHaveCount(0);
+});
+
+test("Eternal Crown: от встречи с прежним героем до решения в архиве", async ({
+  page,
+}, info) => {
+  const game = WorldGame.create("Ивар", "Knight", 1991);
+  const s = game.save;
+  const prev = buildLegacyArchive(s);
+  prev.name = "Бор";
+  prev.appearance = { faceStyle: 2, hairStyle: 4, beardStyle: 2, hairColor: 1 };
+  prev.worldRole = "legend";
+  s.legacy.archives = [prev];
+  s.legacy.cycle = 2;
+  s.hero.highestArena = 5;
+  s.hero.arenaWins = ARENAS.map((a) => Math.max(1, a.winsToAdvance));
+  s.tutorialCompleted = true;
+  s.seenContextualTutorialIds = [
+    "world",
+    "adaptation",
+    "contracts",
+    "forge",
+    "equipment-legacy",
+    "crown-league",
+  ];
+  game.consumeFeatureUnlocks();
+  s.pendingNarrativeEventId = undefined;
+  s.lastSimulatedAt = Date.now();
+  await loadMap(page, game);
+  const room = page.locator("#eternal-crown");
+  const next = room.locator(".chronicle-talk .next");
+  const go = async (place: string) => {
+    await page.locator('.realm-pin[data-place="' + place + '"]').click();
+    await page.locator(".street .trace-stop").click();
+    await expect(room).toBeVisible();
+  };
+  const map = () =>
+    page.getByRole("button", { name: "На карту", exact: true }).click();
+  await go("daily-actions-section");
+  await expect(room).toContainText("Бор");
+  await page.screenshot({
+    path: info.outputPath("meeting.png"),
+    scale: "css",
+    animations: "disabled",
+  });
+  for (let i = 0; i < 4; i++) await next.click();
+  await expect(room).toHaveCount(0);
+  await map();
+  await page.reload();
+  await page
+    .getByRole("button", { name: "Книга заданий", exact: true })
+    .click();
+  const book = page.locator("#quest-book");
+  await book.locator('[data-entry="eternal-crown"]').click();
+  await book.locator(".quest-replay").click();
+  await expect(room).toContainText("Бор");
+  await page.keyboard.press("Escape");
+  await book.locator(".quest-go").click();
+  await page.locator(".street .trace-stop").click();
+  for (let i = 0; i < 3; i++) await next.click();
+  await map();
+  await go("chronicle");
+  await next.click();
+  await next.click();
+  await expect(room.locator(".echo-answers button")).toHaveCount(2);
+  await page.screenshot({
+    path: info.outputPath("decision.png"),
+    scale: "css",
+    animations: "disabled",
+  });
+  await room.getByRole("button", { name: /Спрятать лист/ }).click();
+  await room.getByRole("button", { name: "В город" }).click();
+  await expect(room).toHaveCount(0);
+});
+
+test("Eternal Crown: три исхода шестой эпохи и свободная игра после финала", async ({
+  page,
+}, info) => {
+  const game = WorldGame.create("Ивар", "Swordsman", 1992);
+  const s = game.save;
+  const prev = buildLegacyArchive(s);
+  prev.cycle = 5;
+  prev.name = "Бор";
+  s.legacy.archives = [prev];
+  s.legacy.cycle = 6;
+  s.eternal = { meeting: 1, proof: 1, summit: 1 };
+  s.hero.highestArena = 5;
+  s.hero.arenaWins = ARENAS.map((a) => Math.max(1, a.winsToAdvance));
+  s.tutorialCompleted = true;
+  s.seenContextualTutorialIds = [
+    "world",
+    "adaptation",
+    "contracts",
+    "forge",
+    "equipment-legacy",
+    "crown-league",
+  ];
+  game.consumeFeatureUnlocks();
+  s.pendingNarrativeEventId = undefined;
+  s.lastSimulatedAt = Date.now();
+  await loadMap(page, game);
+  await page.locator('.realm-pin[data-place="chronicle"]').click();
+  await page.locator(".street .trace-stop").click();
+  const room = page.locator("#eternal-crown");
+  for (let i = 0; i < 2; i++)
+    await room.locator(".chronicle-talk .next").click();
+  const answers = room.locator(".echo-answers button");
+  await expect(answers).toHaveCount(3);
+  await page.screenshot({
+    path: info.outputPath("finale.png"),
+    scale: "css",
+    animations: "disabled",
+  });
+  await answers.last().click();
+  await expect(room).toContainText("Последний удар");
+  await room.getByRole("button", { name: "В город" }).click();
+  await page.getByRole("button", { name: "На карту", exact: true }).click();
+  await page.reload();
+  await expect(
+    page.locator('.realm-pin[data-place="chronicle"] .trace-sigil'),
+  ).toHaveCount(0);
+  await page.locator('.realm-pin[data-place="daily-actions-section"]').click();
+  await expect(page.locator(".street")).toBeVisible();
 });
 
 test("Age of Banners: карта, выбор стороны, книга и Чёрный турнир", async ({
