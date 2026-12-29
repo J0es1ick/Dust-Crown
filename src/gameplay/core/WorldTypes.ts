@@ -487,6 +487,7 @@ export interface LegacyFighterRecord {
 }
 
 export interface LegacyHeroRecord extends LegacyFighterRecord {
+  evidence?: import("../progression/StoryItems").Evidence;
   testament?: import("../progression/EternalCrown").Testament;
   cycle: number;
   worldDay: number;

@@ -1,3 +1,4 @@
+import { validEvidence } from "../progression/StoryItems";
 import { validCrown, validTestament } from "../progression/EternalCrown";
 import { validBlades } from "../duels/Checks";
 import { validChronicle } from "../world/banners/Chronicle";
@@ -1200,6 +1201,11 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
     value.legacy.archives.some(a => isRecord(a) && a.testament !== undefined && !validTestament(a.testament))
   )
     issues.push({path:"$.legacy.archives",message:"Завещание прошлого героя повреждено."});
+  if (
+    isRecord(value.legacy) && Array.isArray(value.legacy.archives) &&
+    value.legacy.archives.some(a => isRecord(a) && a.evidence !== undefined && !validEvidence(a.evidence,a.worldDay))
+  )
+    issues.push({path:"$.legacy.archives",message:"Список сюжетных находок повреждён."});
   if (value.traces !== undefined && !isTraceLog(value.traces))
     issues.push({ path: "$.traces", message: "История расследования повреждена." });
   if (value.rendezvous !== undefined && (!isRecord(value.rendezvous) ||

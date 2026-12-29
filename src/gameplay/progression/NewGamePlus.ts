@@ -1,3 +1,4 @@
+import { evidence } from "./StoryItems";
 import { testament, validTestament } from "./EternalCrown";
 import {completedDeed} from "../world/Deeds";
 import { normalizeAppearance } from "../core/HeroAppearance";
@@ -657,6 +658,7 @@ function cloneArchive(archive: LegacyHeroRecord): LegacyHeroRecord {
   return {
     ...archive,
     testament: validTestament(archive.testament) ? { ...archive.testament } : undefined,
+    ...(archive.evidence && {evidence: {...archive.evidence}}),
     heroMemory: archive.heroMemory
       ? normalizeEnemyStyleMemory(archive.heroMemory)
       : undefined,
@@ -885,6 +887,7 @@ export function buildLegacyArchive(
   return {
     cycle: legacy.cycle,
     testament: testament(save),
+    evidence: evidence(save),
     worldDay: save.worldDay,
     name: save.hero.name,
     title,

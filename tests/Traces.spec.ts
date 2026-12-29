@@ -1,3 +1,8 @@
+import {
+  storyBag,
+  validEvidence,
+} from "../src/gameplay/progression/StoryItems";
+import { buildLegacyArchive } from "../src/gameplay/progression/NewGamePlus";
 import { WorldGame } from "../src/gameplay/core/WorldGame";
 import { validateWorldSave } from "../src/gameplay/save/WorldSaveValidation";
 import {
@@ -118,5 +123,34 @@ test("old saves need no migration and malformed narrative fields are rejected", 
   ])
     expect(validateWorldSave({ ...s, traces }).valid).toBe(false);
   s.hero.inventory[0].annals = [{ cycle: 0, day: 1, detail: "x" }];
+  expect(validateWorldSave(s).valid).toBe(false);
+});
+
+test("evidence follows completed scenes across reloads and survives an era change without entering equipment", () => {
+  const s = fresh();
+  const gear = s.hero.inventory.slice();
+  s.hero.tournamentMatchLosses++;
+  expect(storyBag(s)).toEqual([]);
+  expect(completeTrace(s, "roster")).toBe(true);
+  expect(storyBag(s)).toEqual([
+    expect.objectContaining({ id: "writ", cycle: 1, day: 1, trace: "roster" }),
+  ]);
+  expect(s.hero.inventory).toEqual(gear);
+  const archive = buildLegacyArchive(s);
+  expect(archive.evidence).toEqual({ writ: 1 });
+  expect(validEvidence(archive.evidence, 1)).toBe(true);
+  expect(validEvidence({ writ: 2 }, 1)).toBe(false);
+  expect(validEvidence({ sword: 1 }, 1)).toBe(false);
+  s.legacy.archives = [archive];
+  s.legacy.cycle = 2;
+  delete s.traces;
+  const restored = parseWorldSave(exportWorldSave(s));
+  expect(storyBag(restored)[0]).toMatchObject({
+    id: "writ",
+    owner: s.hero.name,
+    cycle: 1,
+  });
+  expect(storyBag(restored)[0].trace).toBeUndefined();
+  archive.evidence!.writ = -1;
   expect(validateWorldSave(s).valid).toBe(false);
 });
