@@ -139,7 +139,9 @@ export function canRead(s: GameSave, id: StopId, school?: string) {
   }
 }
 export function recordSummit(s: GameSave) {
-  if (s.legacy.cycle === 1 && s.eliteLeagueMemberIds[0] === "hero")
+  if (s.eliteLeagueMemberIds[0] !== "hero") return;
+  if (s.legacy.cycle >= 6) (s.eternal ??= {}).summit ??= s.worldDay;
+  if (s.legacy.cycle === 1)
     (s.traces ??= { read: {} }).summitDay ??= s.worldDay;
 }
 export function completeTrace(

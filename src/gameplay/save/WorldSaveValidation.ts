@@ -1,3 +1,4 @@
+import { validCrown, validTestament } from "../progression/EternalCrown";
 import { validBlades } from "../duels/Checks";
 import { validChronicle } from "../world/banners/Chronicle";
 import { isTraceLog } from "../progression/Traces";
@@ -1189,6 +1190,16 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
         message: "Сюжетный бой не совпадает с летописью.",
       });
   }
+  if (
+    value.eternal !== undefined &&
+    (!isRecord(value.legacy) || !validCrown(value.eternal, value.legacy.cycle, value.worldDay))
+  )
+    issues.push({path:"$.eternal",message:"История Вечной короны повреждена."});
+  if (
+    isRecord(value.legacy) && Array.isArray(value.legacy.archives) &&
+    value.legacy.archives.some(a => isRecord(a) && a.testament !== undefined && !validTestament(a.testament))
+  )
+    issues.push({path:"$.legacy.archives",message:"Завещание прошлого героя повреждено."});
   if (value.traces !== undefined && !isTraceLog(value.traces))
     issues.push({ path: "$.traces", message: "История расследования повреждена." });
   if (value.rendezvous !== undefined && (!isRecord(value.rendezvous) ||

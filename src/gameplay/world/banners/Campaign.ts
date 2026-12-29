@@ -1,3 +1,4 @@
+import {rememberedBanner} from "../../progression/EternalCrown";
 import type { ContractObjective, GameSave } from "../../core/WorldTypes";
 import { SeededRandom } from "../../core/RandomSource";
 import { ARENAS } from "../../../catalogs/WorldCatalog";
@@ -446,13 +447,13 @@ export function decideBanner(s: GameSave, choice: Choice, notify: Notice) {
     if (!w.side && side) {
       w.side = side;
       w.envoy = friend(s, side)?.id;
-      const allegiance = s.traces?.opinion;
+      const allegiance = rememberedBanner(s);
       if (allegiance === side) {
         w.score[side] += 2;
         note(
           s,
           "capital",
-          "В таверне помнят, чью историю вы поддержали. Добровольцы добавили 2 очка.",
+          s.legacy.cycle===1?"В таверне помнят, чью историю вы поддержали. Добровольцы добавили 2 очка.":"Услышав имя прежнего чемпиона, к знамени вышли добровольцы. Лагерь получил 2 очка.",
           notify,
         );
       }

@@ -487,6 +487,7 @@ export interface LegacyFighterRecord {
 }
 
 export interface LegacyHeroRecord extends LegacyFighterRecord {
+  testament?: import("../progression/EternalCrown").Testament;
   cycle: number;
   worldDay: number;
   eliteRank?: number;
@@ -779,6 +780,7 @@ export interface FirstChronicle {
 }
 
 export interface GameSave {
+  eternal?: import("../progression/EternalCrown").CrownLog;
   banners?: import("../world/banners/Chronicle").Banners;
   blades?: League;
   story?: FirstChronicle;

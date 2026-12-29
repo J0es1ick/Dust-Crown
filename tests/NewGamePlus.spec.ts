@@ -1,3 +1,6 @@
+import {
+  chapterOf, finishCrown, lastEnding, rememberedBanner, validCrown
+} from "../src/gameplay/progression/EternalCrown";
 import { ERA_LAWS, LEGACY_BOONS } from "../src/catalogs/NewGamePlusCatalog";
 import { WorldGame } from "../src/gameplay/core/WorldGame";
 import { recordDiscovery } from "../src/gameplay/equipment/Collection";
@@ -55,6 +58,93 @@ function makeEligibleForNextChronicle(game: WorldGame): void {
   game.save.defeatedLegacyCycles = game.save.legacy.archives.map((archive) => archive.cycle);
   expect(game.newGamePlusStatus().unlocked).toBe(true);
 }
+
+describe("Вечная корона", () => {
+  test("главы переживают загрузку и передают решение через настоящую смену эпох", () => {
+    let game = WorldGame.create("Основатель", "Monk", 481);
+    expect(chapterOf(game.save)).toBeUndefined();
+    for (let cycle = 2; cycle <= 7; cycle++) {
+      makeEligibleForNextChronicle(game);
+      const oldName = game.save.hero.name;
+      game = game.beginNewChronicle(
+        { ...transitionOptions(game), name: "Герой " + cycle },
+        481 + cycle,
+      );
+      const s = game.save;
+      if (cycle === 7) {
+        expect(lastEnding(s)).toBe("commons");
+        expect(chapterOf(s)).toBeUndefined();
+        break;
+      }
+      expect(chapterOf(s)?.prev.name).toBe(oldName);
+      expect(finishCrown(s, "proof")).toBe(false);
+      expect(finishCrown(s, "meeting")).toBe(true);
+      expect(finishCrown(s, "meeting")).toBe(false);
+      expect(finishCrown(s, "proof")).toBe(false);
+      s.hero.arenaWins[5] = 1;
+      s.hero.highestArena = 5;
+      s.hero.dungeonWins = 1;
+      const seals = s.hero.temperingMarks;
+      expect(finishCrown(s, "proof")).toBe(true);
+      expect(finishCrown(s, "proof")).toBe(false);
+      expect(s.hero.temperingMarks).toBe(seals + (cycle === 3 ? 2 : 0));
+      if (cycle === 6) {
+        expect(finishCrown(s, "verdict", "commons")).toBe(false);
+        makeEligible(game);
+      }
+      expect(
+        finishCrown(s, "verdict", cycle === 6 ? "inscribe" : "keeper"),
+      ).toBe(false);
+      expect(
+        finishCrown(
+          s,
+          "verdict",
+          cycle === 6 ? "commons" : cycle === 2 ? "shelter" : "inscribe",
+        ),
+      ).toBe(true);
+      game = WorldGame.restore(JSON.parse(JSON.stringify(s)));
+      expect(game.save.eternal).toEqual(s.eternal);
+      expect(chapterOf(game.save)?.step).toBeUndefined();
+    }
+  });
+
+  test.each(["commons", "release", "keeper"] as const)(
+    "решение %s сохраняется и не заменяется второй подписью",
+    (ending) => {
+      const s = WorldGame.create("Ивар", "Knight", 1991).save;
+      const prev = buildLegacyArchive(s);
+      prev.cycle = 5;
+      s.legacy = { ...s.legacy, archives: [prev], cycle: 6 };
+      s.hero.highestArena = 5;
+      s.hero.arenaWins[5] = 1;
+      s.eternal = { meeting: 1, proof: 1, summit: 1 };
+      expect(finishCrown(s, "verdict", ending)).toBe(true);
+      expect(finishCrown(s, "verdict", "release")).toBe(false);
+      const saved = WorldGame.restore(JSON.parse(JSON.stringify(s)));
+      expect(saved.save.eternal?.ending).toBe(ending);
+      expect(buildLegacyArchive(saved.save).testament?.ending).toBe(ending);
+    },
+  );
+
+  test("старые архивы не требуют решения, подпись запоминает знамя, скрытый лист его не выдаёт", () => {
+    const s = WorldGame.create("Бор", "Knight", 1991).save;
+    const prev = buildLegacyArchive(s);
+    delete prev.testament;
+    s.legacy.archives = [prev];
+    s.legacy.cycle = 2;
+    expect(chapterOf(s)?.step).toBe("meeting");
+    expect(rememberedBanner(s)).toBeUndefined();
+    prev.testament = { choice: "inscribe", patron: "red-ledger" };
+    expect(rememberedBanner(s)).toBe("red-ledger");
+    prev.testament.choice = "shelter";
+    expect(rememberedBanner(s)).toBeUndefined();
+    expect(validCrown({ proof: 1 }, 2, 5)).toBe(false);
+    expect(validCrown({ meeting: 3, proof: 1 }, 2, 5)).toBe(false);
+    expect(
+      validCrown({ meeting: 1, proof: 2, verdict: 3, ending: "keeper" }, 2, 5),
+    ).toBe(false);
+  });
+});
 
 describe("Новая летопись", () => {
   test("школы прошлых героев остаются за пределами двенадцати новых наставников и восстанавливаются по архиву", () => {

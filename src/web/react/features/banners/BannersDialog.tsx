@@ -1,3 +1,4 @@
+import {rememberedBanner} from "../../../../gameplay/progression/EternalCrown";
 import { useState } from "react";
 import { useGame } from "../../app/state/GameContext";
 import { useBeginBattle } from "../../app/state/useBeginBattle";
@@ -98,10 +99,10 @@ function Responses({
             <>
               <p>
                 <strong>{task.title}.</strong> {task.first}
-                {s.traces?.opinion === camp && (
+                {rememberedBanner(s) === camp && (
                   <span className="standard-goal">
                     {" "}
-                    В таверне помнят ваши слова · +2 очка.
+                    {s.legacy.cycle===1?"В таверне помнят ваши слова":"Добровольцы прошлого чемпиона"} · +2 очка.
                   </span>
                 )}
               </p>
@@ -296,7 +297,7 @@ export default function BannersDialog({ front }: { front?: Front }) {
   );
   const [history, show] = useState(false);
   const [camp, visit] = useState<Camp>(
-    () => sides.find((side) => side === s.traces?.opinion) ?? sides[0],
+    () => sides.find((side) => side === rememberedBanner(s)) ?? sides[0],
   );
   const scene = story(s, k, camp);
   const active = open(s, k);
