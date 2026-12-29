@@ -1,4 +1,3 @@
-import { isGuidedTour } from "../../../../gameplay/progression/FirstChronicle";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ARENAS } from "../../../../catalogs/WorldCatalog";
@@ -89,18 +88,8 @@ function EffectCard({ effect }: { effect: EffectNotice }) {
 }
 
 export function NotificationDeck() {
-  const { effects, mode, dialogs } = useAppState();
-  const touring = isGuidedTour(useGameStore().game?.save.story);
-  const visible =
-    mode === "world" &&
-    !dialogs.some(
-      (dialog) =>
-        dialog.kind === "new-chronicle" ||
-        dialog.kind === "quests" ||
-        dialog.kind === "banners" ||
-        (dialog.kind === "blade" && !!dialog.place) ||
-        (dialog.kind === "story" && !touring),
-    );
+  const { effects, dialogs } = useAppState();
+  const visible = useGameStore().canShowEffects();
   const fighting = dialogs.some((dialog) => dialog.kind === "battle");
   const ready = effects.filter((effect) => !fighting || !effect.action);
   const banner = ready.find((entry) => effectChannel(entry) === "banner");
@@ -141,7 +130,7 @@ export function NotificationDeck() {
 
 export function TournamentReminder() {
   const { game, navigate } = useGame();
-  const { dialogs, loot } = useAppState();
+  const { dialogs, loot, inConversation } = useAppState();
   const begin = useBeginBattle();
   const [dismissed, setDismissed] = useState("");
   const day = game.save.worldDay;
@@ -153,6 +142,7 @@ export function TournamentReminder() {
   const visible =
     (arenas.length > 0 || crown) &&
     dismissed !== key &&
+    !inConversation &&
     !loot.length &&
     !dialogs.length;
   const panelRef = useNoticeLayout<HTMLElement>("panel", visible);

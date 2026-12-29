@@ -22,17 +22,8 @@ import "../../../../app/Notifications/Notifications.css";
 
 export function LootNotifications() {
   const state = useAppState();
-  const blocked = state.dialogs.some(
-    (dialog) =>
-      dialog.kind === "battle" ||
-      dialog.kind === "dungeon" ||
-      dialog.kind === "new-chronicle" ||
-      dialog.kind === "tutorial" ||
-      dialog.kind === "story" ||
-      dialog.kind === "narrative",
-  );
   const notice = state.loot[0];
-  if (!notice || blocked) return null;
+  if (!notice || state.dialogs.length || state.inConversation) return null;
   return (
     <LootNotification
       key={notice.id}

@@ -131,7 +131,11 @@ export function Speakers({
   words: ReactNode;
   children: ReactNode;
 }) {
-  const { game } = useGame();
+  const { game, store } = useGame();
+  useLayoutEffect(() => {
+    store.setConversation(true);
+    return () => store.setConversation(false);
+  }, [store]);
   const hero = game.save.hero;
   const [info, inspect] = useState<Speaker>();
   const close = () => inspect(undefined);

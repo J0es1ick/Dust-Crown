@@ -6,6 +6,7 @@ import {
 import type { StopId } from "../../../../gameplay/progression/Traces";
 import {
   existingChronicle,
+  isGuidedTour,
   nextLandmark,
   startChapter,
 } from "../../../../gameplay/progression/FirstChronicle";
@@ -94,6 +95,7 @@ export interface AppSnapshot {
   mapPlace?: string;
   visiting?: boolean;
   dialogs: GameDialog[];
+  inConversation?: boolean;
   error: string | null;
   effects: EffectNotice[];
   loot: LootNotice[];
@@ -723,11 +725,22 @@ export class GameStore {
     this.appListeners.clear();
   }
 
+  // Conversations in a district are embedded in the scene, outside DialogStack.
+  public setConversation(active: boolean) {
+    if (Boolean(this.snapshot.inConversation) !== active)
+      this.update({ inConversation: active });
+  }
+
+  public canShowEffects() {
+    const {mode, dialogs, inConversation} = this.snapshot;
+    return mode === "world" && !inConversation && dialogs.every(({kind}) =>
+      kind === "battle" || (kind === "story" && isGuidedTour(this.game?.save.story)),
+    );
+  }
+
   public notify = (effect: WorldEffectPresentation): void => {
     if (this.disposed) return;
-    const visible =
-      this.snapshot.mode === "world" &&
-      !this.snapshot.dialogs.some((dialog) => dialog.kind === "new-chronicle");
+    const visible = this.canShowEffects();
     this.update({
       effects: enqueueEffect(
         this.snapshot.effects,

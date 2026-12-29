@@ -56,6 +56,7 @@ export function WorldShell() {
   }, [store, soundMuted, musicMuted]);
   const page = useAppSelector((state) => state.page);
   const dialogs = useAppSelector((state) => state.dialogs);
+  const speaking = useAppSelector((state) => state.inConversation);
   const notices = useAppSelector((state) => state.effects.length + state.loot.length);
   const mapPlace = useAppSelector((state) => state.mapPlace);
   const backgroundPress = useRef<EventTarget | null>(null);
@@ -109,7 +110,7 @@ export function WorldShell() {
   }, [page, game, revision, store]);
 
   useEffect(() => {
-    if (dialogs.length) return;
+    if (dialogs.length || speaking) return;
     const timer = window.setTimeout(() => {
       const league = game.save.blades;
       if (league?.death || league?.awaiting) {
@@ -148,7 +149,7 @@ export function WorldShell() {
       else store.presentNextTutorial(WORLD_PAGE_NAV_GROUP[page] === "world");
     }, 500);
     return () => window.clearTimeout(timer);
-  }, [game, revision, page, inWindow, notices, dialogs.length, store]);
+  }, [game, revision, page, inWindow, notices, speaking, dialogs.length, store]);
 
   if (game.save.blades?.death && !dialogs.some((d) => d.kind === "battle"))
     return (

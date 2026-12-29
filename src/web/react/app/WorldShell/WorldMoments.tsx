@@ -171,11 +171,10 @@ function RelicBirth({
 export function WorldMoments() {
   const talking = useAppSelector(
     (state) =>
-      state.dialogs.some(
-        (dialog) =>
-          ["story", "farewell", "trace", "quests"].includes(dialog.kind) ||
-          (dialog.kind === "blade" && !!dialog.place),
-      ) || state.effects.some((notice) => effectChannel(notice) === "banner"),
+      state.inConversation ||
+      state.dialogs.length > 0 ||
+      state.loot.length > 0 ||
+      state.effects.some((notice) => effectChannel(notice) === "banner"),
   );
   const notices = useAppSelector((state) =>
     Boolean(state.effects.length || state.loot.length),

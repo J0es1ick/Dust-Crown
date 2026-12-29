@@ -187,6 +187,25 @@ describe("native React notifications", () => {
     expect(store.getSnapshot().effects).toHaveLength(0);
   });
 
+  test("defers messages through a conversation and a nested story scene", () => {
+    enterWorld();
+    const ui = mount();
+    act(() => store.setConversation(true));
+    notify("Ждёт на карте");
+    advance(10_000);
+    expect(ui.queryByText("Ждёт на карте")).toBeNull();
+    act(() => {
+      store.openDialog({kind:"eternal",step:"meeting"});
+      store.setConversation(false);
+    });
+    advance(10_000);
+    expect(ui.queryByText("Ждёт на карте")).toBeNull();
+    act(() => store.closeDialog());
+    expect(ui.getByText("Ждёт на карте")).toBeTruthy();
+    advance(1000);
+    expect(store.getSnapshot().effects).toHaveLength(0);
+  });
+
   test("preserves the visible battle and prioritizes seasons ahead of the latest pending result", () => {
     enterWorld();
     const ui = mount();
