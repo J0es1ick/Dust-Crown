@@ -3,7 +3,7 @@ export const descriptions: Record<StoryItem, [string, string, string]> = {
   writ: [
     "Вчерашняя заявка",
     "Двор новичков",
-    "Бумага пахнет овсяным клеем. В углу — колокол тонким пером. Почему моё имя здесь со вчерашнего вечера?",
+    "Бумага пахнет овсяным клеем. Под моим именем кто-то тонким пером вывел колокол. Чернила успели высохнуть ещё до моего пробуждения.",
   ],
   plate: [
     "Пластина стражи",
@@ -58,7 +58,7 @@ export const descriptions: Record<StoryItem, [string, string, string]> = {
   name: [
     "Последняя строка",
     "За дверью архива",
-    "Край листа ещё тёплый. Я просил дать мне ещё один день. Где я тогда стоял?",
+    "Край листа ещё тёплый. Я сам просил писаря дописать строку. Почему я не помню этой ночи?",
   ],
   signature: [
     "Заявки на просвет",
@@ -157,19 +157,40 @@ export function EvidenceArt({ id }: { id: StoryItem }) {
             <path fill="#423955" d="M13 22h4l6-9h2v10h6v2h-8v-7l-5 7h-5z" />
           )}
           {id === "pact" && (
-            <path fill="#40837e" d="M14 30h8v2h2v7h-3v3h-7v-2h-3v-8h3z" />
+            <>
+              <path fill="#ffe5aa" d="M14 14h18v15H14z" />
+              <path
+                fill="#79413c"
+                d="M14 20h2v-3h2v-2h1v4h2v-2h1v4h-8zm10 0h1v-3h2v-1h1v3h3v2h-7zM14 26h17v1H14z"
+              />
+              <path fill="#40837e" d="M14 30h8v2h2v7h-3v3h-7v-2h-3v-8h3z" />
+              <path
+                fill="#94c2a2"
+                d="M13 33h1v1h1v-3h1v2h1v-3h1v3h1v-2h1v3h1v-1h1v3h-2v2h-5v-2h-2z"
+              />
+            </>
           )}
           {id === "pendulum" && (
-            <path
-              fill="#326180"
-              d="M12 5h4v27h-4zm16 4h3v18h-3zM9 10h26v2H9z"
-            />
+            <>
+              <path
+                fill="#326180"
+                d="M13 6h1v20h-1zm18 3h1v18h-1zM10 10h25v2H10z"
+              />
+              <path
+                fill="#883e3c"
+                d="M23 25h1v5h5v2h-6zM12 16h3v1h1v4h1v1h-7v-1h1v-4h1zm18 0h3v1h1v4h1v1h-7v-1h1v-4h1zM13 22h1v2h-1zm18 0h1v2h-1z"
+              />
+            </>
           )}
           {id === "ash" ? (
             <>
               <path fill="#72363a" d="M6 22h7v6h5v4h7v4h6v9H5z" />
               <path fill="#372635" d="M5 24h6v5h5v5h6v4h5v5H5z" />
               <path fill="#ff864a" d="M10 25h2v3h-2zm7 7h2v2h-2zm6 4h3v1h-3z" />
+              <path
+                fill="#be8562"
+                d="M11 33h2v-2h2v-2h3v2h2v2h2v1H11zm2 2h1v4h-1zm3 0h1v4h-1zm3 0h1v4h-1z"
+              />
             </>
           ) : (
             <>
@@ -305,6 +326,12 @@ export function EvidenceArt({ id }: { id: StoryItem }) {
             d="M14 9h21v2H14zm0 20h20v2H14zM22 13h4v3h3v8h3v3H16v-3h3v-8h3z"
           />
           <path fill="#ffd" d="M20 17h2v6h-2z" />
+          {id === "plate" && (
+            <path
+              fill="#51353a"
+              d="M20 27h1v3h-1zm4 0h1v3h-1zm4 1h1v2h-1zM10 11h1v3h-1zm2 0h1v3h-1zm2 0h1v3h-1zm2 0h1v3h-1zm2 0h1v3h-1zm2 0h1v3h-1zm2 0h1v3h-1zM10 15h1v3h-1zm2 0h1v3h-1zm2 0h1v3h-1zm2 0h1v3h-1zm2 0h1v3h-1zm2 0h1v3h-1zm2 0h1v3h-1zM17 33h2v1h-2zm3 0h6v1h-6zm7 0h3v1h-3zm-7 2h3v1h-3zm4 0h3v1h-3z"
+            />
+          )}
           {id === "arms" && <path fill="#38283e" d="M12 16h25v9H12z" />}
         </g>
       )}

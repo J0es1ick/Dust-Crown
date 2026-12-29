@@ -1,0 +1,216 @@
+body #examine.react-modal-layer .react-modal-paper {
+  width: min(940px, 94vw);
+  height: min(610px, 92dvh);
+  max-height: 94dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0;
+  background: #422735;
+  border: 3px double #ebb56d;
+  box-shadow:
+    0 0 0 4px #271928,
+    0 10px 0 4px #180f1daf;
+}
+body #examine .react-modal-paper .react-modal-heading {
+  padding: 12px 18px;
+  background: linear-gradient(#482434, #2b1d2d);
+  border-bottom: 2px solid #ac7147;
+  min-height: 0;
+}
+#examine .react-modal-heading h2 {
+  font: clamp(21px, 3vw, 30px) var(--pixel);
+  color: #fff2c6;
+  margin: 0;
+}
+body
+  #examine.react-modal-layer
+  .react-modal-paper
+  .react-modal-heading
+  .eyebrow {
+  color: #ebc684;
+}
+body #examine .react-modal-paper .react-modal-body {
+  overflow: hidden;
+  min-height: 0;
+  padding: 8px;
+  display: block;
+  background: #352031;
+}
+.inspect-spread {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 48% 52%;
+  grid-template-rows: 100%;
+  border: 2px solid #bc8053;
+}
+.inspect-felt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  background: var(--grain), radial-gradient(#497269, #1a373b);
+  box-shadow:
+    inset 0 0 0 4px #34212a,
+    inset 0 0 0 6px #b7814d,
+    inset 0 0 0 13px #20353a,
+    inset 0 0 0 15px #8f7752;
+}
+.inspect-felt:after {
+  position: absolute;
+  inset: 18px;
+  border: 2px dashed #dcc58735;
+  pointer-events: none;
+  content: "";
+}
+.inspect-object {
+  width: min(90cqw, 90cqh);
+  aspect-ratio: 1;
+  position: relative;
+}
+.inspect-object svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 0 #120d1b50);
+  font-family: var(--pixel);
+}
+.inspect-object .inspect-leader {
+  position: absolute;
+  inset: 0;
+  filter: none;
+  pointer-events: none;
+}
+.inspect-felt[data-pair] .inspect-object {
+  width: min(46cqw, 84cqh);
+}
+#examine .inspect-object button {
+  position: absolute;
+  translate: -50% -50%;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 0 0 2px #3a2024,
+    0 3px #241624bb;
+  background: #5c2832;
+  color: #ffdea2;
+  border: 2px solid #ffdc92;
+  cursor: pointer;
+  font: 20px/1 var(--pixel);
+}
+#examine .inspect-object button[aria-pressed="true"] {
+  background: #ffe5a7;
+  color: #41202b;
+  border-color: #873d26;
+}
+.inspect-notes {
+  padding: clamp(14px, 2.4vw, 27px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #432429;
+  background:
+    var(--grain), linear-gradient(90deg, #d9af75, #f7dda4 7%, #f2d69f);
+  font: 500 16px/1.45 var(--ui-font);
+}
+#examine .inspect-notes p {
+  margin: 6px 0 14px;
+  color: #42222b;
+  font: inherit;
+}
+#examine .inspect-notes small,
+#examine .inspect-notes h3 {
+  color: #75392b;
+  font: 20px/1.15 var(--pixel);
+  margin: 0;
+}
+.inspect-tags,
+.inspect-links {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.inspect-tags {
+  margin: 0 0 15px;
+}
+#examine .inspect-notes button {
+  font: 17px/1.13 var(--pixel);
+  cursor: pointer;
+  text-align: left;
+  background: #e6bf83;
+  color: #44212a;
+  border: 2px solid #895432;
+  box-shadow: 0 2px #a5663a;
+  padding: 7px;
+  min-height: 36px;
+}
+#examine .inspect-notes button[aria-pressed="true"] {
+  background: #803a30;
+  color: #fff4d8;
+}
+#examine button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+#examine .inspect-notes button:hover {
+  filter: brightness(1.12);
+}
+.inspect-annotation {
+  margin: 16px 0;
+  padding: 14px 14px 1px;
+  border-left: 4px solid #943b28;
+  background: #fff3c998;
+}
+#examine .inspect-links button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: #304940;
+  color: #fff0c7;
+  padding: 3px 8px;
+}
+.inspect-links svg {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+@media (max-width: 670px) and (orientation: portrait) {
+  body #examine.react-modal-layer .react-modal-paper {
+    height: min(780px, 94dvh);
+  }
+  .inspect-spread {
+    grid-template-columns: 100%;
+    grid-template-rows: 41% 59%;
+  }
+  .inspect-annotation {
+    margin: 9px 0;
+    padding: 10px 10px 1px;
+  }
+  #examine .inspect-object button {
+    width: 27px;
+    height: 27px;
+    font-size: 17px;
+  }
+  .inspect-notes {
+    font-size: 15px;
+  }
+}
+@media (max-height: 500px) {
+  body #examine .react-modal-paper .react-modal-heading {
+    padding: 4px 12px;
+  }
+  #examine .inspect-object button {
+    width: 23px;
+    height: 23px;
+    font-size: 15px;
+  }
+  .inspect-notes {
+    padding: 10px;
+    font-size: 14px;
+  }
+}
