@@ -1,13 +1,14 @@
 import type { GameSave } from "../../../../gameplay/core/WorldTypes";
 import {
+  knewBefore,
   traceRelic,
   type Trace,
 } from "../../../../gameplay/progression/Traces";
 import type { Line } from "./Scene";
 
 export function cast(s: GameSave, id: Trace, master?: string) {
-  if (master && s.traces?.read[id])
-    return s.enemies.find((f) => f.name === master);
+  if (s.traces?.read[id])
+    return master ? s.enemies.find((f) => f.name === master) : undefined;
   const active = s.enemies.filter(
     (f) => f.alive && !f.missing && f.retiredDay === undefined,
   );
@@ -38,7 +39,8 @@ export function script(s: GameSave, id: Trace, speaker?: string): Line[] {
   const me = s.hero.name,
     other = speaker ?? "Наставник",
     scribe = "Писарь",
-    log = s.traces;
+    log = s.traces,
+    opinion = knewBefore(log, "verdict", "scribe") ? log?.opinion : undefined;
   switch (id) {
     case "roster":
       return speaker
@@ -86,7 +88,7 @@ export function script(s: GameSave, id: Trace, speaker?: string): Line[] {
         ],
         [
           me,
-          log?.read.roster
+          knewBefore(log, "roster", "mail")
             ? "Колокол, как на моей заявке. И на внутренней стороне что-то выбито."
             : "На груди выбит колокол. Точь-в-точь как тот, в казарме.",
         ],
@@ -395,13 +397,13 @@ export function script(s: GameSave, id: Trace, speaker?: string): Line[] {
         [scribe, "Вот и в прошлый раз ты спросил то же самое."],
         [
           scribe,
-          log?.opinion === "red-ledger"
+          opinion === "red-ledger"
             ? "В порту ты хотел проверить обе книги. Здесь хранятся все черновики. Держи ключ."
-            : log?.opinion === "wardens"
+            : opinion === "wardens"
               ? "Ты выбрал мир. Первый король тоже. Когда будешь листать книгу, считай, сколько имён он за это отдал. Вот ключ."
-              : log?.opinion === "free-company"
+              : opinion === "free-company"
                 ? "За мост больше не берут монет. Теперь взимают по одному имени с каждого берега. Держи ключ."
-                : log?.opinion === "none"
+                : opinion === "none"
                   ? "В таверне ты промолчал. Я оставил тебе пустую строку. Может, однажды заполнишь её сам. Держи ключ."
                   : "Ключ у тебя на ладони. Прочти книгу чемпионов, потом попробуй повернуть его в замке.",
         ],

@@ -65,7 +65,22 @@ export function WorldShell() {
   }, [wet]);
   useEffect(() => {
     if (!soundMuted && !musicMuted)
-      return followScore(() => !!store.game?.save.pendingBattle);
+      return followScore(
+        () => !!store.game?.save.pendingBattle,
+        () => {
+          const { dialogs, inConversation } = store.getSnapshot();
+          const current = dialogs[dialogs.length - 1]?.kind;
+          return (
+            inConversation ||
+            current === "trace" ||
+            current === "eternal" ||
+            current === "story" ||
+            current === "farewell" ||
+            current === "crossing" ||
+            current === "banners"
+          );
+        },
+      );
   }, [store, soundMuted, musicMuted]);
   const page = useAppSelector((state) => state.page);
   const dialogs = useAppSelector((state) => state.dialogs);

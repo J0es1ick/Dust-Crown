@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { gameAudio } from "../../app/audio/GameAudio";
 import { useGame } from "../../app/state/GameContext";
 import { Scenery } from "../../shared/ui/Courtyard";
 import {
@@ -44,6 +45,7 @@ export function Local({ kind, speaking }: { kind: string; speaking: boolean }) {
       classId={forge ? "Knight" : inn ? "Monk" : "Wizard"}
       items={[]}
       facing="diagonal"
+      visitorAction={speaking ? "talk" : undefined}
       appearance={{
         hairStyle: forge ? 1 : inn ? 2 : 3,
         hairColor: forge ? 0 : inn ? 1 : 4,
@@ -130,6 +132,10 @@ export function Stage({
   underground,
   background,
   masked,
+  beat,
+  cue,
+  turn,
+  expression,
   children,
 }: {
   title: string;
@@ -143,12 +149,33 @@ export function Stage({
   underground?: boolean;
   background?: ReactNode;
   masked?: boolean;
+  beat?: number;
+  cue?: "bell" | "forge";
+  turn?: boolean;
+  expression?: "laugh" | "angry";
   children?: ReactNode;
 }) {
   const { game } = useGame();
+  useEffect(() => {
+    if (cue === "bell") gameAudio.bell();
+    if (cue === "forge") gameAudio.event(cue);
+  }, [cue]);
   return (
     <div
       className="tale-stage"
+      data-frame={
+        beat === undefined
+          ? undefined
+          : !beat
+            ? "wide"
+            : turn
+              ? "turn"
+              : prop && beat === 2
+                ? "detail"
+                : talking
+                  ? "hero"
+                  : "guest"
+      }
       data-place={place}
       data-shot={river ? "river" : archive ? "archive" : "town"}
     >
@@ -179,12 +206,13 @@ export function Stage({
         {title}
       </div>
       <div className="trace-actors" data-solo={!actor || undefined}>
-        <div className="tale-person" data-speaking={talking}>
+        <div className="tale-person walker" data-speaking={talking || !actor}>
           <FighterArt
             fighter={game.save.hero}
             view="visitor"
             masked={masked}
-            facing="quarterRight"
+            facing={turn ? "right" : "quarterRight"}
+            visitorAction={expression ?? (talking ? "talk" : undefined)}
           />
         </div>
         {actor && (

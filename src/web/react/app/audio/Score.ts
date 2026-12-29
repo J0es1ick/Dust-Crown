@@ -21,9 +21,10 @@ const tune = [
   [65, 64, 62, 0, 0, 0, 0, 0],
 ];
 
-function play(ctx: AudioContext, combat: () => boolean) {
+function play(ctx: AudioContext, combat: () => boolean, speaking: () => boolean) {
   const bus = ctx.createGain();
   bus.gain.value = 0.085;
+  let quiet = false;
   bus.connect(ctx.destination);
   let next = ctx.currentTime + 0.04,
     step = 0;
@@ -53,6 +54,11 @@ function play(ctx: AudioContext, combat: () => boolean) {
   }
   function schedule() {
     if (ctx.state !== "running") return;
+    const scene = speaking();
+    if (quiet !== scene) {
+      quiet = scene;
+      bus.gain.setTargetAtTime(scene ? 0.031 : 0.085, ctx.currentTime, 0.14);
+    }
     next = Math.max(next, ctx.currentTime);
     while (next < ctx.currentTime + 0.35) {
       const intense = combat();
@@ -82,7 +88,7 @@ function play(ctx: AudioContext, combat: () => boolean) {
   };
 }
 
-export function followScore(combat: () => boolean) {
+export function followScore(combat: () => boolean, speaking: () => boolean) {
   let stop: (() => void) | undefined;
   let context: AudioContext | null = null;
   function sync() {
@@ -97,7 +103,7 @@ export function followScore(combat: () => boolean) {
     context = gameAudio.musicContext();
     if (context) {
       context.addEventListener("statechange", sync);
-      stop = play(context, combat);
+      stop = play(context, combat, speaking);
     }
   }
   if (navigator.userActivation?.hasBeenActive) sync();

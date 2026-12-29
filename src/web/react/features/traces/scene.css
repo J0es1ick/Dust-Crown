@@ -137,6 +137,116 @@ body .react-modal-layer.chronicle-screen[id] {
   }
 }
 
-.line-caption {display:flex;align-items:center;justify-content:space-between;gap:12px}
-.line-caption small{font:16px var(--pixel);color:#e6c497;white-space:nowrap}
-.chronicle-talk .line-find{color:#93e5c4;font:17px/1.2 var(--pixel);margin-bottom:6px}
+.tale-stage .speaking-lips,
+.story-guide .speaking-lips {
+  opacity: 0;
+}
+.tale-stage .guest-expression,
+.story-guide .guest-expression {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"])
+    :is(.tale-stage .tale-person[data-speaking="true"], .story-guide)
+    .speaking-lips {
+    animation: tale-mouth 0.35s steps(1) 6;
+  }
+}
+@keyframes tale-mouth {
+  15%,
+  65% {
+    opacity: 1;
+  }
+  48%,
+  88% {
+    opacity: 0;
+  }
+}
+.line-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.line-caption small {
+  font: 16px var(--pixel);
+  color: #e6c497;
+  white-space: nowrap;
+}
+.chronicle-talk .line-find {
+  color: #93e5c4;
+  font: 17px/1.2 var(--pixel);
+  margin-bottom: 6px;
+}
+.chronicle-ink {
+  display: grid;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.chronicle-ink > span {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.chronicle-ink > span:first-child {
+  opacity: 0;
+}
+.chronicle-ink > span:last-child {
+  user-select: none;
+  pointer-events: none;
+}
+.chronicle-talk .inquiry {
+  border-color: #86c9a8;
+  background: #2c4341;
+  color: #e3ffde;
+}
+.chronicle-talk .line-skip {
+  border-color: transparent;
+  background: none;
+  color: #edcfad;
+}
+.chronicle-talk .question-prompt {
+  display: block;
+  margin: 10px 0;
+  color: #d9bd98;
+  font: 17px var(--pixel);
+}
+.chronicle-talk .question-menu {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.chronicle-talk .question-menu button {
+  text-align: left;
+  color: #fff4d4;
+  line-height: 1.2;
+  background: #3b3038;
+}
+.chronicle-talk .question-menu button:hover,
+.chronicle-talk .question-menu button:focus-visible {
+  border-color: #ffcf77;
+  background: #54353c;
+}
+.chronicle-talk .question-menu button span {
+  color: #ffd47d;
+}
+.chronicle-talk .question-menu button:last-child {
+  background: #324341;
+  border-color: #688e78;
+}
+@media (max-width: 540px) {
+  .chronicle-talk nav {
+    gap: 5px;
+  }
+  .chronicle-talk nav button {
+    padding: 6px;
+  }
+  .chronicle-talk .line-caption {
+    gap: 6px;
+  }
+}
+@media (max-height: 500px) {
+  .chronicle-talk[data-inquiry] {
+    display: block;
+  }
+}

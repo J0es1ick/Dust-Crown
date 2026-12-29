@@ -1,4 +1,5 @@
-import { useLayoutEffect, useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, useRef, type ReactNode } from "react";
+import { gameAudio } from "../../app/audio/GameAudio";
 import { Modal } from "../../shared/ui/common";
 import "./scene.css";
 
@@ -20,7 +21,11 @@ export function Scene({
     const panel = document.querySelector<HTMLElement>(
       "#" + id + " .react-modal-paper",
     );
-    if (panel && !panel.contains(document.activeElement))
+    if (
+      panel &&
+      !panel.closest("[inert],[hidden]") &&
+      !panel.contains(document.activeElement)
+    )
       panel.focus({ preventScroll: true });
   });
   return (
@@ -36,6 +41,70 @@ export function Scene({
   );
 }
 export type Line = [speaker: string, speech: string];
+export type Inquiry = [prompt: string, reply: string];
+
+// Keep the full line in the accessibility tree and reserve its final height.
+// Only the foreground text node changes, never the character SVGs.
+export function Ink({ words }: { words: string }) {
+  const ink = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const node = ink.current!;
+    if (
+      document.documentElement.dataset.motion === "reduced" ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    let frame = 0,
+      count = 0;
+    const start = performance.now();
+    const letters = Array.from(words);
+    const display = (time: number) => {
+      const n = Math.min(letters.length, 2 + Math.floor((time - start) / 18));
+      if (n !== count) node.textContent = letters.slice(0, n).join("");
+      count = n;
+      if (count < letters.length) frame = requestAnimationFrame(display);
+    };
+    const reveal = () => {
+      cancelAnimationFrame(frame);
+      count = letters.length;
+      node.textContent = words;
+    };
+    const key = (event: KeyboardEvent) => {
+      if (
+        event.code !== "Space" ||
+        count >= letters.length ||
+        event.repeat ||
+        !node.closest('[role="dialog"]') ||
+        node.closest("[inert],[hidden]") ||
+        (event.target instanceof Element && event.target.closest("button"))
+      )
+        return;
+      event.preventDefault();
+      reveal();
+    };
+    display(start);
+    const region = node.parentElement!;
+    region.addEventListener("click", reveal);
+    window.addEventListener("keydown", key);
+    return () => {
+      reveal();
+      region.removeEventListener("click", reveal);
+      window.removeEventListener("keydown", key);
+    };
+  }, [words]);
+  return (
+    <span
+      className="chronicle-ink"
+      title="Нажмите на текст, чтобы показать всю реплику"
+    >
+      <span>{words}</span>
+      <span aria-hidden="true" ref={ink}>
+        {words}
+      </span>
+    </span>
+  );
+}
+
 export function Dialogue({
   lines,
   finish,
@@ -45,6 +114,9 @@ export function Dialogue({
   backLabel = "Отложить",
   step,
   keepsake,
+  questions = [],
+  respondent,
+  onInquiry,
 }: {
   lines: Line[];
   finish: () => void;
@@ -54,8 +126,35 @@ export function Dialogue({
   backLabel?: string;
   step?: (index: number) => void;
   keepsake?: string;
+  questions?: Inquiry[];
+  respondent?: string;
+  onInquiry?: (active: boolean) => void;
 }) {
   const [at, set] = useState(0);
+  const [asking, ask] = useState<"list" | Inquiry>();
+  const [heard, mark] = useState<string[]>([]);
+  const panel = useRef<HTMLDivElement>(null);
+  const inquiry = useRef<HTMLButtonElement>(null);
+  const answer = Array.isArray(asking) ? asking : undefined;
+  useLayoutEffect(() => {
+    if (panel.current) panel.current.scrollTop = 0;
+    if (asking)
+      panel.current
+        ?.querySelector<HTMLButtonElement>(".question-menu button")
+        ?.focus({ preventScroll: true });
+  }, [at, asking]);
+  function consult(next?: "list" | Inquiry) {
+    ask(next);
+    onInquiry?.(Array.isArray(next));
+    if (Array.isArray(next)) {
+      if (!heard.includes(next[0])) mark([...heard, next[0]]);
+      gameAudio.event("choice");
+    }
+    if (!next)
+      requestAnimationFrame(() =>
+        inquiry.current?.focus({ preventScroll: true }),
+      );
+  }
   const last = at >= lines.length - 1;
   const [speaker, words] = lines[Math.min(at, lines.length - 1)];
   function advance(index: number) {
@@ -63,42 +162,100 @@ export function Dialogue({
     step?.(index);
   }
   return (
-    <div className="chronicle-talk">
-      <div key={at} aria-live="polite" aria-atomic="true">
-        <header className="line-caption">
-          <strong>{speaker}</strong>
-          {lines.length > 1 && (
-            <small>
-              {at + 1} / {lines.length}
-            </small>
+    <div
+      className="chronicle-talk"
+      ref={panel}
+      data-inquiry={!!asking || undefined}
+    >
+      {asking ? (
+        <>
+          <div aria-live="polite" aria-atomic="true">
+            <header className="line-caption">
+              <strong>{answer ? respondent : "О чём спросить?"}</strong>
+            </header>
+            {answer && (
+              <>
+                <small className="question-prompt">{answer[0]}</small>
+                <p>
+                  <Ink words={answer[1]} />
+                </p>
+              </>
+            )}
+          </div>
+          <section className="question-menu">
+            {!answer &&
+              questions.map((q) => (
+                <button key={q[0]} onClick={() => consult(q)}>
+                  <span aria-hidden="true">
+                    {heard.includes(q[0]) ? "✓" : "◆"}
+                  </span>{" "}
+                  {q[0]}
+                </button>
+              ))}
+            {answer && (
+              <button onClick={() => consult("list")}>Другие вопросы</button>
+            )}
+            <button onClick={() => consult()}>← К разговору</button>
+          </section>
+        </>
+      ) : (
+        <>
+          <div key={at} aria-live="polite" aria-atomic="true">
+            <header className="line-caption">
+              <strong>{speaker}</strong>
+              {lines.length > 1 && (
+                <small>
+                  {at + 1} / {lines.length}
+                </small>
+              )}
+            </header>
+            <p>
+              <Ink words={words} />
+            </p>
+          </div>
+          {last && keepsake && (
+            <div className="line-find">В рюкзак · {keepsake}</div>
           )}
-        </header>
-        <p>{words}</p>
-      </div>
-      {last && keepsake && (
-        <div className="line-find">В рюкзак · {keepsake}</div>
+          <nav>
+            {at > 0 && (
+              <button
+                onClick={() => advance(at - 1)}
+                aria-label="Предыдущая реплика"
+              >
+                ←
+              </button>
+            )}
+            {back && <button onClick={back}>{backLabel}</button>}
+            {!last && at < lines.length - 2 && (
+              <button
+                className="line-skip"
+                onClick={() => advance(lines.length - 1)}
+              >
+                {choice ? "К выбору" : "К концу"}
+              </button>
+            )}
+            {last && questions.length > 0 && (
+              <button
+                ref={inquiry}
+                className="inquiry"
+                onClick={() => consult("list")}
+              >
+                Расспросить · {heard.length}/{questions.length}
+              </button>
+            )}
+            {last && choice ? (
+              choice
+            ) : (
+              <button
+                className="next"
+                onClick={() => (last ? finish() : advance(at + 1))}
+              >
+                {last ? label : "Дальше ▸"}
+              </button>
+            )}
+          </nav>
+        </>
       )}
-      <nav>
-        {at > 0 && (
-          <button
-            onClick={() => advance(at - 1)}
-            aria-label="Предыдущая реплика"
-          >
-            ←
-          </button>
-        )}
-        {back && <button onClick={back}>{backLabel}</button>}
-        {last && choice ? (
-          choice
-        ) : (
-          <button
-            className="next"
-            onClick={() => (last ? finish() : advance(at + 1))}
-          >
-            {last ? label : "Дальше ▸"}
-          </button>
-        )}
-      </nav>
     </div>
   );
 }

@@ -138,6 +138,15 @@ class GameAudio {
     }
   }
 
+  public bell(): void {
+    if (!this.ready()) return;
+    this.noise(0.055, 1250, 0.06);
+    this.tone(236, 2.8, "sine", 0.22);
+    this.tone(474, 1.8, "sine", 0.11);
+    this.tone(639, 1.2, "sine", 0.06);
+    this.tone(1282, 0.6, "sine", 0.045);
+  }
+
   public musicContext(): AudioContext | null {
     return this.ensureContext();
   }

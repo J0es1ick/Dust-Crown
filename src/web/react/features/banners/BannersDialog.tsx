@@ -358,6 +358,7 @@ export default function BannersDialog({ front }: { front?: Front }) {
         <Stage
           title={scene.title}
           chapter={"Век знамён · " + labels[k]}
+          beat={line}
           talking={line % 2 === 1}
           masked={k === "masks"}
           place={
@@ -372,6 +373,7 @@ export default function BannersDialog({ front }: { front?: Front }) {
             actor ? (
               <FighterArt
                 fighter={actor}
+                visitorAction={line % 2===0 ? "talk" : undefined}
                 view="visitor"
                 masked={
                   k === "masks" && !(b.cup.exposed && actor.id === b.cup.known)

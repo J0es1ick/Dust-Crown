@@ -18,6 +18,7 @@ import { descriptions } from "../traces/Evidence";
 import { proofFor } from "../../../../gameplay/progression/StoryItems";
 import { Scene, Dialogue, type Line } from "../traces/Scene";
 import { answers, linesFor, outcome } from "./script";
+import { crownQuestions } from "../traces/Questions";
 import "./crown.css";
 
 export default function CrownScene({ step }: { step: CrownStep }) {
@@ -27,6 +28,7 @@ export default function CrownScene({ step }: { step: CrownStep }) {
   const [lines] = useState<Line[]>(() => (chapter ? linesFor(s, step) : []));
   const [resolved, setResolved] = useState(false);
   const [index, focus] = useState(0);
+  const [answering, setAnswering] = useState(false);
   if (!chapter) return null;
   const { prev, final, locations, labels } = chapter;
   const archive = step === "verdict";
@@ -39,7 +41,7 @@ export default function CrownScene({ step }: { step: CrownStep }) {
   const options: (Ending | Verdict)[] = final
     ? ["commons", "keeper", "release"]
     : ["inscribe", "shelter"];
-  const talking = lines[index][0];
+  const talking = answering ? lines[0][0] : lines[index][0];
   const finish = (answer?: Ending | Verdict) => {
     if (replay) {
       closeDialog();
@@ -53,6 +55,14 @@ export default function CrownScene({ step }: { step: CrownStep }) {
   return (
     <Scene id="eternal-crown" title={labels[step]} exit={closeDialog}>
       <Stage
+        beat={index}
+        cue={
+          (step === "proof" && index === 2 && s.legacy.cycle === 5) ||
+          (resolved && answer === "release")
+            ? "bell"
+            : undefined
+        }
+        turn={step === "proof" && index === 2}
         title={
           resolved && s.eternal?.ending
             ? conclusions[s.eternal.ending]
@@ -77,7 +87,12 @@ export default function CrownScene({ step }: { step: CrownStep }) {
           archive ? (
             <Archivist speaking={!resolved && talking !== s.hero.name} />
           ) : witness ? (
-            <FighterArt fighter={witness} view="visitor" facing="diagonal" />
+            <FighterArt
+              fighter={witness}
+              view="visitor"
+              facing="diagonal"
+              visitorAction={talking !== s.hero.name ? "talk" : undefined}
+            />
           ) : step === "proof" && s.legacy.cycle === 3 ? (
             <Local kind="Хранитель стойки" speaking={talking !== s.hero.name} />
           ) : (
@@ -85,6 +100,7 @@ export default function CrownScene({ step }: { step: CrownStep }) {
               className="place-sprite"
               classId={prev.classId}
               facing="diagonal"
+              visitorAction={talking !== s.hero.name ? "talk" : undefined}
               items={prev.equipment.filter((item) => item.slot !== "head")}
               appearance={
                 mentor ? { ...prev.appearance, hairColor: 4 } : prev.appearance
@@ -110,6 +126,9 @@ export default function CrownScene({ step }: { step: CrownStep }) {
       ) : (
         <Dialogue
           key="scene"
+          questions={crownQuestions(s, step)}
+          respondent={lines[0][0]}
+          onInquiry={setAnswering}
           lines={lines}
           finish={() => finish()}
           step={focus}

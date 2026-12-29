@@ -43,6 +43,21 @@ export interface TraceLog {
   declined?: boolean;
   names?: Partial<Record<Trace, string>>;
 }
+
+// Two finds can share a day. The log appends each entry once, in reading order.
+export function knewBefore(
+  log: TraceLog | undefined,
+  earlier: Trace,
+  later: Trace,
+) {
+  const read = log?.read;
+  if (!read?.[earlier]) return false;
+  if (!read[later]) return true;
+  if (read[earlier] !== read[later]) return read[earlier] < read[later];
+  const order = Object.keys(read);
+  return order.indexOf(earlier) < order.indexOf(later);
+}
+
 const isTrace = (id: string) =>
   Object.prototype.hasOwnProperty.call(traces, id);
 const day = (v: unknown) =>

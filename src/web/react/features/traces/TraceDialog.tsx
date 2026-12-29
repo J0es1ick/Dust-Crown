@@ -22,6 +22,7 @@ import { Stage, Archivist, Local } from "./Stage";
 import { descriptions } from "./Evidence";
 import { tracePlaces, opinions } from "./locations";
 import { cast, script } from "./Script";
+import { questions } from "./Questions";
 import { Scene, Dialogue } from "./Scene";
 import { Archive } from "./Archive";
 
@@ -72,7 +73,14 @@ function Tableau({
   const item =
     id === "brand" ? "plate" : id === "engraving" ? "brooch" : keepsake(id);
   const actor = person ? (
-    <FighterArt fighter={person} view="visitor" facing="diagonal" />
+    <FighterArt
+      fighter={person}
+      view="visitor"
+      facing={id === "elite" && at === 4 ? "side" : "diagonal"}
+      visitorAction={
+        talking ? undefined : id === "master" && at === 2 ? "laugh" : "talk"
+      }
+    />
   ) : boss && costume ? (
     <BossFigure {...costume} classId={boss.classId} />
   ) : royal ? (
@@ -97,6 +105,22 @@ function Tableau({
   );
   return (
     <Stage
+      beat={at}
+      cue={
+        (id === "door" && at === 1) ||
+        (id === "finale" && at === 2) ||
+        (id === "trust" && at === 5)
+          ? "bell"
+          : id === "brand" && at === 0
+            ? "forge"
+            : undefined
+      }
+      turn={
+        (id === "portrait" && at === 2) ||
+        (id === "door" && at === 1) ||
+        (id === "trust" && at === 5)
+      }
+      expression={id === "roster" && at === 4 ? "angry" : undefined}
       title={traces[id]}
       chapter="Следы прошлого"
       place={tracePlaces[id]}
@@ -148,6 +172,7 @@ export default function TraceDialog({
     scene === "archive" ? undefined : scene,
   );
   const [at, step] = useState(0);
+  const [answering, setAnswering] = useState(false);
   const [who] = useState(() =>
     scene === "archive"
       ? undefined
@@ -156,6 +181,7 @@ export default function TraceDialog({
   const replay = !!(id && s.traces?.read[id]);
   const voice = (id && s.traces?.names?.[id]) ?? who;
   function leave() {
+    setAnswering(false);
     if (id === "finale" && !replay && s.traces?.summitDay)
       act((w) => {
         if (w.save.traces) w.save.traces.declined = true;
@@ -179,6 +205,8 @@ export default function TraceDialog({
   }
   const item = id && keepsake(id);
   const notes = id ? script(s, id, voice) : [];
+  const respondent =
+    notes.find(([speaker]) => speaker !== s.hero.name)?.[0] ?? voice;
   if (id === "verdict" && s.traces?.opinion)
     notes.push([
       s.hero.name,
@@ -197,9 +225,12 @@ export default function TraceDialog({
             id={id}
             speaker={voice}
             at={at}
-            talking={notes[at]?.[0] === s.hero.name}
+            talking={!answering && notes[at]?.[0] === s.hero.name}
           />
           <Dialogue
+            questions={questions(s, id, voice)}
+            respondent={respondent}
+            onInquiry={setAnswering}
             step={step}
             keepsake={!replay && item ? descriptions[item][0] : undefined}
             lines={notes}

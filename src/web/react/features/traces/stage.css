@@ -12,6 +12,16 @@
   margin: 12px auto max(15px, env(safe-area-inset-bottom));
   max-height: 49dvh;
 }
+@media (min-height: 560px) {
+  .tale-stage + .chronicle-talk {
+    min-height: clamp(190px, 28dvh, 224px);
+    display: flex;
+    flex-direction: column;
+  }
+  .tale-stage + .chronicle-talk nav {
+    margin-top: auto;
+  }
+}
 .tale-stage {
   position: relative;
   isolation: isolate;
@@ -332,5 +342,64 @@
   20%,
   50% {
     opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) {
+    & .tale-stage[data-frame] {
+      & .tale-view,
+      & .trace-actors {
+        transition: transform 0.65s ease-in-out;
+        transform-origin: 50% 88%;
+      }
+      & .tale-prop {
+        transition: scale 0.45s ease;
+        transform-origin: 0 0;
+      }
+      &[data-frame="detail"] .tale-prop {
+        scale: 1.26;
+      }
+      &[data-frame="turn"] .tale-view,
+      &[data-frame="detail"] .tale-view {
+        transform: scale(1.13);
+      }
+      &[data-frame="wide"] .tale-person:first-child {
+        animation: tale-arrive 0.72s steps(10) both;
+      }
+      &[data-frame="wide"]
+        .walker
+        :is(.lead-leg, .rear-leg, .lead-arm, .rear-arm) {
+        transform-box: fill-box;
+        transform-origin: 50% 8%;
+        animation: tale-stride 0.7s steps(10) 1;
+      }
+      &[data-frame="wide"] .walker :is(.rear-leg, .lead-arm) {
+        animation-direction: reverse;
+      }
+      &[data-frame="hero"] :is(.trace-actors, .tale-view) {
+        transform: translateX(1.5%) scale(1.05);
+      }
+      &[data-frame="guest"] :is(.trace-actors, .tale-view) {
+        transform: translateX(-1.5%) scale(1.05);
+      }
+    }
+  }
+}
+@keyframes tale-arrive {
+  from {
+    translate: -12% 0;
+  }
+}
+@keyframes tale-stride {
+  0%,
+  50%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: 10deg;
+  }
+  75% {
+    rotate: -10deg;
   }
 }

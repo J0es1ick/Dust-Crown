@@ -11,6 +11,8 @@ import { FighterArt } from "../equipment/components/Artwork/Artwork";
 import { Archway, Dust } from "./NightWatch";
 import { CityTour } from "./CityTour";
 import { storyLines } from "./Stories";
+import { Ink } from "../traces/Scene";
+import { gameAudio } from "../../app/audio/GameAudio";
 import "./styles/story.css";
 
 export default function StoryDialog() {
@@ -26,6 +28,9 @@ export default function StoryDialog() {
     }
   }, [active, story?.chapter, story?.line]);
   const guideId = story?.guideId;
+  useEffect(()=>{
+    if(active && story?.chapter==="barracks" && story.line===0) gameAudio.bell();
+  },[active,story?.chapter,story?.line]);
   const elite = guideId
     ? game.save.eliteLeagueMemberIds.includes(guideId)
     : false;
@@ -125,7 +130,7 @@ export default function StoryDialog() {
           <Dust />
           <div className="story-cast">
             <div className="story-player">
-              <FighterArt fighter={hero} view="visitor" facing="quarterRight" />
+              <FighterArt fighter={hero} view="visitor" facing={waking && index===0 ? "front":"quarterRight"} />
             </div>
             {guide && (
               <div className="story-guide" key={index} data-step={index}>
@@ -139,7 +144,8 @@ export default function StoryDialog() {
                   <FighterArt
                     fighter={guide}
                     view="visitor"
-                    facing="diagonal"
+                    facing={waking && last ? "right":"diagonal"}
+                    visitorAction={chapter==="debrief" && index===0 && story.placement===1 ? "laugh" : "talk"}
                   />
                 </div>
               </div>
@@ -159,7 +165,7 @@ export default function StoryDialog() {
             </small>
           </header>
           <p ref={text} key={index} aria-live="polite" tabIndex={0}>
-            {lines[index]}
+            <Ink words={lines[index]} />
           </p>
           <footer>
             <button

@@ -50,6 +50,8 @@ export default function Crossing() {
   return (
     <Scene id="old-crossing" title="Старая переправа" exit={closeDialog}>
       <Stage
+        beat={line}
+        turn={line===1 || line===5}
         river
         title="Старая переправа"
         chapter="Северная граница"
