@@ -91,6 +91,8 @@ export function Conversation({
     | "tactics"
     | "duel"
     | "bell"
+    | "chalk"
+    | "boots"
     | "personal"
     | "people"
     | "greeting"
@@ -382,6 +384,20 @@ export function Conversation({
     const rival = actor && hero.rivalries[actor.id];
     const guide =
       actor && actor.id === s.story?.firstGuideId && s.story.placement;
+    const remembers = guide && s.traces?.read.roster && s.traces.read.brand;
+    if (actor && remembers && (topic === "chalk" || topic === "boots"))
+      return say(
+        actor.name,
+        <p>
+          {topic === "chalk"
+            ? "Двести лет стражи нет, говоришь? И чего я тогда одеяло вытряхнул… У тебя с сапог белая крошка сыпалась. Я ещё подумал, что ты в каменоломне работал."
+            : "У нас мальчишки мелом подошвы натирают, чтобы на досках не скользить. А у тебя крошка в складках, под пряжками. Будто ты шёл по ней по колено."}
+        </p>,
+        <>
+          {topic === "chalk" && <button onClick={() => ask("boots")}>Может, просто мел с арены?</button>}
+          <button onClick={() => ask(undefined)}>Ещё один вопрос</button>
+        </>,
+      );
     if (
       actor &&
       topic &&
@@ -577,6 +593,11 @@ export function Conversation({
         )}
         {actor && (
           <button onClick={() => ask("personal")}>Поговорить по душам</button>
+        )}
+        {!!remembers && (
+          <button onClick={() => ask("chalk")}>
+            Кузнец узнал колокол на заявке. Помнишь ещё что-нибудь о том утре?
+          </button>
         )}
         {!!guide && (
           <button onClick={() => ask("bell")}>

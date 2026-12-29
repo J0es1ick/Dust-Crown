@@ -47,6 +47,29 @@ test("replays respect what was known at the time, including on the same day", ()
   expect(memory(s, "mail")).toContain("заявке");
   expect(reply()).toContain("Ты выбрал мир");
 });
+test("the first era connects discoveries in either order without rewriting the earlier conversation", () => {
+  const s = campaign().save;
+  const text = (id: Trace) => script(s, id, "Ивар").flat().join(" ");
+  s.traces = {
+    read: { mail: 1, roster: 1, portrait: 2, trust: 2, finale: 3, elite: 4 },
+  };
+  expect(text("roster")).toContain("пластине");
+  expect(text("trust")).toContain("портреты в галерее");
+  expect(text("portrait")).not.toContain("мишени в школе");
+  expect(text("finale")).not.toContain("имя брата");
+  s.traces.read = {
+    roster: 1,
+    mail: 1,
+    trust: 2,
+    portrait: 2,
+    elite: 3,
+    finale: 4,
+  };
+  expect(text("roster")).not.toContain("пластине");
+  expect(text("portrait")).toContain("мишени в школе");
+  expect(text("finale")).toContain("имя брата");
+});
+
 test("the successor remembers the fate of the prior champion's name", () => {
   const s = campaign().save;
   s.legacy.cycle = 2;
