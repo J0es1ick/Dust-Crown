@@ -120,6 +120,7 @@ function Vigil({
       <div className="vigil" data-lit={lit || undefined}>
         <div className="vigil-art">
           <Cemetery />
+          <div className="rainfall" aria-hidden="true"/>
           <div className="vigil-stone">
             <svg viewBox="0 0 48 52" shapeRendering="crispEdges">
               <path

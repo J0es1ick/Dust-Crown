@@ -1,8 +1,9 @@
 import { isGuidedTour } from "../../../../gameplay/progression/FirstChronicle";
 import { campaignStage } from "../../../../gameplay/progression/CampaignProgression";
 import "./CampaignLayout.css";
+import "./weather.css";
 import { WorldMoments } from "./WorldMoments";
-import { Suspense, lazy, useEffect, useRef } from "react";
+import { Suspense, lazy, useLayoutEffect, useEffect, useRef } from "react";
 import { GlossaryProvider } from "../GlossaryProvider/GlossaryProvider";
 import { Header } from "../Header/Header";
 import { LoadingScreen } from "../LoadingScreen/LoadingScreen";
@@ -49,7 +50,19 @@ const LootNotifications = lazy(() =>
 
 export function WorldShell() {
   const { game, revision, store } = useGame();
-  const { soundMuted, musicMuted } = useUiPreferences();
+  const { soundMuted, musicMuted, weather } = useUiPreferences();
+  // Visual only. Reloads and travel must not consume any world RNG.
+  const day = game.save.worldDay + (game.save.legacy.cycle - 1) * 73;
+  const wet =
+    weather === "rain" ||
+    ((!weather || weather === "auto") &&
+      Math.abs(Math.sin(day * 23.31) * 10000) % 1 < 0.29);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.weather = wet ? "rain" : "clear";
+    return () => {
+      delete document.documentElement.dataset.weather;
+    };
+  }, [wet]);
   useEffect(() => {
     if (!soundMuted && !musicMuted)
       return followScore(() => !!store.game?.save.pendingBattle);
@@ -57,7 +70,9 @@ export function WorldShell() {
   const page = useAppSelector((state) => state.page);
   const dialogs = useAppSelector((state) => state.dialogs);
   const speaking = useAppSelector((state) => state.inConversation);
-  const notices = useAppSelector((state) => state.effects.length + state.loot.length);
+  const notices = useAppSelector(
+    (state) => state.effects.length + state.loot.length,
+  );
   const mapPlace = useAppSelector((state) => state.mapPlace);
   const backgroundPress = useRef<EventTarget | null>(null);
   const inWindow = page !== "map" || Boolean(mapPlace);
@@ -134,14 +149,25 @@ export function WorldShell() {
         return;
       }
       if (store.presentLandmark()) return;
-      if (!inWindow && !game.save.pendingBattle && !game.save.activeExpedition &&
-          game.save.farewells?.some(entry=>!entry.answer)) {
-        if (!notices) store.openDialog({kind:"farewell"});
+      if (
+        !inWindow &&
+        !game.save.pendingBattle &&
+        !game.save.activeExpedition &&
+        game.save.farewells?.some((entry) => !entry.answer)
+      ) {
+        if (!notices) store.openDialog({ kind: "farewell" });
         return;
       }
-      const {traces,legacy,pendingBattle,activeExpedition} = game.save;
-      if (legacy.cycle === 1 && traces?.summitDay && !traces.read.finale && !traces.declined && !pendingBattle && !activeExpedition) {
-        if (!notices) store.openDialog({kind:"trace", scene:"finale"});
+      const { traces, legacy, pendingBattle, activeExpedition } = game.save;
+      if (
+        legacy.cycle === 1 &&
+        traces?.summitDay &&
+        !traces.read.finale &&
+        !traces.declined &&
+        !pendingBattle &&
+        !activeExpedition
+      ) {
+        if (!notices) store.openDialog({ kind: "trace", scene: "finale" });
         return;
       }
       if (campaignStage(game.save) >= 2 && game.pendingNarrativeEvent())
@@ -149,7 +175,16 @@ export function WorldShell() {
       else store.presentNextTutorial(WORLD_PAGE_NAV_GROUP[page] === "world");
     }, 500);
     return () => window.clearTimeout(timer);
-  }, [game, revision, page, inWindow, notices, speaking, dialogs.length, store]);
+  }, [
+    game,
+    revision,
+    page,
+    inWindow,
+    notices,
+    speaking,
+    dialogs.length,
+    store,
+  ]);
 
   if (game.save.blades?.death && !dialogs.some((d) => d.kind === "battle"))
     return (

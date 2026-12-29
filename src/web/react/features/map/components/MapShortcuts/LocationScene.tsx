@@ -15,3 +15,14 @@ export const backgrounds = {
   contracts: "guild",
   legacy: "shrine",
 } as const satisfies Record<PlaceId, string>;
+
+export function isOutdoor(place: PlaceId) {
+  return ![
+    "contracts",
+    "fighters",
+    "shop",
+    "legacy",
+    "forge",
+    "duels-section",
+  ].includes(place);
+}

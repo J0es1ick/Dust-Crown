@@ -157,6 +157,7 @@ function Cemetery({ records }: { records: RivalryRecord[] }) {
   return (
     <div className="memorial" id="hero-necrology">
       <div className="burial-ground">
+          <div className="rainfall" aria-hidden="true"/>
         <svg
           className="inside-art"
           aria-hidden="true"

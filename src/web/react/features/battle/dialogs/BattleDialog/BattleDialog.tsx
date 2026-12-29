@@ -712,6 +712,7 @@ export function BattleDialog() {
           }
         />
         <ArenaScene
+          outdoors={!night&&report.activity.kind!=="dungeon"}
           speech={
             !drawer &&
             challenge && <Challenge lines={challenge} reply={reply} />

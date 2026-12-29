@@ -104,6 +104,7 @@ export default function StoryDialog() {
     >
       <div className="story-frame" data-chapter={chapter}>
         <div className="story-landscape" aria-hidden="true">
+          {!waking&&!returning&&<div className="rainfall"/>}
           {waking || returning ? (
             <Archway room />
           ) : (

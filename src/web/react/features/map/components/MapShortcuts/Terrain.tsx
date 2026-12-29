@@ -105,6 +105,7 @@ export default function Terrain({ active }: { active: boolean }) {
     <div aria-hidden="true" className="kingdom-field" data-war={stage}>
       <canvas ref={scene} />
       <div className="kingdom-bounds" />
+      <div className="rainfall overland" />
       {stage !== "siege" && stage !== "assault" && (
         <div className="realm-sky">
           <i />

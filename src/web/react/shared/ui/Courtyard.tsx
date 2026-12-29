@@ -477,6 +477,7 @@ export function Courtyard({
     <div className="courtyard" data-place={place} aria-hidden="true">
       <Scenery place={place} />
       {children}
+        <div className="rainfall" />
     </div>
   );
 }

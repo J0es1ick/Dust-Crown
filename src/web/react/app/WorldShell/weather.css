@@ -1,0 +1,76 @@
+/* Shared tiles. Only transforms change, no particle timers or individual nodes. */
+.rainfall {
+  display: none;
+}
+[data-weather="rain"] .rainfall {
+  display: block;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(#1b294f77, #2e48642e 62%, #6483a543),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='193' height='77'%3E%3Cpath fill='%23c9efff' opacity='.45' d='M3 9h6v1H3zm2 3h7v1H5zm50 38h12v1H55zm70-29h5v1h-5zm11 43h10v1h-10zm42-23h4v1h-4z'/%3E%3C/svg%3E")
+      bottom left/193px 34% repeat-x;
+}
+[data-weather="rain"] .rainfall:is(.overland, .high-sky) {
+  background: linear-gradient(#1b294f62, #3757783d);
+}
+[data-weather="rain"] .street > .rainfall {
+  z-index: 98;
+}
+[data-weather="rain"] .rainfall::before,
+[data-weather="rain"] .rainfall::after {
+  content: "";
+  position: absolute;
+  inset: -160px -35% 0 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cpath fill='%23cbebff' d='M12 15h1v6h-1zm23 44h1v9h-1zm22-33h2v7h-2zm1 98h1v10h-1zm39-55h1v5h-1zm12 40h2v10h-2zm23-89h1v11h-1zM10 98h1v6h-1zm70-92h1v6h-1zm4 88h1v8h-1zm45 42h1v6h-1zm-61-82h1v8h-1z'/%3E%3C/svg%3E");
+  opacity: 0.42;
+  transform: skewX(-11deg);
+  transform-origin: top left;
+}
+[data-weather="rain"] .rainfall::after {
+  background-size: 112px 112px;
+  opacity: 0.29;
+  inset: -135px -35% 0 -12px;
+}
+[data-weather="rain"] .realm-sky {
+  opacity: 0.35;
+}
+[data-weather="rain"] .rainfall ~ .watch-dust {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-weather="rain"]:not([data-motion="reduced"]) .rainfall::before {
+    animation: city-rain 0.48s steps(18) infinite;
+  }
+  :root[data-weather="rain"]:not([data-motion="reduced"]) .rainfall::after {
+    animation: city-rain 0.72s steps(22) infinite;
+    --drop: 112px;
+  }
+  :root[data-weather="rain"]:not([data-motion="reduced"])
+    :is([data-paused="true"], [inert])
+    > .rainfall::before,
+  :root[data-weather="rain"]:not([data-motion="reduced"])
+    :is([data-paused="true"], [inert])
+    > .rainfall::after {
+    animation-play-state: paused;
+  }
+}
+@keyframes city-rain {
+  to {
+    transform: skewX(-11deg) translateY(var(--drop, 144px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rainfall::before,
+  .rainfall::after {
+    display: none;
+  }
+}
+[data-motion="reduced"] .rainfall::before,
+[data-motion="reduced"] .rainfall::after {
+  display: none;
+}

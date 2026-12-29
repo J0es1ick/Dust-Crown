@@ -22,6 +22,7 @@ export function ArrivalScene({
   return (
     <div className="threshold courtyard">
       <Scenery place={heir ? "palace" : "yard"} />
+          <div className="rainfall" aria-hidden="true"/>
       <div className="traveller">
         <CharacterModel
           className="place-sprite"

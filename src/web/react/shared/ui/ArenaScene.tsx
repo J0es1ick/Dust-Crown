@@ -52,6 +52,7 @@ export function ArenaScene({
   banners,
   speech,
   opponentRemark,
+  outdoors=true,
   backdrop,
   place = "arena",
 }: {
@@ -65,6 +66,7 @@ export function ArenaScene({
   banners?: ReactNode;
   speech?: ReactNode;
   opponentRemark?: ReactNode;
+  outdoors?:boolean;
   backdrop?: ReactNode;
   place?:
     | "arena"
@@ -91,6 +93,7 @@ export function ArenaScene({
       style={{ "--beat": Math.min(speed, 880) + "ms" } as CSSProperties}
     >
       {backdrop ?? <Scenery place={place} />}
+      {outdoors&&<div aria-hidden="true" className="rainfall"/>}
       {banners}
       {speech}
       {(["left", "right"] as const).map((side) => {

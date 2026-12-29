@@ -99,6 +99,27 @@ export function ControlSettings({
             </select>
           )}
         </Setting>
+        <Setting
+          title="Погода"
+          description="На карте и под открытым небом. В обычном режиме погода меняется вместе с игровым днём."
+        >
+          {(id, descriptionId) => (
+            <select
+              id={id}
+              aria-describedby={descriptionId}
+              value={preferences.weather ?? "auto"}
+              onChange={(event) =>
+                update({
+                  weather: event.target.value as UiPreferences["weather"],
+                })
+              }
+            >
+              <option value="auto">По дням</option>
+              <option value="rain">Всегда дождь</option>
+              <option value="clear">Всегда ясно</option>
+            </select>
+          )}
+        </Setting>
         <Toggle
           title="Меньше анимаций"
           description="Убирает движения карточек, вспышки и всплывающие числа. Системное ограничение анимаций учитывается всегда."
