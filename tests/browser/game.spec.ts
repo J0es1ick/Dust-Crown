@@ -1,5 +1,5 @@
 import { recordNpcAlliance } from "../../src/gameplay/world/NpcLifeSimulation";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { arenaRoute } from "../../src/web/react/features/onboarding/ArenaTours";
 import { startChapter } from "../../src/gameplay/progression/FirstChronicle";
@@ -2191,6 +2191,165 @@ test("Faces of the Lower City: a fallen friend", async ({ page }, info) => {
   await expect(scene).toHaveCount(0);
 });
 
+// Step through prose until a decision or a final action. Never choose a branch implicitly.
+async function readScene(room: Locator, finish=true){
+ const next=room.locator(".chronicle-talk .next");
+ await expect(next).toBeVisible();
+ for(let n=0;n<24;n++){
+  if(await next.count()!==1 || !(await next.innerText()).includes("Дальше")){
+   if(finish) await next.click();
+   return;
+  }
+  await next.click();
+ }
+ throw new Error("Unfinished conversation");
+}
+
+test("Districts: rain reaches each open courtyard and leaves interiors dry", async ({
+  page,
+}, info) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    game.save.hero.dungeonWins = 1;
+    game.save.hero.arenaWins[5] = 1;
+  });
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "dust-and-crown-ui-preferences-v1",
+      JSON.stringify({ weather: "rain" }),
+    ),
+  );
+  await page.reload();
+  const points = page.locator(".realm-pin");
+  await expect(points).toHaveCount(12);
+  for (let i = 0; i < 12; i++) {
+    const pin = points.nth(i);
+    const id = (await pin.getAttribute("data-place"))!;
+    await pin.click();
+    const street = page.locator(".street");
+    await expect(street.locator(".poi").first()).toBeVisible();
+    const exterior = ![
+      "contracts",
+      "fighters",
+      "shop",
+      "legacy",
+      "forge",
+      "duels-section",
+    ].includes(id);
+    await expect(street.locator(":scope>.rainfall")).toHaveCount(
+      Number(exterior),
+    );
+    const collisions = await page.locator(".visit").evaluate((el) => {
+      const labels = Array.from(
+        el.querySelectorAll(
+          ".visit-header h1,.visit-header button,.poi-label,.trace-stop,.blade-clue,.circle-side,.blade-table",
+        ),
+      );
+      const bounds = el.getBoundingClientRect();
+      const outside = labels.filter((label) => {
+        const r = label.getBoundingClientRect();
+        return r.right > bounds.right + 1 || r.left < bounds.left - 1;
+      });
+      if (outside.length)
+        return outside.map((label) => [label.textContent, "outside"]);
+      return labels.flatMap((a, i) =>
+        labels
+          .slice(i + 1)
+          .filter((b) => {
+            const p = a.getBoundingClientRect(),
+              q = b.getBoundingClientRect();
+            return (
+              p.left < q.right &&
+              q.left < p.right &&
+              p.top < q.bottom &&
+              q.top < p.bottom
+            );
+          })
+          .map((b) => [a.textContent, b.textContent]),
+      );
+    });
+    expect(collisions, id).toEqual([]);
+    await page.screenshot({
+      path: info.outputPath(id + ".png"),
+      scale: "css",
+      animations: "disabled",
+    });
+    if (id === "fighters") {
+      await street.locator(".poi").first().click();
+      await expect(
+        page.getByRole("button", { name: "К дверям" }),
+      ).toBeVisible();
+      await page.screenshot({
+        path: info.outputPath("inside.png"),
+        scale: "css",
+        animations: "disabled",
+      });
+      await page.getByRole("button", { name: "К дверям" }).click();
+    }
+    await page.getByRole("button", { name: "На карту", exact: true }).click();
+  }
+});
+test("Border: crossing, rain and evidence in a pre-existing journal", async ({
+  page,
+}, info) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    game.save.traces = {
+      read: { roster: 1, mail: 1, brand: 1, scribe: 1, register: 1 },
+    };
+  });
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "dust-and-crown-ui-preferences-v1",
+      JSON.stringify({ weather: "rain" }),
+    ),
+  );
+  await page.reload();
+  await expect(page.locator(".kingdom-field .rainfall")).toBeVisible();
+  const shot = (name: string) =>
+    page.screenshot({
+      path: info.outputPath(name + ".png"),
+      scale: "css",
+      animations: "disabled",
+    });
+  await shot("border");
+  await page.getByRole("button", { name: "Старая переправа" }).click();
+  const room = page.locator("#old-crossing");
+  await expect(room.locator(".story-river")).toBeVisible();
+  await expect(room.locator(".rainfall")).toBeVisible();
+  await shot("river");
+  await readScene(room);
+  await page.locator('.realm-pin[data-place="daily-actions-section"]').click();
+  await expect(page.locator(".street>.rainfall")).toBeVisible();
+  await shot("yard");
+  await page.getByRole("button", { name: "На карту", exact: true }).click();
+  await page.locator('.realm-pin[data-place="contracts"]').click();
+  await expect(page.locator(".street")).toBeVisible();
+  await expect(page.locator(".street>.rainfall")).toHaveCount(0);
+  await page.goto("./#/arsenal");
+  await page.getByRole("button", { name: /Сюжетные предметы/ }).click();
+  const bag = page.locator(".story-pocket");
+  await expect(bag.locator(".evidence-tray button")).toHaveCount(4);
+  await bag.getByText("Пластина стражи", { exact: true }).last().click();
+  await expect(bag).toContainText("Кузнец узнал");
+  await shot("evidence");
+  await bag.getByRole("button", { name: "Ключ писаря" }).click();
+  await bag.getByText(/Вспомнить сцену/).click();
+  await expect(page.locator("#trace-scene .royal-scribe")).toBeVisible();
+  await shot("scribe");
+  const models = page.locator(
+    "#trace-scene .tale-person>svg.royal-scribe,#trace-scene .tale-person .hero-figure",
+  );
+  await expect(models).toHaveCount(2);
+  const scales = await models.evaluateAll((nodes) =>
+    nodes.map((el) => (el as SVGSVGElement).getScreenCTM()!.a),
+  );
+  expect(scales[0]).toBeCloseTo(scales[1], 1);
+
+  await readScene(page.locator("#trace-scene"));
+  await expect(bag.locator(".evidence-tray button")).toHaveCount(4);
+});
+
 test("Traces: clues, a return to the archive and the final bell", async ({
   page,
 }, info) => {
@@ -2222,11 +2381,11 @@ test("Traces: clues, a return to the archive and the final bell", async ({
     scale: "css",
     animations: "disabled",
   });
-  for (let i = 0; i < 4; i++) await next.click();
+  await readScene(room);
   await expect(room).toHaveCount(0);
   await map();
   await go("dungeons-section");
-  for (let i = 0; i < 3; i++) await next.click();
+  await readScene(room);
   await map();
   await go("forge");
   await expect(room).toContainText("насечки");
@@ -2234,6 +2393,39 @@ test("Traces: clues, a return to the archive and the final bell", async ({
   await map();
   await go("chronicle");
   await expect(room.locator(".archive-stop")).toHaveCount(4);
+  const layout = await room.locator(".archive-room").evaluate((el) => {
+    const rect = (css: string) => el.querySelector(css)!.getBoundingClientRect();
+    const gallery = rect(".archive-gallery"),
+      window = rect(".archive-window"),
+      door = rect(".archive-door");
+    const desk = rect(".archive-stop .royal-scribe + .echo-desk"),
+      scribe = rect(".royal-scribe");
+    return {
+      galleryClear: gallery.right < window.left && window.right < door.left,
+      framed: Array.from(el.querySelectorAll(".archive-portrait")).every(
+        (node) => {
+          const r = node.getBoundingClientRect();
+          return (
+            !r.width ||
+            (r.left >= gallery.left &&
+              r.right <= gallery.right &&
+              r.top >= gallery.top &&
+              r.bottom <= gallery.bottom)
+          );
+        },
+      ),
+      atDesk:
+        desk.bottom >= scribe.bottom - 1 &&
+        desk.top + desk.height * 0.3 < scribe.bottom - scribe.height * 0.25,
+      sameScale: Math.abs(scribe.width - rect(".traveller").width) < 1,
+    };
+  });
+  expect(layout).toEqual({
+    galleryClear: true,
+    framed: true,
+    atDesk: true,
+    sameScale: true,
+  });
   await noOverflow(page);
   await page.screenshot({
     path: info.outputPath("archive.png"),
@@ -2243,13 +2435,9 @@ test("Traces: clues, a return to the archive and the final bell", async ({
   await room.getByText("Запертая дверь").click();
   await expect(room).toContainText("Сначала прочти");
   await next.click();
-  for (const [name, n] of [
-    ["Книга чемпионов", 3],
-    ["Королевский писарь", 4],
-    ["Запертая дверь", 2],
-  ] as const) {
+  for (const name of ["Книга чемпионов","Королевский писарь","Запертая дверь"]) {
     await room.getByText(name).click();
-    for (let i = 0; i < n; i++) await next.click();
+    await readScene(room);
   }
   await room.getByText("Ваши находки").click();
   await expect(room.locator(".trace-index")).toContainText("Вчерашняя заявка");
@@ -2266,7 +2454,7 @@ test("Traces: clues, a return to the archive and the final bell", async ({
     scale: "css",
     animations: "disabled",
   });
-  for (let i = 0; i < 5; i++) await next.click();
+  await readScene(room);
   await expect(room).toHaveCount(0);
   await page.reload();
   const resume = page.getByRole("button", { name: "Продолжить игру" });
@@ -2539,8 +2727,38 @@ test("First Blade: a clue uses a full scene figure above the dialogue", async ({
     game.save.defeatedBosses.push("iron-widow");
   });
   await page.locator('.realm-pin[data-place="contracts"]').click();
+  const leads = page.locator(".street[data-paired-quests]");
+  await expect(leads.locator(".blade-clue")).toBeVisible();
+  await expect(leads.locator(".trace-stop")).toBeVisible();
+  const blocked = await leads.evaluate((el) => {
+    const signs = Array.from(el.querySelectorAll(".trace-stop,.blade-clue"));
+    const obstacles = el.querySelectorAll(
+      ".tap-guest[data-seated],.tavern-bar,.poi-label",
+    );
+    return signs.some((sign) => {
+      const a = sign.getBoundingClientRect();
+      return [...signs, ...Array.from(obstacles)].some((node) => {
+        if (node === sign) return false;
+        const b = node.getBoundingClientRect();
+        return (
+          a.left < b.right &&
+          a.right > b.left &&
+          a.top < b.bottom &&
+          a.bottom > b.top
+        );
+      });
+    });
+  });
+  expect(blocked).toBe(false);
+  await page.screenshot({
+    path: info.outputPath("two-leads.png"),
+    scale: "css",
+    animations: "disabled",
+  });
   await page.locator(".blade-clue").click();
-  const figure = page.locator("#blade-trail .trace-actors .place-sprite");
+  const actors = page.locator("#blade-trail .trace-actors .place-sprite");
+  await expect(actors).toHaveCount(2);
+  const figure = actors.first();
   await expect(figure).toBeVisible();
   const dialogue = page.locator("#blade-trail .chronicle-talk");
   await expect(dialogue).toContainText("Красный настоятель");
@@ -2559,7 +2777,7 @@ test("First Blade: a clue uses a full scene figure above the dialogue", async ({
   expect(reply!.y + reply!.height).toBeLessThanOrEqual(
     (await dialogue.boundingBox())!.y,
   );
-  await page.locator("#blade-trail .next").click();
+  await readScene(page.locator("#blade-trail"));
   await expect(figure).toHaveCount(0);
 });
 
@@ -2590,7 +2808,6 @@ test("Eternal Crown: от встречи с прежним героем до р�
   s.lastSimulatedAt = Date.now();
   await loadMap(page, game);
   const room = page.locator("#eternal-crown");
-  const next = room.locator(".chronicle-talk .next");
   const go = async (place: string) => {
     await page.locator('.realm-pin[data-place="' + place + '"]').click();
     await page.locator(".street .trace-stop").click();
@@ -2605,7 +2822,7 @@ test("Eternal Crown: от встречи с прежним героем до р�
     scale: "css",
     animations: "disabled",
   });
-  for (let i = 0; i < 4; i++) await next.click();
+  await readScene(room);
   await expect(room).toHaveCount(0);
   await map();
   await page.reload();
@@ -2619,11 +2836,10 @@ test("Eternal Crown: от встречи с прежним героем до р�
   await page.keyboard.press("Escape");
   await book.locator(".quest-go").click();
   await page.locator(".street .trace-stop").click();
-  for (let i = 0; i < 3; i++) await next.click();
+  await readScene(room);
   await map();
   await go("chronicle");
-  await next.click();
-  await next.click();
+  await readScene(room,false);
   await expect(room.locator(".echo-answers button")).toHaveCount(2);
   await page.screenshot({
     path: info.outputPath("decision.png"),
@@ -2664,8 +2880,7 @@ test("Eternal Crown: три исхода шестой эпохи и свобод
   await page.locator('.realm-pin[data-place="chronicle"]').click();
   await page.locator(".street .trace-stop").click();
   const room = page.locator("#eternal-crown");
-  for (let i = 0; i < 2; i++)
-    await room.locator(".chronicle-talk .next").click();
+  await readScene(room,false);
   const answers = room.locator(".echo-answers button");
   await expect(answers).toHaveCount(3);
   await page.screenshot({
@@ -2727,6 +2942,9 @@ test("Age of Banners: карта, выбор стороны, книга и Чё�
   await expect(panel).toBeVisible();
   await panel.getByRole("button", { name: /Вольная рота/ }).click();
   await snap("war");
+  await panel.getByRole("button",{name:"Расспросить"}).click();
+  await readScene(page.locator("#banner-testimony"));
+  await expect(panel).toBeVisible();
   await panel.getByRole("button", { name: /Помочь/ }).click();
   await expect(panel).toContainText("Цена свободы");
   await noOverflow(page);
