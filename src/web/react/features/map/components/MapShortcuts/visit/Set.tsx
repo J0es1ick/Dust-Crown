@@ -1,12 +1,11 @@
 import { BladesWall } from "./BladesWall";
 import { memo, useId } from "react";
-import { Flora, Keg, Library } from "./Furniture";
-import { Interior } from "../../../../equipment/components/Interior/Interior";
+import { Keg, Library } from "./Furniture";
 import { Backdrop } from "../../../../equipment/components/Interior/Workshop";
 import { Horizon } from "./Horizon";
 import { Scenery } from "../../../../../shared/ui/Courtyard";
 import { Passage } from "./Passage";
-import { Standard, StandardCloth } from "../../../../../shared/ui/Standards";
+import { StandardCloth } from "../../../../../shared/ui/Standards";
 import { backgrounds } from "../LocationScene";
 import type { PlaceId } from "../places";
 const Seq = (size: number) => Array.from({ length: size }, (_, i) => i);
@@ -54,14 +53,44 @@ export const SetDesign = memo(function SetDesign({
           <BladesWall />
         ) : station ? (
           <Backdrop place={place} owner={banner ?? "wardens"} />
-        ) : timber ? (
-          <Interior variant={inside ? "legacy" : "room"} />
-        ) : ruins ? (
+        ) : timber ? null : ruins ? (
           <Scenery panorama place={backgrounds[place]} />
         ) : (
           <Horizon place={place} />
         )}
         {ruins && <Passage ruins={place === "bosses-section"} />}
+        {!timber &&
+          !ruins &&
+          place !== "duels-section" &&
+          [32.5, 67.5].map((x) => (
+            <svg
+              key={x}
+              className="watch-tower"
+              style={{ left: x + "%" }}
+              viewBox="0 0 42 70"
+              preserveAspectRatio="xMidYMax meet"
+              shapeRendering="crispEdges"
+            >
+              <path
+                fill="#312638"
+                d="M4 70V34H0v-6h5v-6h6v-5h7v-4h6v4h7v5h6v6h5v6h-4v36z"
+              />
+              <path
+                fill={place === "daily-actions-section" ? "#347368" : "#515377"}
+                d="M3 30h36v-1h-5v-5h-6v-5h-6v-4h-2v4h-6v5H8v5H3z"
+              />
+              <path fill="#84626a" d="M6 34h30v35H6z" />
+              <path
+                fill="#533e52"
+                d="M7 36h28v4H7zM10 40h3v29h-3zM29 40h3v29h-3zM16 62V46h3v-4h4v4h3v16z"
+              />
+              <path
+                fill="#e1a66f"
+                d="M2 31h38v2H2zM5 67h32v2H5zM19 48h4v11h-4zM20 2h2v12h-2z"
+              />
+              <path fill="#9a3e39" d="M22 2h16l-4 3 4 3H22z" />
+            </svg>
+          ))}
         {(tavern || school) && (
           <svg
             className="taproom"
@@ -97,7 +126,7 @@ export const SetDesign = memo(function SetDesign({
             <path fill="#4a2d38" d="M0 0H400V11H0zM0 66H400V80H0z" />
             <path fill="#8b513e" d="M0 3H400V7H0zM0 68H400V77H0z" />
             <path fill="#654039" d="M0 71H400V73H0z" />
-            {[2, 110, 282, 390].map((x) => (
+            {(school && !inside ? [2, 390] : [2, 110, 282, 390]).map((x) => (
               <g key={x} transform={"translate(" + x + " 0)"}>
                 <path
                   fill="#432a37"
@@ -108,17 +137,35 @@ export const SetDesign = memo(function SetDesign({
                 <path stroke="#51323c" strokeWidth="5" d="M0 13h8M0 68h8" />
               </g>
             ))}
-            {[16, 80, 298, 361].map((x) => (
-              <g key={x} transform={"translate(" + x + " 21)"}>
-                <path fill="#51303b" d="M1 36V10h3V5h5V1h8v4h4v5h3v26z" />
-                <path fill="#708bae" d="M4 33V11h4V7h10v4h3v22z" />
-                <path fill="#bea2a2" d="M5 22h15v11H5z" />
-                <path
-                  stroke="#513242"
-                  strokeWidth="2"
-                  d="M12 5v30M4 17h17M4 25h17"
-                />
-                <path fill="#dfb17a" d="M0 35h25v3H0z" />
+            {/* Wall bays stay solid behind the school doors and the notice boards. */}
+            {[11, 291].map((x) => (
+              <g key={x} transform={"translate(" + x + " 0)"}>
+                <path fill="#6f3b35" d="M0 56h99v11H0zM0 8h99v3H0z" />
+                <path fill="#bd774c" d="M0 56h99v2H0z" />
+                {Seq(11).map((i) => (
+                  <path
+                    key={i}
+                    fill="#91543a"
+                    d={"M" + (i * 9 + 1) + " 59h7v7h-7z"}
+                  />
+                ))}
+                {(tavern || inside) &&
+                  [2, 79].map((dx) => (
+                    <g
+                      className="tap-window"
+                      key={dx}
+                      transform={"translate(" + dx + " 23)"}
+                    >
+                      <path fill="#412634" d="M0 31V9h3V5h3V2h6v3h3v4h3v22z" />
+                      <path fill="#6e7ea7" d="M2 29V10h3V6h3V4h2v2h3v4h3v19z" />
+                      <path fill="#f2bc8c" d="M2 19h14v10H2z" />
+                      <path
+                        fill="#543341"
+                        d="M8 5h2v25H8zM1 14h16v2H1zM1 22h16v2H1zM-1 30h20v3H-1z"
+                      />
+                      <path fill="#d9935a" d="M0 30h18v1H0z" />
+                    </g>
+                  ))}
               </g>
             ))}
             {tavern && (
@@ -142,20 +189,13 @@ export const SetDesign = memo(function SetDesign({
                 </g>
               </>
             )}
-            <Flora x={5} y={48} />
-            <Flora x={371} y={48} />
           </svg>
         )}
-        {timber && (
+        {(tavern || inside) && (
           <>
             <i className="visit-lamp" />
             <i className="visit-lamp right-lamp" />
           </>
-        )}
-        {banner && (
-          <div className="visit-flag">
-            <Standard id={banner} />
-          </div>
         )}
       </div>
       <svg
@@ -427,6 +467,7 @@ export function Prop({
     return (
       <svg
         className="visit-prop"
+        preserveAspectRatio="xMidYMax meet"
         viewBox="0 0 84 80"
         shapeRendering="crispEdges"
         aria-hidden="true"
@@ -469,6 +510,7 @@ export function Prop({
   return (
     <svg
       className="visit-prop"
+      preserveAspectRatio="xMidYMax meet"
       viewBox="0 0 72 76"
       shapeRendering="crispEdges"
       aria-hidden="true"

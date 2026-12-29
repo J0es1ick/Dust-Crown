@@ -60,7 +60,7 @@ export function BladesWall() {
           <path fill="#be8757" d="M-36 59h72v3h-72z" />
         </g>
       ))}
-      {[46, 179, 301, 434].map((x) => (
+      {[33, 447].map((x) => (
         <g key={x} transform={"translate(" + x + " 0)"}>
           <path fill="#642538" d="M-11 0h22v48l-11 9-11-9z" />
           <path fill="#ad3948" d="M-7 0H7v47l-7 5-7-5z" />

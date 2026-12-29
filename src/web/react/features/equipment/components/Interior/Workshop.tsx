@@ -12,7 +12,7 @@ import "./workshop.css";
 
 type Station = "shop" | "forge" | "legacy";
 
-function Merchant({ owner }: { owner: string }) {
+export function Merchant({ owner, alone }: { owner: string; alone?: boolean }) {
   const fabric =
     owner === "wardens"
       ? "#268379"
@@ -21,44 +21,48 @@ function Merchant({ owner }: { owner: string }) {
         : "#b74344";
   return (
     <>
-      <path fill="#281927" opacity=".8" d="M3 80h47v-2h97v6H6z" />
-      <g transform="translate(24 9)">
-        <path
-          fill="#1d1928"
-          d="M-13 72v-5h3V47h-3V31h-4V21h4v-3h6V6h3V3h9v3h3v12h5v3h4v10h-4v16h-3v20h4v5H2V53h-4v19z"
-        />
-        <path
-          fill="#505065"
-          d="M-9 49h7v10h-8zm12 0h7v10H3zM-11 68h8v2h-8zm15 0h8v2H4z"
-        />
-        <path fill="#a0a9b5" d="M-9 54h6v4h-6zm13 0h6v4H4z" />
-        <path fill="#726979" d="M-9 61h5v6h-5zm13 0h5v6H4z" />
-        <path
-          fill={fabric}
-          d="M-11 23h21v18H-11zm1 19h20v7H-10zM-3 3v-6h10v2h3v6H8V2H4v2z"
-        />
-        <path
-          fill="#54576e"
-          d="M-6 15V7h2V5h9v2h2v10H3v2h-6v-2h-3zM-16 29v-7h4v-2h7v9zm21-9h7v2h4v7H5zm-11 4H5v13H-6zm15 7h4v10H9z"
-        />
-        <path
-          fill="#a6b0bd"
-          d="M-5 10V8h2V6h5v2h-3v3zm-1 1H7v2H2v4H0v-4h-6zM-15 25v-2h3v-2h5v4zm22-4h4v2h4v3H7zm-12 5h4v8h-2v-3h-2zm7 0h2v6H2zM9 34h4v2H9z"
-        />
-        <path
-          fill="#1d1928"
-          d="M-5 13h5v2h-5zm7 0h5v2H2zM-10 38h20v3h-20zM-17 31h16v16h-2v3h-4v2h-4v-2h-3v-3h-3z"
-        />
-        <path
-          fill="#c9954e"
-          d="M0 5h2v7H0zM-16 27h11v2h-11zm21 0h11v2H5zm-6 11h4v3h-4zM-16 32h14v14h-2v3h-4v2h-2v-2h-3v-3h-3z"
-        />
-        <path fill={fabric} d="M-14 34h10v11h-2v2h-3v1h-1v-1h-2v-2h-2z" />
-        <path
-          fill="#ffdf91"
-          d="M-10 36h2v3h2v2h-2v4h-2v-4h-2v-2h2zM9 42h4v4H9z"
-        />
-      </g>
+      {!alone && (
+        <>
+          <path fill="#281927" opacity=".8" d="M3 80h47v-2h97v6H6z" />
+          <g transform="translate(24 9)">
+            <path
+              fill="#1d1928"
+              d="M-13 72v-5h3V47h-3V31h-4V21h4v-3h6V6h3V3h9v3h3v12h5v3h4v10h-4v16h-3v20h4v5H2V53h-4v19z"
+            />
+            <path
+              fill="#505065"
+              d="M-9 49h7v10h-8zm12 0h7v10H3zM-11 68h8v2h-8zm15 0h8v2H4z"
+            />
+            <path fill="#a0a9b5" d="M-9 54h6v4h-6zm13 0h6v4H4z" />
+            <path fill="#726979" d="M-9 61h5v6h-5zm13 0h5v6H4z" />
+            <path
+              fill={fabric}
+              d="M-11 23h21v18H-11zm1 19h20v7H-10zM-3 3v-6h10v2h3v6H8V2H4v2z"
+            />
+            <path
+              fill="#54576e"
+              d="M-6 15V7h2V5h9v2h2v10H3v2h-6v-2h-3zM-16 29v-7h4v-2h7v9zm21-9h7v2h4v7H5zm-11 4H5v13H-6zm15 7h4v10H9z"
+            />
+            <path
+              fill="#a6b0bd"
+              d="M-5 10V8h2V6h5v2h-3v3zm-1 1H7v2H2v4H0v-4h-6zM-15 25v-2h3v-2h5v4zm22-4h4v2h4v3H7zm-12 5h4v8h-2v-3h-2zm7 0h2v6H2zM9 34h4v2H9z"
+            />
+            <path
+              fill="#1d1928"
+              d="M-5 13h5v2h-5zm7 0h5v2H2zM-10 38h20v3h-20zM-17 31h16v16h-2v3h-4v2h-4v-2h-3v-3h-3z"
+            />
+            <path
+              fill="#c9954e"
+              d="M0 5h2v7H0zM-16 27h11v2h-11zm21 0h11v2H5zm-6 11h4v3h-4zM-16 32h14v14h-2v3h-4v2h-2v-2h-3v-3h-3z"
+            />
+            <path fill={fabric} d="M-14 34h10v11h-2v2h-3v1h-1v-1h-2v-2h-2z" />
+            <path
+              fill="#ffdf91"
+              d="M-10 36h2v3h2v2h-2v4h-2v-4h-2v-2h2zM9 42h4v4H9z"
+            />
+          </g>
+        </>
+      )}
       <g transform="translate(93 18)">
         <path
           fill="#281c28"
@@ -110,36 +114,38 @@ function Merchant({ owner }: { owner: string }) {
 function Hearth() {
   return (
     <>
-      <path fill="#191828" d="M6 81V28h8v-9h9V0h43v19h8v9h8v53z" />
-      <path fill="#545069" d="M8 80V30h8v-9h9V0h39v21h8v9h8v50z" />
-      <path
-        fill="#787386"
-        d="M26 9h37v2H26zm-8 14h52v3H18zM9 31h70v3H9zm0 13h11v3H9zm58 0h12v3H67zM9 58h11v3H9zm58 0h12v3H67z"
-      />
-      <path fill="#391d31" d="M21 69V41h7v-5h31v5h7v28z" />
-      <g className="coal-fire">
+      <g transform="translate(-2 9) scale(.9)">
+        <path fill="#191828" d="M6 81V28h8v-9h9V0h43v19h8v9h8v53z" />
+        <path fill="#545069" d="M8 80V30h8v-9h9V0h39v21h8v9h8v50z" />
         <path
-          fill="#b63725"
-          d="M23 68V47h4v6h5V42h4v12h8V39h4v12h7v-7h4v8h5v16z"
+          fill="#787386"
+          d="M26 9h37v2H26zm-8 14h52v3H18zM9 31h70v3H9zm0 13h11v3H9zm58 0h12v3H67zM9 58h11v3H9zm58 0h12v3H67z"
         />
-        <path
-          fill="#ff8c25"
-          d="M24 65V55h4v5h5V49h4v10h6V48h6v9h4v-5h6v10h4v5z"
-        />
-        <path fill="#ffe473" d="M28 66v-4h10v-6h3v5h6v-5h4v6h7v4z" />
+        <path fill="#391d31" d="M21 69V41h7v-5h31v5h7v28z" />
+        <g className="coal-fire">
+          <path
+            fill="#b63725"
+            d="M23 68V47h4v6h5V42h4v12h8V39h4v12h7v-7h4v8h5v16z"
+          />
+          <path
+            fill="#ff8c25"
+            d="M24 65V55h4v5h5V49h4v10h6V48h6v9h4v-5h6v10h4v5z"
+          />
+          <path fill="#ffe473" d="M28 66v-4h10v-6h3v5h6v-5h4v6h7v4z" />
+        </g>
+        <path fill="#271d28" d="M6 67h74v4H6z" />
       </g>
-      <path
-        fill="#271d28"
-        d="M6 67h74v4H6zm74 10V60h13v-8h-9v-6h-6v-4h40v9h-6v9h9v17z"
-      />
-      <path
-        fill="#89899c"
-        d="M81 43h36v4H86v-2h-5zm13 7h15v5H94zm-5 8h25v2H89z"
-      />
-      <path fill="#85432f" d="M83 64h36v13H83z" />
-      <path fill="#dc8141" d="M84 64h34v3H84zM116 25h5v27h-5z" />
-      <path fill="#817889" d="M107 21h23v10h-23z" />
-      <path fill="#cbc6b1" d="M108 22h19v3h-19z" />
+      <g transform="translate(24 5)">
+        <path fill="#271d28" d="M80 77V60h13v-8h-9v-6h-6v-4h40v9h-6v9h9v17z" />
+        <path
+          fill="#89899c"
+          d="M81 43h36v4H86v-2h-5zm13 7h15v5H94zm-5 8h25v2H89z"
+        />
+        <path fill="#85432f" d="M83 64h36v13H83z" />
+        <path fill="#dc8141" d="M84 64h34v3H84zM116 25h5v27h-5z" />
+        <path fill="#817889" d="M107 21h23v10h-23z" />
+        <path fill="#cbc6b1" d="M108 22h19v3h-19z" />
+      </g>
     </>
   );
 }
@@ -175,9 +181,11 @@ function Altar() {
   );
 }
 export const Backdrop = memo(function Backdrop({
+  conversation,
   place,
   owner,
 }: {
+  conversation?: boolean;
   place: Station;
   owner: string;
 }) {
@@ -227,11 +235,15 @@ export const Backdrop = memo(function Backdrop({
         aria-hidden="true"
       >
         {place === "shop" ? (
-          <Merchant owner={owner} />
+          conversation ? null : (
+            <Merchant owner={owner} />
+          )
         ) : place === "forge" ? (
           <Hearth />
         ) : (
-          <g transform="translate(23 0)"><Altar /></g>
+          <g transform="translate(23 0)">
+            <Altar />
+          </g>
         )}
       </svg>
       {place === "shop" && (

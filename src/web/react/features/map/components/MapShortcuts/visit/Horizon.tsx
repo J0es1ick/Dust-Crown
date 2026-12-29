@@ -7,14 +7,7 @@ export function Horizon({ place }: { place: PlaceId }) {
   const yard = place === "daily-actions-section";
   const tournament =
     place === "tournaments-section" || place === "endgame-section";
-  const duels = place === "duels-section";
-  const roof = night
-    ? "#555188"
-    : yard
-      ? "#38695c"
-      : duels
-        ? "#a84b42"
-        : "#465679";
+  const roof = night ? "#555188" : yard ? "#38695c" : "#465679";
   return (
     <svg
       className="district-view"
@@ -24,10 +17,10 @@ export function Horizon({ place }: { place: PlaceId }) {
     >
       <defs>
         <linearGradient id={uid} x2="0" y2="1">
-          <stop stopColor={night ? "#292f5b" : duels ? "#6493b2" : "#68aec7"} />
+          <stop stopColor={night ? "#292f5b" : "#68aec7"} />
           <stop
             offset=".64"
-            stopColor={night ? "#bc829b" : duels ? "#ffcd90" : "#ffebc5"}
+            stopColor={night ? "#bc829b" : "#ffebc5"}
           />
         </linearGradient>
         <pattern
@@ -131,44 +124,6 @@ export function Horizon({ place }: { place: PlaceId }) {
       <rect y="67" width="816" height="23" fill={"url(#" + uid + "wall)"} />
       <path fill="#66434a" d="M0 64h816v6H0zM0 82h816v8H0z" />
       <path fill="#e1ae76" d="M0 64h816v2H0zM0 83h816v3H0z" />
-      {[-326, -218, -106, 106, 218, 326].map((dx, i) => (
-        <g key={dx} transform={"translate(" + (408 + dx) + " 0)"}>
-          <path
-            fill="#483340"
-            d="M-22 86v-5h3V43h-6v-6h5v-6h7v-5h8v-6H5v6h8v5h7v6h5v6h-6v38h3v5z"
-          />
-          <path fill={"url(#" + uid + "wall)"} d="M-17 42h34v37h-34z" />
-          <path fill={roof} d="M-23 39h5v-6h7v-5h8v-6h6v6h8v5h7v6h5v2h-46z" />
-          <path
-            fill="#e09b6c"
-            d="M-18 33h7v-5h8v-6h4v3h-2v5h-8v5h-7v4h-5v-1h3zM-22 40h45v1h-45zM-19 79h38v2h-38z"
-          />
-          <path
-            fill="#453342"
-            d="M-18 43h36v5h-36zm4 5h3v31h-3zm24 0h4v31h-4zM-6 69V55h3v-4h6v4h3v14z"
-          />
-          <path fill="#ffca78" d="M-4 66v-9h2v-3h4v3h2v9H1v-8h-2v8z" />
-          {i % 2 === 0 && (
-            <>
-              <path fill="#503344" d="M0 6h2v16H0z" />
-              <path fill={roof} d="M2 7h12v2h9l-5 4 5 4H12v-2H2z" />
-            </>
-          )}
-        </g>
-      ))}
-      {duels && (
-        <g transform="translate(408 0)">
-          <path
-            fill="#443044"
-            d="M-48 89V57h-6V46H54v11h-6v32h-10V57h-76v32z"
-          />
-          <path
-            fill="#b65c42"
-            d="M-53 47H53v3H-53zM-46 56h6v27h-6zm86 0h6v27h-6z"
-          />
-          <path stroke="#e6ac64" d="M-50 52H50M-45 58v24m86 0V58" />
-        </g>
-      )}
     </svg>
   );
 }

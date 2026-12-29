@@ -81,6 +81,14 @@ describe("location layouts", () => {
         for (let visit = 0; visit < 14; visit++) {
           const { props, seats } = plan(place, undefined, small, 1, visit);
           groups.add(seats.filter((s) => s.chat).length / 2);
+          const remarks = seats
+            .flatMap((s) => (s.chat ? [s.chat.delay] : []))
+            .sort((a, b) => a - b);
+          // Each bubble occupies 16% of a 14s loop, including its fade.
+          for (const [i, delay] of remarks.entries()) {
+            const next = remarks[i + 1] ?? remarks[0] + 14;
+            expect(next - delay).toBeGreaterThan(14 * 0.16);
+          }
           for (const [index, s] of seats.entries()) {
             bands[s.x < 34 ? 0 : s.x > 66 ? 2 : 1]++;
             expect(clear(s.target.x, s.target.y, props)).toBe(true);

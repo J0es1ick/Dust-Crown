@@ -1,7 +1,7 @@
 #main-content .visit .street :is(.trace-stop, .blade-clue) {
   position: absolute;
   z-index: 101;
-  top: 21%;
+  top: 35%;
   transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
@@ -18,27 +18,62 @@
   background: #301e2af7;
   color: #ffdc94;
   border: 2px solid #c48850;
-  box-shadow: 0 0 0 3px #201523, 0 6px #21182678;
+  box-shadow:
+    0 0 0 3px #201523,
+    0 6px #21182678;
 }
-.street .trace-stop i { flex: none; }
-.street :is(.trace-stop,.blade-clue)::after {
+.street .trace-stop i {
+  flex: none;
+}
+.street :is(.trace-stop, .blade-clue)::after {
   content: "";
   position: absolute;
   top: calc(100% + 3px);
   width: 14px;
   height: 7px;
   background: currentColor;
-  clip-path: polygon(0 0,100% 0,50% 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
-#main-content .visit .street .trace-stop:is(:hover,[data-near]) {
+#main-content .visit .street .trace-stop:is(:hover, [data-near]) {
   background: #764039;
   color: white;
 }
 @container (max-width: 740px) {
   #main-content .visit .street :is(.trace-stop, .blade-clue) {
     max-width: 33%;
-    top: 34%;
+    top: 36.5%;
     padding: 4px;
     gap: 3px;
+  }
+}
+
+#main-content
+  .visit[data-place="contracts"]
+  .street
+  :is(.trace-stop, .blade-clue) {
+  top: 42%;
+}
+@container (max-width:740px) {
+  #main-content
+    .visit[data-place="contracts"]
+    .street
+    :is(.trace-stop, .blade-clue) {
+    top: 40%;
+    max-width: 40%;
+  }
+}
+
+/* With two leads, keep both signs in the aisles beside the occupied bar. */
+#main-content .visit .street[data-paired-quests] :is(.trace-stop, .blade-clue) {
+  top: 34.5%;
+  max-width: 17%;
+}
+@container (max-width: 740px) {
+  #main-content
+    .visit
+    .street[data-paired-quests]
+    :is(.trace-stop, .blade-clue) {
+    top: 40%;
+    max-width: 34%;
   }
 }

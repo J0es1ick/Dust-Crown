@@ -1,4 +1,8 @@
-import { chapterOf, crownAt } from "../../../../../../../gameplay/progression/EternalCrown";
+import {
+  chapterOf,
+  crownAt,
+} from "../../../../../../../gameplay/progression/EternalCrown";
+import { warStage } from "../../../../../../../gameplay/world/banners/Chronicle";
 import { Frontier } from "../../../../banners/Frontier";
 import { isGuidedTour } from "../../../../../../../gameplay/progression/FirstChronicle";
 import { Purse } from "./BladesWall";
@@ -15,7 +19,7 @@ import { Suspense, lazy, useState, useRef, useMemo, useEffect } from "react";
 import { useAppSelector, useGame } from "../../../../../app/state/GameContext";
 import { css } from "../../../../../shared/ui/common";
 import { isWorldPageAvailable } from "../../../../../app/routing/WorldPageCatalog";
-import { localBanner } from "../../../../../shared/ui/Standards";
+import { localBanner, Standard } from "../../../../../shared/ui/Standards";
 import {
   CharacterArt,
   FighterArt,
@@ -34,6 +38,7 @@ import {
 import { RoadSigns } from "../RoadSigns";
 import { Furniture, TavernBar } from "./Furniture";
 import { plan, type Stop } from "./floorPlan";
+import { isOutdoor } from "../LocationScene";
 import { SetDesign, Prop } from "./Set";
 import { Conversation } from "./Conversation";
 import { strideMs, useWalk } from "./useWalk";
@@ -135,9 +140,15 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
   const [page, setPage] = useState(0);
   const [door, enter] = useState<string>();
   const anchor = useAppSelector((s) => s.navigation?.anchor);
-  const tab = anchor?.startsWith("wanted-") ? 2
-    : anchor === "orders" || anchor?.startsWith("orders-") || anchor === "active-contract" ? 0
-    : anchor === "factions" ? -3 : undefined;
+  const tab = anchor?.startsWith("wanted-")
+    ? 2
+    : anchor === "orders" ||
+        anchor?.startsWith("orders-") ||
+        anchor === "active-contract"
+      ? 0
+      : anchor === "factions"
+        ? -3
+        : undefined;
   const [talk, setTalk] = useState<number | undefined>(() => {
     if (!direct) return;
     if (place === "contracts")
@@ -163,15 +174,14 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
     } else if (!direct) {
       setTalk(undefined);
       setService(undefined);
-      if (place === "fighters") enter(anchor.startsWith("school-") ? anchor.slice(7) : undefined);
+      if (place === "fighters")
+        enter(anchor.startsWith("school-") ? anchor.slice(7) : undefined);
     }
   }, [anchor, direct, place, tab]);
   const menuToggle = useRef<HTMLButtonElement>(null);
 
   const covered = useAppSelector((s) =>
-    s.dialogs.some(
-      (d) => d.kind !== "story" || !isGuidedTour(game.save.story),
-    ),
+    s.dialogs.some((d) => d.kind !== "story" || !isGuidedTour(game.save.story)),
   );
   const modal = help || covered;
   const s = game.save,
@@ -191,6 +201,10 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
     () => (place === "shop" ? [] : presentFighters(s, place)),
     [s, revision, place],
   );
+  const supplyRun =
+    place === "shop" &&
+    !!s.banners &&
+    ["siege", "assault"].includes(warStage(s));
   const tavern = place === "contracts";
   const schoolsRow = place === "fighters" && !inside;
   const offset = page * 3 >= halls.length ? 0 : page * 3;
@@ -334,16 +348,41 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
   const eternal = !inside ? crownAt(chapter, place) : undefined;
   const traceLabel = eternal
     ? chapter?.labels[eternal]
-    : trace === "archive" ? "Королевский архив" : trace && traces[trace];
+    : trace === "archive"
+      ? "Королевский архив"
+      : trace && traces[trace];
   const storyStop = spots.length;
   // Stand beside the counter, board or entrance, leaving its own action reachable.
-  const source = trace === "mail" || trace === "portrait" || trace === "archive" ||
-    place === "bosses-section" || trace === "wardens" ? 0 : 1;
-  const storyPoint = { x: points.length===3?(mainSpots[source] + mainSpots[source+1])/2:points.length===2?50:25, y: tavern ? 46 : 38 };
-  if (traceLabel) spots.push(storyPoint);
+  const source =
+    trace === "mail" ||
+    trace === "portrait" ||
+    trace === "archive" ||
+    place === "bosses-section" ||
+    trace === "wardens"
+      ? 0
+      : 1;
   const clue = localClue(s, place);
+  const twoAtBar = tavern && traceLabel && clue;
+  const storyPoint = {
+    x: tavern
+      ? twoAtBar
+        ? small
+          ? 30
+          : 22
+        : 50
+      : points.length === 3
+        ? (mainSpots[source] + mainSpots[source + 1]) / 2
+        : points.length === 2
+          ? 50
+          : 25,
+    y: twoAtBar ? 48 : tavern ? 52 : 38,
+  };
+  if (traceLabel) spots.push(storyPoint);
   const witnessSpot = spots.length;
-  const witnessPoint = { x: traceLabel ? 100 - storyPoint.x : 32.5, y: storyPoint.y };
+  const witnessPoint = {
+    x: traceLabel ? 100 - storyPoint.x : tavern ? 50 : 32.5,
+    y: storyPoint.y,
+  };
   if (clue) spots.push(witnessPoint);
   const wagerSpot = spots.length;
   const circle = place === "duels-section";
@@ -358,7 +397,8 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
     if (circle && n === 0) return openDialog({ kind: "blade" });
     if (circle && n === 2) return openDialog({ kind: "blade", page: "arts" });
 
-    if (n === storyStop && eternal) return openDialog({ kind: "eternal", step: eternal });
+    if (n === storyStop && eternal)
+      return openDialog({ kind: "eternal", step: eternal });
     if (n === storyStop && trace)
       return openDialog({
         kind: "trace",
@@ -557,9 +597,13 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
           {direct && talk !== undefined ? (
             <span>{caption}</span>
           ) : (
-            <h1>{caption}</h1>
+            <h1>
+              {banner && <Standard id={banner} className="visit-flag" />}
+              {caption}
+            </h1>
           )}
           <div className="visit-tools">
+            <Frontier place={place} />
             {schoolsRow && (
               <button onClick={() => setTalk(-1)}>Моя школа</button>
             )}
@@ -584,6 +628,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
         </header>
         <div
           className="street"
+          data-paired-quests={twoAtBar ? "" : undefined}
           data-paused={paused || undefined}
           inert={talk !== undefined}
           aria-hidden={talk !== undefined || undefined}
@@ -591,7 +636,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
           onClick={w.floor}
         >
           <SetDesign place={place} banner={banner} inside={!!inside} />
-          <Frontier place={place} />
+          {isOutdoor(place) && <div aria-hidden="true" className="rainfall" />}
           {circle && (
             <button
               className="blade-table"
@@ -691,6 +736,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
             <Furniture
               key={i}
               prop={prop}
+              supplies={prop.kind === "cargo" && supplyRun}
               color={colors[banner ?? ""] ?? "#8a3445"}
             />
           ))}

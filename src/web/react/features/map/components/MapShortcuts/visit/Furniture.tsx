@@ -320,8 +320,10 @@ function Accessory({ kind, color }: { kind: string; color: string }) {
 export const Furniture = memo(function Furniture({
   prop,
   color,
+  supplies,
 }: {
   prop: Fixture;
+  supplies?: boolean;
   color: string;
 }) {
   const { x, y, w, kind } = prop;
@@ -411,6 +413,36 @@ export const Furniture = memo(function Furniture({
             </>
           )}
         </g>
+      ) : supplies ? (
+        <svg
+          x="4"
+          y="6"
+          width="64"
+          height="34"
+          viewBox="0 0 64 34"
+          shapeRendering="crispEdges"
+        >
+          <path
+            fill="#291d2e"
+            d="M1 30h62v3H1zm6-13h4v11H7zm29-7h4v18h-4zM4 13h40v15H4z"
+          />
+          <path fill="#945139" d="M6 15h36v11H6z" />
+          <path fill="#d58646" d="M6 15h36v2H6zm2 7h30v2H8z" />
+          {[12, 22, 32].map((x) => (
+            <g key={x} transform={"translate(" + x + " 0)"}>
+              <path
+                fill="#312036"
+                d="M0 5h2V3h2v2h1v12h3v3H4v7H1v-7h-4v-3h3z"
+              />
+              <path fill="#dce8dc" d="M1 6h1V4h1v14H1z" />
+              <path fill="#d8a456" d="M-2 18h9v1h-9zm4 6h1v2H2z" />
+            </g>
+          ))}
+          <path fill="#362333" d="M40 11h20v14h-3v3h-4v3h-6v-3h-4v-3h-3z" />
+          <path fill="#ebb266" d="M42 13h16v11h-3v2h-3v3h-4v-3h-3v-2h-3z" />
+          <path fill="#96413c" d="M43 14h14v9h-3v2h-3v2h-2v-2h-3v-2h-3z" />
+          <path fill="#ffeeaa" d="M49 15h2v3h3v2h-3v4h-2v-4h-3v-2h3z" />
+        </svg>
       ) : kind === "cargo" ? (
         <>
           <Keg x={5} y={7} />

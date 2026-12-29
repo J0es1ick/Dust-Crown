@@ -18,8 +18,8 @@
   top: 59%;
   transform: translate(-50%, -40%);
 }
-#page-map .camp-post span,
-#main-content .visit .standard-stop span {
+#page-map .camp-post > span,
+#main-content .visit .standard-stop > span {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -34,8 +34,8 @@
     0 0 0 3px #241929,
     0 5px #26152866;
 }
-#page-map .camp-post:is(:hover, :focus-visible) span,
-#main-content .visit .standard-stop:is(:hover, :focus-visible) span {
+#page-map .camp-post:is(:hover, :focus-visible) > span,
+#main-content .visit .standard-stop:is(:hover, :focus-visible) > span {
   background: #803e40;
   border-color: #fff1b1;
 }
@@ -44,10 +44,39 @@
   width: 18px;
   height: 22px;
 }
-#main-content .visit .standard-stop {
-  right: 1.6%;
-  bottom: 3%;
-  z-index: 101;
+#main-content .visit .visit-tools button.standard-stop:not(.poi, .road-arrow) {
+  position: static;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  min-height: 0;
+}
+@media (min-width: 446px) and (max-width: 760px), (max-width: 359px) {
+  #main-content .visit .standard-stop > span {
+    padding: 5px 6px;
+  }
+  .visit .frontier-label {
+    display: none;
+  }
+}
+@media (max-width: 445px) {
+  #main-content .visit .visit-header:has(.standard-stop) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    row-gap: 3px;
+  }
+  #main-content .visit .visit-header:has(.standard-stop) h1 {
+    grid-area: 1 / 1 / 2 / -1;
+    font-size: 16px;
+  }
+  .visit-header .visit-tools {
+    justify-self: end;
+  }
+  #main-content .visit .standard-stop > span {
+    padding: 4px;
+    font-size: 14px;
+  }
 }
 @container (max-width:709px) {
   #page-map .realm-map .camp-post {
@@ -60,12 +89,4 @@
   color: #ffd980;
   background: #461f26;
   pointer-events: none;
-}
-#main-content .visit .supply-cargo {
-  position: absolute;
-  bottom: 5%;
-  left: 5%;
-  width: 14%;
-  pointer-events: none;
-  z-index: 91;
 }

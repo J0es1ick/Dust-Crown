@@ -64,33 +64,33 @@ export function plan(
       ["cards", 77, 63],
       ["round", 28, 84, 13],
       ["round", 81, 86, 13],
-      ["piano", 12, 83, 17],
-      ["urn", 28, 42, 10],
-      ["urn", 72, 42, 10],
-      ["keg", 91, 51, 9],
-      ["keg", 95, 56, 8],
+      ["piano", 10, 81, 15],
+      ["urn", 7, 43, 9],
+      ["urn", 93, 43, 9],
+      ["keg", 91, 53, 9],
+      ["keg", 95, 58, 8],
       ["bench", 90, 72, 13],
-      ["bottles", 8, 49, 10],
+      ["bottles", 7, 54, 10],
       ["lampstand", 36, 70, 8],
       ["lampstand", 65, 76, 8],
     ],
     "daily-actions-section": [
-      ["targets", 15, 54],
-      ["quiver", 26, 55, 9],
-      ["targets", 14, 76],
+      ["targets", 12, 51, 14],
+      ["quiver", 23, 52, 8],
+      ["targets", 14, 77, 14],
       ["quiver", 14, 89, 8],
-      ["blades", 74, 55, 15],
-      ["armory", 90, 55, 14],
+      ["blades", 77, 51, 13],
+      ["armory", 91, 51, 13],
       ["dummy", 75, 78, 14],
       ["dummy", 88, 84, 14],
       ["bench", 30, 90, 14],
       ["keg", 6, 89, 8],
     ],
     "tournaments-section": [
-      ["armory", 11, 59, 15],
-      ["shield", 20, 62, 9],
-      ["cups", 73, 51, 16],
-      ["chest", 85, 52, 10],
+      ["armory", 11, 57, 15],
+      ["shield", 23, 61, 9],
+      ["cups", 72, 55, 16],
+      ["chest", 86, 55, 10],
       ["blades", 91, 73, 14],
       ["bench", 12, 81, 16],
       ["bench", 29, 91, 16],
@@ -100,15 +100,15 @@ export function plan(
     ],
     "duels-section": [
       ["armory", 14, 57],
-      ["shield", 23, 60, 8],
-      ["quiver", 7, 61, 9],
-      ["bench", 84, 53, 16],
-      ["bench", 15, 85, 18],
-      ["keg", 26, 85, 9],
+      ["shield", 25, 59, 8],
+      ["quiver", 6, 85, 8],
+      ["bench", 69, 84, 11],
+      ["bench", 16, 86, 12],
+      ["keg", 26, 90, 8],
       ["dummy", 90, 67, 13],
-      ["blades", 80, 86],
-      ["chest", 92, 88, 10],
-      ["lampstand", 7, 76, 9],
+      ["blades", 82, 86, 14],
+      ["chest", 94, 88, 8],
+      ["lampstand", 31, 82, 8],
     ],
     "bosses-section": [
       ["stones", 10, 56],
@@ -123,12 +123,12 @@ export function plan(
       ["fire", 87, 87, 15],
     ],
     "dungeons-section": [
-      ["runes", 24, 47, 14],
+      ["runes", 24, 51, 14],
       ["shard", 10, 53, 11],
       ["stones", 12, 68, 15],
       ["bones", 21, 70, 8],
       ["shard", 18, 89, 12],
-      ["runes", 78, 48, 13],
+      ["runes", 78, 52, 13],
       ["shard", 88, 52, 9],
       ["cargo", 76, 83, 16],
       ["crate", 88, 85, 10],
@@ -153,7 +153,7 @@ export function plan(
       ["armory", 84, 52],
       ["quiver", 94, 57, 9],
       ["cargo", 14, 86],
-      ["crate", 23, 89, 11],
+      ["crate", 27, 90, 11],
       ["crate", 9, 74, 10],
       ["blades", 81, 83],
       ["fire", 89, 69, 12],
@@ -275,8 +275,8 @@ export function plan(
       });
     };
     if (i < 2) {
-      seat(-5, -3, "quarterRight");
-      seat(5, -3, "diagonal");
+      seat(small ? -7 : -4, small ? -4 : -5, "quarterRight");
+      seat(small ? 7 : 4, small ? -4 : -5, "diagonal");
     } else {
       seat(left ? 1 : -1, -3, left ? "quarterRight" : "diagonal");
       if (!small && i === 2) seat(-7, 0, "right", -10);
@@ -296,8 +296,8 @@ export function plan(
     }
   }
   if (inn && !small) {
-    guest(40, 40, "rearRight", true, { x: 40, y: 46, facing: "back" });
-    guest(60, 40, "rearLeft", true, { x: 60, y: 46, facing: "back" });
+    guest(36, 40, "rearRight", true, { x: 36, y: 46, facing: "back" });
+    guest(64, 40, "rearLeft", true, { x: 64, y: 46, facing: "back" });
   }
   if (place === "shop") return { props, seats };
 
@@ -316,14 +316,16 @@ export function plan(
       const x = col + random.int(-1, 1);
       const y = row + random.int(-1, 1);
       if (Math.abs(x - 50) < (small ? 15 : 9) && y > 71) continue;
-      if (y < 50 && [15, 50, 85].some((a) => Math.abs(x - a) < width + 2))
-        continue;
-      if (y < 48 && inn && x > 28 && x < 72) continue;
+      // Reserve headroom under the quest signs, including the second witness.
+      if (y < (small ? 55 : 58) && x > 14 && x < 86) continue;
+      if (inn && y < 62 && x > 24 && x < 76) continue;
+      if (place === "duels-section" && (x < 32 || x > 64) && y < 65) continue;
+      // On wide screens a tall rack can hide a visitor well behind its footprint.
       if (
         props.some(
           (p) =>
             Math.abs(x - p.x) < p.w / 2 + width - 1 &&
-            y > p.y - p.h * 0.78 &&
+            y > p.y - (small ? p.h * 0.78 : Math.min(16, p.w)) &&
             y < p.y + height * 0.62,
         )
       )
@@ -472,6 +474,8 @@ export function plan(
   const lines = random.shuffle(topic ? [...exchanges, topic] : exchanges);
   const amount = random.int(0, Math.min(3, Math.floor((seats.length - 1) / 2)));
   const moods = random.shuffle(["laugh", "angry", "talk"] as const);
+  // Share the fourteen-second animation loop between up to three pairs.
+  const firstRemark = random.int(1, 4) / 10;
   let chats = 0;
   for (const [i, j] of random.shuffle(pairs)) {
     if (chats >= amount) break;
@@ -498,7 +502,7 @@ export function plan(
               ["Подножка?!", "Сам упал!"],
             ])
           : lines[chats];
-    const delay = random.int(5, 18) / 10 + chats * 3.1;
+    const delay = firstRemark + chats * 4.65;
     left.facing = "quarterRight";
     right.facing = "diagonal";
     left.chat = { partner: j, line: ask, mood, delay };
@@ -508,7 +512,6 @@ export function plan(
   // A visitor reads a notice, or slips out through the bottom of the scene.
   const boards: Partial<Record<PlaceId, number[]>> = {
     contracts: [15, 85],
-    "duels-section": [15, 85],
     "daily-actions-section": [85],
     "tournaments-section": [50],
     "endgame-section": [15],
@@ -542,6 +545,7 @@ export function plan(
     ];
   });
   for (const job of jobs) {
+    if (!job.exit && place === "duels-section") continue;
     if (!free.length) break;
     const { x, y, exit } = job;
     const goal = { x, y };

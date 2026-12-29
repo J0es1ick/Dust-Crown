@@ -194,7 +194,7 @@ body
 }
 .visit-wall .station-art {
   position: absolute;
-  height: 87%;
+  height: 78%;
   width: 48%;
   left: 26%;
   bottom: 0;
@@ -208,16 +208,25 @@ body
 .visit-wall .store-banner {
   display: none;
 }
-.visit-flag {
-  position: absolute;
-  left: 2%;
-  top: 6%;
-  width: 7%;
-  height: 52%;
+.visit-header .visit-flag {
+  display:inline-block;
+  vertical-align:middle;
+  width: 1.15em;
+  height:1.28em;
+  margin-right:.35em;
 }
-.visit-flag svg {
-  width: 100%;
-  height: 100%;
+.watch-tower{
+  position:absolute;
+  bottom:0;
+  width:12%;
+  height:90%;
+  transform:translateX(-50%);
+}
+@container(max-aspect-ratio: 1/1){
+  .visit-wall .watch-tower { display:none }
+}
+@container (max-aspect-ratio: 1/1) {
+  .taproom .tap-window {display:none}
 }
 .visit-lamp {
   position: absolute;
@@ -260,9 +269,12 @@ body
   opacity: 1;
   min-height: 0;
 }
+#main-content .visit .street .poi:not([data-prop="bar"]) {
+  z-index: 100;
+}
 .visit-prop {
   width: 100%;
-  height: 77%;
+  height: 75%;
   overflow: visible;
   pointer-events: none;
 }
@@ -410,8 +422,10 @@ body
   height: 100%;
 }
 .visit .poi[data-prop="bar"] .place-sprite {
-  height: 68%;
-  bottom: -12%;
+  position:absolute;
+  height:min(21cqh,26cqw);
+  width:min(26.7cqh,33cqw);
+  bottom:calc(4cqh - min(8cqh,10cqw));
 }
 .conversation-layer {
   position: absolute;
@@ -617,11 +631,12 @@ body
     height: 64%;
   }
   .visit .poi .visit-prop {
-    height: 66%;
+    height: 61%;
+    width: 84%;
   }
   .visit-wall .station-art {
-    width: 62%;
-    left: 19%;
+    width: 45%;
+    left: 27.5%;
     height: 72%;
   }
   #main-content .visit .street .tap-guest {
@@ -631,6 +646,9 @@ body
   .visit .tap-guest .place-sprite {
     width: 213%;
   }
+  .visit .poi[data-prop="bar"] .place-sprite {
+    bottom:calc(2cqh - min(8cqh,10cqw));
+  }
   .tavern-bar {
     width: 47%;
     left: 26.5%;
@@ -639,7 +657,6 @@ body
   }
   .visit .furniture {
     max-height: 18cqh;
-    transform: translate(-50%, -60%);
   }
   .conversation-body {
     font-size: 15px;
@@ -698,7 +715,7 @@ body
     translate: 0 2.4cqh;
   }
   .visit .tap-guest[data-seated] .place-sprite {
-    bottom: -12%;
+    bottom: -10%;
   }
   .visit .tap-guest[data-seated] .tap-chair {
     width: 83%;
@@ -728,9 +745,6 @@ body
 }
 #main-content .visit .street .poi[data-prop="cave"] {
   width: 26%;
-}
-.visit .poi[data-prop="forge"] .place-sprite {
-  left: 16%;
 }
 .visit .poi[data-prop="cave"]:is(:hover, :focus-visible, [data-near])::after {
   content: "";
@@ -1003,6 +1017,7 @@ body
     box-shadow:
       0 0 0 2px #302033,
       0 4px #38252f99;
+    opacity:0;
     animation: visitor-remark 14s both infinite;
   }
   .guest-banter[data-edge="left"] {
@@ -1049,7 +1064,7 @@ body
  position:absolute;z-index:101;left:82%;top:43%;transform:translate(-50%,-50%);width:max-content;max-width:29%;
 }
 #main-content .street .blade-clue{color:#ffe8a6;background:#325059}
-#main-content .street :is(.blade-table,.blade-clue):is(:hover,[data-near]),#main-content .street .circle-side button:hover{border-color:#fff1b1;background:#713c36}
+#main-content .street :is(.blade-table,.blade-clue):is(:hover,[data-near]),#main-content .street .circle-side button:hover{color:#fff1b1;border-color:#fff1b1;background:#713c36}
 .blade-table svg{width:12cqw;min-width:76px;position:absolute;top:102%;left:50%;transform:translateX(-50%);pointer-events:auto}
 .street .circle-side{left:15%;top:37%;display:flex;gap:6px;max-width:28%}
 .teacher-mark{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:18px/1 var(--pixel);color:#fff3b1;text-shadow:1px 2px #2c1723,0 0 3px #281427;pointer-events:none}
