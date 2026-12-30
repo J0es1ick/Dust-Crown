@@ -655,6 +655,50 @@ test("a second tab waits and resumes the latest campaign after the first closes"
   ).toHaveText("2");
 });
 
+test("Barracks: the hero wakes up under the quilt and stops speaking at the end of a line", async ({page}, info) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Начать новую игру" }).click();
+  await answerName(page, "Роланд");
+  await page.getByRole("radio", { name: /Мечник/ }).click();
+  await page.getByRole("button", { name: "Начать путь" }).click();
+  const scene = page.locator("#story-scene");
+  const next = scene.locator(".story-next");
+  const shot = async (name: string) => {
+    await scene.locator(".chronicle-ink").click();
+    await expect(scene.locator(".chronicle-ink[data-writing]")).toHaveCount(0);
+    await page.screenshot({path: info.outputPath(name + ".png"), scale: "css", animations: "disabled"});
+  };
+  await next.click();
+  const hero = scene.locator(".barrack-hero");
+  await expect(hero.locator(".fighter-head")).toBeVisible();
+  await expect(hero.locator(".rear-arm")).toBeHidden();
+  await expect(scene.locator(".barrack-cot").first()).toBeInViewport({ratio: 0.99});
+  await shot("sleep");
+  await next.click();
+  await shot("seated");
+  await expect(hero.locator(".rear-arm")).toBeVisible();
+  await expect(hero.locator(".speaking-lips")).toHaveCSS("opacity","0");
+  for (let i=0;i<3;i++) await next.click();
+  await expect(scene.locator(".chronicle-ink[data-writing]")).toHaveCount(0);
+  await expect(hero.locator(".speaking-lips")).toHaveCSS("opacity","0");
+  await shot("stand");
+  for (let i=0;i<4;i++) await next.click();
+  await shot("exit");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 812, height: 375 });
+  const back = scene.getByRole("button", { name: "Назад", exact: true });
+  await back.click();
+  await back.click();
+  await expect(hero.locator(".speaking-lips")).toHaveCSS("animation-name", "none");
+  await expect(hero.locator(".speaking-lips")).toHaveCSS("opacity", "0");
+  for (let i = 0; i < 6; i++) await back.click();
+  await expect(hero.locator(".fighter-head")).toBeVisible();
+  await expect(hero.locator(".rear-arm")).toBeHidden();
+  await shot("landscape");
+  await back.click();
+  await expect(scene.locator(".barrack-set")).toHaveCSS("opacity", "0");
+});
+
 test("the short introduction leads directly to the first fight and then tournament progress", async ({
   page,
 }) => {
@@ -2547,7 +2591,11 @@ test("Traces: clues, a return to the archive and the final bell", async ({
     game.save.traces = { read: {}, summitDay: 1 };
   });
   await expect(room).toContainText("Наконец-то");
-  for (let i=0;i<6;i++) await next.click();
+  for (let i=0;i<4;i++) await next.click();
+  await expect(room.locator(".trace-memory .barrack-hero .fighter-head")).toBeVisible();
+  await expect(room.locator(".trace-memory .barrack-hero .rear-arm")).toBeHidden();
+  await next.click();
+  await next.click();
   await expect(room.locator(".trace-memory .royal-scribe")).toBeVisible();
   await room.locator(".chronicle-ink").click();
   await expect(room.locator(".chronicle-ink [aria-hidden=true]")).toContainText("последнюю строку");

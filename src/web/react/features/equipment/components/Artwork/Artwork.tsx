@@ -201,6 +201,7 @@ export function CharacterArt(props: ComponentProps<typeof CharacterModel>) {
 export function FighterArt({
   fighter,
   view = "portrait",
+  bareheaded,
   facing,
   masked,
   visitorAction,
@@ -211,6 +212,7 @@ export function FighterArt({
   masked?: boolean;
   visitorAction?: VisitorAction;
   fighter: HeroProfile | EnemyProfile;
+  bareheaded?: boolean;
   view?: "portrait" | "arena" | "dossier" | "visitor" | "speaker";
 }) {
   const look = "mentorLook" in fighter ? fighter.mentorLook : undefined;
@@ -238,7 +240,7 @@ export function FighterArt({
       appearance={look?.silver ? { ...appearance, hairColor: 4 } : appearance}
       marks={fighter.scarIds}
       items={
-        look || view === "speaker"
+        look || bareheaded || view === "speaker"
           ? equipped.filter((item) => item.slot !== "head")
           : equipped
       }

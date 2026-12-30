@@ -150,7 +150,7 @@ const Hall = memo(function Hall() {
     </svg>
   );
 });
-function Cot({ cover }: { cover?: boolean }) {
+function Cot({ cover }: { cover?: "rest" | "seated" }) {
   return (
     <svg
       className="barrack-cot"
@@ -158,17 +158,26 @@ function Cot({ cover }: { cover?: boolean }) {
       preserveAspectRatio="none"
       shapeRendering="crispEdges"
     >
-      {cover ? (
+      {cover === "rest" ? (
         <>
-          <path fill="#501f32" d="M45 10h8V6h9V4h22v3h12v5h5v25H45z" />
-          <path fill="#ba594a" d="M47 11h8V7h9V5h18v3h12v5h5v6H47z" />
-          <path fill="#913746" d="M47 18h52v18H47z" />
+          <path fill="#381e31" d="M31 3v-6h4v-5h7v-3h15v2h7v3h9v3h12v-2h10v3h6v6h3v34H31z" />
+          <path fill="#913746" d="M33 4v-5h4v-5h7v-3h11v2h7v3h9v3h16v-2h6v3h6v6h3v30H33z" />
+          <path fill="#ba594a" d="M33 4v-5h4v-5h7v-3h11v2h7v3h9v3h16v-2h6v3h6v6h3v6H81v-2H67V8H51v3H33z" />
+          <path fill="#702b3c" d="M33 18h5v18h-5zM47 8h4v10h2v18h-5V18h-1zM66 14h4v11h3v11h-7zM93 9h3v7h2v20h-5z" />
+          <path fill="#e3935b" d="M44-9h11v2H44zM55-7h6v2h-6zM72 1h9v1h-9zM87-2h6v2h-6zM33 30h69v2H33z" />
+          <path fill="#ffd388" d="M39 36V3h2v-5h2v-4h2v5h-2v5h-2v32zM33 30h14v2H33zM53 30h13v2H53zM73 30h20v2H73z" />
+        </>
+      ) : cover === "seated" ? (
+        <>
+          <path fill="#381e31" d="M26 14h5V9h6V6h9V3h15v3h9v2h14v1h12v3h5v26H26z" />
+          <path fill="#ba594a" d="M28 16h5v-5h6V8h9V5h11v3h9v2h14v1h12v3h5v6H28z" />
+          <path fill="#913746" d="M28 18h14v-3h14v2h15v2h28v17H28z" />
           <path
             fill="#702b3c"
-            d="M58 14h4v22h-4zM82 21h3v15h-3zM93 14h3v22h-3z"
+            d="M39 19h3v17h-3zM58 14h4v22h-4zM82 21h3v15h-3zM93 14h3v22h-3z"
           />
-          <path fill="#ffc272" d="M50 11h2v25h-2zM47 30h52v2H47z" />
-          <path fill="#e3935b" d="M65 6h13v1H65zM56 8h6v1h-6zM83 9h8v1h-8z" />
+          <path fill="#ffc272" d="M33 16h2v20h-2zM35 12h2v5h-2zM37 11h4v2h-4zM28 30h71v2H28z" />
+          <path fill="#e3935b" d="M48 5h11v2H48zM39 8h7v1h-7zM61 8h5v1h-5z" />
         </>
       ) : (
         <>
@@ -178,7 +187,9 @@ function Cot({ cover }: { cover?: boolean }) {
           <path fill="#e39953" d="M2 2h4v3H2zM110 8h4v3h-4zM8 28h100v1H8z" />
           <path fill="#c79873" d="M8 12h100v13H8z" />
           <path fill="#f3cf96" d="M8 12h100v5H8z" />
-          <path fill="#ffe2b7" d="M9 10V6h5V3h24v4h5v5H9z" />
+          <path fill="#75434a" d="M8 13V5h5V2h25v3h6v10H8z" />
+          <path fill="#ffe2b7" d="M9 12V6h5V3h23v4h5v5z" />
+          <path fill="#e0aa7f" d="M9 10h6V8h4v2h15v2H9z" />
           <path fill="#381e31" d="M48 9h52v29H48z" />
           <path fill="#943744" d="M50 11h48v25H50z" />
           <path fill="#ba594a" d="M50 11h48v7H50z" />
@@ -254,32 +265,24 @@ export function Barracks({
         <Cot />
         <div className="barrack-hero">
           <div
-            className={
-              beat.move === "follow"
-                ? "walker is-walking"
-                : beat.by === "hero"
-                  ? "story-guide"
-                  : ""
-            }
+            className={beat.move === "follow" ? "walker is-walking" : undefined}
           >
             <FighterArt
               fighter={save.hero}
+              bareheaded={!standing}
               view="visitor"
               facing={beat.move === "follow" ? "right" : "quarterRight"}
               visitorAction={beat.by === "hero" ? "talk" : undefined}
             />
           </div>
         </div>
-        {!standing && <Cot cover />}
+        {beat.pose !== "standing" && <Cot cover={beat.pose} />}
         {memory && <div className="barrack-guide">{memory}</div>}
         {guide && (
           <div className="barrack-guide">
             <div
               key={beat.text}
-              className={
-                (walking ? "walker is-walking " : "") +
-                (beat.by === "guide" ? "story-guide" : "")
-              }
+              className={walking ? "walker is-walking" : undefined}
             >
               <FighterArt
                 fighter={guide}

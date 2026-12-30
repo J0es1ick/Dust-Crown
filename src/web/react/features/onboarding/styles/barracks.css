@@ -5,7 +5,12 @@
   background: #0b0810;
   container-type: size;
 }
+.barrack-shot[data-dark="true"] .barrack-set {
+  opacity: 0;
+}
 .barrack-set {
+  --cot-left: 8%;
+  --cot-width: 29%;
   position: absolute;
   height: min(100%, 53cqw);
   width: clamp(184cqh, 100%, 290cqh);
@@ -52,8 +57,9 @@
 }
 .barrack-cot {
   position: absolute;
-  left: 8%;
-  width: 29%;
+  left: var(--cot-left);
+  width: var(--cot-width);
+  overflow: visible;
   height: 26%;
   bottom: 7%;
 }
@@ -87,13 +93,25 @@
   background: #26142799;
 }
 .barrack-shot:not([data-pose="standing"]) .barrack-hero {
-  left: 19%;
+  left: calc(var(--cot-left) + var(--cot-width) * 0.23);
   bottom: 17%;
-  clip-path: inset(0 15% 5% 0);
 }
 .barrack-shot[data-pose="rest"] .barrack-hero .place-sprite {
-  transform: translate(-7%, 59%) rotate(-79deg);
+  transform: translateY(57%) rotate(-78deg);
   transform-origin: 50% 20%;
+  visibility: hidden;
+}
+.barrack-shot[data-pose="rest"] .barrack-hero .fighter-head {
+  visibility: visible;
+}
+.barrack-shot[data-pose="rest"] .barrack-hero .sprite-eyes {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transform: scaleY(0.5);
+}
+.barrack-shot[data-pose="seated"] .barrack-hero {
+  left: calc(var(--cot-left) + var(--cot-width) * 0.34);
+  clip-path: inset(0 0 5%);
 }
 .barrack-shot[data-pose="seated"] .barrack-hero .place-sprite {
   transform: translateY(38%) rotate(-8deg);
@@ -121,6 +139,8 @@
 }
 @media (max-aspect-ratio: 11/10) {
   .barrack-set {
+    --cot-left: 21%;
+    --cot-width: 28%;
     height: min(100%, 114cqw);
     width: 181%;
     left: 55%;
@@ -142,32 +162,20 @@
     border-bottom: 9px solid #35202a;
     box-shadow: inset 0 -4px #624237;
   }
-  .barrack-extra.extra-0 {
+  .barrack-extra {
     display: none;
   }
-  .barrack-extra.extra-1 {
-    left: 46%;
-    bottom: 36%;
-  }
   .barrack-guide {
-    left: 59%;
+    left: 60%;
   }
   .barrack-shot[data-move] .barrack-guide {
     left: 61%;
-  }
-  .barrack-shot:not([data-pose="standing"]) .barrack-hero {
-    left: 31%;
-    clip-path: inset(0 21% 5% 0);
   }
   .barrack-hero {
     left: 32%;
   }
   .barrack-shot[data-move="follow"] .barrack-guide {
     left: 63%;
-  }
-  .barrack-cot {
-    left: 19%;
-    width: 30%;
   }
   .barrack-shot[data-move="follow"] .barrack-hero {
     left: 37%;
@@ -178,20 +186,14 @@
     & .barrack-set {
       transition: opacity 0.65s steps(9);
     }
-    &[data-dark="true"] .barrack-set {
-      opacity: 0;
-    }
     & .barrack-bell[data-ringing="true"] {
       animation: bell-rock 1.65s steps(8) both;
     }
     & .barrack-guide,
-    & .barrack-hero {
+    &[data-move="follow"] .barrack-hero {
       transition:
         left 0.65s steps(16),
         bottom 0.65s steps(16);
-    }
-    & .barrack-hero .place-sprite {
-      transition: transform 0.35s steps(8);
     }
     &
       .walker.is-walking
