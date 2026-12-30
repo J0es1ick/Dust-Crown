@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useGame } from "../../../../app/state/GameContext";
 import { useBeginBattle } from "../../../../app/state/useBeginBattle";
 import { CLASS_DEFINITIONS } from "../../../../../../catalogs/WorldCatalog";
+import { bladeSets } from "../../../../../../catalogs/BladeSets";
 import type {
   EnemyProfile,
   HeroProfile,
@@ -36,6 +37,8 @@ import {
 import {
   points,
   board,
+  nextHouseGift,
+  quote,
   title,
   cuts,
   ranks,
@@ -81,6 +84,26 @@ export function Inscription() {
     </div>
   );
 }
+export function NextDuelReward({ opponent }: { opponent?: EnemyProfile }) {
+  const { game } = useGame();
+  const { hero, worldDay } = game.save;
+  if (opponent && !quote(hero, opponent, worldDay))
+    return (
+      <p className="duel-prize">
+        Рейтинг не вырастет. За этот бой Дом не выдаст снаряжение.
+      </p>
+    );
+  const gift = nextHouseGift(game.save);
+  const set = gift && bladeSets.find((s) => s.id === gift.setId);
+  return (
+    <p className="duel-prize">
+      За рост рейтинга ·{" "}
+      {gift && set
+        ? "дар Дома «" + gift.name + "» из комплекта «" + set.name + "»"
+        : "случайная вещь для вашего класса"}
+    </p>
+  );
+}
 function BladeBoard({
   select,
   onHero,
@@ -93,11 +116,7 @@ function BladeBoard({
   return (
     <div className="blade-ranking">
       <Inscription />
-      <p>
-        До следующей части классового комплекта ·{" "}
-        {(s.blades?.qualifyingWins ?? 0) % 2 ? "одна победа" : "две победы"} с
-        ростом рейтинга.
-      </p>
+      <NextDuelReward />
       <RankingsTable
         trackMovement
         onDuel={(fighter) => {
@@ -370,6 +389,9 @@ function Negotiate({
         ))}
       </div>
       <p>{forms[p.form][1]}</p>
+      {!response.error && !lessonMode && p.form !== "friendly" && (
+        <NextDuelReward opponent={f} />
+      )}
       {other && (
         <small>
           Секундант соперника · {other.name} · {support[otherRole(other)][0]}

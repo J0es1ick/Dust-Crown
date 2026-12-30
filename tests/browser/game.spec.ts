@@ -2575,6 +2575,8 @@ test("First Blade: open the House, watch the exhibition, negotiate and fight", a
   await importProgressedCampaign(page, 5, false, true, (game) => {
     game.save.hero.duelWins = 40;
     game.save.hero.wins += 40;
+    if (info.project.name === "mobile")
+      game.save.blades = { ...game.save.blades, qualifyingWins: 1 };
   });
   await page.locator('.realm-pin[data-place="duels-section"]').click();
   const street = page.locator(".street");
@@ -2595,6 +2597,11 @@ test("First Blade: open the House, watch the exhibition, negotiate and fight", a
   await shot("house");
   await board.click();
   const hall = page.locator("#blade-hall");
+  await expect(hall).toContainText(
+    info.project.name === "mobile"
+      ? "дар Дома «Первый шип» из комплекта «Роза поединков»"
+      : "случайная вещь для вашего класса",
+  );
   const click = (name: string) =>
     hall.getByRole("button", { name, exact: true }).click();
   await expect(
@@ -2646,6 +2653,10 @@ test("First Blade: open the House, watch the exhibition, negotiate and fight", a
   await click("На ставку");
   await expect(hall.getByLabel("Сумма ставки")).toBeVisible();
   await shot("stake");
+  await click("До первой крови");
+  await expect(hall.locator(".duel-prize")).toBeVisible();
+  await click("Дружеская");
+  await expect(hall.locator(".duel-prize")).toHaveCount(0);
   await click("До первой крови");
   await shot("agreement");
   await click("Принять условия");

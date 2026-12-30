@@ -3,7 +3,7 @@ import { note } from "../world/banners/Journal";
 import { resolveMask } from "../world/banners/Masks";
 import { createWorldRelicRecord } from "../world/LivingWorld";
 import { bladeSets, nextPrize } from "../../catalogs/BladeSets";
-import { ledger, points, rankHero } from "../duels/Ratings";
+import { nextHouseGift, ledger, points, rankHero } from "../duels/Ratings";
 import { masterWon } from "../duels/Masters";
 import { awardStake, finishLesson, forms, type Pact } from "../duels/Pact";
 import { markItem } from "../equipment/ItemAnnals";
@@ -191,15 +191,11 @@ export class BattleFinalizationService {
     throw new Error(`Финализация ${pending.kind} ещё не поддержана.`);
   }
 
-  private classTrophy(
-    source: "circle" | "depths",
-    level: number,
-    minimumRarity: Rarity,
-  ) {
+  private depthsTrophy(level: number, minimumRarity: Rarity) {
     const { hero, discoveredItems, worldDay } = this.save;
     const template = nextPrize(
       hero.classId,
-      source,
+      "depths",
       discoveredItems,
       hero.inventory.map((i) => i.templateId),
       worldDay,
@@ -316,6 +312,8 @@ export class BattleFinalizationService {
       };
     }
     if (rated) {
+      // Decide the gift before the transfer of a stake changes the collection.
+      const gift = heroWon && nextHouseGift(this.save);
       if (pact?.form === "stake")
         bladeNews =
           awardStake(this.save, enemy, pact, heroWon, this.hooks.addItem) + " ";
@@ -323,16 +321,26 @@ export class BattleFinalizationService {
       bladeNews += rankHero(this.save, enemy, heroWon);
       if (heroWon && points(this.save.hero) > before) {
         const league = this.save.blades!;
+        const level = Math.min(this.save.hero.level, enemy.level);
+        const minimumRarity =
+          before >= 1000 ? "legendary" : before >= 400 ? "epic" : "rare";
+        if (gift) {
+          prize = createItem(level, {
+            classId: this.save.hero.classId,
+            templateId: gift.id,
+            minimumRarity,
+            randomSource: this.random.loot,
+          });
+          bladeNews += " Дар Дома секундантов.";
+        } else {
+          prize = this.hooks.createRewardItem(level, {
+            classId: this.save.hero.classId,
+            minimumRarity: this.hooks.minimumRewardRarity(minimumRarity, "duel"),
+          });
+          bladeNews += " Ещё одна победа с ростом рейтинга принесёт дар Дома.";
+        }
         league.qualifyingWins = (league.qualifyingWins ?? 0) + 1;
-        if (league.qualifyingWins % 2 === 0) {
-          prize = this.classTrophy(
-            "circle",
-            Math.min(this.save.hero.level, enemy.level),
-            before >= 1000 ? "legendary" : before >= 400 ? "epic" : "rare",
-          );
-          this.hooks.addItem(prize);
-          bladeNews += " Дар Дома · " + prize.name + ".";
-        } else bladeNews += " До дара Дома ещё одна победа с ростом рейтинга.";
+        this.hooks.addItem(prize);
       }
       if (pact?.form === "mortal" && !heroWon) {
         (this.save.blades ??= {}).death = {
@@ -1510,8 +1518,7 @@ export class BattleFinalizationService {
         }
       }
       if (heroWon && boss) {
-        const gift = this.classTrophy(
-          "depths",
+        const gift = this.depthsTrophy(
           Math.min(this.save.hero.level + 1, dungeon.enemyLevel[1] + 1),
           alternateBoss ? "legendary" : dungeon.minimumRarity,
         );

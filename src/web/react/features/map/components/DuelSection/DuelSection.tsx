@@ -1,5 +1,5 @@
 import { bladeSets } from "../../../../../../catalogs/BladeSets";
-import { Inscription } from "./Hall";
+import { Inscription, NextDuelReward } from "./Hall";
 import { signature, arts } from "../../../../../../gameplay/duels/Arts";
 import { track, fates } from "../../../../../../gameplay/duels/Masters";
 import {
@@ -36,6 +36,7 @@ function DuelCard({ duel, index }: { duel: DuelDefinition; index: number }) {
       </div>
       <h3>{duel.id === "sparring" ? "Вольный поединок" : duel.name}</h3>
       <p>{duel.description}</p>
+      {availability.unlocked && <NextDuelReward />}
       <div className="activity-state">{availability.reason}</div>
       <button
         type="button"

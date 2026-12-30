@@ -3,6 +3,7 @@ import { SeededRandom } from "../core/RandomSource";
 import { BattleSession, combatantSnapshot } from "../combat/AdvancedBattle";
 import { active } from "../world/Community";
 import { specialty } from "./Arts";
+import { nextPrize } from "../../catalogs/BladeSets";
 
 export interface Standing {
   score: number;
@@ -23,6 +24,18 @@ export const ranks = [
   "Чёрная печать",
 ];
 export const cuts = [0, 200, 400, 700, 1000, 1400];
+export function nextHouseGift(s: GameSave) {
+  const wins = s.blades?.qualifyingWins ?? 0;
+  if (wins % 2 === 0) return;
+  return nextPrize(
+    s.hero.classId,
+    "circle",
+    s.discoveredItems,
+    s.hero.inventory.map((item) => item.templateId),
+    Math.floor(wins / 2),
+  );
+}
+
 export const title = (points: number) =>
   ranks[cuts.filter((n) => points >= n).length - 1];
 export function points(f: Fighter) {

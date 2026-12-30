@@ -366,6 +366,12 @@
   margin: 0;
   text-align: center;
 }
+.blade-room .duel-prize,
+.blade-ranking > .duel-prize {
+  color: #ffda92;
+  font: 16px/1.2 var(--pixel);
+  text-wrap: balance;
+}
 .blade-ranking .rank-podium {
   height: clamp(142px, 22dvh, 208px);
   margin: 0;

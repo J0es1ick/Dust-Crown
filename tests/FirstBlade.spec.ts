@@ -17,6 +17,7 @@ import { learn, specialty, signature } from "../src/gameplay/duels/Arts";
 import {
   points,
   scoreBout,
+  nextHouseGift,
   quote,
   board,
   leagueDay,
@@ -179,11 +180,25 @@ describe("Первый клинок", () => {
     game.equipArt("read");
     expect(load(game).save.hero.arts).toEqual(["clock", "read"]);
   });
-  test("за две зачётные победы Дом вручает одну часть доспеха своего класса", () => {
+  test("зачётные победы чередуют общую добычу и гарантированный дар Дома", () => {
     const { game, s, h, f } = setup();
     game.beginPact(f.id, { form: "ranked" });
-    finish(game);
+    const restored = load(game);
+    const drop = finish(game).battle.rewards.item!;
+    expect(finish(restored).battle.rewards.item).toEqual(drop);
+    const template = ITEM_TEMPLATES.find((t) => t.id === drop.templateId)!;
+    expect(
+      template.prize || template.exclusiveToElite ||
+        template.exclusiveToBoss || template.exclusiveToFaction,
+    ).toBeFalsy();
+    expect(
+      template.allowedClasses === "all" || template.allowedClasses.includes(h.classId),
+    ).toBe(true);
+    expect(s.discoveredItems).toContain(drop.templateId);
+    expect(h.inventory.filter((i) => i.id === drop.id)).toHaveLength(1);
     expect(s.blades?.qualifyingWins).toBe(1);
+    const promised = nextHouseGift(s);
+    expect(promised?.prize).toBe("circle");
     const second = s.enemies.find(
       (e) => e.id !== f.id && e.alive && e.arenaIndex === 0,
     )!;
@@ -194,9 +209,66 @@ describe("Первый клинок", () => {
       ITEM_TEMPLATES.some((t) => t.id === i.templateId && t.prize === "circle"),
     );
     expect(rewards).toHaveLength(1);
+    expect(rewards[0].templateId).toBe(promised?.id);
     expect(rewards[0].templateId).toBe(
       nextPrize(h.classId, "circle", [], [], 0).id,
     );
+  });
+  test("в быстрых дуэлях действует охота, а дар Дома не расходует гарантию", () => {
+    const { game, h, s } = setup();
+    h.arenaWins[0] = h.arenaWins[1] = 1;
+    game.setLootTarget({ slot: "chest", setId: "wanderer" });
+    s.lootPity!.misses = 6;
+    game.beginDuel();
+    expect(finish(game).battle.rewards.item?.templateId).toBe("wanderer-coat");
+    expect(s.lootPity!.misses).toBe(0);
+    const promised = nextHouseGift(s);
+    s.lootPity!.misses = 6;
+    game.beginDuel();
+    expect(finish(game).battle.rewards.item?.templateId).toBe(
+      promised!.id,
+    );
+    expect(nextHouseGift(s)).toBeUndefined();
+    expect(s.lootPity!.misses).toBe(6);
+  });
+  test.each(["Knight", "Archer", "Wizard", "Gunsmith", "Monk", "Swordsman"] as const)(
+    "%s может получить в дуэли любой обычный комплект своего класса",
+    (id) => {
+      const sets = new Set(
+        ITEM_TEMPLATES.filter(
+          (t) =>
+            !t.prize && !t.exclusiveToElite && !t.exclusiveToBoss &&
+            !t.exclusiveToFaction &&
+            (t.allowedClasses === "all" || t.allowedClasses.includes(id)),
+        ).map((t) => t.setId).filter(Boolean),
+      );
+      expect(sets.size).toBeGreaterThan(1);
+      for (const setId of sets) {
+        const game = WorldGame.create("Испытатель", id, 1717);
+        const { hero } = game.save;
+        hero.arenaWins[0] = hero.arenaWins[1] = 1;
+        game.setLootTarget({ setId });
+        game.save.lootPity!.misses = 6;
+        game.beginDuel();
+        expect(finish(game).battle.rewards.item?.setId).toBe(setId);
+      }
+    },
+  );
+  test("спарринги, поражения и повторы без рейтинга не дают вещей и не сдвигают очередь", () => {
+    const { game, h, f, s } = setup();
+    const count = h.inventory.length;
+    game.beginPact(f.id, { form: "friendly" });
+    expect(finish(game).battle.rewards.item).toBeUndefined();
+    game.beginPact(f.id, { form: "ranked" });
+    expect(finish(game, false).battle.rewards.item).toBeUndefined();
+    const rematch = game.beginDuel();
+    h.blade!.recent = Array.from({ length: 3 }, () => ({
+      id: rematch.enemyId,
+      day: s.worldDay,
+    }));
+    expect(finish(game).battle.rewards.item).toBeUndefined();
+    expect(h.inventory).toHaveLength(count);
+    expect(s.blades?.qualifyingWins ?? 0).toBe(0);
   });
   test("старая победа даёт недостающие доспехи и технику ровно один раз", () => {
     const { game, s, h } = setup(),
