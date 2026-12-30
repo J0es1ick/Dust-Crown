@@ -136,6 +136,7 @@ export function Stage({
   cue,
   turn,
   expression,
+  cutaway,
   children,
 }: {
   title: string;
@@ -150,16 +151,36 @@ export function Stage({
   background?: ReactNode;
   masked?: boolean;
   beat?: number;
-  cue?: "bell" | "forge";
+  cue?: "bell" | "forge" | "knock";
   turn?: boolean;
   expression?: "laugh" | "angry";
+  cutaway?: boolean;
   children?: ReactNode;
 }) {
   const { game } = useGame();
   useEffect(() => {
     if (cue === "bell") gameAudio.bell();
     if (cue === "forge") gameAudio.event(cue);
+    if (cue === "knock") {
+      gameAudio.bell();
+      const second = window.setTimeout(() => gameAudio.bell(), 500);
+      return () => window.clearTimeout(second);
+    }
   }, [cue]);
+  const heading = (
+    <div className="tale-title">
+      <small>{chapter}</small>
+      {title}
+    </div>
+  );
+  // Full-frame inserts replace the cast and weather for the duration of the shot.
+  if (cutaway)
+    return (
+      <div className="tale-stage">
+        {heading}
+        {children}
+      </div>
+    );
   return (
     <div
       className="tale-stage"
@@ -201,10 +222,7 @@ export function Stage({
         <div className="rainfall" aria-hidden="true" />
       )}
       <Dust />
-      <div className="tale-title">
-        <small>{chapter}</small>
-        {title}
-      </div>
+      {heading}
       <div className="trace-actors" data-solo={!actor || undefined}>
         <div className="tale-person walker" data-speaking={talking || !actor}>
           <FighterArt

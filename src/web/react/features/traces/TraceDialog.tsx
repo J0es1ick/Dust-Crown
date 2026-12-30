@@ -27,6 +27,9 @@ import { cast, script, verdictLines } from "./Script";
 import { questions } from "./Questions";
 import { Scene, Dialogue } from "./Scene";
 import { Archive } from "./Archive";
+import { Barracks } from "../onboarding/Barracks";
+import { Scribe } from "./Scribe";
+import { closeUp, CloseUp } from "./CloseUp";
 
 function Bell() {
   return (
@@ -53,20 +56,52 @@ function Bell() {
 function keepsake(id: Trace) {
   return id in finds ? finds[id as keyof typeof finds] : undefined;
 }
+function revealAt(id: Trace, witness?: string) {
+  switch (id) {
+    case "roster":
+      return witness ? 5 : 1;
+    case "brand":
+    case "engraving":
+      return 0;
+    case "trust":
+      return 3;
+    case "portrait":
+      return 4;
+    case "scribe":
+      return 6;
+    case "register":
+      return 2;
+    case "red-ledger":
+      return 5;
+    case "finale":
+      return Infinity;
+    default:
+      return 1;
+  }
+}
+
 function Tableau({
   id,
   speaker,
   at,
   talking,
+  inquiry,
 }: {
   id: Trace;
   speaker?: string;
   at: number;
   talking: boolean;
+  inquiry: boolean;
 }) {
   const { game } = useGame(),
     s = game.save,
     person = cast(s, id, speaker);
+  const shot = inquiry ? undefined : closeUp(id, at, speaker);
+  const insert = shot === "bridge" || shot === "portrait" ? undefined : shot;
+  const firstGuide =
+    shot === "dawn" && at >= 7
+      ? s.enemies.find((f) => f.id === s.story?.firstGuideId)
+      : undefined;
   const relic = id === "iona" ? traceRelic(s) : undefined;
   const boss = DUEL_BOSSES.find((b) => b.id === id);
   const costume = boss && opponentCostume("boss", id, undefined);
@@ -88,7 +123,7 @@ function Tableau({
   ) : royal ? (
     <Archivist speaking={!talking} />
   ) : id === "portrait" ? (
-    <div className="old-portrait">
+    <div className="old-portrait" data-painted={at < 2}>
       <FighterArt fighter={s.hero} view="speaker" />
     </div>
   ) : ["mail", "engraving", "roster"].includes(id) ? null : (
@@ -108,14 +143,15 @@ function Tableau({
   return (
     <Stage
       beat={at}
+      cutaway={!!insert}
       cue={
-        (id === "door" && at === 1) ||
-        (id === "finale" && at === 2) ||
-        (id === "trust" && at === 5)
-          ? "bell"
-          : id === "brand" && at === 0
-            ? "forge"
-            : undefined
+        id === "door" && at === 1
+          ? "knock"
+          : (id === "finale" && at === 2) || (id === "trust" && at === 5)
+            ? "bell"
+            : id === "brand" && at === 0
+              ? "forge"
+              : undefined
       }
       turn={
         (id === "portrait" && at === 2) ||
@@ -129,21 +165,29 @@ function Tableau({
       actor={actor}
       underground={id === "portrait" || id === "mail"}
       archive={royal}
-      river={faction && at >= 2}
+      river={(faction && at >= 2) || shot === "bridge"}
       talking={talking}
-      prop={
-        id !== "finale" && (at >= 1 || id === "brand" || id === "engraving")
-          ? item
-          : undefined
-      }
+      prop={!shot && at >= revealAt(id, speaker) ? item : undefined}
     >
-      {id === "finale" && (
+      {insert === "dawn" ? (
+        <div className="trace-memory" aria-hidden="true">
+          <Barracks
+            save={s}
+            beat={{ by: "guide", pose: at < 6 ? "rest" : "seated", text: "" }}
+            memory={!firstGuide && <Scribe speaking={!talking} />}
+            guide={firstGuide}
+          />
+        </div>
+      ) : insert ? (
+        <CloseUp key={insert} shot={insert} line={at} hero={s.hero.name} />
+      ) : null}
+      {id === "finale" && !shot && (
         <div className="third-stroke">
           <Bell />
           {at >= 2 && <strong>{s.hero.name}</strong>}
         </div>
       )}
-      {relic && (
+      {relic && !shot && (
         <div className="trace-relic">
           <EquipmentArt
             item={relic.item}
@@ -233,6 +277,7 @@ export default function TraceDialog({
             id={id}
             speaker={voice}
             at={at}
+            inquiry={answering}
             talking={!answering && notes[at]?.[0] === s.hero.name}
           />
           <Dialogue

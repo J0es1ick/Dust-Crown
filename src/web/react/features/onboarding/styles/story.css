@@ -247,8 +247,15 @@ body #story-scene.story-layer {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="reduced"]) .story-cast[data-speaker="guide"] .story-guide .speaking-mouth,
-  :root:not([data-motion="reduced"]) .story-cast[data-speaker="hero"] .story-player .speaking-mouth {
+  :root:not([data-motion="reduced"]) .barrack-shot .story-guide .speaking-mouth,
+  :root:not([data-motion="reduced"])
+    .story-cast[data-speaker="guide"]
+    .story-guide
+    .speaking-mouth,
+  :root:not([data-motion="reduced"])
+    .story-cast[data-speaker="hero"]
+    .story-player
+    .speaking-mouth {
     animation: pronounce 1.28s steps(1) 2;
   }
   :root:not([data-motion="reduced"]) .story-letter p {

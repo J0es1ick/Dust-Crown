@@ -198,22 +198,26 @@ export function Barracks({
   beat,
   save,
   guide,
+  memory,
 }: {
   beat: WakeBeat;
   save: GameSave;
   guide?: EnemyProfile;
+  memory?: React.ReactNode;
 }) {
   const standing = beat.pose === "standing";
   const walking = beat.move === "leave" || beat.move === "follow";
-  const ready = save.enemies
-    .filter(
-      (f) =>
-        f.id !== guide?.id &&
-        f.alive &&
-        !f.missing &&
-        f.retiredDay === undefined,
-    )
-    .slice(0, 2);
+  const ready = memory
+    ? []
+    : save.enemies
+        .filter(
+          (f) =>
+            f.id !== guide?.id &&
+            f.alive &&
+            !f.missing &&
+            f.retiredDay === undefined,
+        )
+        .slice(0, 2);
   return (
     <div
       className="barrack-shot"
@@ -267,6 +271,7 @@ export function Barracks({
           </div>
         </div>
         {!standing && <Cot cover />}
+        {memory && <div className="barrack-guide">{memory}</div>}
         {guide && (
           <div className="barrack-guide">
             <div

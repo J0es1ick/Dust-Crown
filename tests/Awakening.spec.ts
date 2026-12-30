@@ -6,6 +6,7 @@ import {
   factions,
   recordSummit,
   resumeTrace,
+  traces,
   type Trace,
 } from "../src/gameplay/progression/Traces";
 import {
@@ -20,9 +21,29 @@ import {
 } from "../src/web/react/features/traces/Script";
 import { questEntries } from "../src/web/react/features/quests/entries";
 import { exchange } from "../src/web/react/features/onboarding/Stories";
+import { closeUp } from "../src/web/react/features/traces/CloseUp";
 
 const start = WorldGame.create("Илья", "Knight", 2314).save;
 const game = () => WorldGame.restore(structuredClone(start));
+
+test.each(Object.keys(traces) as Trace[])(
+  "the %s storyboard has a reachable cue with or without a witness",
+  (id) => {
+    for (const voice of [undefined, "Свен"]) {
+      const lines = script(start, id, voice);
+      const shots = lines.map((_, line) => closeUp(id, line, voice));
+      expect(shots.some(Boolean)).toBe(true);
+      if (id === "finale") {
+        expect(shots).toContain("dawn");
+        expect(shots.at(-1)).toBe("name");
+      }
+      if (id === "roster") {
+        const index = shots.indexOf("writ");
+        expect(lines[index][1]).toContain("колокол");
+      }
+    }
+  },
+);
 
 test("an interrupted investigation survives export, remains active and grants nothing until finished", () => {
   const s = game().save;

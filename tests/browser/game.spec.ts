@@ -2387,6 +2387,56 @@ test("Border: crossing, rain and evidence in a pre-existing journal", async ({
   await expect(bag.locator(".evidence-tray button")).toHaveCount(4);
 });
 
+test("Awakening: resume on a close-up and see the answer to a binding choice", async ({page},info) => {
+  await createHero(page);
+  await importProgressedCampaign(page, 5, false, true, (game) => {
+    game.save.traces = {read:{wardens:1, "free-company":1, "red-ledger":1}};
+    game.save.hero.dungeonWins = 1;
+    game.save.story = { stage:5, royal:true, line:0 };
+  });
+  const scene = page.locator("#trace-scene");
+  const next = scene.locator(".chronicle-talk .next");
+  const marker = page.locator(".street .trace-stop");
+  await page.locator('.realm-pin[data-place="dungeons-section"]').click();
+  await marker.click();
+  await next.click();
+  await next.click();
+  await expect(scene.locator('.trace-insert[data-shot="plate"] .notch')).toHaveCount(14);
+  await expect(scene.locator(".trace-actors, .tale-view")).toHaveCount(0);
+  await scene.getByText("Отложить",{exact:true}).click();
+  await expect(marker).toHaveText("Кираса в осыпи");
+  await marker.click();
+  await expect(scene.locator(".chronicle-talk")).toContainText("Семь коротких");
+  await scene.locator(".chronicle-ink").click();
+  await page.screenshot({path:info.outputPath("plate.png"),scale:"css",animations:"disabled"});
+  await scene.getByRole("button",{name:"Предыдущая реплика"}).click();
+  await expect(scene.locator(".trace-insert")).toHaveCount(0);
+  await readScene(scene);
+  await expect(marker).toHaveText("Галерея чемпионов");
+  await marker.click();
+  await expect(scene.locator(".old-portrait")).toHaveAttribute("data-painted","true");
+  await next.click();
+  await next.click();
+  await expect(scene.locator(".old-portrait")).toHaveAttribute("data-painted","false");
+  await scene.locator(".chronicle-ink").click();
+  await page.screenshot({path:info.outputPath("portrait.png"),scale:"css",animations:"disabled"});
+  await readScene(scene);
+  await page.getByRole("button",{name:"На карту",exact:true}).click();
+  await page.locator('.realm-pin[data-place="contracts"]').click();
+  await marker.click();
+  await scene.getByText("К выбору",{exact:true}).click();
+  await expect(next).toHaveCount(4);
+  await scene.getByRole("button",{name:"За правду",exact:true}).click();
+  await expect(scene.locator(".chronicle-talk")).toContainText("рядом с мельником");
+  await next.click();
+  await expect(scene.locator(".chronicle-talk")).toContainText("второй стул");
+  await scene.getByRole("button",{name:"Предыдущая реплика"}).click();
+  await scene.getByRole("button",{name:"Предыдущая реплика"}).click();
+  await expect(next).toHaveCount(1);
+  await readScene(scene);
+  await expect(marker).toHaveCount(0);
+});
+
 test("Traces: clues, a return to the archive and the final bell", async ({
   page,
 }, info) => {
@@ -2474,6 +2524,13 @@ test("Traces: clues, a return to the archive and the final bell", async ({
   await next.click();
   for (const name of ["Книга чемпионов","Королевский писарь","Запертая дверь"]) {
     await room.getByText(name).click();
+    if (name === "Запертая дверь") {
+      for (let i=0;i<3;i++) await next.click();
+      await expect(room.locator(".handle")).toHaveAttribute("data-turned","true");
+      await next.click();
+      await next.click();
+      await expect(room.locator(".handle")).toHaveAttribute("data-turned","false");
+    }
     await readScene(room);
   }
   await room.getByText("Ваши находки").click();
@@ -2486,6 +2543,14 @@ test("Traces: clues, a return to the archive and the final bell", async ({
     game.save.traces = { read: {}, summitDay: 1 };
   });
   await expect(room).toContainText("Наконец-то");
+  for (let i=0;i<6;i++) await next.click();
+  await expect(room.locator(".trace-memory .royal-scribe")).toBeVisible();
+  await room.locator(".chronicle-ink").click();
+  await expect(room.locator(".chronicle-ink [aria-hidden=true]")).toContainText("последнюю строку");
+  await page.screenshot({path:info.outputPath("memory.png"),scale:"css",animations:"disabled"});
+  await room.getByText("К концу",{exact:true}).click();
+  await expect(room.locator(".trace-insert .name-ink")).toHaveText("Чемпион браузера");
+  await room.locator(".chronicle-ink").click();
   await page.screenshot({
     path: info.outputPath("bell.png"),
     scale: "css",
