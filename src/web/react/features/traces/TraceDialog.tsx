@@ -7,6 +7,8 @@ import { useState } from "react";
 import { useGame } from "../../app/state/GameContext";
 import {
   completeTrace,
+  deferTrace,
+  resumeTrace,
   traceRelic,
   traces,
   type Trace,
@@ -21,7 +23,7 @@ import { finds } from "../../../../gameplay/progression/StoryItems";
 import { Stage, Archivist, Local } from "./Stage";
 import { descriptions } from "./Evidence";
 import { tracePlaces, opinions } from "./locations";
-import { cast, script } from "./Script";
+import { cast, script, verdictLines } from "./Script";
 import { questions } from "./Questions";
 import { Scene, Dialogue } from "./Scene";
 import { Archive } from "./Archive";
@@ -122,7 +124,7 @@ function Tableau({
       }
       expression={id === "roster" && at === 4 ? "angry" : undefined}
       title={traces[id]}
-      chapter="Следы прошлого"
+      chapter="Пробуждение"
       place={tracePlaces[id]}
       actor={actor}
       underground={id === "portrait" || id === "mail"}
@@ -171,7 +173,7 @@ export default function TraceDialog({
   const [id, select] = useState<Trace | undefined>(
     scene === "archive" ? undefined : scene,
   );
-  const [at, step] = useState(0);
+  const [line, step] = useState<number>();
   const [answering, setAnswering] = useState(false);
   const [who] = useState(() =>
     scene === "archive"
@@ -180,15 +182,29 @@ export default function TraceDialog({
   );
   const replay = !!(id && s.traces?.read[id]);
   const voice = (id && s.traces?.names?.[id]) ?? who;
+  const item = id && keepsake(id);
+  const notes = id ? script(s, id, voice) : [];
+  const choiceIndex = notes.length;
+  if (id === "verdict" && s.traces?.opinion) {
+    const [reply, reaction] = verdictLines[s.traces.opinion];
+    notes.push([s.hero.name, reply], ["Хозяин таверны", reaction]);
+  }
+  const at = id
+    ? Math.min(
+        notes.length - 1,
+        line ?? (replay ? 0 : resumeTrace(s, id, school, voice)),
+      )
+    : 0;
   function leave() {
+    if (id && !replay && (at || id === "finale" || s.traces?.paused?.[id]))
+      act((w) => deferTrace(w.save, id, at, school, voice));
+    returnToPlace();
+  }
+  function returnToPlace() {
     setAnswering(false);
-    if (id === "finale" && !replay && s.traces?.summitDay)
-      act((w) => {
-        if (w.save.traces) w.save.traces.declined = true;
-      });
     if (scene === "archive" && id) {
       select(undefined);
-      step(0);
+      step(undefined);
     } else closeDialog();
   }
   function finish(answer?: Opinion) {
@@ -198,20 +214,12 @@ export default function TraceDialog({
       !act((w) => completeTrace(w.save, id, school, voice, answer))
     )
       return;
-    if (scene === "archive") {
-      select(undefined);
-      step(0);
-    } else closeDialog();
+    if (answer) step(choiceIndex);
+    else returnToPlace();
   }
-  const item = id && keepsake(id);
-  const notes = id ? script(s, id, voice) : [];
   const respondent =
     notes.find(([speaker]) => speaker !== s.hero.name)?.[0] ?? voice;
-  if (id === "verdict" && s.traces?.opinion)
-    notes.push([
-      s.hero.name,
-      s.traces.opinion === "none" ? "…" : opinions[s.traces.opinion],
-    ]);
+
   return (
     <Scene
       id="trace-scene"
@@ -232,6 +240,7 @@ export default function TraceDialog({
             respondent={respondent}
             onInquiry={setAnswering}
             step={step}
+            position={at}
             keepsake={!replay && item ? descriptions[item][0] : undefined}
             lines={notes}
             finish={() => finish()}

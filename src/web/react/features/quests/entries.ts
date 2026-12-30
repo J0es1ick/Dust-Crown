@@ -134,7 +134,9 @@ function investigations(s: GameSave, list: Entry[]) {
   for (const [category, title, detail, steps] of stories) {
     const read = steps.filter((id) => s.traces?.read[id]);
     const remaining = steps.filter((id) => !s.traces?.read[id]);
-    const ready = remaining.find((id) => canRead(s, id, school?.id));
+    const ready = remaining.find((id) => s.traces?.paused?.[id] && canRead(s, id, school?.id)) ??
+      remaining.find((id) => canRead(s, id, school?.id));
+    const paused = ready && s.traces?.paused?.[ready];
     if (!read.length && !ready) continue;
     const goal = ready ?? remaining[0];
     const notes = read.map((id) => note(s, id)).sort((a, b) => a.day! - b.day!);
@@ -154,7 +156,7 @@ function investigations(s: GameSave, list: Entry[]) {
       kind: "Следы прошлого",
       day: notes[notes.length - 1]?.day,
       progress: read.length + " / " + steps.length,
-      chapter: !remaining.length ? "archive" : read.length ? "active" : "new",
+      chapter: !remaining.length ? "archive" : read.length || paused ? "active" : "new",
     };
     if (goal) {
       const place = tracePlaces[goal];
@@ -187,6 +189,7 @@ function investigations(s: GameSave, list: Entry[]) {
                     traces[goal] +
                     "»."
                   : "Найдите колокольчик «" + traces[goal] + "».";
+      if (paused) entry.next = "Разговор отложен. " + entry.next;
       if (place === "fighters" && school) entry.anchor = "school-" + school.id;
     }
     list.push(entry);

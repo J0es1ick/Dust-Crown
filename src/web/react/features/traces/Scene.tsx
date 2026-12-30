@@ -118,6 +118,7 @@ export function Dialogue({
   label = "Вернуться",
   choice,
   backLabel = "Отложить",
+  position,
   step,
   keepsake,
   questions = [],
@@ -130,13 +131,15 @@ export function Dialogue({
   label?: string;
   choice?: ReactNode;
   backLabel?: string;
+  position?: number;
   step?: (index: number) => void;
   keepsake?: string;
   questions?: Inquiry[];
   respondent?: string;
   onInquiry?: (active: boolean) => void;
 }) {
-  const [at, set] = useState(0);
+  const [localLine, set] = useState(0);
+  const at = position ?? localLine;
   const [asking, ask] = useState<"list" | Inquiry>();
   const [heard, mark] = useState<string[]>([]);
   const panel = useRef<HTMLDivElement>(null);
@@ -164,7 +167,7 @@ export function Dialogue({
   const last = at >= lines.length - 1;
   const [speaker, words] = lines[Math.min(at, lines.length - 1)];
   function advance(index: number) {
-    set(index);
+    if (position === undefined) set(index);
     step?.(index);
   }
   return (

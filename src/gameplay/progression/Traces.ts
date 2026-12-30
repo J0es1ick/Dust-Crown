@@ -42,6 +42,11 @@ export interface TraceLog {
   summitDay?: number;
   declined?: boolean;
   names?: Partial<Record<Trace, string>>;
+  paused?: Partial<
+    Record<Trace, { line: number; speaker?: string; source?: string }>
+  >;
+  lesson?: "pupil" | "rival";
+  label?: { item: string; origin: string };
 }
 
 // Two finds can share a day. The log appends each entry once, in reading order.
@@ -74,6 +79,19 @@ export function isTraceLog(v: unknown) {
     (v.declined === undefined || typeof v.declined === "boolean") &&
     (v.school === undefined || name(v.school)) &&
     (v.relicId === undefined || name(v.relicId)) &&
+    (v.lesson === undefined || v.lesson === "pupil" || v.lesson === "rival") &&
+    (v.label === undefined ||
+      (record(v.label) && name(v.label.item) && name(v.label.origin))) &&
+    (v.paused === undefined ||
+      (record(v.paused) &&
+        Object.entries(v.paused).every(
+          ([key, mark]) =>
+            isTrace(key) &&
+            record(mark) &&
+            day(mark.line) &&
+            (mark.speaker === undefined || name(mark.speaker)) &&
+            (mark.source === undefined || name(mark.source)),
+        ))) &&
     (v.opinion === undefined ||
       v.opinion === "none" ||
       factions.some((f) => f === v.opinion)) &&
@@ -159,6 +177,59 @@ export function recordSummit(s: GameSave) {
   if (s.legacy.cycle === 1)
     (s.traces ??= { read: {} }).summitDay ??= s.worldDay;
 }
+function source(s: GameSave, id: Trace, school?: string) {
+  if (id === "iona") return traceRelic(s)?.id;
+  if (id === "master" || id === "trust") return school;
+}
+
+// A new teacher, witness or relic starts its own exchange.
+export function resumeTrace(
+  s: GameSave,
+  id: Trace,
+  school?: string,
+  speaker?: string,
+) {
+  const mark = s.traces?.paused?.[id];
+  return mark &&
+    mark.speaker === speaker &&
+    mark.source === source(s, id, school)
+    ? mark.line
+    : 0;
+}
+
+export function deferTrace(
+  s: GameSave,
+  id: Trace,
+  line: number,
+  school?: string,
+  speaker?: string,
+) {
+  if (s.traces?.read[id] || !canRead(s, id, school)) return;
+  const log: TraceLog = (s.traces ??= { read: {} });
+  if (id === "finale") {
+    log.summitDay ??= s.worldDay;
+    log.declined = true;
+  }
+  if (line > 0)
+    (log.paused ??= {})[id] = { line, speaker, source: source(s, id, school) };
+  else delete log.paused?.[id];
+}
+
+export function relicLabel(s: GameSave) {
+  if (s.traces?.label) return s.traces.label;
+  const relic = traceRelic(s);
+  if (!relic) return;
+  const owner = relic.formerOwners.find((n) => n !== s.hero.name);
+  return {
+    item: relic.item.relicName || relic.item.name,
+    origin: owner
+      ? "Вот чьё имя у меня в книге — " +
+        owner +
+        ". Гляди, под оправой до сих пор моя метка."
+      : "У меня сохранилась запись. " + (relic.history[0] || "Вот, взгляни."),
+  };
+}
+
 export function completeTrace(
   s: GameSave,
   id: Trace,
@@ -174,8 +245,15 @@ export function completeTrace(
     return false;
   const log: TraceLog = (s.traces ??= { read: {} });
   log.read[id] = s.worldDay;
+  delete log.paused?.[id];
+  if (id === "finale") delete log.declined;
   if (id === "master") log.school = school;
-  if (id === "iona") log.relicId = traceRelic(s)?.id;
+  if (id === "trust")
+    log.lesson = s.community?.school === school ? "pupil" : "rival";
+  if (id === "iona") {
+    log.relicId = traceRelic(s)?.id;
+    log.label = relicLabel(s);
+  }
   if (id === "verdict") log.opinion = opinion;
   if (speaker) (log.names ??= {})[id] = speaker;
   return true;

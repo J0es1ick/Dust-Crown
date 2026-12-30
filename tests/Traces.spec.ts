@@ -53,6 +53,7 @@ test("a first chronicle can be investigated late, with independent clues and dur
   s.community = { school, learned: [], defeated: [], defended: [] };
   expect(completeTrace(s, "trust", "hall-red-ledger")).toBe(false);
   expect(completeTrace(s, "trust", school)).toBe(true);
+  expect(s.traces?.lesson).toBe("pupil");
   const copy = WorldGame.restore(parseWorldSave(exportWorldSave(s))).save;
   expect(copy.traces).toEqual(s.traces);
   expect(traceAt(copy, "contracts")).toBeUndefined();
@@ -106,6 +107,12 @@ test("a true biography follows the item through awakening without raising mechan
   expect(record.item.annals?.[0].detail).toBe("Куплен в лавке");
   expect(record.history).toEqual(before);
   expect(traceAt(s, "shop")).toBe("iona");
+  expect(completeTrace(s, "iona")).toBe(true);
+  const firstLabel = script(s, "iona");
+  record.formerOwners.unshift("Поздний покупатель");
+  expect(script(s, "iona")).toEqual(firstLabel);
+  s.worldRelics = [];
+  expect(script(s, "iona")).toEqual(firstLabel);
   record.history.push("Эпоха 2: Переход", "День 3 · Найден");
   const book = biography(record, 2);
   expect(book[0].day).toBe(1);
@@ -120,6 +127,10 @@ test("old saves need no migration and malformed narrative fields are rejected", 
     { read: { roster: -1 } },
     { read: {}, summitDay: false },
     { read: {}, opinion: "x" },
+    { read: {}, paused: { mail: { line: -3 } } },
+    { read: {}, paused: { ghost: { line: 1 } } },
+    { read: {}, lesson: "unknown" },
+    { read: {}, label: { item: true } },
   ])
     expect(validateWorldSave({ ...s, traces }).valid).toBe(false);
   s.hero.inventory[0].annals = [{ cycle: 0, day: 1, detail: "x" }];
