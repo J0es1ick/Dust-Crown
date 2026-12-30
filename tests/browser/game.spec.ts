@@ -681,11 +681,13 @@ test("the short introduction leads directly to the first fight and then tourname
   await noOverflow(page);
   await accessible(page);
   await story.locator(".story-next").click();
-  await expect(story.locator("#tutorial-progress")).toHaveText("2 / 5");
+  await expect(story.locator("#tutorial-progress")).toHaveText("2 / 8");
   await page.reload();
-  await expect(story.locator("#tutorial-progress")).toHaveText("2 / 5");
+  await expect(story.locator("#tutorial-progress")).toHaveText("2 / 8");
+  await expect(story.locator(".story-letter header strong")).toHaveText("Проверка браузера");
+  await story.locator(".story-next").click();
   const guide = await story.locator(".story-letter header strong").innerText();
-  for (let i = 1; i < 5; i++) await story.locator(".story-next").click();
+  for (let i = 2; i < 8; i++) await story.locator(".story-next").click();
   const tour = page.locator("#city-tour");
   await expect(tour).toBeVisible();
   await noOverflow(page);
@@ -864,6 +866,8 @@ for (let stage = 1; stage < ARENAS.length; stage++) {
       const guide = await story
         .locator(".story-letter header strong")
         .innerText();
+      await story.locator(".story-next").click();
+      await expect(story.locator(".story-cast")).toHaveAttribute("data-speaker", "hero");
       await story.locator(".story-next").click();
       await story.locator(".story-next").click();
       const tour = page.locator("#city-tour");

@@ -1233,6 +1233,7 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
         typeof story.royal !== "boolean" ||
         (story.guideId !== undefined && !isNonEmptyString(story.guideId)) ||
         (story.firstGuideId !== undefined && !isNonEmptyString(story.firstGuideId)) ||
+        (story.cupOpponent !== undefined && !isNonEmptyString(story.cupOpponent)) ||
         (story.chapter !== undefined && (typeof story.chapter !== "string" || !chapters.includes(story.chapter))) ||
         (story.placement !== undefined && (!isNonNegativeInteger(story.placement) || !story.placement || story.placement > ARENAS[0].participants)) ||
         (story.chapter === "cup" && (!isRecord(value.pendingBattle) || value.pendingBattle.kind !== "arena-tournament" || value.pendingBattle.activityId !== ARENAS[0].id)) ||

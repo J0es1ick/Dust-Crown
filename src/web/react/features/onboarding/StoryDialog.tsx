@@ -10,7 +10,7 @@ import { Scenery } from "../../shared/ui/Courtyard";
 import { FighterArt } from "../equipment/components/Artwork/Artwork";
 import { Archway, Dust } from "./NightWatch";
 import { CityTour } from "./CityTour";
-import { awakening, storyLines } from "./Stories";
+import { awakening, exchange, storyLines } from "./Stories";
 import { Barracks } from "./Barracks";
 import { Ink } from "../traces/Scene";
 import { gameAudio } from "../../app/audio/GameAudio";
@@ -64,8 +64,10 @@ export default function StoryDialog() {
   if (chapter === "tour" || chapter === "road-tour")
     return <CityTour guide={guide} line={line} />;
   const returning = chapter === "recognition";
-  const lines =
-    beats?.map((line) => line.text) ?? storyLines(game.save, chapter, name);
+  const turns = exchange(game.save, chapter);
+  const lines = turns.length
+    ? turns.map(([, words]) => words)
+    : (beats?.map((line) => line.text) ?? storyLines(game.save, chapter, name));
   const oldGuide =
     story.firstGuideId !== story.guideId &&
     enemies.find((e) => e.id === story.firstGuideId);
@@ -77,6 +79,8 @@ export default function StoryDialog() {
     );
   }
   const index = Math.min(line, lines.length - 1);
+  const by =
+    beat?.by ?? turns[index - (lines.length - turns.length)]?.[0] ?? "guide";
   const last = index === lines.length - 1;
   const place = returning
     ? "Казармы · Эпоха " + game.save.legacy.cycle
@@ -133,7 +137,16 @@ export default function StoryDialog() {
                     chapter === "world"
                       ? "guild"
                       : chapter === "road"
-                        ? "yard"
+                        ? (
+                            [
+                              "yard",
+                              "woods",
+                              "guild",
+                              "academy",
+                              "ruins",
+                              "palace",
+                            ] as const
+                          )[hero.highestArena]
                         : chapter === "adaptation"
                           ? "training"
                           : chapter === "debrief"
@@ -143,12 +156,13 @@ export default function StoryDialog() {
                 />
               )}
               <Dust />
-              <div className="story-cast">
+              <div className="story-cast" data-speaker={by}>
                 <div className="story-player">
                   <FighterArt
                     fighter={hero}
                     view="visitor"
                     facing="quarterRight"
+                    visitorAction={by === "hero" ? "talk" : undefined}
                   />
                 </div>
                 {guide && (
@@ -165,11 +179,13 @@ export default function StoryDialog() {
                         view="visitor"
                         facing="diagonal"
                         visitorAction={
-                          chapter === "debrief" &&
-                          index === 0 &&
-                          story.placement === 1
-                            ? "laugh"
-                            : "talk"
+                          by === "hero"
+                            ? undefined
+                            : chapter === "debrief" &&
+                                index === 0 &&
+                                story.placement === 1
+                              ? "laugh"
+                              : "talk"
                         }
                       />
                     </div>
@@ -182,13 +198,9 @@ export default function StoryDialog() {
         <section className="story-letter">
           <header>
             <strong>
-              {beat?.by === "hero"
-                ? hero.name
-                : beat?.by === "unknown"
-                  ? "???"
-                  : name}
+              {by === "hero" ? hero.name : by === "unknown" ? "???" : name}
             </strong>
-            {rank > 0 && (!beat || beat.by === "guide") && (
+            {rank > 0 && by === "guide" && (
               <span>
                 {elite ? "Элита" : "Общий топ"} · #{rank}
               </span>

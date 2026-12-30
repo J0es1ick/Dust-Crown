@@ -778,6 +778,7 @@ export interface FirstChronicle {
   stage: number;
   royal: boolean;
   placement?: number;
+  cupOpponent?: string;
 }
 
 export interface GameSave {

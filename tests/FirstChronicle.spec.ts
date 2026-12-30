@@ -51,6 +51,10 @@ describe("the first chronicle", () => {
         guideId: guide,
       });
       expect(game.save.hero.arenaWins[0]).toBe(placement === 1 ? 1 : 0);
+      expect(game.save.story!.cupOpponent).toBeTruthy();
+      expect(storyLines(game.save, "debrief", "Флинт").join(" ")).toContain(
+        game.save.story!.cupOpponent,
+      );
       expect(
         storyLines(game.save, "debrief", "Флинт")[0].includes(
           "Кубок с первой попытки",

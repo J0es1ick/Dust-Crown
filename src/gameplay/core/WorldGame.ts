@@ -2195,6 +2195,8 @@ export class WorldGame {
       "matches" in result.result
     ) {
       story.placement = result.result.heroPlacement;
+      const bouts = result.result.heroBattles;
+      story.cupOpponent = bouts[bouts.length - 1]?.enemyBefore.name;
       story.chapter = "debrief";
       story.line = 0;
     }
