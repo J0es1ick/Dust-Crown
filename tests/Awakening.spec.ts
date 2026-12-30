@@ -35,7 +35,7 @@ test.each(Object.keys(traces) as Trace[])(
       expect(shots.some(Boolean)).toBe(true);
       if (id === "finale") {
         expect(shots).toContain("dawn");
-        expect(shots.at(-1)).toBe("name");
+        expect(shots[shots.length - 1]).toBe("name");
       }
       if (id === "roster") {
         const index = shots.indexOf("writ");
