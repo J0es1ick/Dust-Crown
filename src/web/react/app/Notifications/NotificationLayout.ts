@@ -78,6 +78,13 @@ class NotificationLayout {
     const margin = width <= 620 ? 12 : 20;
     const gap = 10;
     const viewport = this.view.visualViewport?.height ?? this.view.innerHeight;
+    const nav = this.document
+      .querySelector(".campaign-layout .main-nav .nav-primary")
+      ?.getBoundingClientRect();
+    const floor =
+      nav?.height && nav.top > viewport / 2 && nav.top < viewport
+        ? Math.max(margin, viewport - nav.top + gap)
+        : margin;
     const header = parseFloat(
       this.view
         .getComputedStyle(this.document.documentElement)
@@ -87,7 +94,7 @@ class NotificationLayout {
       margin,
       Math.min(
         Number.isFinite(header) ? header : width <= 620 ? 90 : 156,
-        viewport - margin - 100,
+        viewport - floor - 100,
       ),
     );
     const heights: Partial<Record<NoticeSlot, number>> = {};
@@ -102,14 +109,14 @@ class NotificationLayout {
     const count = Object.keys(heights).length;
     const limits = fitNoticeHeights(
       heights,
-      viewport - top - margin - Math.max(0, count - 1) * gap,
+      viewport - top - floor - Math.max(0, count - 1) * gap,
     );
     this.elements.forEach((element, slot) => {
       const limit = `${limits[slot] ?? 0}px`;
       if (element.style.getPropertyValue("--notice-max-height") !== limit)
         element.style.setProperty("--notice-max-height", limit);
     });
-    let bottom = margin;
+    let bottom = floor;
     for (const slot of slots) {
       const element = this.elements.get(slot);
       if (!element) continue;

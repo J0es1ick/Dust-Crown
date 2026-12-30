@@ -491,6 +491,16 @@ describe("native React notifications", () => {
       act(() => resize());
       advance(17);
       expect(corner.style.bottom).toBe("384px");
+      const hud = ui.container.appendChild(document.createElement("div"));
+      hud.className = "campaign-layout";
+      hud.innerHTML = '<nav class="main-nav"><div class="nav-primary"></div></nav>';
+      jest.spyOn(hud.querySelector(".nav-primary")!, "getBoundingClientRect")
+        .mockReturnValue({top: 720, height: 68} as DOMRect);
+      act(() => resize());
+      advance(17);
+      expect(panel.style.bottom).toBe("90px");
+      expect(corner.style.bottom).toBe("462px");
+      hud.remove();
       expect(ui.getByText("Наследие изменилось").closest("article")).toBe(card);
       notify("Начался новый сезон", { variant: "season", duration: 5000 });
       Object.defineProperty(environment.window, "innerHeight", {

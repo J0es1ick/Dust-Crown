@@ -192,10 +192,9 @@ async function importProgressedCampaign(
     game.save.hero.name,
   );
   if (game.save.blades?.awaiting) return;
-  await page
-    .getByRole("navigation", { name: "Разделы игры" })
-    .getByRole("button", { name: "Карта", exact: true })
-    .click();
+  // Import can already have opened the map and queued a scene over it.
+  const map = page.locator('.main-nav .nav-primary [data-page="map"]');
+  if ((await map.getAttribute("aria-current")) !== "page") await map.click();
 }
 
 test("location signs, the trophy cabinet and a restored cave keep the campaign interactive", async ({
