@@ -173,7 +173,11 @@ function Tableau({
         <div className="trace-memory" aria-hidden="true">
           <Barracks
             save={s}
-            beat={{ by: "guide", pose: at < 6 ? "rest" : "seated", text: "" }}
+            beat={{
+              by: at === 7 && !firstGuide ? "hero" : "guide",
+              pose: at < 6 ? "rest" : "seated",
+              text: "",
+            }}
             memory={!firstGuide && <Scribe speaking={!talking} />}
             guide={firstGuide}
           />

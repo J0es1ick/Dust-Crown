@@ -685,6 +685,8 @@ test("the short introduction leads directly to the first fight and then tourname
   await page.reload();
   await expect(story.locator("#tutorial-progress")).toHaveText("2 / 8");
   await expect(story.locator(".story-letter header strong")).toHaveText("Проверка браузера");
+  await story.locator(".story-letter p").click();
+  await expect(story.locator(".story-player .speaking-lips")).toHaveCSS("opacity","0");
   await story.locator(".story-next").click();
   const guide = await story.locator(".story-letter header strong").innerText();
   for (let i = 2; i < 8; i++) await story.locator(".story-next").click();
@@ -2463,6 +2465,8 @@ test("Traces: clues, a return to the archive and the final bell", async ({
     page.getByRole("button", { name: "На карту", exact: true }).click();
   await go("tournaments-section");
   await expect(room).toContainText("кто записал");
+  await room.locator(".chronicle-ink").click();
+  await expect(room.locator(".tale-stage .speaking-lips")).toHaveCSS("opacity", "0");
   await page.screenshot({
     path: info.outputPath("roster.png"),
     scale: "css",

@@ -224,7 +224,12 @@ export default function BladeScene({
           place="duels-section"
           talking={line === 1}
           actor={
-            <FighterArt fighter={guest} view="visitor" facing="diagonal" />
+            <FighterArt
+              fighter={guest}
+              view="visitor"
+              facing="diagonal"
+              visitorAction={line === 1 ? undefined : "talk"}
+            />
           }
         />
         <Dialogue

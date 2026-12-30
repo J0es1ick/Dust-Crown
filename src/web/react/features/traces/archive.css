@@ -228,11 +228,12 @@
   :root:not([data-motion="reduced"]) .scribe-blink {
     animation: scribe-blink 4.3s steps(1) infinite;
   }
-  :root:not([data-motion="reduced"])
+  :root:not([data-motion="reduced"], [data-graphics="light"])
+    .tale-stage:has(+ .chronicle-talk .chronicle-ink[data-writing])
     .royal-scribe[data-speaking="true"]
     .scribe-lip {
     transform-origin: 25px 17px;
-    animation: scribe-lip 0.45s steps(2) 5;
+    animation: scribe-lip 0.45s steps(2) infinite;
   }
 }
 @keyframes scribe-breathe {

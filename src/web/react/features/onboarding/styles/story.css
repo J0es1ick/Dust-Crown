@@ -148,6 +148,8 @@ body #story-scene.story-layer {
 #story-scene .story-letter header strong {
   font: clamp(24px, 2.5vw, 36px)/1 var(--pixel);
   color: #ffd27f;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 #story-scene .story-letter header :is(small, span) {
   font: 18px/1 var(--pixel);
@@ -155,6 +157,7 @@ body #story-scene.story-layer {
 }
 #story-scene .story-letter header small {
   margin-left: auto;
+  white-space: nowrap;
 }
 #story-scene .story-letter p {
   font: clamp(21px, min(2.4vw, 3.8dvh), 31px)/1.23 var(--pixel);
@@ -247,17 +250,6 @@ body #story-scene.story-layer {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="reduced"]) .barrack-shot .story-guide .speaking-mouth,
-  :root:not([data-motion="reduced"])
-    .story-cast[data-speaker="guide"]
-    .story-guide
-    .speaking-mouth,
-  :root:not([data-motion="reduced"])
-    .story-cast[data-speaker="hero"]
-    .story-player
-    .speaking-mouth {
-    animation: pronounce 1.28s steps(1) 2;
-  }
   :root:not([data-motion="reduced"]) .story-letter p {
     animation: ink-arrive 0.25s ease-out both;
   }

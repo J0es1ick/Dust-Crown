@@ -422,7 +422,11 @@ export function turnedHead(
 // Draw over hair and beard but under the helmet, in the turned head's pixel grid.
 function expressionArt(mood: Exclude<VisitorAction, "practice">) {
   if (mood === "talk")
-    return tile(27, 15, [".uuu.", "unnnu", ".upu."], "speaking-lips");
+    return (
+      '<g class="speaking-lips" opacity="0">' +
+      tile(27, 15, [".uuu.", "unnnu", ".upu."]) +
+      "</g>"
+    );
   const laugh = mood === "laugh";
   return (
     '<g class="guest-expression">' +

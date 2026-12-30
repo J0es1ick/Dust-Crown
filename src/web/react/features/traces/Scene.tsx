@@ -59,6 +59,9 @@ export function Ink({ words }: { words: string }) {
       count = 0;
     const start = performance.now();
     const letters = Array.from(words);
+    const region = node.parentElement!;
+    const target = region.closest("p") ?? region;
+    region.setAttribute("data-writing", "");
     const display = (time: number) => {
       const n = Math.min(letters.length, 2 + Math.floor((time - start) / 18));
       // Append to the existing text node. The line already reserves its final size.
@@ -69,9 +72,11 @@ export function Ink({ words }: { words: string }) {
         count = n;
       }
       if (count < letters.length) frame = requestAnimationFrame(display);
+      else region.removeAttribute("data-writing");
     };
     const reveal = () => {
       cancelAnimationFrame(frame);
+      region.removeAttribute("data-writing");
       count = letters.length;
       node.textContent = words;
     };
@@ -89,12 +94,11 @@ export function Ink({ words }: { words: string }) {
       reveal();
     };
     display(start);
-    const region = node.parentElement!;
-    region.addEventListener("click", reveal);
+    target.addEventListener("click", reveal);
     window.addEventListener("keydown", key);
     return () => {
       reveal();
-      region.removeEventListener("click", reveal);
+      target.removeEventListener("click", reveal);
       window.removeEventListener("keydown", key);
     };
   }, [words]);

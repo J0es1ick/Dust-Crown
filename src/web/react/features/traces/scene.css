@@ -137,19 +137,23 @@ body .react-modal-layer.chronicle-screen[id] {
   }
 }
 
-.tale-stage .speaking-lips,
-.story-guide .speaking-lips {
+.tale-stage :is(.speaking-lips, .guest-expression),
+.story-frame :is(.speaking-lips, .guest-expression) {
   opacity: 0;
 }
-.tale-stage .guest-expression,
-.story-guide .guest-expression {
+:is(
+  .story-frame:has(.chronicle-ink[data-writing]),
+  .tale-stage:has(+ .chronicle-talk .chronicle-ink[data-writing])
+) .guest-expression {
   opacity: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="reduced"])
-    :is(.tale-stage .tale-person[data-speaking="true"], .story-guide)
-    .speaking-lips {
-    animation: tale-mouth 0.35s steps(1) 6;
+  :root:not([data-motion="reduced"], [data-graphics="light"])
+    :is(
+      .story-frame:has(.chronicle-ink[data-writing]),
+      .tale-stage:has(+ .chronicle-talk .chronicle-ink[data-writing])
+    ) .speaking-lips {
+    animation: tale-mouth 0.35s steps(1) infinite;
   }
 }
 @keyframes tale-mouth {
@@ -157,8 +161,7 @@ body .react-modal-layer.chronicle-screen[id] {
   65% {
     opacity: 1;
   }
-  48%,
-  88% {
+  0%, 48%, 88%, 100% {
     opacity: 0;
   }
 }
