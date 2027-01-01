@@ -640,7 +640,7 @@ body.battle-open .react-notice-stage .notice-close {
     font-size: 18px;
   }
   #battle-overlay .react-modal-heading > div {
-    max-width: calc(100% - 163px);
+    max-width: calc(100% - 175px);
   }
   #battle-overlay:has(.battle-tools button:nth-child(4))
     .react-modal-heading

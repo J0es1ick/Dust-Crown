@@ -49,6 +49,9 @@ export class BattlePlayback {
     this.equipmentBefore = { ...game.save.hero.equipped };
   }
 
+  public get bout() {
+    return this.pending;
+  }
   public get id(): string {
     return this.pending.id;
   }

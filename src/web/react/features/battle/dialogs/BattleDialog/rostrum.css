@@ -1,0 +1,465 @@
+.arena-quote {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: #fff1cf;
+  font: 16px/1.34 var(--pixel, monospace);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.arena-quote > div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.arena-quote b {
+  color: #ffd47d;
+}
+.arena-quote .herald,
+.arena-quote .speaker-portrait {
+  position: static;
+  flex: none;
+  width: 68px;
+  height: 78px;
+  max-width: none;
+  transform: none;
+  image-rendering: pixelated;
+}
+.roll-call {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  padding: 0 12px clamp(8px, 2.4vh, 24px);
+  pointer-events: none;
+  background: linear-gradient(transparent 62%, #211420a6);
+}
+.roll-banner {
+  display: flex;
+  gap: 16px;
+  max-width: min(760px, 100%);
+  align-items: center;
+  background: linear-gradient(115deg, #492635, #231b2f 52%, #301d2b);
+  border: 2px solid #ecbb71;
+  box-shadow:
+    0 0 0 4px #251621,
+    inset 0 0 0 3px #714138,
+    0 6px 0 3px #170e1a66;
+  padding: 6px 16px 6px 8px;
+}
+#battle-overlay .roll-banner .plain-button {
+  pointer-events: auto;
+  background: #392739;
+  color: #ffe6ad;
+  flex: none;
+  border-color: #a27853;
+}
+#battle-overlay .roll-banner .plain-button:is(:hover, :focus-visible) {
+  background: #62402f;
+  color: #fff4db;
+}
+.roll-banner .arena-quote {
+  font-family: inherit;
+  font-weight: 600;
+}
+.arena-vista,
+.far-city {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+}
+.far-city {
+  width: max(100%, 235cqh);
+  height: 82%;
+  left: 50%;
+  translate: -50% 0;
+}
+.arena-vista .ring-sand {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 24%;
+}
+.arena-rostrum {
+  isolation: isolate;
+  --rail: min(5.5cqw, 11cqh);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gallery-wing {
+  position: absolute;
+  bottom: 22%;
+  width: 44%;
+  height: min(18cqw, 45cqh);
+  left: 0;
+}
+.gallery-wing + .gallery-wing {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+.arena-rostrum [data-seat] {
+  position: absolute;
+  inset-block: 0;
+}
+.arena-rostrum .seat-colors {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(21% - var(--rail) * 0.08);
+  width: calc(var(--rail) * 0.77);
+  translate: -50% 0;
+}
+.seat-colors .standard-fabric {
+  animation: none;
+}
+.arena-rostrum [data-watcher] {
+  position: absolute;
+  width: min(15cqw, 38cqh);
+  aspect-ratio: 1;
+  bottom: 19%;
+  translate: -50% 0;
+  transform-origin: center bottom;
+}
+.arena-rostrum [data-seat="0"] {
+  left: 39%;
+}
+.arena-rostrum [data-seat="1"] {
+  left: 61%;
+}
+.arena-rostrum [data-seat="2"] {
+  left: 6%;
+}
+.arena-rostrum [data-seat="3"] {
+  left: 94%;
+}
+.arena-rostrum [data-seat="4"] {
+  left: 14%;
+}
+.arena-rostrum [data-seat="5"] {
+  left: 86%;
+}
+.arena-rostrum [data-seat="6"] {
+  left: 30%;
+}
+.arena-rostrum [data-seat="7"] {
+  left: 70%;
+}
+.arena-rostrum .place-sprite,
+.arena-rostrum .hero-figure {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.arena-rostrum .ring-rail {
+  position: absolute;
+  left: 0;
+  bottom: 21%;
+  width: 100%;
+  height: var(--rail);
+}
+.herald-dais {
+  position: absolute;
+  left: 50%;
+  bottom: 20%;
+  width: min(12cqw, 21cqh);
+  translate: -50% 0;
+  aspect-ratio: 56/81;
+}
+.herald-dais svg {
+  position: absolute;
+  width: 100%;
+  left: 0;
+}
+.herald-dais .herald {
+  top: 0;
+  transform-origin: 50% 95%;
+}
+.herald-dais .lectern {
+  bottom: 0;
+}
+.arena-rostrum[data-speaking="false"] .herald-arm {
+  transform-origin: 36px 36px;
+  transform: rotate(65deg);
+}
+.arena-rostrum:is([data-reaction="silent"], [data-reaction="bow"])
+  :is(.herald, [data-watcher]) {
+  transform: scaleY(0.9);
+}
+#battle-overlay .roll-call[data-herald="true"] {
+  padding: 0;
+  inset: 0;
+  align-items: end;
+  container-type: size;
+  background: none;
+}
+.roll-call[data-herald="true"] .roll-banner {
+  position: absolute;
+  bottom: calc(20% + min(17.4cqw, 30.4cqh) + 18px);
+  width: min(33%, 430px);
+  padding: 10px 14px;
+}
+.roll-call[data-herald="true"] .roll-banner::after {
+  position: absolute;
+  content: "";
+  top: 100%;
+  left: calc(50% - 11px);
+  width: 22px;
+  height: 16px;
+  background: linear-gradient(#241c2f 52%, #ecbb71 52% 75%, #271723 75%);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 25%,
+    80% 25%,
+    80% 55%,
+    65% 55%,
+    65% 80%,
+    55% 80%,
+    55% 100%,
+    45% 100%,
+    45% 80%,
+    35% 80%,
+    35% 55%,
+    20% 55%,
+    20% 25%,
+    0 25%
+  );
+}
+#battle-overlay .roll-call[data-herald="true"] .plain-button {
+  position: absolute;
+  inset: 4px 6px auto auto;
+  font-size: 14px;
+  min-height: 28px;
+  padding: 2px 8px;
+}
+.roll-call[data-herald="true"] .arena-quote b {
+  margin-right: 86px;
+  min-height: 23px;
+}
+@media (max-width: 900px) {
+  .roll-call[data-herald="true"] .roll-banner {
+    width: min(90%, 420px);
+    bottom: calc(20% + min(24.6cqw, 29cqh) + 18px);
+  }
+  .herald-dais {
+    width: min(17cqw, 20cqh);
+  }
+  .arena-rostrum [data-watcher] {
+    width: min(26cqw, 35cqh);
+  }
+  .arena-rostrum [data-seat="0"] {
+    left: 34%;
+  }
+  .arena-rostrum [data-seat="1"] {
+    left: 66%;
+  }
+  .arena-rostrum [data-seat="2"] {
+    left: 10%;
+  }
+  .arena-rostrum [data-seat="3"] {
+    left: 90%;
+  }
+  .arena-rostrum [data-seat]:nth-child(n + 5 of [data-seat]) {
+    display: none;
+  }
+  .arena-rostrum {
+    --rail: min(8cqw, 11cqh);
+  }
+  .gallery-wing {
+    width: 42%;
+    height: min(32cqw, 45cqh);
+  }
+}
+@container (max-height: 330px) {
+  .roll-call[data-herald="true"] .roll-banner {
+    width: min(86%, 446px);
+    padding: 5px 8px;
+    bottom: 42%;
+  }
+  .roll-call[data-herald="true"] .arena-quote {
+    font-size: 13px;
+    line-height: 1.15;
+    gap: 0;
+  }
+  .arena-rostrum[data-speaking="true"] .herald-dais {
+    width: 13cqh;
+  }
+}
+@container (min-aspect-ratio: 3/1) {
+  .arena-rostrum [data-watcher] {
+    width: 41cqh;
+  }
+  .arena-rostrum [data-seat="0"] {
+    left: 30%;
+  }
+  .arena-rostrum [data-seat="1"] {
+    left: 70%;
+  }
+  .arena-rostrum [data-seat="2"] {
+    left: 12%;
+  }
+  .arena-rostrum [data-seat="3"] {
+    left: 88%;
+  }
+  .arena-rostrum [data-seat="4"] {
+    left: 21%;
+  }
+  .arena-rostrum [data-seat="5"] {
+    left: 79%;
+  }
+  .arena-rostrum [data-seat="6"] {
+    left: 39%;
+  }
+  .arena-rostrum [data-seat="7"] {
+    left: 61%;
+  }
+  .arena-rostrum:not([data-speaking="true"]) .herald-dais {
+    width: 24cqh;
+  }
+  .gallery-wing {
+    height: 51cqh;
+  }
+}
+#battle-result .arena-quote {
+  padding: 4px 12px;
+  margin: 6px 0;
+  background: #271d2d;
+  border-left: 3px solid #dcaa69;
+  font-family: inherit;
+}
+#battle-result .arena-quote svg {
+  width: 48px;
+  height: 54px;
+}
+#battle-result .arena-quote b {
+  font-weight: 600;
+}
+#battle-result .arena-quote + .arena-quote {
+  border-color: #95b9ac;
+  background: #192934;
+}
+#battle-result .arena-quote + .arena-quote b {
+  color: #ade4d7;
+}
+@media (max-width: 620px), (max-height: 520px) {
+  .roll-banner {
+    gap: 3px;
+    padding: 6px 8px;
+    position: relative;
+  }
+  .roll-banner .arena-quote {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .roll-banner .plain-button {
+    position: absolute;
+    right: -2px;
+    bottom: calc(100% + 4px);
+    font-size: 14px;
+    min-height: 32px;
+    background: #281d2e;
+    padding: 5px 12px;
+  }
+  .roll-banner .speaker-portrait {
+    width: 54px;
+    height: 67px;
+    margin: 0;
+  }
+}
+@media (max-width: 620px) and (min-height: 640px) {
+  .roll-call {
+    align-items: start;
+    padding-top: 112px;
+    background: none;
+  }
+  .roll-banner .plain-button {
+    bottom: auto;
+    top: calc(100% + 4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"], [data-graphics="light"]) .roll-banner {
+    animation: read-scroll 0.25s steps(6);
+  }
+  :root:not([data-motion="reduced"], [data-graphics="light"])
+    :is([data-speaking="true"], .herald-replay)
+    .herald-arm {
+    transform-origin: 36px 36px;
+    animation: call-arm 1.4s steps(5) 2;
+  }
+  :root:not([data-motion="reduced"], [data-graphics="light"])
+    :is([data-speaking="true"], .herald-replay)
+    .herald-lips {
+    animation: call-lips 0.26s steps(1) 11;
+  }
+  :root:not([data-motion="reduced"], [data-graphics="light"])
+    #battle-result
+    .arena-quote {
+    animation: read-scroll 0.32s steps(6) both;
+  }
+  :root:not([data-motion="reduced"], [data-graphics="light"])
+    #battle-result
+    .arena-quote
+    + .arena-quote {
+    animation-delay: 0.22s;
+  }
+  :root:not([data-motion="reduced"], [data-graphics="light"])
+    .battle-stage:has(.roll-call)
+    .arena-side {
+    animation: walk-in 0.48s steps(7);
+  }
+  .battle-stage:has(.roll-call) .arena-side.right {
+    --entry-side: 28%;
+  }
+  :root:not([data-motion="reduced"], [data-graphics="light"])
+    [data-reaction="cheer"]
+    [data-watcher] {
+    animation: stands-cheer 0.5s steps(5) 3;
+  }
+  [data-reaction="cheer"] [data-watcher]:nth-child(even) {
+    animation-delay: 0.15s;
+  }
+}
+@keyframes stands-cheer {
+  45% {
+    transform: translateY(-8%);
+  }
+  80% {
+    transform: scaleY(0.96);
+  }
+}
+@keyframes walk-in {
+  from {
+    translate: var(--entry-side, -22%) 0;
+  }
+}
+@keyframes read-scroll {
+  from {
+    translate: 0 14px;
+    opacity: 0;
+  }
+}
+@keyframes call-arm {
+  0%,
+  100% {
+    transform: rotate(24deg);
+  }
+  42%,
+  66% {
+    transform: rotate(-25deg);
+  }
+}
+@keyframes call-lips {
+  35%,
+  75% {
+    opacity: 0;
+  }
+}

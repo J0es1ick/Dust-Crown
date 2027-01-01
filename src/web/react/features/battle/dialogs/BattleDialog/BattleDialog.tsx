@@ -1,3 +1,6 @@
+import { Callout, Speaker } from "./Rostrum";
+import { boutVoices, spectators } from "../../../world/components/FighterStories/ArenaVoices";
+import { ArenaVista, Grandstand } from "./Grandstand";
 import { Panorama } from "../../../banners/Panorama";
 import "../../../banners/panorama.css";
 import { gear, support } from "../../../../../../gameplay/duels/Pact";
@@ -68,6 +71,18 @@ export function BattleDialog() {
   const { game, act, checkpoint, openDialog, closeDialog, queueLoot, store } =
     useGame();
   const [playback] = useState(() => new BattlePlayback(game));
+  // Capture before settlement mutates the standings, the rival and the bracket.
+  const cast = () => {
+    const voices = boutVoices(game.save, playback.bout);
+    return {voices, crowd: spectators(game.save, playback.bout, voices)};
+  };
+  const [{voices, crowd}, setCast] = useState(cast);
+  const [dismissed, dismiss] = useState(!!playback.turn);
+  const nextBout = () => {
+    playback.nextRound();
+    setCast(cast());
+    dismiss(false);
+  };
   const [tick, setTick] = useState(0);
   const initialTurn = useRef(playback.turn);
   const preferences = useUiPreferences();
@@ -168,8 +183,21 @@ export function BattleDialog() {
     !playback.finished &&
     !completion &&
     !playback.context?.heardChallenge
-      ? openingWords(playback.kind, report.activity.id, playback.context)
+      ? voices.challenge ?? openingWords(playback.kind, report.activity.id, playback.context)
       : undefined;
+  const call = !dismissed && !playback.finished && !completion && !challenge && !drawer && !skipping && voices.entrance;
+  const openingCeremony = !!call && voices.debut;
+  const reaction = report.heroWon ? voices.win : voices.loss;
+  const heard = reaction && (!reaction.id || !(report.enemyDied || playback.pact?.form === "mortal"));
+  const supporter = report.enemyDied && playback.tournament
+    ? {speaker:"С трибун", line:"Глашатай опускает свиток. На этот раз трибуны молчат.", id:undefined}
+    : report.heroWon ? voices.stands : voices.consolation;
+  const present = supporter && (!supporter.id || game.save.enemies.some(f => f.id === supporter.id && f.alive && !f.missing));
+  useEffect(() => {
+    if (!active || !call) return;
+    const handle = window.setTimeout(() => dismiss(true), voices.debut ? 4200 : 2800);
+    return () => window.clearTimeout(handle);
+  }, [active, call, voices.debut]);
   const speak = (line: "answeredChallenge" | "heardChallenge") => {
     const saved = act((w) => {
       const pending = w.currentPendingBattle();
@@ -303,7 +331,7 @@ export function BattleDialog() {
   );
 
   useEffect(() => {
-    if (!active || challenge || completion || skipping || leaving || entering)
+    if (!active || challenge || completion || skipping || leaving || entering || openingCeremony)
       return;
     if (playback.finished) {
       if (finishing && !reduced) {
@@ -321,6 +349,7 @@ export function BattleDialog() {
     active,
     tick,
     challenge,
+    openingCeremony,
     completion,
     skipping,
     finishing,
@@ -379,7 +408,7 @@ export function BattleDialog() {
     setDrawer(null);
     skipped.current = false;
     if (playback.awaitingNextRound) {
-      playback.nextRound();
+      nextBout();
       if (schoolsAtStart !== undefined) setSchoolsAtStart(schoolsNow);
       setPaused(
         game.save.story?.chapter !== "cup" && !preferences.autoStartBattle,
@@ -613,6 +642,7 @@ export function BattleDialog() {
                 disabled={skipping || finishing}
                 onClick={() => {
                   setDrawer(null);
+                  dismiss(true);
                   setPaused((value) => !value);
                 }}
               >
@@ -719,6 +749,7 @@ export function BattleDialog() {
           }
           opponentRemark={
             !completion &&
+            !call &&
             !drawer &&
             !challenge &&
             !skipping &&
@@ -726,6 +757,7 @@ export function BattleDialog() {
             !paused && (
               <BattleRemark
                 key={playback.id}
+                cry={voices.cry}
                 playback={playback}
                 turn={turn === initialTurn.current ? undefined : turn}
               />
@@ -747,12 +779,21 @@ export function BattleDialog() {
                 dungeon={report.activity.id}
                 stage={game.save.activeExpedition?.stage ?? 0}
               />
+            ) : playback.bout.tournament ? (
+              <ArenaVista arena={playback.bout.tournament.activityId} />
             ) : undefined
           }
           left={snapshot.hero.classId}
           ending={ending}
           banners={
             <>
+              <Grandstand
+                crowd={crowd}
+                arena={playback.bout.tournament?.activityId}
+                official={voices.entrance?.speaker === "Глашатай"}
+                speaking={!!call && call.speaker === "Глашатай"}
+                reaction={completion ? report.enemyDied || pact?.form === "mortal" ? "silent" : report.heroWon ? "cheer" : "bow" : undefined}
+              />
               {typeof leftBanner === "string" && (
                 <Standard id={leftBanner} className="field-banner west" />
               )}
@@ -771,6 +812,8 @@ export function BattleDialog() {
               : playback.kind === "crown-league" ||
                   playback.kind.startsWith("legend-")
                 ? "palace"
+                : report.activity.kind === "arena"
+                  ? arenaSetting(report.activity.id)
                 : report.activity.kind === "duel"
                   ? "training"
                   : "arena"
@@ -822,8 +865,10 @@ export function BattleDialog() {
             initialTurn.current === turn || skipped.current ? undefined : turn
           }
         />
+        {call && <Callout voice={call} save={game.save} skip={() => dismiss(true)} />}
         {!completion &&
           !challenge &&
+          !call &&
           paused &&
           !turn &&
           !drawer &&
@@ -975,6 +1020,9 @@ export function BattleDialog() {
               )}
             </>
           )}
+          {drawer === "log" && voices.entrance && (
+            <Speaker voice={voices.entrance} save={game.save} />
+          )}
           {drawer === "log" &&
             (snapshot.turns.length ? (
               <div className="react-battle-log-details">
@@ -1007,6 +1055,8 @@ export function BattleDialog() {
         >
           <div>
             <h3 aria-live="polite">{title}</h3>
+            {heard && <Speaker voice={reaction} save={game.save} />}
+            {present && <Speaker voice={supporter} save={game.save} />}
             {report.bladeNews && (
               <p className="bout-news">{report.bladeNews}</p>
             )}

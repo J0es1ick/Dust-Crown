@@ -151,7 +151,7 @@ const voices: Record<string, string[]> = {
   Swordsman: ["Следи за вторым клинком!", "Слишком открываешься!"],
   Gunsmith: ["Не успеешь сблизиться!", "Остался ещё один заряд."],
 };
-function remark(p: BattlePlayback, turn: BattleTurn) {
+function remark(p: BattlePlayback, turn: BattleTurn, cry?: string) {
   const theirs = turn.actorId === p.snapshot.enemy.id;
   const pick = (lines: string[]) =>
     lines[
@@ -171,7 +171,7 @@ function remark(p: BattlePlayback, turn: BattleTurn) {
       (t) => t.turn < turn.turn && t.actorId === turn.actorId,
     )
   ) {
-    if (p.report.activity.id === "nameless-duke") return "Ты всегда так говоришь.";
+    if (cry) return cry;
     const link = p.enemy.relationships?.hero;
     if (p.context?.front === "masks")
       return pick([
@@ -221,19 +221,21 @@ function remark(p: BattlePlayback, turn: BattleTurn) {
 export function BattleRemark({
   playback,
   turn,
+  cry,
 }: {
   playback: BattlePlayback;
   turn?: BattleTurn;
+  cry?: string;
 }) {
   const [words, speak] = useState<string>();
   const until = useRef(0);
   useEffect(() => {
     if (!turn || Date.now() < until.current) return;
-    const line = remark(playback, turn);
+    const line = remark(playback, turn, cry);
     if (!line) return;
     until.current = Date.now() + 4200;
     speak(line);
-  }, [turn, playback]);
+  }, [turn, playback, cry]);
   useEffect(() => {
     if (!words) return;
     const timer = window.setTimeout(() => speak(undefined), 2100);
