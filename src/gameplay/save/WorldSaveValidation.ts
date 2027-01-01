@@ -1,5 +1,6 @@
 import { validEvidence } from "../progression/StoryItems";
 import { validCrown, validTestament } from "../progression/EternalCrown";
+import { validArenaMemory } from "../world/ArenaMemory";
 import { validBlades } from "../duels/Checks";
 import { validChronicle } from "../world/banners/Chronicle";
 import { isTraceLog } from "../progression/Traces";
@@ -1139,6 +1140,8 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
   const itemIds: string[] = [];
   if (!isRecord(value)) return { valid: false, issues: [{ path: "$", message: "Сохранение должно быть объектом." }] };
 
+  if (!validArenaMemory(value.voices))
+    issues.push({ path: "$.voices", message: "Записи глашатая повреждены." });
   if (!validBlades(value))
     issues.push({
       path: "$.blades",
@@ -1263,6 +1266,10 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
     issues.push({ path: "$.hero", message: "Данные главного героя отсутствуют." });
   } else {
     const hero = value.hero;
+    if (isRecord(hero.rivalries) && Object.values(hero.rivalries).some(r =>
+      isRecord(r) && ((r.lastWon !== undefined && typeof r.lastWon !== "boolean") ||
+      [r.firstMetDay, r.finalWins, r.finalLosses].some(field => field !== undefined && !isNonNegativeInteger(field)))))
+      issues.push({ path: "$.hero.rivalries", message: "История встреч на арене повреждена." });
 
     if (typeof hero.id !== "string" || typeof hero.name !== "string") {
       issues.push({ path: "$.hero", message: "Имя или идентификатор героя повреждены." });
@@ -1389,6 +1396,7 @@ export function validateWorldSave(value: unknown): WorldSaveValidationResult {
             || !["rival", "ally", "mentor"].includes(String(relationship.kind))
             || (relationship.affinity !== undefined && (!isFiniteNumber(relationship.affinity) || Math.abs(relationship.affinity) > 100))
             || (relationship.respect !== undefined && (!isNonNegativeInteger(relationship.respect) || relationship.respect > 100))
+            || (relationship.avenging !== undefined && !isNonEmptyString(relationship.avenging))
             || (relationship.lastTalk !== undefined && !isNonNegativeInteger(relationship.lastTalk))
             || (relationship.lastMeeting !== undefined && !memoryKinds.some(kind => kind === relationship.lastMeeting))
             || (relationship.lastBoutWon !== undefined && typeof relationship.lastBoutWon !== "boolean")

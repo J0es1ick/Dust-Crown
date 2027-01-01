@@ -1,3 +1,4 @@
+import { rememberChallenge } from "../world/ArenaMemory";
 import { isGuidedTour } from "../progression/FirstChronicle";
 import { bladeSets } from "../../catalogs/BladeSets";
 import { board, points, leagueDay, seasonClose, first } from "../duels/Ratings";
@@ -2186,7 +2187,9 @@ export class WorldGame {
   }
 
   public finalizePendingBattle(): PendingBattleFinalization {
+    const pending = this.save.pendingBattle;
     const result = this.battleFinalization.finalizePendingBattle();
+    if (pending) rememberChallenge(this.save, pending, result.battle.heroWon);
     const story = this.save.story;
     if (
       story?.chapter === "cup" &&
@@ -3697,6 +3700,7 @@ export class WorldGame {
       return;
     }
     const record = hero.rivalries[enemy.id] ?? {
+      firstMetDay: this.save.worldDay,
       enemyId: enemy.id,
       name: enemy.name,
       classId: enemy.classId,
@@ -3706,6 +3710,7 @@ export class WorldGame {
       lastMetDay: this.save.worldDay,
     };
     record.name = enemy.name;
+    record.lastWon = heroWon;
     record.classId = enemy.classId;
     record.lastMetDay = this.save.worldDay;
     record.meetings = (record.meetings ?? record.wins + record.losses) + 1;

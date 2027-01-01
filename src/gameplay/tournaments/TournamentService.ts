@@ -1,3 +1,5 @@
+import { recordArena, recordPair } from "../world/ArenaMemory";
+import { recordNpcEncounter } from "../world/NpcLifeSimulation";
 import { progressDream, remember } from "../world/FighterStories";
 import { arenaRisk, registeredOwner } from "../world/Community";
 import { ARENAS, ENDGAME_ACTIVITIES } from "../../catalogs/WorldCatalog";
@@ -379,6 +381,11 @@ export class TournamentService {
       this.save.hero.tournamentMatchLosses += 1;
     }
     this.hooks.recordHeroEncounter(enemy, heroWon, combat.turns, enemyDied);
+    const rival = this.save.hero.rivalries[enemy.id];
+    if (rival && state.pairs.length === 1) {
+      const field = heroWon ? "finalWins" : "finalLosses";
+      rival[field] = (rival[field] ?? 0) + 1;
+    }
     this.hooks.recordMutationVictory(enemy, heroWon);
     this.hooks.updateEnemyAfterPlayerBattle(enemy, heroWon, enemyDied);
     if (state.kind === "crown") {
@@ -473,6 +480,7 @@ export class TournamentService {
         winner.gold = (winner.gold ?? 0) + 24 + arenaIndex * 12;
         loser.losses += 1;
         this.hooks.recordNpcRivalry(winner, loser);
+        recordPair(this.save, winner, loser, state.activityId, match.round === state.round);
         this.hooks.addFactionInfluence(winner, arenaIndex, 1);
         awardWorldSeasonPoints(
           this.save.worldSeason!,
@@ -602,6 +610,7 @@ export class TournamentService {
       },
     );
     this.hooks.applyOfficialTournamentRecovery();
+    recordArena(this.save, arena.id, championId, state);
     delete this.save.tournamentRegistrations[arena.id];
     if (this.save.community?.signups)
       delete this.save.community.signups[arena.id];
@@ -649,6 +658,10 @@ export class TournamentService {
         winner.wins += 1;
         winner.experience += 150;
         loser.losses += 1;
+        recordNpcEncounter(this.save.npcLife!, winner, loser, {
+          day: this.save.worldDay, kind: "tournament",
+        });
+        recordPair(this.save, winner, loser, state.activityId, match.round === state.round);
         this.hooks.adjustEliteRating(winner.id, 12);
         this.hooks.adjustEliteRating(loser.id, -5);
         this.hooks.awardCrownSeason(winner.id, "win");
@@ -733,6 +746,7 @@ export class TournamentService {
       },
     );
     this.hooks.applyOfficialTournamentRecovery();
+    recordArena(this.save, activity.id, championId, state);
     this.save.pendingBattle = undefined;
     this.hooks.completeDay();
     this.hooks.recalculateHeroRating();

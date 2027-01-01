@@ -345,6 +345,7 @@ export function heroMoment(s: GameSave, f: EnemyProfile, kind: HeroMoment) {
     if ((link.affinity ?? 0) < 15 && link.kind !== "mentor")
       link.kind = "rival";
     rememberBout(f, s.hero, link, s.worldDay, kind === "victory");
+    if (kind === "victory") delete link.avenging;
   } else {
     const [warmth, respect] = feelings[kind];
     const grudge = temperament(f) === "Злопамятный" && warmth < 0;
@@ -445,7 +446,11 @@ export function rememberDeath(
     if (!witness || link.intensity > (ties(witness, fallen.id)?.intensity ?? 0))
       witness = other;
     remember(other, day, "loss", fallen.name, fallen.id);
-    if (byHero) heroMoment(s, other, "mourning");
+    if (byHero) {
+      heroMoment(s, other, "mourning");
+      const grudge = other.relationships?.hero;
+      if (grudge) grudge.avenging = fallen.name;
+    }
     else {
       const links = (other.relationships ??= {});
       const vengeance = links[killer.id] ?? {
@@ -456,6 +461,7 @@ export function rememberDeath(
       };
       adjust(other, killer, vengeance, day, "mourning", -55, 4);
       vengeance.intensity = Math.max(70, vengeance.intensity);
+      vengeance.avenging = fallen.name;
       links[killer.id] = vengeance;
       trimRelationships(other, killer.id);
       if (vengeance.kind === "rival") other.goal = "vengeance";

@@ -1,3 +1,4 @@
+import { recordArena, recordPair } from "./ArenaMemory";
 import { isGuidedTour } from "../progression/FirstChronicle";
 import { scoreBout } from "../duels/Ratings";
 import { markItem } from "../equipment/ItemAnnals";
@@ -324,6 +325,7 @@ export class NpcSimulationService {
     recordNpcEncounter(this.save.npcLife!, winner, loser, {
       day: this.save.worldDay, kind, friendly,
     });
+    if (kind === "duel") recordPair(this.save, winner, loser, "duel", false);
   }
 
   public addFactionInfluence(
@@ -1037,6 +1039,7 @@ export class NpcSimulationService {
         winner.gold = (winner.gold ?? 0) + 20 + arenaIndex * 10;
         loser.losses += 1;
         this.recordNpcRivalry(winner, loser);
+        recordPair(this.save, winner, loser, arena.id, round === Math.ceil(Math.log2(pool.length)));
         this.addFactionInfluence(winner, arenaIndex, 1);
         awardWorldSeasonPoints(
           this.save.worldSeason!,
@@ -1057,6 +1060,7 @@ export class NpcSimulationService {
       { seeded: true },
     );
     const champion = bracket.champion;
+    recordArena(this.save, arena.id, champion.id);
     this.hooks.recordArenaChampionship(champion, arenaIndex);
     awardWorldSeasonPoints(
       this.save.worldSeason!,
@@ -1204,7 +1208,7 @@ export class NpcSimulationService {
     if (contestants.length !== ELITE_SIZE) return;
     const bracket = TournamentEngine.run(
       contestants,
-      (first, second) => {
+      (first, second, round) => {
         const { winner, loser } = this.resolveNpcMatch(
           first,
           second,
@@ -1215,6 +1219,7 @@ export class NpcSimulationService {
         winner.wins += 1;
         loser.losses += 1;
         recordNpcEncounter(this.save.npcLife!, winner, loser, {day: this.save.worldDay, kind:"tournament"});
+        recordPair(this.save, winner, loser, "crown-league", round === Math.ceil(Math.log2(contestants.length)));
         this.hooks.adjustEliteRating(winner.id, 8);
         this.hooks.adjustEliteRating(loser.id, -3);
         this.hooks.awardCrownSeason(winner.id, "win");
@@ -1224,6 +1229,7 @@ export class NpcSimulationService {
       { seeded: true },
     );
     const champion = bracket.champion;
+    recordArena(this.save, "crown-league", champion.id);
     this.hooks.awardCrownSeason(champion.id, "champion");
     this.hooks.recordEquipmentDeeds(
       champion,

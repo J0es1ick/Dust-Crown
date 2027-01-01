@@ -25,9 +25,9 @@ describe("world service determinism", () => {
       "7a1301711059952a7b3db6e303f1873e3acc44f4692a200acfc2c6b907a6797a",
     );
     game.duel();
-    // The first day records relationships and the first item biographies.
+    // The first day also records the date and outcome of the first rivalry.
     expect(hash()).toBe(
-      "d102170f753a7fcb6e02627947479c064e256a61db72ec76042231a0da23ad2f",
+      "44ce49afc0d356bdb8b0105f5a80cfb36060fa9b52a2ae0d2193ce2b5af32c4d",
     );
     game.save.hero.level = 8;
     game.save.hero.highestArena = 1;
@@ -35,18 +35,18 @@ describe("world service determinism", () => {
     game.advanceExpeditionNode(game.reachableExpeditionNodes()[0].id);
     if (game.save.activeExpedition) game.retreatExpedition();
     expect(hash()).toBe(
-      "43cf95f5228d13c0190303f2428165471a8b54210babba3ab3c5d78f3c694246",
+      "85a94237cb02964752ddc7d5e6445a024a6cfd1ad4a986af55586cdc0038d03a",
     );
     game.save.lastSimulatedAt = now - 14 * 600000;
     game.simulateElapsed(now);
     expect(hash()).toBe(
-      "95b81deefcfc490039f7581e5d077d27939aa2e2596541e0f5ce1670a0f64c78",
+      "36082d8936bcd2b2f0e3a2e648fceb2bc36a8436726489e4c711e3c4b11684be",
     );
     game.save.worldDay = game.save.worldSeason!.endsDay;
     game.save.lastSimulatedAt = now - 600000;
     game.simulateElapsed(now);
     expect(hash()).toBe(
-      "08af8e91ababfb93e09009dcf1927a8db3f0a782f20057f917806c7f4fa4eda1",
+      "442415cd4aa1f3c8a20693ec78de29aa62820d416d49a58b552c7f79c37cfc0f",
     );
     game.save.hero.highestArena = ARENAS.length - 1;
     game.save.hero.arenaWins[ARENAS.length - 1] = 1;
@@ -72,7 +72,7 @@ describe("world service determinism", () => {
     );
     expect(
       createHash("sha256").update(JSON.stringify(next.save)).digest("hex"),
-    ).toBe("5ddd6db5f8c02625cf08da8ba10cf88de115a4d8dcee09c9f8c000c3a35b4531");
+    ).toBe("7b25a82f2aefc3a08e62e4e6ebc75cc654996cf1db5e02ce12135a57d736e3fe");
   });
 
   test.each([

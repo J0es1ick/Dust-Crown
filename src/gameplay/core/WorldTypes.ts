@@ -162,6 +162,7 @@ export interface Farewell {
 }
 
 export interface NpcRelationship {
+  avenging?: string;
   affinity?: number;
   respect?: number;
   lastBoutWon?: boolean;
@@ -257,6 +258,10 @@ export interface FighterFeatureChange {
 }
 
 export interface RivalryRecord {
+  firstMetDay?: number;
+  lastWon?: boolean;
+  finalWins?: number;
+  finalLosses?: number;
   enemyId: string;
   name: string;
   classId: HeroClass;
@@ -782,6 +787,7 @@ export interface FirstChronicle {
 }
 
 export interface GameSave {
+  voices?: import("../world/ArenaMemory").ArenaMemory;
   eternal?: import("../progression/EternalCrown").CrownLog;
   banners?: import("../world/banners/Chronicle").Banners;
   blades?: League;
