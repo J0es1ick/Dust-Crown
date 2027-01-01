@@ -206,6 +206,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
     !!s.banners &&
     ["siege", "assault"].includes(warStage(s));
   const tavern = place === "contracts";
+  const missing = tavern && s.farewells?.find(m => s.worldDay - m.day <= 7);
   const schoolsRow = place === "fighters" && !inside;
   const offset = page * 3 >= halls.length ? 0 : page * 3;
   const segment = halls.slice(offset, offset + 3);
@@ -236,6 +237,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
     () => plan(place, inside?.id, small, s.worldDay, visit),
     [place, inside?.id, small, s.worldDay, visit],
   );
+  const emptySeat = missing && room.props.find(p => p.kind === "stool" && p.y >= 80 && p.x > 50);
   const actors = inside ? inside.students : visitors;
   const actor = actors[0];
   const host = useMemo(
@@ -735,6 +737,7 @@ function District({ place, direct }: { place: PlaceId; direct?: boolean }) {
           {room.props.map((prop, i) => (
             <Furniture
               key={i}
+              memory={missing && prop === emptySeat ? missing.name : undefined}
               prop={prop}
               supplies={prop.kind === "cargo" && supplyRun}
               color={colors[banner ?? ""] ?? "#8a3445"}

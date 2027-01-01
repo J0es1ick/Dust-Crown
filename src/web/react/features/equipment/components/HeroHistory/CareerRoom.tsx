@@ -346,6 +346,11 @@ function Cemetery({ records }: { records: RivalryRecord[] }) {
                   focus.deathRank.position
                 : "Место в рейтинге не записано в старом сохранении"}
             </span>
+            <span>
+              {focus.firstMetDay && "Первый бой · день " + focus.firstMetDay + " · "}
+              Счёт встреч {focus.wins} – {focus.losses}
+              {!!(focus.finalWins || focus.finalLosses) && " · Финалы " + (focus.finalWins ?? 0) + " – " + (focus.finalLosses ?? 0)}
+            </span>
           </>
         ) : records.length ? (
           "Выберите надгробие, чтобы прочесть имя."

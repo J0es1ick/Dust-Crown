@@ -1,3 +1,4 @@
+import { spokenLine } from "../../../../world/components/FighterStories/ArenaVoices";
 import { ContractsPage } from "../../../../contracts/pages/ContractsPage/ContractsPage";
 import { useState, type ReactNode } from "react";
 import { useGame } from "../../../../../app/state/GameContext";
@@ -230,8 +231,22 @@ function Counter({ place, action, change }: Props) {
 export default function Services(props: Props) {
   const { game, navigate } = useGame();
   const mission = game.save.activeContract;
+  const s = game.save;
+  const last = s.voices?.cups[0];
+  const recent = last && s.worldDay - last.day <= 3;
+  const line = props.place === "shop" ?
+    recent && last.winner === "hero" ? "Иона · Чемпион! Угадай, кто поставил на тебя последнюю монету?" :
+    recent && last.loser === "hero" ? "Иона · За второе место тоже платят. Прикинем, на что хватит до реванша?" :
+    s.hero.gold < 100 ? "Иона · Сначала проверь кошель. Знаю я, как быстро тают призовые." : "Иона · Бери в руки, примеряй. На глаз только цену определяют." :
+    props.place === "forge" ? recent && last.winner === "hero" ?
+      "Кузнец · На трибунах хвалят руку. А я по зарубкам вижу, сколько раз тебя спасло железо." :
+      s.hero.temperingMarks < 2 ? "Кузнец · Без печатей горн холодный. Сходи на турнир." :
+      "Кузнец · Подержи клещи. Видишь цвет металла? Вот теперь можно бить." :
+    props.place === "chronicle" ? recent ? "Писарь · Свежая запись, ещё не высохла. " + last.line :
+      "Писарь · По одному, прошу. У каждой победы своя строка." : undefined;
   return (
     <div className="desk-scroll" data-station={props.place}>
+      {line && <p className="counter-voice">{spokenLine(line)}</p>}
       {mission && contractDestinations[mission.objective] === props.place && (
         <button
           className="contract-trail"

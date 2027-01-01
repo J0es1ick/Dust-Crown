@@ -1,3 +1,4 @@
+import { reunion } from "./ArenaVoices";
 import type {
   EnemyProfile,
   GameSave,
@@ -84,7 +85,8 @@ export function greeting(s: GameSave, f: EnemyProfile) {
     case "oath":
       return "Учитель, а помнишь наш первый день? Целая школа на двоих!";
     case "mourning":
-      return "У меня за столом теперь пустое место. Ты знаешь, по чьей вине.";
+      return l.avenging ? "Раньше здесь сидел " + l.avenging + " Сядешь на его место после того, что сделал?" :
+        "У меня за столом теперь пустое место. Ты знаешь, по чьей вине.";
     case "tribute":
       return "Спасибо, что постоял со мной у могилы. Одному было тяжело.";
     case "kept":
@@ -100,6 +102,9 @@ export function greeting(s: GameSave, f: EnemyProfile) {
     case "taunt":
       return "Опять пришёл смеяться? Прибереги остроты для трибун.";
   }
+  const encounter = s.hero.rivalries[f.id];
+  if (l?.avenging || (encounter && s.worldDay - Math.max(encounter.lastMetDay, l?.lastTalk ?? 0) >= 30))
+    return reunion(s, f);
   if ((l?.affinity ?? 0) <= -20)
     return (l?.respect ?? 0) >= 30
       ? "Будь ты хоть лучшим клинком города, руки я тебе не подам."
@@ -234,6 +239,12 @@ export function overheard(a: EnemyProfile, b: EnemyProfile, day: number) {
     return line("Я помню его.", "Я тоже.", "angry");
   if (other?.lastMeeting === "mourning")
     return line("Прости.", "Я помню его.", "angry");
+  if (link?.avenging || other?.avenging)
+    return link?.avenging ? line("Я за друга.", "Знаю.", "angry") : line("Знаю.", "Я за друга.", "angry");
+  if (recent.encounters && recent.encounters >= 5 && (recent.respect ?? 0) >= 30 && day % 2)
+    return line("Всё помнишь?", "Каждый удар.", "talk");
+  if (a.factionId && b.factionId && a.factionId !== b.factionId && (recent.affinity ?? 0) >= 35 && day % 3 === 0)
+    return line("Снимем ленты?", "До рассвета!", "laugh");
   if (one.kind === "mentor")
     return link
       ? line("Ещё раз?", "Локоть выше.", "talk")

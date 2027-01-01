@@ -319,10 +319,12 @@ function Accessory({ kind, color }: { kind: string; color: string }) {
 
 export const Furniture = memo(function Furniture({
   prop,
+  memory,
   color,
   supplies,
 }: {
   prop: Fixture;
+  memory?: string;
   supplies?: boolean;
   color: string;
 }) {
@@ -341,7 +343,9 @@ export const Furniture = memo(function Furniture({
   return (
     <svg
       className={accessory ? "furniture accent" : "furniture"}
-      aria-hidden="true"
+      aria-hidden={!memory}
+      role={memory ? "img" : undefined}
+      aria-label={memory && "Пустое место за столом · " + memory}
       viewBox="0 0 72 44"
       shapeRendering="crispEdges"
       style={{
@@ -353,7 +357,17 @@ export const Furniture = memo(function Furniture({
     >
       <path fill="#35202e55" d="M5 36h62v6H5z" />
       {accessory ? (
-        <Accessory kind={kind} color={color} />
+        <>
+          <Accessory kind={kind} color={color} />
+          {memory && <g>
+            <title>Здесь сидел {memory}</title>
+            <path fill="#442338" d="M25 25h22v4H25zm7-13h8v13h-8z"/>
+            <path fill="#ffd797" d="M34 14h4v11h-4z"/>
+            <path fill="#e67638" d="M35 3h2v3h2v6h-6V8h2z"/>
+            <path fill="#fff5ac" d="M35 8h2v4h-2z"/>
+            <path fill="#262036" d="M26 27h6v9h-3v-2h-3z"/>
+          </g>}
+        </>
       ) : kind === "armory" || kind === "archive" ? (
         <g>
           <path fill="#342031" d="M5 5h62v6h-3v26h3v4H5v-4h3V11H5z" />

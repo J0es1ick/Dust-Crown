@@ -99,7 +99,18 @@ function Vigil({
       item.name + " · День " + item.memory.day,
       memory[item.memory.kind],
     ]);
+  const record = hero.rivalries[item.id];
+  if (record?.firstMetDay && record.firstMetDay < item.day) {
+    const finals = (record.finalWins ?? 0) + (record.finalLosses ?? 0);
+    lines.push([hero.name, "Наш первый бой был в день " + record.firstMetDay + ". " +
+      (finals ? "В финалах мы сходились столько раз — " + finals + ". Я помню, как мы ждали гонга." :
+      "Я вёл счёт. " + record.wins + " в мою пользу, " + record.losses + " в твою. Сегодня зачеркнул обе цифры.")]);
+  }
   lines.push([hero.name, words[item.role]]);
+  const teacher = s.mentors?.find(m => m.studentIds.includes(item.id));
+  const master = teacher && s.enemies.find(f => f.id === teacher.fighterId && f.alive && !f.missing);
+  if (master && master.id !== witness?.id && master.id !== item.killerId)
+    lines.push([master.name, "Завтра оставлю место в первом ряду пустым. Ученики поймут."]);
   if (witness)
     lines.push([
       witness.name,

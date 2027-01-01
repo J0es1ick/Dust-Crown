@@ -1,3 +1,11 @@
+#main-content .visit .desk-scroll > .counter-voice {
+  margin: 0 0 10px;
+  padding: 8px 14px;
+  background: #281d2a;
+  color: #ffe2a1;
+  font: 18px/1.26 var(--pixel);
+  border-left: 3px solid #d59857;
+}
 .visit .conversation-layer:has(.service-desk) {
   align-items: center;
   background: #160e1c66;

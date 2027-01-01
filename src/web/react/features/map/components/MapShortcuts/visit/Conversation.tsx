@@ -1,3 +1,4 @@
+import { reunion, spokenLine } from "../../../../world/components/FighterStories/ArenaVoices";
 import {
   companionStory,
   dreamLine,
@@ -479,12 +480,12 @@ export function Conversation({
             : topic === "duel" && rival
               ? "Это было на " +
                 rival.lastMetDay +
-                "-й день. " +
+                "-й день. " + (reunion(s, actor) ??
                 (rival.wins > rival.losses
                   ? "Чаще на песке оставался я. Только не думай, что снова застанешь меня врасплох."
                   : rival.wins === rival.losses
                     ? "Пока поровну. Хочешь решить, кто из нас лучше, без зрителей?"
-                    : "Я побеждал чаще. Попробуй сменить порядок приёмов до новой встречи. Я ведь тоже запоминаю твои удары.")
+                    : "Я побеждал чаще. Попробуй сменить порядок приёмов до новой встречи. Я ведь тоже запоминаю твои удары."))
               : roots(actor) + " " + dreamLine(actor);
       return say(
         actor.name,
@@ -525,6 +526,10 @@ export function Conversation({
                     : "Покажешь свой лучший приём? Давай устроим дружеский бой."),
           ]
         : []),
+      ...(s.voices?.news.filter(n => s.worldDay - n.day <= 5).slice(0, 2).map(n =>
+        n.winner === actor?.id ? "Вот как глашатай объявил мою победу. «" + n.line + "»" :
+        n.loser === actor?.id ? "Писарь всё разболтал. «" + n.line + "»" :
+        "Слышал новости? " + n.line) ?? []),
       leaders[0] &&
         "Говорят, сегодня сильнейший в элите — " + leaders[0].name + ".",
       ...s.events
@@ -535,13 +540,13 @@ export function Conversation({
         (factionById(s.factionControl?.shopControllerId)?.name ?? "местные") +
         ". " +
         game.shopController().effect,
-    ].filter(Boolean);
+    ].filter((line): line is string => !!line);
     return say(
       actor?.name ?? "Трактирщик",
       <p>
         {available && !news
           ? "Казармы под замком, а у меня ещё остался ключ от водостока. Назови знамя, и я проведу отряд через стену."
-          : lines[news % lines.length]}
+          : spokenLine(lines[news % lines.length])}
       </p>,
       <>
         {available &&
@@ -822,6 +827,8 @@ export function Conversation({
   }
   if (tab === "master" && school && offer) {
     const own = school.id === life?.founded;
+    const pupil = school.students.find(f => s.voices?.cups.some(c => c.winner === f.id));
+    const prior = school.masterId && s.hero.rivalries[school.masterId];
     return say(
       own
         ? "Ваша школа"
@@ -837,6 +844,12 @@ export function Conversation({
           {lessons[offer][0]}
           {school.prestige > 0 && " · престиж " + school.prestige}
         </strong>
+        {!own && <p>{prior && prior.lastWon ? "Ты уже положил меня на песок. Теперь покажи остальным, как." :
+          pupil ? "Помнишь, кто унёс кубок? " + pupil.name + " Мой ученик. А ведь начинал у этой самой мишени." :
+          school.mentor ? "За моими плечами целая эпоха. Посмотрим, что из неё пригодится тебе." :
+          offer === "wall" ? "Слышишь, как звенит щит? Рука затекла. Ослабь хват." :
+          offer === "chain" ? "Считай шаги за противника. На третьем он сам подставит бок." :
+          "Сомневаешься — пропустишь удар. Инициативу забирают сразу."}</p>}
         <p>{lessons[offer][1]}</p>
         <p>
           {own

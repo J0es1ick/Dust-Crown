@@ -13,6 +13,7 @@ import { FighterArt } from "../../../equipment/components/Artwork/Artwork";
 import { useGame } from "../../../../app/state/GameContext";
 import { useBeginBattle } from "../../../../app/state/useBeginBattle";
 import { roots, memoryText, dreamLine } from "./Voices";
+import { spokenLine } from "./ArenaVoices";
 import "./stories.css";
 
 function Bond({ link }: { link?: NpcRelationship }) {
@@ -137,6 +138,8 @@ export function FighterStory({ fighter }: { fighter: EnemyProfile }) {
     });
   const memories = subject.memories ?? [];
   const selected = subject.id !== fighter.id;
+  const mention = s.voices?.news.find(n => n.winner === subject.id || n.loser === subject.id);
+  const rival = s.hero.rivalries[subject.id];
   return (
     <section
       ref={root}
@@ -163,6 +166,11 @@ export function FighterStory({ fighter }: { fighter: EnemyProfile }) {
         </div>
       </div>
       {selected && <TwoSides left={previous} right={subject} />}
+      {rival && <p>Ваши встречи · {rival.wins} – {rival.losses}
+        {rival.firstMetDay && " · Первый бой в день " + rival.firstMetDay}
+        {!!(rival.finalWins || rival.finalLosses) && " · В финалах " + (rival.finalWins ?? 0) + " – " + (rival.finalLosses ?? 0)}
+      </p>}
+      {mention && <blockquote>День {mention.day} · {spokenLine(mention.line)}</blockquote>}
       <Bond link={ties(subject, "hero")} />
       <div className="story-dream">
         <strong>
@@ -286,6 +294,8 @@ export function Acquaintances() {
               <span>
                 {m.name} · Победитель — {m.killer}
                 {m.answer === "honor" && " · Зажгли свечу"}
+                {m.memory && <><br />День {m.memory.day} · {memoryText(m.memory)}</>}
+                {m.witness && <><br />На прощании · {m.witness}</>}
               </span>
             </div>
           ))}
