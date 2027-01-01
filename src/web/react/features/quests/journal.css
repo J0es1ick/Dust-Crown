@@ -1,3 +1,13 @@
+.herald-replay {
+  position:relative; isolation:isolate; display:flex; align-items:flex-end; padding:16px 10px 6px;
+  min-height:146px; border:3px solid #66362a; color:#fff1cf; background:#584245;
+}
+.herald-replay .scenery {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.herald-replay .herald {height:118px;width:24%;flex:none}
+.herald-replay p {margin:0 0 6px;padding:8px 10px;background:#1f162cef;border:2px solid #ecbb71;line-height:1.35}
+.herald-match {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.herald-match p {flex:1 1 200px}
+.herald-match .speaker-portrait {position:static;width:48px;height:48px;transform:none;background:#ae8157;border:2px solid #724427}
 #quest-book .chronicle-journal {
   background:
     linear-gradient(

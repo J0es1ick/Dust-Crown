@@ -1,3 +1,4 @@
+import { HeraldBook } from "./HeraldBook";
 import { useMemo, useState } from "react";
 import { useGame } from "../../app/state/GameContext";
 import { descriptions, EvidenceArt } from "../traces/Evidence";
@@ -29,7 +30,7 @@ export function Journal({
   const shown = chapter ? recent : recent.slice(0, 2);
   const next = continueWith(entries);
   const unresolved = looseEnds(s);
-  const past = !!chapter && chapter !== s.legacy.cycle;
+  const past = chapter > 0 && chapter !== s.legacy.cycle;
   const name = past ? (archive?.name ?? recent[0]?.owner) : s.hero.name;
   return (
     <section
@@ -47,13 +48,15 @@ export function Journal({
           onChange={(event) => setChapter(Number(event.target.value))}
         >
           <option value="0">На чём я остановился</option>
+          <option value="-1">Голоса арены</option>
           {cycles.map((c) => (
             <option key={c} value={c}>
               Эпоха {c} · {c === s.legacy.cycle ? "Все записи" : "Из архива"}
             </option>
           ))}
         </select>
-        {!past && next && (
+        {chapter === -1 && <p className="journal-intro">Объявления глашатая, ваши финалы и вести о бойцах этой эпохи.</p>}
+        {!past && chapter !== -1 && next && (
           <div className="journal-next">
             <small>Следующий шаг</small>
             <h3>{next.title}</h3>
@@ -61,7 +64,7 @@ export function Journal({
             <button onClick={() => follow(next)}>К заданию →</button>
           </div>
         )}
-        {!past && !!unresolved.length && (
+        {!past && chapter !== -1 && !!unresolved.length && (
           <div className="journal-doubts">
             <h4>Хочу выяснить</h4>
             <ul>
@@ -94,6 +97,7 @@ export function Journal({
         aria-label="Записи по дням"
         tabIndex={0}
       >
+        {chapter === -1 ? <HeraldBook /> : <>
         <h3>{chapter ? "Эпоха " + chapter : "На чём я остановился"}</h3>
         {past && !shown.length && (
           <p>В архиве осталось только завещание. Датированных находок нет.</p>
@@ -155,6 +159,7 @@ export function Journal({
             Закрыть дневник
           </button>
         )}
+        </>}
       </div>
     </section>
   );

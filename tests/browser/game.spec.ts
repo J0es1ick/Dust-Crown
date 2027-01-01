@@ -700,11 +700,30 @@ test("Barracks: the hero wakes up under the quilt and stops speaking at the end 
 
 test("the short introduction leads directly to the first fight and then tournament progress", async ({
   page,
-}) => {
+}, info) => {
   test.setTimeout(120000);
   await createHero(page, true);
   const battle = page.locator("#battle-overlay");
   await expect(battle).toContainText("Кубок Нижнего города");
+  const herald = battle.locator(".roll-call");
+  await expect(herald).toContainText("Глашатай");
+  const platform = battle.locator(".arena-rostrum");
+  await expect(platform.locator("svg.herald")).toBeVisible();
+  await expect(herald.locator("svg.herald")).toHaveCount(0);
+  await expect(platform.locator("[data-watcher]").first()).toBeVisible();
+  await expect(platform.locator('[data-watcher] [data-facing]:not([data-facing="front"])')).toHaveCount(0);
+  const box = await herald.locator(".roll-banner").boundingBox();
+  const head = await platform.locator("svg.herald").boundingBox();
+  expect(box!.y + box!.height).toBeLessThan(head!.y);
+  if (page.viewportSize()!.width < 620) {
+    const hp = await battle.locator(".combatant").first().boundingBox();
+    expect(box!.y).toBeGreaterThan(hp!.y + hp!.height);
+  }
+  await noOverflow(page);
+  await page.screenshot({path: info.outputPath("herald.png"), scale:"css", animations:"disabled"});
+  await herald.getByRole("button", { name: /К бою/ }).click();
+  await expect(herald).toBeHidden();
+  await expect(platform.locator("svg.herald")).toBeVisible();
   await expect(
     battle.locator(".arena-side.right .battle-remark"),
   ).toBeVisible();
@@ -715,6 +734,14 @@ test("the short introduction leads directly to the first fight and then tourname
     await skip.or(done).waitFor();
     if (await skip.isVisible()) await skip.click();
     await expect(done).toBeVisible();
+    if (!i) {
+      await expect(battle.locator("#battle-result .arena-quote").first()).toBeVisible();
+      const spectator = await platform.locator("[data-watcher]").first().boundingBox();
+      const heraldSize = await platform.locator("svg.herald").boundingBox();
+      expect(spectator!.height).toBeGreaterThan(heraldSize!.height);
+      await expect(platform.locator(".gallery-wing")).toHaveCount(2);
+      await page.screenshot({path: info.outputPath("reaction.png"), scale:"css", animations:"disabled"});
+    }
     const last = await done.innerText();
     await done.click();
     if (!last.includes("Следующий бой")) break;
@@ -2784,6 +2811,12 @@ test("Living chronicle: inspect, compare and ask without advancing a replay", as
     game.save.traces = {
       read: { roster: 1, mail: 1, brand: 1, scribe: 1, clockmaker: 1 },
     };
+    const rival = game.save.enemies[0];
+    game.save.voices = {
+      arenas: {yard: {champion: rival.id, entered: 1}},
+      challenges: {}, news: [],
+      cups: [{arena:"yard", winner:rival.id, loser:"hero", day:1, line:rival.name + " выигрывает кубок."}],
+    };
   });
   const snap = (name: string) =>
     page.screenshot({
@@ -2798,6 +2831,14 @@ test("Living chronicle: inspect, compare and ask without advancing a replay", as
   await book.getByRole("button", { name: "Дневник", exact: true }).click();
   await expect(book.locator(".journal-pages")).toContainText("Часовщик");
   await snap("diary");
+  const chapters = book.getByRole("combobox", { name: "Страницы дневника" });
+  await chapters.selectOption({label:"Голоса арены"});
+  await expect(book.locator(".herald-replay")).toContainText("Нижнего города");
+  await expect(book.locator(".herald-match")).toContainText("выигрывает кубок");
+  await noOverflow(page);
+  await accessible(page);
+  await snap("voices");
+  await chapters.selectOption("0");
   await book.getByRole("button", { name: /Все записи эпохи/ }).click();
   await book
     .getByRole("button", { name: "Осмотреть · Вчерашняя заявка" })
