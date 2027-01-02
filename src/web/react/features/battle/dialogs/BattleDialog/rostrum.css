@@ -244,7 +244,7 @@
   margin-right: 86px;
   min-height: 23px;
 }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-height: 540px) {
   .roll-call[data-herald="true"] .roll-banner {
     width: min(90%, 420px);
     bottom: calc(20% + min(24.6cqw, 29cqh) + 18px);
@@ -282,15 +282,12 @@
   .roll-call[data-herald="true"] .roll-banner {
     width: min(86%, 446px);
     padding: 5px 8px;
-    bottom: 42%;
+    bottom: calc(20% + min(24.6cqw, 29cqh) + 15px);
   }
   .roll-call[data-herald="true"] .arena-quote {
     font-size: 13px;
     line-height: 1.15;
     gap: 0;
-  }
-  .arena-rostrum[data-speaking="true"] .herald-dais {
-    width: 13cqh;
   }
 }
 @container (min-aspect-ratio: 3/1) {
@@ -321,11 +318,72 @@
   .arena-rostrum [data-seat="7"] {
     left: 61%;
   }
-  .arena-rostrum:not([data-speaking="true"]) .herald-dais {
+  .arena-rostrum[data-reaction] .herald-dais {
     width: 24cqh;
   }
   .gallery-wing {
     height: 51cqh;
+  }
+}
+@media (max-height: 540px) and (min-width: 560px) {
+  #battle-overlay .battle-stage:has(.roll-call[data-herald="true"]) .combatant {
+    width: 27vw;
+  }
+  #battle-overlay .roll-call[data-herald="true"] .roll-banner {
+    width: 40vw;
+    bottom: auto;
+    top: 7px;
+    padding: 5px 8px;
+  }
+  .roll-call[data-herald="true"] .arena-quote {
+    font-size: 13px;
+    line-height: 1.15;
+  }
+  .arena-rostrum [data-seat="0"] {
+    left: 20%;
+  }
+  .arena-rostrum [data-seat="1"] {
+    left: 80%;
+  }
+  .arena-rostrum [data-seat="2"] {
+    left: 8%;
+  }
+  .arena-rostrum [data-seat="3"] {
+    left: 92%;
+  }
+}
+@media (max-height: 380px) and (min-width: 560px) {
+  #battle-overlay .roll-call[data-herald="true"] .roll-banner {
+    padding: 3px 7px;
+  }
+  .roll-call[data-herald="true"] .arena-quote {
+    font-size: 12px;
+    line-height: 1.1;
+  }
+  .roll-call[data-herald="true"] .arena-quote b {
+    min-height: 20px;
+  }
+  #battle-overlay .roll-call[data-herald="true"] .plain-button {
+    top: 2px;
+    min-height: 22px;
+    padding: 0 6px;
+  }
+}
+@media (min-width: 560px) and (max-height: 350px) {
+  #battle-overlay .arena-scene:has(.herald-dais) {
+    --spread: 25cqw;
+  }
+  .arena-rostrum [data-seat="0"] {
+    left: 16%;
+  }
+  .arena-rostrum [data-seat="1"] {
+    left: 84%;
+  }
+  .arena-rostrum [data-seat="2"] {
+    left: 6%;
+  }
+  .arena-rostrum [data-seat="3"] {
+    left: 94%;
   }
 }
 #battle-result .arena-quote {
@@ -424,7 +482,7 @@
     [data-watcher] {
     animation: stands-cheer 0.5s steps(5) 3;
   }
-  [data-reaction="cheer"] [data-watcher]:nth-child(even) {
+  [data-reaction="cheer"] [data-seat]:nth-child(even) [data-watcher] {
     animation-delay: 0.15s;
   }
 }
